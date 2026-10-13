@@ -82,8 +82,10 @@ export default function create(ctx) {
   // geometry: designed at 9:16, scales down for wide frames. Type size is fixed by the frame,
   // the ring size is chosen with the layout (a bigger ring when the labels still fit around it).
   const vert = H > W;
+  // everything that reads stays above TikTok's bottom overlay (in the half, safeH is ~70 % of H)
+  const SH = Math.min(H, (ctx.region && ctx.region.safeH) || H);
   const v = Math.min(1, (H / 1920) * 1.8);
-  const cx = W / 2, cy = H * (vert ? 0.47 : 0.5), M = 60;
+  const cx = W / 2, cy = vert ? H * 0.47 : SH * 0.5, M = 60;
   const ds = S.display.scale ?? 1;
   const DF = S.display.font, DW = S.display.weight, BF = S.body.font, BW = S.body.weight;
   const pctS = 112 * v * ds, heroS = 150 * v * ds, nameS = Math.max(40, 58 * v);
@@ -109,7 +111,7 @@ export default function create(ctx) {
     };
     return { R, u, thick: 92 * u, gap: 13 * u, rc: 11 * u, pop, ext: 56 * u, rClr, hxAt };
   };
-  const yLo = vert ? H * 0.09 : 20, yHi = vert ? H * 0.9 : H - 20;
+  const yLo = vert ? H * 0.09 : 20, yHi = vert ? Math.min(H * 0.9, SH - 20) : SH - 16;
 
   // pick the ring size and start angle: labels need room, the hero should point out on a diagonal
   function layout(phi, G) {
@@ -143,7 +145,7 @@ export default function create(ctx) {
     score += 0.2 * Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi))) / Math.PI;
     return { L, score, G };
   }
-  const sizes = vert ? [330, 305, 280, 255] : [H * 0.3, H * 0.27];
+  const sizes = vert ? [330, 305, 280, 255] : [SH * 0.4, SH * 0.36, SH * 0.32];
   let best = null;
   for (const R of sizes) {
     const G = geo(R);
@@ -157,7 +159,7 @@ export default function create(ctx) {
   const rMid = R - thick / 2, rIn = R - thick;
   // centre the whole composition (ring + labels) vertically
   const boxTop = Math.min(cy - R, ...best.L.map(l => l.y - l.up)), boxBot = Math.max(cy + R, ...best.L.map(l => l.y + items[l.i].nh + 0.2 * nameS));
-  const shiftY = vert ? clamp(H * 0.48 - (boxTop + boxBot) / 2, -240, 240) : 0;
+  const shiftY = vert ? clamp(Math.min(H * 0.48, SH * 0.55) - (boxTop + boxBot) / 2, -240, 240) : clamp(SH * 0.5 - (boxTop + boxBot) / 2, -40, 40);
 
   // palette: the hero carries the accent, the rest step down from ink towards the background
   const tones = [100, 68, 46, 30].map(p => (p === 100 ? S.ink : `color-mix(in srgb, ${S.ink} ${p}%, ${S.bg})`));

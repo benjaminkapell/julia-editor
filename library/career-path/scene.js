@@ -36,13 +36,17 @@ export default function create(ctx) {
   }
 
   // world layout: nodes zig-zag between two lanes, one stop every `g` px
-  const base = Math.min(W, H);
-  const g = clamp(Math.max(base * 0.4, H * 0.245), 300, 480);
+  const base = Math.min(W, H * 0.9);
+  const safe = (ctx.region && ctx.region.safeH) || H * 0.86, camY = safe * 0.5;
+  // name size: in a short stage, keep ~3.8 name-heights between the focal stop and the TikTok line
+  const nameTop = Math.min(clamp(base * 0.125, 76, 132), Math.max(60, (camY - 12) / 3.8));
   const xL = W * 0.17, xR = W * 0.83, r = clamp(base * 0.016, 12, 17);
   const off = r * 2 + 34;
   const avail = W - 96 - (xL + off);
   // one name size for the whole route (a very long name may shrink on its own)
-  const nameMax = Math.max(clamp(base * 0.125, 76, 132) * 0.74, fitSize(stops.map(s => s.name), S.display.font, S.display.weight, avail, clamp(base * 0.125, 76, 132), S.display.ls));
+  const nameMax = Math.max(nameTop * 0.74, fitSize(stops.map(s => s.name), S.display.font, S.display.weight, avail, nameTop, S.display.ls));
+  // stop spacing: the stop after the focal one must still sit above the TikTok line
+  const g = clamp(Math.min(Math.max(base * 0.4, H * 0.245), safe - camY - nameMax * 0.6 - 12), 200, 480);
   const nodes = stops.map((s, i) => {
     const left = i % 2 === 0;
     const size = Math.max(40, fitSize([s.name], S.display.font, S.display.weight, avail, nameMax, S.display.ls));
@@ -123,7 +127,7 @@ export default function create(ctx) {
     frame(t) {
       shell.frame(t, d);
       const cam = camAt(t);
-      world.style.transform = `translate(${W / 2 - cam.x * cam.s}px, ${H * 0.47 - cam.y * cam.s}px) scale(${cam.s})`;
+      world.style.transform = `translate(${W / 2 - cam.x * cam.s}px, ${camY - cam.y * cam.s}px) scale(${cam.s})`;
 
       // route
       const H0 = headAt(t);

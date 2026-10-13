@@ -1,0 +1,60 @@
+{
+ "slug": "contract-stamp",
+ "name": "Contract: signed or stamped",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "contract",
+  "deal",
+  "sponsoring",
+  "offer",
+  "negotiation",
+  "signature",
+  "stamp",
+  "declined",
+  "signed",
+  "money"
+ ],
+ "use": "The speaker talks about signing or turning down a contract, sponsorship deal or offer, or how a negotiation ended: a contract sheet slides up, the amount gets highlighted, then it is signed or a rubber stamp slams on.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "title": {
+   "type": "text",
+   "label": "Contract title (≤ 18 chars), e.g. Sponsorvertrag"
+  },
+  "amount": {
+   "type": "text",
+   "label": "Amount / term, highlighted (≤ 20 chars), e.g. 3 Jahre · 2,5 Mio. €"
+  },
+  "outcome": {
+   "type": "select",
+   "label": "Outcome",
+   "options": [
+    "signed",
+    "declined"
+   ]
+  },
+  "stamp": {
+   "type": "text",
+   "label": "Stamp text (optional, ≤ 14 chars; declined defaults to ABGELEHNT, signed shows a stamp only if set)"
+  }
+ },
+ "sample": {
+  "title": "Sponsorvertrag",
+  "amount": "> 100.000 €",
+  "outcome": "declined",
+  "stamp": "ABGELEHNT"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "daniel-haida-636937"
+  ],
+  "notes": "Hand-drawn pen line that writes itself on a paper sheet (heyiamnick); restrained, premium document/product staging with one accent and real typography (daniel-haida)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:39:30.430Z",
+ "buildSeconds": 322,
+ "halfChecked": true
+}

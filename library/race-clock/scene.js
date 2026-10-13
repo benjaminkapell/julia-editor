@@ -54,8 +54,10 @@ export default function create(ctx) {
     const block = 2 * r + (n ? 150 + n * rowH : 0);
     cy = n ? (H - block) / 2 + r - H * 0.01 : H * 0.47;
   } else {
-    r = Math.min(H * 0.37, W * 0.42);
-    cy = H * 0.47;
+    // keep the dial and the badge that lands on its rim above TikTok's overlay
+    const safe = (ctx.region && ctx.region.safeH) || H * 0.86, top = H * 0.05;
+    r = Math.min(H * 0.37, W * 0.42, (safe - top) / 2.17);
+    cy = top + (safe - top - 0.17 * r) / 2;
     if (n) { colW = 270; const gap = 50, total = colW + gap + 2 * r; colX = (W - total) / 2; cx = colX + colW + gap + r; }
   }
 
@@ -95,7 +97,7 @@ export default function create(ctx) {
   if (label) {
     const ly = dy + capH / 2 + r * 0.2;
     const chord = 2 * Math.sqrt(Math.max(0, r * r - (ly - cy + 30) ** 2)) * 0.86;
-    let ls = Math.min(wide ? 50 : 60, r * 0.15);
+    let ls = wide ? Math.min(50, Math.max(44, r * 0.15)) : Math.min(60, r * 0.15);
     while (textWidth(label, ls, S.body.font, S.body.weight) > chord && ls > 30) ls -= 2;
     lab = el('div', clock, { position: 'absolute', left: cx - r + 'px', top: ly + 'px', width: 2 * r + 'px', textAlign: 'center', whiteSpace: 'nowrap',
       fontFamily: `"${S.body.font}"`, fontWeight: S.body.weight, fontSize: ls + 'px', letterSpacing: S.body.ls + 'em', color: S.muted, lineHeight: '1.1' });

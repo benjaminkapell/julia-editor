@@ -1,0 +1,53 @@
+{
+ "slug": "balance-scale",
+ "name": "Balance scale",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "balance",
+  "trade-off",
+  "values",
+  "comparison",
+  "versus",
+  "weighing",
+  "priorities"
+ ],
+ "use": "Two things weighed against each other: a trade-off, values in tension (Demut vs Ego, Sport vs Business, Talent vs Arbeit), which one wins out, or that both have to stay in balance.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "left": {
+   "type": "text",
+   "label": "Left pan (≤ 14 characters)"
+  },
+  "right": {
+   "type": "text",
+   "label": "Right pan (≤ 14 characters)"
+  },
+  "heavier": {
+   "type": "select",
+   "label": "Heavier side (balance = settles level)",
+   "options": [
+    "left",
+    "right",
+    "balance"
+   ]
+  }
+ },
+ "sample": {
+  "left": "Demut",
+  "right": "Ego",
+  "heavier": "balance"
+ },
+ "credit": {
+  "inspiration": [
+   "thegrootdev-966114",
+   "gdgtify-929495"
+  ],
+  "notes": "tightly damped springs with a small overshoot and no dead time; words given a physical role (they are the load on the beam)"
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:59:38.272Z",
+ "buildSeconds": 350,
+ "halfChecked": true
+}

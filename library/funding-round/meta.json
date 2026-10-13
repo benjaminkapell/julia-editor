@@ -1,0 +1,56 @@
+{
+ "slug": "funding-round",
+ "name": "Funding round",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "money",
+  "investment",
+  "startup",
+  "fundraising",
+  "vc",
+  "number",
+  "card"
+ ],
+ "use": "Fundraising, investing in a startup, VC deals, raising money, an investment the guest made.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "round": {
+   "type": "text",
+   "label": "Round, e.g. Seed"
+  },
+  "amount": {
+   "type": "text",
+   "label": "Amount"
+  },
+  "valuation": {
+   "type": "text",
+   "label": "Valuation (optional)"
+  },
+  "investors": {
+   "type": "lines",
+   "label": "Investors (optional, ≤ 4)",
+   "max": 4
+  }
+ },
+ "sample": {
+  "round": "SEED",
+  "amount": "2,5 Mio. €",
+  "valuation": "Bewertung 12 Mio. €",
+  "investors": [
+   "Business Angels",
+   "Ex-Profis"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937"
+  ],
+  "notes": "Restrained premium-fintech presentation: one card, editorial left grid, hairline rules, odometer amount as the only accent, springy chips for investors."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:43:17.393Z",
+ "buildSeconds": 227,
+ "halfChecked": true
+}

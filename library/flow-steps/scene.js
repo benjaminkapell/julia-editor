@@ -30,6 +30,7 @@ export default function create(ctx) {
   items = (items || []).map(v => String(v).trim()).filter(Boolean).slice(0, 4);
   if (items.length < 2) items = FALLBACK;
   const n = items.length, last = n - 1;
+  const SH = Math.min(H, (ctx.region && ctx.region.safeH) || H); // keep clear of TikTok's bottom overlay
   const horiz = W / H > 1.2; // 16:9 stage: the flow runs left to right instead
   const DF = S.display.font, DW = S.display.weight, LS = S.display.ls, dsc = S.display.scale || 1;
 
@@ -47,7 +48,7 @@ export default function create(ctx) {
   const lh = fs * 1.06, width = l => textWidth(l, fs, DF, DW) + l.length * LS * fs;
   const labW = Math.max(...lines.map(L => Math.max(...L.map(width))));
   const maxRows = Math.max(...lines.map(L => L.length));
-  const cy = horiz ? H / 2 - (s + gap + maxRows * lh) / 2 + s / 2 : H * 0.48;
+  const cy = horiz ? SH / 2 - (s + gap + maxRows * lh) / 2 + s / 2 : H * 0.48;
   const pos = items.map((_, i) => horiz
     ? { x: W / 2 + (i - last / 2) * pitch, y: cy }
     : { x: (W - (s + gap + labW)) / 2 + s / 2, y: cy + (i - last / 2) * pitch });

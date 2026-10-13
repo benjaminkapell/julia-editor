@@ -1,0 +1,52 @@
+{
+ "slug": "summit-path",
+ "name": "Summit path",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "journey",
+  "career",
+  "setback",
+  "comeback",
+  "mountain",
+  "goal",
+  "climax"
+ ],
+ "use": "When someone tells the long road to the top: a career story with stages, a setback (injury, relegation, failure) and the moment they finally made it.",
+ "min": 2.2,
+ "max": 4,
+ "fields": {
+  "steps": {
+   "type": "lines",
+   "label": "Stages on the way (2-4, the 2nd is where it slips)",
+   "max": 4
+  },
+  "setback": {
+   "type": "text",
+   "label": "Setback tag (≤ 12, empty = just the slip)"
+  },
+  "summit": {
+   "type": "text",
+   "label": "Summit word (≤ 14)"
+  }
+ },
+ "sample": {
+  "steps": [
+   "Kreisliga",
+   "Verletzung",
+   "Comeback"
+  ],
+  "setback": "Rückschlag",
+  "summit": "Bundesliga"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558"
+  ],
+  "notes": "One continuous ink line that draws the whole scene, a locked drafting-table camera, crisp line-art with a single accent colour, an empty border around the composition."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:58:40.322Z",
+ "buildSeconds": 437,
+ "halfChecked": true
+}

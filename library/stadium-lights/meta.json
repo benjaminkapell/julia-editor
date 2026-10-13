@@ -1,0 +1,43 @@
+{
+ "slug": "stadium-lights",
+ "name": "Stadium lights",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "stadium",
+  "floodlights",
+  "debut",
+  "crowd",
+  "big-stage",
+  "reveal",
+  "word"
+ ],
+ "use": "The big stage: a debut, the first pro game, a final, playing in front of a full stadium, the pressure of the crowd, 'the lights went on'.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word (≤ 18 chars), e.g. DEBÜT, FINALE"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label under it (optional), numbers roll up, e.g. 80.000 Zuschauer"
+  }
+ },
+ "sample": {
+  "text": "DEBÜT",
+  "label": "80.000 Zuschauer"
+ },
+ "credit": {
+  "inspiration": [
+   "alexwtlf-981005",
+   "niegramotny-197521"
+  ],
+  "notes": "Floodlight-against-night lighting from the space-station floodlight scene; low-poly geometry built entirely in code (pylons, roof, bowl) from the code-only racing-game prompt. Hard LED on-flicker per bank, crowd revealed by the light reaching it."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:26:04.421Z",
+ "buildSeconds": 289,
+ "halfChecked": true
+}

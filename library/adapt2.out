@@ -1,0 +1,18 @@
+[18:51:52] adapting 16 graphics for half-screen, 3 at a time
+[18:52:19] OK crossroads (unchanged)
+[18:52:31] OK multiplier (unchanged)
+[18:52:46] OK pressure-gauge (unchanged)
+[18:53:10] FIXED contract-stamp: in the half-screen size, the sheet is now scaled and centred so the whole stamp, including its tilted frame, stays above the TikTok line. The page's top margin and the gap above the signature line are tighter, and the stamp sits a bit higher and smaller. The full-screen rows, t
+[18:53:32] OK race-lanes (unchanged)
+[18:53:35] FIXED race-clock: in the short half-screen layout the dial size and centre now come from `ctx.region.safeH`, so the dial, the WELTBESTZEIT badge on its rim and the splits column all sit above the TikTok line; the label under the dial is now at least 44 px there, and the full-screen layout, motion an
+[18:53:55] FIXED podium: the whole stack (name, photo, podium, event label) is now sized and centred inside `ctx.region.safeH` instead of the full stage height, shrinking the shared size unit until it fits. Event label and floor no longer fall below the TikTok line in any row; in the half the podium is a bit s
+[18:53:56] OK sponsor-wall (unchanged)
+[18:54:12] FIXED scoreboard: in the half size, the board's scale now comes from both stage.H and ctx.region.safeH, and it is centred inside the TikTok safe height, so the label strip no longer sits below the safe line. The strip label also has a 44 px minimum, and the full-screen rows are unchanged (re-rendere
+[18:54:15] OK stadium-lights (unchanged)
+[18:54:45] OK tactics-board (unchanged)
+[18:54:52] OK summit-path (unchanged)
+[18:54:59] FIXED stat-card: the card now fits above `ctx.region.safeH` in both sizes (full screen: it's sized and centred within the safe height; half: it runs from the top margin down to the safe line), the photo window in the half is narrower so the text column is wider, and the half's stat labels are now up
+[18:55:30] FIXED tennis-rally: capped the court's layout box at about 0.45 height to width (centred) so the half-screen camera no longer flattens the court into a strip, and lowered the score size from 0.26 to 0.23 of safeH (min 130 px) so the court gets more room in the half; the full-screen rows are unchange
+[18:55:45] FIXED title-count: layout now uses the TikTok-safe height (`ctx.region.safeH`) and the block is centred in it. Scale is `min(1.3, H/1040, (safeH·0.92 − 58)/758)`, so the trophies, the "3×" and the label fit above the safe line in the half, and the label has a 58 px floor. All four rows are clean and
+[18:56:27] FIXED transfer-fee: on short stages the tiles and fee now get more room. The name and fee gaps shrink, the fee scales down to 0.45 instead of 0.5, and the stamp sits higher on the fee, so the club tiles grow from about 130 to about 170 px in the half. Club names stay at the 46 px minimum, and the ha
+[18:56:27] finished

@@ -1,0 +1,52 @@
+{
+ "slug": "athlete-intro",
+ "name": "Athlete intro",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "person",
+  "name",
+  "intro",
+  "guest",
+  "athlete",
+  "parallax",
+  "nike"
+ ],
+ "use": "Introducing the guest or an athlete who is mentioned by name, especially early in the clip: who they are and their headline achievement.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo (cut out)"
+  },
+  "name": {
+   "type": "text",
+   "label": "Full name (last word = surname)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Role / achievement (≤ 32)"
+  }
+ },
+ "sample": {
+  "image": {
+   "q": "Sebastian Vollmer",
+   "kind": "person"
+  },
+  "name": "Sebastian Vollmer",
+  "label": "2× Super-Bowl-Sieger"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "everestchris6-399895"
+  ],
+  "notes": "Locked front-on camera with depth from layered planes moving at different rates; giant tracked condensed type as architecture, one accent colour; masked line reveals instead of fades."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:30:35.379Z",
+ "buildSeconds": 372,
+ "halfChecked": true
+}

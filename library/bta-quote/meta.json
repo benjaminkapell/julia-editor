@@ -1,0 +1,59 @@
+{
+ "slug": "bta-quote",
+ "name": "BTA quote card",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "quote",
+  "zitat",
+  "mindset",
+  "lesson",
+  "belief",
+  "confession",
+  "shareable",
+  "signature",
+  "typography"
+ ],
+ "use": "A line from the guest that deserves to be shared as a quote: a lesson, a belief, a confession. Short and quotable (≤ 12 words), never a fact or a number.",
+ "min": 2.2,
+ "max": 4,
+ "fields": {
+  "quote": {
+   "type": "text",
+   "label": "Quote (≤ 90 characters, no quotation marks)"
+  },
+  "name": {
+   "type": "text",
+   "label": "Name"
+  },
+  "role": {
+   "type": "text",
+   "label": "Role (optional)"
+  },
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo (optional)"
+  }
+ },
+ "sample": {
+  "quote": "Ich musste mein Ego beiseitelegen.",
+  "name": "Jan Frodeno",
+  "role": "3× Ironman-Weltmeister",
+  "image": {
+   "q": "Jan Frodeno",
+   "kind": "person"
+  }
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "twoclipping-747965"
+  ],
+  "notes": "Restrained editorial pacing (one focal element at a time, a single green accent, nothing bouncy) from the Taxtello product-film prompt; the one shared 0.6 s easing curve and hard-edged line-mask reveals from the nightshift launch prompt."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:52:24.870Z",
+ "buildSeconds": 302,
+ "halfChecked": true
+}

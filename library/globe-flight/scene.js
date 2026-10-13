@@ -307,7 +307,8 @@ export default function create(ctx) {
 
   // Camera rig. R = apparent globe radius in px. The camera always looks at the globe centre; the globe tilts so
   // the route sits `gap` px under the horizon, and a lens shift parks the route at yM.
-  const yM = H * 0.55, gap = H * 0.33, Rmin = Math.min(W * 0.43, H * 0.4);
+  const Hs = (ctx.region && ctx.region.safeH) || H * 0.86;   // TikTok-safe height: route and cards stay above it
+  const yM = Math.min(H * 0.55, Hs * 0.5), gap = yM * 0.6, Rmin = Math.min(W * 0.43, H * 0.4);
   const tiltMin = 0.4 * clamp(1 - (theta - 1.1) / 1.2);
   const rig = R => {
     const D = 1 / Math.sin(Math.atan(R * tf / hh));
@@ -477,7 +478,7 @@ export default function create(ctx) {
   }
   const M0 = W * 0.045;
   lay.forEach((L, i) => {
-    L.x = clamp(L.x, M0 + L.c.w / 2, W - M0 - L.c.w / 2); L.y = clamp(L.y, H * 0.06 + L.c.h / 2, H * 0.94 - L.c.h / 2);
+    L.x = clamp(L.x, M0 + L.c.w / 2, W - M0 - L.c.w / 2); L.y = clamp(L.y, H * 0.06 + L.c.h / 2, Math.min(H * 0.94, Hs - 12) - L.c.h / 2);
     L.ox = L.x - pins[i][0]; L.oy = L.y - pins[i][1];
   });
 

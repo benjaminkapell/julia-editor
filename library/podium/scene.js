@@ -29,19 +29,26 @@ export default function create(ctx) {
   ].map(c => ({ ...c, foot: mixHex(c.front, deep, 0.28), edge: mixHex(c.top, light, 0.5) }));
 
   // ---- layout: centred stack of [name] [winner] [podium] [event], sized from the short side
-  const U = Math.min(W, H), compact = H < 1300;
-  const bw = Math.min(300, W * 0.28);
-  const h1 = U * (compact ? 0.31 : 0.43), hs = [h1 * 0.68, h1, h1 * 0.47];
-  const xs = [W / 2 - bw * 1.5, W / 2 - bw * 0.5, W / 2 + bw * 0.5];
-  const nameSize = fitSize([first], S.display.font, S.display.weight, W * 0.84, U * (compact ? 0.15 : 0.17), S.display.ls);
-  const cap = nameSize * 0.73;
-  const labelSize = Math.max(44, U * 0.046);
+  // everything (text and focal point) is laid out inside the TikTok-safe height; U shrinks until the stack fits
+  const SH = ctx.region?.safeH ?? H * 0.86, compact = H < 1300;
   const F = 0.05; // perspective: share of the way each top face recedes toward the vanishing point
-  const personBox = img ? H * (compact ? 0.28 : 0.3) : 0;
-  const gapName = U * (img ? 0.035 : 0.05);
-  const vpDist = U * 0.95, dep1 = vpDist * F;
-  const total = cap + gapName + personBox + dep1 + h1 + (label ? U * (compact ? 0.06 : 0.075) + labelSize : 0);
-  const top0 = (H - total) / 2 + (compact ? 0 : H * 0.03);
+  const sizes = U => {
+    const bw = Math.min(300, W * 0.28, U * 0.42);
+    const h1 = U * (compact ? 0.24 : 0.43);
+    const nameSize = fitSize([first], S.display.font, S.display.weight, W * 0.84, U * (compact ? 0.15 : 0.17), S.display.ls);
+    const cap = nameSize * 0.73, labelSize = Math.max(44, U * 0.046);
+    const personBox = img ? (compact ? U * 0.36 : H * U / Math.min(W, H) * 0.3) : 0;
+    const gapName = U * (img ? 0.035 : 0.05), labelGap = U * (compact ? 0.06 : 0.075);
+    const vpDist = U * 0.95, dep1 = vpDist * F;
+    const total = cap + gapName + personBox + dep1 + h1 + (label ? labelGap + labelSize : 0);
+    return { U, bw, h1, nameSize, cap, labelSize, personBox, gapName, labelGap, vpDist, dep1, total };
+  };
+  let L = sizes(Math.min(W, H));
+  for (let n = 0; n < 4 && L.total > SH * 0.94; n++) L = sizes(L.U * (SH * 0.94) / L.total);
+  const { U, bw, h1, nameSize, cap, labelSize, personBox, gapName, labelGap, vpDist, dep1, total } = L;
+  const hs = [h1 * 0.68, h1, h1 * 0.47];
+  const xs = [W / 2 - bw * 1.5, W / 2 - bw * 0.5, W / 2 + bw * 0.5];
+  const top0 = (SH - total) / 2 + (compact ? 0 : Math.min(H * 0.03, (SH - total) / 2));
   const nameBase = top0 + cap;
   const top1 = nameBase + gapName + personBox + dep1, floorY = top1 + h1;
   const vp = [W / 2, top1 - vpDist];
@@ -77,7 +84,7 @@ export default function create(ctx) {
   });
   const event = label ? new KineticText(group, [{ at: tLabel, text: label.toUpperCase(), dur: 0.45 }, { at: tOut - 0.08, text: '', dur: 0.3 }], {
     family: S.body.font, weight: S.body.weight, size: labelSize, ls: 0.06, color: S.muted,
-    x: W / 2, y: floorY + U * (compact ? 0.06 : 0.075) + labelSize * 0.72, z: 18, stagger: 0.012 }) : null;
+    x: W / 2, y: floorY + labelGap + labelSize * 0.72, z: 18, stagger: 0.012 }) : null;
 
   const numFont = s => `${S.cond.weight} ${s}px "${S.cond.font}"`;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };

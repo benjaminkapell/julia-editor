@@ -42,5 +42,8 @@
   ],
   "notes": "Restrained near-black stage with one green emphasis and compact centred composition; text rising from mask lines and one eased camera move per scene (slow push-in, no reversals)."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:21:10.862Z",
+ "buildSeconds": 478,
+ "halfChecked": true
 }

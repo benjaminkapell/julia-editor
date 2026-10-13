@@ -45,10 +45,12 @@ export default function create(ctx) {
   const tableW = tall ? 960 : 940, L = (W - tableW) / 2;
   const headH0 = label ? (tall ? 120 : 84) : 0;
   const rowGuess = tall ? 180 : 140;
-  const rowH = Math.min(rowGuess, (H * (tall ? 0.66 : 0.8) - headH0) / (n + (n - 1) * 0.09)), gap = rowH * 0.09, step = rowH + gap;
+  // keep the whole table above TikTok's caption overlay (safeH), centred in what's left in a half
+  const safe = Math.min(H, ctx.region?.safeH || H);
+  const rowH = Math.min(rowGuess, ((tall ? H * 0.66 : safe * 0.94) - headH0) / (n + (n - 1) * 0.09)), gap = rowH * 0.09, step = rowH + gap;
   const headH = label ? Math.min(headH0, rowH * 0.85) : 0;
   const blockH = headH + n * rowH + (n - 1) * gap;
-  const top = H * (tall ? 0.475 : 0.5) - blockH / 2, rowsTop = top + headH;
+  const top = tall ? Math.min(H * 0.475 - blockH / 2, safe - blockH - rowH * 0.5) : safe / 2 - blockH / 2, rowsTop = top + headH;
   const slotY = i => rowsTop + i * step;
   const numColW = rowH * 0.64, cardX = L + numColW + rowH * 0.1, cardW = L + tableW - cardX, rad = rowH * 0.1;
 

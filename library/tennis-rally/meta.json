@@ -3,19 +3,27 @@
  "name": "Tennis rally",
  "type": "cutaway",
  "kind": "field",
- "tags": [],
- "use": "Tennis (Mark's own sport), back-and-forth, rivalry, rallies in negotiations, winning point by point.",
+ "tags": [
+  "tennis",
+  "rally",
+  "score",
+  "winner",
+  "back-and-forth",
+  "rivalry",
+  "court"
+ ],
+ "use": "Tennis (Mark's own sport), a back-and-forth or rivalry, rallies in negotiations, winning point by point, closing the deal.",
  "min": 2,
  "max": 3.8,
  "fields": {
   "scores": {
    "type": "lines",
-   "label": "Score steps (2-4)",
+   "label": "Score steps, one per point (2-4, e.g. 15:0)",
    "max": 4
   },
   "label": {
    "type": "text",
-   "label": "Final label"
+   "label": "Final label after the winner (≤ 20 chars)"
   }
  },
  "sample": {
@@ -27,8 +35,14 @@
   "label": "Spiel, Satz, Sieg"
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "heyiamnick-119558",
+   "brainextends-606193"
+  ],
+  "notes": "One line drawn into the next scene (court lines drawing on, then carrying the rally); restrained single-accent palette with green only on the ball and the winner ring."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:21:15.053Z",
+ "buildSeconds": 393,
+ "halfChecked": true
 }

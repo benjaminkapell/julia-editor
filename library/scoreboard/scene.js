@@ -33,12 +33,14 @@ export default function create(ctx) {
   const labR = parts.length > 1 ? parts[parts.length - 1] : '';
 
   // grid: everything scales with the height we have (a stacked half is ~850 px)
-  const u = clamp(H / 880, 0.68, 1.25);
+  // and stays above TikTok's caption overlay (safeH)
+  const safeH = Math.min(H, (ctx.region && ctx.region.safeH) || H * 0.86);
+  const u = clamp(Math.min(H / 880, safeH * 0.88 / 610), 0.6, 1.25);
   const BW = 960 * Math.min(1, u), x0 = (W - BW) / 2, x1 = x0 + BW;
   const rowH = 240 * u, tileH = 214 * u, tileW = 162 * u, tGap = 12 * u;
   const stripH = 100 * u, stripGap = 30 * u, hair = Math.max(1.5, 2 * u);
   const total = rowH * 2 + stripGap + stripH;
-  const top = (H > 1400 ? H * 0.48 : H * 0.5) - total / 2;
+  const top = (H > 1400 ? H * 0.48 : Math.min(H * 0.5, safeH - total / 2 - 24 * u)) - total / 2;
   const rowY = [top, top + rowH];
   const tilesW = nt * tileW + (nt - 1) * tGap;
   const chipW = 34 * u, chipH = 34 * u, chipGap = 30 * u;
@@ -97,8 +99,8 @@ export default function create(ctx) {
   // label strip under the board
   const sy = rowY[1] + rowH + stripGap;
   const strip = box({ left: x0 + 'px', top: sy + 'px', width: BW + 'px', height: stripH + 'px', background: mix(S.bg, S.ink, 0.07), borderRadius: 6 * u + 'px', overflow: 'hidden' });
-  const bm = metrics(S.body.font, S.body.weight, 46 * Math.min(1.12, u));
-  const lsz = 46 * Math.min(1.12, u), rsz = 74 * u, rm = metrics(cond.font, cond.weight, rsz);
+  const lsz = Math.max(44, 46 * Math.min(1.12, u)), bm = metrics(S.body.font, S.body.weight, lsz);
+  const rsz = 74 * u, rm = metrics(cond.font, cond.weight, rsz);
   const lText = box({ left: (labR ? 34 * u : 0) + 'px', width: labR ? 'auto' : BW + 'px', textAlign: labR ? 'left' : 'center', top: stripH / 2 + bm.cap / 2 - ((lsz - (bm.asc + bm.desc)) / 2 + bm.asc) + 'px',
     lineHeight: lsz + 'px', whiteSpace: 'nowrap', fontFamily: `"${S.body.font}"`, fontWeight: S.body.weight, fontSize: lsz + 'px', letterSpacing: '0.12em', color: S.muted }, strip);
   lText.textContent = labL;

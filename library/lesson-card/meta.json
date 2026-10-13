@@ -1,0 +1,49 @@
+{
+ "slug": "lesson-card",
+ "name": "Lesson card",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "lesson",
+  "rule",
+  "principle",
+  "mindset",
+  "editorial",
+  "index",
+  "takeaway",
+  "underline"
+ ],
+ "use": "When the guest states a lesson, a rule or a principle for sport, life or business (\"Pünktlichkeit ist Respekt\", \"Verlieren gehört dazu\").",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "number": {
+   "type": "text",
+   "label": "Lesson number (optional, e.g. 03)"
+  },
+  "lesson": {
+   "type": "text",
+   "label": "The lesson (≤ 60 characters, ~8 words)"
+  },
+  "accent": {
+   "type": "text",
+   "label": "Word to underline (optional, defaults to the longest word)"
+  }
+ },
+ "sample": {
+  "number": "03",
+  "lesson": "Pünktlichkeit ist Respekt",
+  "accent": "Respekt"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-041659",
+   "daniel-haida-636937"
+  ],
+  "notes": "Eased mask glides instead of pop-ins and a slow push under the hold (twoclipping); restrained, editorial Apple-style type hierarchy with one accent (daniel-haida)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T15:04:47.461Z",
+ "buildSeconds": 367,
+ "halfChecked": true
+}

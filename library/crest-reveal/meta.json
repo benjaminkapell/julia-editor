@@ -1,0 +1,52 @@
+{
+ "slug": "crest-reveal",
+ "name": "Crest reveal",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "club",
+  "logo",
+  "crest",
+  "brand",
+  "reveal",
+  "team",
+  "name"
+ ],
+ "use": "A club, team, league or brand being named as a chapter of the career: 'when I came to Napoli', 'my time at Mercedes', 'we signed with Nike'.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "image": {
+   "type": "image",
+   "kind": "logo",
+   "label": "Crest / logo"
+  },
+  "name": {
+   "type": "text",
+   "label": "Name (club / brand, ≤ 22 chars)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (years, league)"
+  }
+ },
+ "sample": {
+  "image": {
+   "q": "SSC Neapel",
+   "kind": "logo"
+  },
+  "name": "SSC Neapel",
+  "label": "2020 – 2023 · Meister"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "iamtanzil-120030"
+  ],
+  "notes": "Restrained Apple-style product-reveal pacing (one move at a time, spring settle, single highlight pass); mask-image light sweep confined to the logo's own pixels."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:30:12.262Z",
+ "buildSeconds": 248,
+ "halfChecked": true
+}

@@ -1,0 +1,59 @@
+{
+ "slug": "race-lanes",
+ "name": "Race lanes",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "race",
+  "competition",
+  "winner",
+  "track",
+  "pool",
+  "lanes",
+  "overtake",
+  "comeback"
+ ],
+ "use": "Competition: racing rivals or the market, being faster than the others, a head start, coming from behind to win.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "lanes": {
+   "type": "lines",
+   "label": "Names (2-5, short)",
+   "max": 5
+  },
+  "winner": {
+   "type": "text",
+   "label": "Who wins (one of the names)"
+  },
+  "kind": {
+   "type": "select",
+   "label": "Track",
+   "options": [
+    "track",
+    "pool"
+   ]
+  }
+ },
+ "sample": {
+  "lanes": [
+   "Konkurrenz",
+   "Markt",
+   "Wir",
+   "Alte Firma"
+  ],
+  "winner": "Wir",
+  "kind": "track"
+ },
+ "credit": {
+  "inspiration": [
+   "niegramotny-197521",
+   "twoclipping-496100"
+  ],
+  "notes": "Angled high broadcast camera over the race and racers with distinct personalities (fast starter, steady, late surger) from the Ignition-style racer; lines that draw across and a chip that wipes in instead of fades from the keynote film."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:36:21.360Z",
+ "buildSeconds": 369,
+ "halfChecked": true
+}

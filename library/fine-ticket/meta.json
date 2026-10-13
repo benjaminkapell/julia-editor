@@ -1,0 +1,49 @@
+{
+ "slug": "fine-ticket",
+ "name": "Fine ticket",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "fine",
+  "penalty",
+  "cost",
+  "money",
+  "rules",
+  "mistake",
+  "receipt",
+  "referee"
+ ],
+ "use": "When someone talks about a fine, a penalty, the price of a mistake or rules with consequences ('that cost me...', 'Strafe zahlen', 'Bußgeld').",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "amount": {
+   "type": "text",
+   "label": "Amount, e.g. 36.000 $ (≤ 12)"
+  },
+  "reason": {
+   "type": "text",
+   "label": "For what (≤ 26)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Header, e.g. STRAFE or BUSSGELD (≤ 10)"
+  }
+ },
+ "sample": {
+  "amount": "36.000 $",
+  "reason": "Zu spät zum Meeting",
+  "label": "STRAFE"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-551116",
+   "heyiamnick-119558"
+  ],
+  "notes": "Camera never stops (slow 1.035 push across the whole moment), every move eased, nothing crossfades; one hand-drawn marker line (the painted ring) as the single accent gesture on a crisp printed grid."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:48:51.683Z",
+ "buildSeconds": 334,
+ "halfChecked": true
+}

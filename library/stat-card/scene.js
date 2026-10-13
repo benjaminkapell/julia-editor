@@ -52,10 +52,12 @@ export default function create(ctx) {
 
   // ---- layout: tall card for full screen, photo-left card for a half ----
   const tall = H > W * 1.25;
+  // everything that must be read stays above TikTok's own caption overlay
+  const safe = Math.min(H, ctx.region?.safeH || H * (tall ? 0.86 : 0.7));
   let cw, ch, cardX, cardY, pad, colX, colW, s, f, rs, rowH, firstBase, surBase, roleBase, statsT, win;
   if (tall) {
-    cw = Math.min(912, W - 144); ch = Math.min(H - 220, 1660);
-    cardX = (W - cw) / 2; cardY = (H - ch) / 2;
+    cw = Math.min(912, W - 144); ch = Math.min(safe - 100, 1660);
+    cardX = (W - cw) / 2; cardY = (safe - ch) / 2;
     pad = 60; colX = pad; colW = cw - 2 * pad;
     s = fit(surname, 236, D, colW); f = clamp(Math.round(s * 0.36), 56, 84); f = fit(first, f, B, colW, 44);
     rs = fit(role, 48, B, colW, 34); rowH = n > 3 ? 132 : 150;
@@ -66,10 +68,10 @@ export default function create(ctx) {
     firstBase = surBase - s * 0.727 - 26;
     win = { x: 0, y: 0, w: cw, h: surBase + s * 0.2, fade: firstBase - f * 2.6, solid: firstBase - f * 0.6 };
   } else {
-    const m = clamp(H * 0.06, 24, 64);
-    cw = W - 96; ch = H - 2 * m; cardX = 48; cardY = m;
+    const m = clamp(safe * 0.06, 20, 48);
+    cw = W - 96; ch = safe - m - 10; cardX = 48; cardY = m;
     pad = clamp(ch * 0.065, 26, 52);
-    const ww = Math.round(cw * 0.34);
+    const ww = Math.round(cw * 0.3);
     colX = ww + 52; colW = cw - colX - 46;
     s = fit(surname, Math.min(150, ch * 0.19), D, colW); f = clamp(Math.round(s * 0.42), 44, 70); f = fit(first, f, B, colW, 36);
     rs = fit(role, clamp(ch * 0.056, 34, 44), B, colW, 30);
@@ -82,7 +84,7 @@ export default function create(ctx) {
   }
   const vs = Math.min(rowH * 0.76, 120);
   const valW = Math.max(...stats.map(st => tw(st.value || '0', vs, K)), vs * 0.5);
-  const ls = Math.min(...stats.map(st => fit(st.label, Math.min(52, rowH * 0.36), B, colW - valW - 28, 30)));
+  const ls = Math.min(...stats.map(st => fit(st.label, Math.min(52, rowH * (tall ? 0.36 : 0.5)), B, colW - valW - 28, 30)));
 
   // ---- build ----
   const cardFill = mix(S.bg, S.ink, 0.045);

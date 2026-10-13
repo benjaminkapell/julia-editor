@@ -27,7 +27,8 @@ export default function create(ctx) {
 
   // ---- shot geometry (closed form): hit point -> bounce on the other side -> next hit point
   const shots = [];
-  let h = { x: 0.9, y: 2.7, z: -HIT }, th = t0;
+  // the winner always lands on the near side (big ring), so odd rallies are served from the far end
+  let h = { x: 0.9, y: 2.7, z: n % 2 ? HIT : -HIT }, th = t0;
   const cross = [2.7, 3.1, 2.4];
   for (let k = 0; k < n; k++) {
     const side = Math.sign(h.z), win = k === n - 1;
@@ -67,18 +68,21 @@ export default function create(ctx) {
   }
 
   // ---- layout: score on top, the court fitted into the rest; camera height adapts to the box shape
-  const fs = clamp(safe * 0.2, 120, 250);
+  const fs = clamp(safe * 0.23, 130, 290);
   const scoreY = safe * 0.07 + fs * 0.72;
-  const box = { x: W * 0.07, w: W * 0.86, y: scoreY + fs * 0.32, h: safe - 24 - (scoreY + fs * 0.32) };
-  const camZ = -19.5;
+  const boxY = scoreY + fs * 0.42, boxH = safe - 24 - (scoreY + fs * 0.32);
+  // a short box (half screen) would flatten the court into a strip: keep it at least ~0.45 tall:wide
+  const boxW = Math.min(W * 1.06, boxH / 0.45);
+  const box = { x: (W - boxW) / 2, w: boxW, y: boxY, h: boxH };
+  const camZ = -28;
   let cam = null;
   const extent = cy => {
-    const pts = [[-POST, 0, -BZ - 0.8], [POST, 0, -BZ - 0.8], [-POST, 0, BZ + 0.8], [POST, 0, BZ + 0.8], [0, 3, BZ]];
+    const pts = [[-DX, 0, -BZ - 0.6], [DX, 0, -BZ - 0.6], [-DX, 0, BZ + 0.6], [DX, 0, BZ + 0.6], [0, 3, BZ]];
     const P = pts.map(([x, y, z]) => [x / (z - camZ), (cy - y) / (z - camZ)]);
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
     return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
   };
-  for (let cy = 4; cy <= 17; cy += 0.25) {
+  for (let cy = 4; cy <= 24; cy += 0.25) {
     const e = extent(cy), r = (e.y1 - e.y0) / (e.x1 - e.x0);
     const err = Math.abs(Math.log(r / (box.h / box.w)));
     if (!cam || err < cam.err) cam = { cy, e, err };
@@ -88,7 +92,7 @@ export default function create(ctx) {
   const ox = box.x + box.w / 2 - k * (e.x0 + e.x1) / 2, oy = box.y + box.h / 2 - k * (e.y0 + e.y1) / 2;
   const proj = (x, y, z) => { const dep = Math.max(0.5, z - camZ); return [ox + k * x / dep, oy + k * (camY - y) / dep, dep]; };
   const depNear = -BZ - camZ;
-  const rBall = (k * 12 / depNear) * 0.022 * 0.92;   // ~2 % of the near court width
+  const rBall = (k * 12 / depNear) * 0.024;   // ~2 % of the near court width
   const [cxC, cyC] = proj(0, 0, 0);
 
   // ---- canvas
@@ -121,15 +125,25 @@ export default function create(ctx) {
   // ---- score + label
   const keys = [{ at: 0.2, text: scores[sc0], dur: 0.42 }];
   for (let i = 0; i < n - 1; i++) if (scores[sc0 + i + 1]) keys.push({ at: shots[i].tb, text: scores[sc0 + i + 1], dur: 0.3 });
-  const lsize = fitSize([label], S.cond.font, S.cond.weight, W * 0.86, fs * 0.82, S.cond.ls);
-  keys.push({ at: last.tb + 0.02, text: label, dur: 0.42, size: lsize });
+  const lkey = { at: last.tb + 0.02, text: label, dur: 0.42, size: fs };
+  keys.push(lkey);
   const score = new KineticText(shell.panel, keys, {
     family: S.cond.font, weight: S.cond.weight, size: fs, ls: S.cond.ls, color: S.ink, x: W / 2, y: scoreY, z: 20, roll: 0.5, blur: 8, stagger: 0.012 });
-  const labelY = scoreY - (fs - lsize) * 0.36;
+  // the engine preloads only display/body faces: load the condensed one and re-measure once it's in
+  const condFace = `${S.cond.weight} 100px "${S.cond.font}"`;
+  document.fonts?.load(condFace);
+  let labelY = null, measured = false;
 
   return {
     frame(t) {
       shell.frame(t, d);
+      if (!measured && (labelY === null || document.fonts?.check(condFace))) {
+        measured = !document.fonts || document.fonts.check(condFace);
+        score.cache = new Map();
+        for (const kk of Object.keys(score)) if (kk.startsWith('bf')) delete score[kk];
+        lkey.size = fitSize([label], S.cond.font, S.cond.weight, W * 0.88, fs * 0.9, S.cond.ls);
+        labelY = scoreY - (fs - lkey.size) * 0.36;
+      }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       // gentle push in on entry, a slow drift during the rally, a small punch on the winner
@@ -138,7 +152,7 @@ export default function create(ctx) {
       g.translate(cxC, cyC); g.scale(z, z); g.translate(-cxC, -cyC);
 
       // surface
-      const pIn = ease.outCubic(seg(t, 0.08, 0.5));
+      const pIn = ease.outCubic(seg(t, 0.3, 0.7));
       g.fillStyle = S.ink; g.globalAlpha = 0.045 * pIn;
       quad(0, -BZ, 0, BZ, DX * 2);
       // court lines draw outward from their centres
@@ -166,7 +180,7 @@ export default function create(ctx) {
           if (q <= 0 || q >= 1) continue;
           const [, , dep] = proj(last.b.x, 0, last.b.z);
           g.globalAlpha = (1 - ease.inCubic(q)) * (i ? 0.6 : 1);
-          ground(last.b.x, last.b.z, lerp(0.4, i ? 2.4 : 3.2, ease.outQuart(q)), false, k * 0.09 / dep * (1 - q * 0.6));
+          ground(last.b.x, last.b.z, lerp(0.4, i ? 2.4 : 3.2, ease.outQuart(q)), false, k * 0.14 / dep * (1 - q * 0.5));
         }
       }
 
@@ -229,7 +243,7 @@ export default function create(ctx) {
         g.strokeStyle = S.accent; g.lineCap = 'butt';
         for (let j = 0; j < pts.length - 1; j++) {
           const f = 1 - j / N;
-          g.globalAlpha = B.a * 0.55 * f * f;
+          g.globalAlpha = B.a * 0.7 * f * f;
           g.lineWidth = rOf(pts[j][2]) * 1.7 * f;
           g.beginPath(); g.moveTo(pts[j][0], pts[j][1]); g.lineTo(pts[j + 1][0], pts[j + 1][1]); g.stroke();
         }

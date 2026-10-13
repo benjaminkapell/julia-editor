@@ -21,6 +21,8 @@ const lum = hex => {
 
 export default function create(ctx) {
   const S = ctx.style, C = ctx.content, W = stage.W, H = stage.H, d = ctx.d;
+  // TikTok safe zone: keep the card above the bottom overlay, centred in what's left
+  const SH = Math.min(H, ctx.region?.safeH || H * 0.86), CY = SH / 2;
   const D = { family: S.display.font, weight: S.display.weight, ls: S.display.ls, k: S.display.scale || 1 };
   const raw = Array.isArray(C.items) ? C.items : String(C.items || '').split('\n');
   const items = raw.map(s => String(s).trim()).filter(Boolean).slice(0, 5);
@@ -61,18 +63,18 @@ export default function create(ctx) {
   let texts = items;
   if (is < 58 * D.k) { is = 58 * D.k; texts = items.map(s => wrap(s, is, D.family, D.weight, avail)); }
   const rows = texts.map(text => {
-    const lines = text.split('\n'), rh = Math.max(tight ? 132 : 180, lines.length * is * 1.08 + (tight ? 36 : 76));
+    const lines = text.split('\n'), rh = Math.max(tight ? 120 : 180, lines.length * is * 1.08 + (tight ? 26 : 76));
     const r = { text, lines, top: y, h: rh, cy: y + rh / 2 };
     y += rh;
     return r;
   });
   const CH = y + pad * 0.5;
-  const fit = Math.min(1, (H * (tight ? 0.9 : 0.86)) / CH);
+  const fit = Math.min(1, (H * (tight ? 0.9 : 0.86)) / CH, (SH * (tight ? 0.95 : 0.92)) / CH);
 
   // ---- build ----
   const group = el('div', shell.panel, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', zIndex: 10 });
   const card = el('div', group, {
-    position: 'absolute', left: (W - CW) / 2 + 'px', top: (H - CH) / 2 + 'px', width: CW + 'px', height: CH + 'px',
+    position: 'absolute', left: (W - CW) / 2 + 'px', top: CY - CH / 2 + 'px', width: CW + 'px', height: CH + 'px',
     borderRadius: '56px', background: cardBg, transformOrigin: '50% 50%', willChange: 'transform',
     boxShadow: light
       ? '0 60px 110px -40px rgba(0,0,0,.28), 0 14px 34px -10px rgba(0,0,0,.10)'
@@ -140,7 +142,7 @@ export default function create(ctx) {
       const x = t - done;
       const pulse = 0.036 * (spring(x, 3, 0.42) - spring(x - 0.12, 3, 0.42));
       const out = ease.inCubic(seg(t, exitAt, d));
-      group.style.transformOrigin = `${W / 2}px ${H / 2}px`;
+      group.style.transformOrigin = `${W / 2}px ${CY}px`;
       group.style.transform = `translateY(${-out * 300}px) scale(${fit})`;
       card.style.transform = `translateY(${(1 - inn) * 420}px) rotate(${(1 - clamp(inn)) * -3}deg) scale(${lerp(0.9, 1, inn) + pulse})`;
       card.style.opacity = clamp(seg(t, 0.04, 0.12));

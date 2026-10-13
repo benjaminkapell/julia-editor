@@ -1,0 +1,48 @@
+{
+ "slug": "ball-shot",
+ "name": "Ball shot",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "goal",
+  "score",
+  "target",
+  "ball",
+  "impact",
+  "word"
+ ],
+ "use": "A goal, a decisive shot, hitting a target, 'the moment it went in', scoring in business: a ball flies a dotted arc into a goal, hoop, court corner or uprights and one word slams in.",
+ "min": 1.8,
+ "max": 3.2,
+ "fields": {
+  "ball": {
+   "type": "select",
+   "label": "Ball",
+   "options": [
+    "football",
+    "basketball",
+    "tennis",
+    "americanfootball"
+   ]
+  },
+  "text": {
+   "type": "text",
+   "label": "Word (≤ 14)"
+  }
+ },
+ "sample": {
+  "ball": "football",
+  "text": "TOR!"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100",
+   "daniel-haida-636937"
+  ],
+  "notes": "Spring-driven reactions instead of fades (net bulge, upright ring-out), a camera that pushes with the action and punches on the beat, restrained single-accent palette."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:34:08.890Z",
+ "buildSeconds": 778,
+ "halfChecked": true
+}

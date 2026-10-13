@@ -1,0 +1,47 @@
+{
+ "slug": "jersey-back",
+ "name": "Jersey back",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "jersey",
+  "player",
+  "number",
+  "club",
+  "legacy",
+  "3d"
+ ],
+ "use": "Introducing a player, a famous shirt number, club identity or legacy: 'I wore the jersey of...', 'the number 10 at...', 'my first shirt as a pro'.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "name": {
+   "type": "text",
+   "label": "Name on the back (surname, ≤ 14 chars)"
+  },
+  "number": {
+   "type": "text",
+   "label": "Number (1-3 digits)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Club or label under it (optional)"
+  }
+ },
+ "sample": {
+  "name": "VOLLMER",
+  "number": "76",
+  "label": "New England Patriots"
+ },
+ "credit": {
+  "inspiration": [
+   "everestchris6-399895",
+   "heyiamnick-119558"
+  ],
+  "notes": "three.js product-shot staging and a slow camera dolly with one key light (everestchris6); objects turning under a locked, front-on camera feel and drawn-in-code material detail like knit dots and stitch lines (heyiamnick)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:31:20.425Z",
+ "buildSeconds": 505,
+ "halfChecked": true
+}

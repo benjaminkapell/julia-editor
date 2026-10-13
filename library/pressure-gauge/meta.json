@@ -1,0 +1,47 @@
+{
+ "slug": "pressure-gauge",
+ "name": "Pressure gauge",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "pressure",
+  "stress",
+  "nerves",
+  "gauge",
+  "instrument",
+  "limit",
+  "danger"
+ ],
+ "use": "Pressure, stress, nerves, expectations, high stakes: 'that was maximum pressure', 'the pressure was enormous', being at the limit.",
+ "min": 1.6,
+ "max": 3.4,
+ "fields": {
+  "label": {
+   "type": "text",
+   "label": "Label (≤ 18), e.g. DRUCK"
+  },
+  "level": {
+   "type": "text",
+   "label": "Needle level 0-100 (80+ = danger zone)"
+  },
+  "readout": {
+   "type": "text",
+   "label": "Readout word (optional, ≤ 14), e.g. MAXIMAL"
+  }
+ },
+ "sample": {
+  "label": "DRUCK",
+  "level": "96",
+  "readout": "MAXIMAL"
+ },
+ "credit": {
+  "inspiration": [
+   "techhalla-498547"
+  ],
+  "notes": "Spring-overshoot slam into place and baseline tick rhythm, translated into a heavy instrument needle hitting its stop pin and a fine tick scale drawing on."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:53:39.696Z",
+ "buildSeconds": 294,
+ "halfChecked": true
+}

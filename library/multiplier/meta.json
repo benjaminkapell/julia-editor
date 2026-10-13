@@ -1,0 +1,53 @@
+{
+ "slug": "multiplier",
+ "name": "Multiplier",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "growth",
+  "return",
+  "investment",
+  "multiply",
+  "money",
+  "number",
+  "chart"
+ ],
+ "use": "Returns, leverage, an investment multiplying, growth from small to big, 'zehnmal so viel': the speaker names a start value and what it became.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "from": {
+   "type": "text",
+   "label": "From amount (small), e.g. 50.000 €"
+  },
+  "to": {
+   "type": "text",
+   "label": "To amount (big), e.g. 2 Mio. €"
+  },
+  "factor": {
+   "type": "text",
+   "label": "Factor, e.g. ×40 (optional, worked out from the amounts if empty)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label under the chart (optional, ≤ 30 chars)"
+  }
+ },
+ "sample": {
+  "from": "50.000 €",
+  "to": "2 Mio. €",
+  "factor": "×40",
+  "label": "Erstes Investment"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100",
+   "heyiamnick-119558"
+  ],
+  "notes": "Text rising out of a mask line, bars drawing on, an icon popping on a spring, no crossfades; crisp drafting-table lines on a locked front-on camera."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:48:45.618Z",
+ "buildSeconds": 315,
+ "halfChecked": true
+}

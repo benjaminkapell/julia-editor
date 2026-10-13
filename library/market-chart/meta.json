@@ -1,0 +1,53 @@
+{
+ "slug": "market-chart",
+ "name": "Market chart",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "market",
+  "stock",
+  "valuation",
+  "chart",
+  "candlestick",
+  "investing",
+  "crash",
+  "growth",
+  "finance"
+ ],
+ "use": "Money over time: a valuation, share price, market value of a player or club, returns on an investment; a company or price rising (up) or crashing (down).",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Final value, e.g. 1,2 Mrd. € (the number counts up/down to it)"
+  },
+  "label": {
+   "type": "text",
+   "label": "What it is (≤ 26 chars)"
+  },
+  "direction": {
+   "type": "select",
+   "label": "Direction",
+   "options": [
+    "up",
+    "down"
+   ]
+  }
+ },
+ "sample": {
+  "value": "1,2 Mrd. €",
+  "label": "Bewertung nach 5 Jahren",
+  "direction": "up"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937"
+  ],
+  "notes": "Restrained premium-fintech presentation (Stripe/Apple-Stocks calm, tabular figures, one accent) from the Taxtello product-film prompt; no content borrowed."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:42:04.541Z",
+ "buildSeconds": 343,
+ "halfChecked": true
+}

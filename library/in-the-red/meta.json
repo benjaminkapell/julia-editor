@@ -1,0 +1,42 @@
+{
+ "slug": "in-the-red",
+ "name": "In the red",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "money",
+  "loss",
+  "debt",
+  "minus",
+  "balance",
+  "chart",
+  "finance"
+ ],
+ "use": "Losses, debt, being in the red, financial struggle, a costly mistake, an investment gone wrong: the speaker names a loss or a negative balance.",
+ "min": 2,
+ "max": 3.4,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Lowest balance, e.g. -40.000 € (shown as negative)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (≤ 26), e.g. Zwei Jahre im Minus"
+  }
+ },
+ "sample": {
+  "value": "-40.000 €",
+  "label": "Zwei Jahre im Minus"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937"
+  ],
+  "notes": "Restrained premium-fintech presentation: tabular figures right-aligned like a statement column, monthly step chart, hatched below-zero area instead of red."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:43:30.333Z",
+ "buildSeconds": 255,
+ "halfChecked": true
+}

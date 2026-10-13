@@ -1,0 +1,51 @@
+{
+ "slug": "habit-grid",
+ "name": "Habit grid",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "streak",
+  "routine",
+  "discipline",
+  "counter",
+  "calendar",
+  "consistency"
+ ],
+ "use": "Routines, discipline, daily training, consistency, streaks, 'every single day', showing up for N days in a row.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "days": {
+   "type": "text",
+   "label": "Streak number (e.g. 365)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Habit (≤ 24)"
+  },
+  "missed": {
+   "type": "select",
+   "label": "Show one missed day",
+   "options": [
+    "no",
+    "yes"
+   ]
+  }
+ },
+ "sample": {
+  "days": "365",
+  "label": "Jeden Tag trainiert",
+  "missed": "no"
+ },
+ "credit": {
+  "inspiration": [
+   "koushikde-937635",
+   "techhalla-498547"
+  ],
+  "notes": "Résumé rows that fill and tick on an accelerating clock (one accent carries the motion, counter lands with the last tick); scoreboard counter with dimmed leading zeros and a pop on impact."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:53:47.828Z",
+ "buildSeconds": 296,
+ "halfChecked": true
+}

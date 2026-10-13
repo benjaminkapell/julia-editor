@@ -1,0 +1,58 @@
+{
+ "slug": "athlete-founder",
+ "name": "Athlete to founder",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "career",
+  "switch",
+  "founder",
+  "entrepreneur",
+  "business",
+  "person",
+  "split-flap",
+  "role"
+ ],
+ "use": "An athlete becoming a founder, investor or entrepreneur: a career switch from sport to business ('neben dem Fußball habe ich ... aufgebaut', 'heute bin ich Unternehmer').",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo (cut out, optional)"
+  },
+  "before": {
+   "type": "text",
+   "label": "Before role (≤ 14, e.g. FUSSBALLPROFI)"
+  },
+  "after": {
+   "type": "text",
+   "label": "After role (≤ 14, e.g. UNTERNEHMER)"
+  },
+  "company": {
+   "type": "text",
+   "label": "Company / project (optional, ≤ 30)"
+  }
+ },
+ "sample": {
+  "image": {
+   "q": "Diego Demme",
+   "kind": "person"
+  },
+  "before": "FUSSBALLPROFI",
+  "after": "UNTERNEHMER",
+  "company": "Pizzeria in Leipzig"
+ },
+ "credit": {
+  "inspiration": [
+   "gdgtify-929495",
+   "twoclipping-041659"
+  ],
+  "notes": "Type with structural roles (the old role lifts off the board and becomes the label the arrow grows from); eased mask glides with soft starts instead of pops; the photo warms from grey to colour as the new role lands."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:47:22.431Z",
+ "buildSeconds": 318,
+ "halfChecked": true
+}

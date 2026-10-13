@@ -3,8 +3,15 @@
  "name": "Tactics board",
  "type": "cutaway",
  "kind": "field",
- "tags": [],
- "use": "Tactics, game plans, positions, how a team plays, defending/marking someone, strategy in sport or business.",
+ "tags": [
+  "tactics",
+  "strategy",
+  "formation",
+  "pitch",
+  "game plan",
+  "coach"
+ ],
+ "use": "Tactics, game plans, formations, positions, how a team plays, pressing or marking a key player, a set play, or strategy in sport or business framed as a play.",
  "min": 2,
  "max": 3.8,
  "fields": {
@@ -20,7 +27,7 @@
   },
   "label": {
    "type": "text",
-   "label": "Label (≤ 24)"
+   "label": "Label (≤ 24 chars)"
   }
  },
  "sample": {
@@ -28,8 +35,13 @@
   "label": "Messi zustellen"
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "heyiamnick-119558"
+  ],
+  "notes": "Pencil/ink-on-board idea: thin drawn lines, chalk tooth knocked out of the strokes, one accent ink for the decisive line."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:22:55.080Z",
+ "buildSeconds": 561,
+ "halfChecked": true
 }

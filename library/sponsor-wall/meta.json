@@ -1,0 +1,59 @@
+{
+ "slug": "sponsor-wall",
+ "name": "Sponsor wall",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "sponsor",
+  "brand",
+  "logo",
+  "marketing",
+  "press",
+  "media-day",
+  "spotlight",
+  "partner"
+ ],
+ "use": "When the speaker talks about sponsors, brand partners, endorsement deals, an athlete's marketing value or press/media days: a step-and-repeat wall of brand names, one partner lifts out into the spotlight.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "brands": {
+   "type": "lines",
+   "label": "Brands on the wall (2-6)",
+   "max": 6
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Brand that steps forward (one of the brands)"
+  },
+  "logo": {
+   "type": "image",
+   "kind": "logo",
+   "label": "Logo of that brand (optional)"
+  }
+ },
+ "sample": {
+  "brands": [
+   "Mercedes",
+   "Red Bull",
+   "Adidas",
+   "Allianz"
+  ],
+  "highlight": "Mercedes",
+  "logo": {
+   "q": "Mercedes-Benz",
+   "kind": "logo"
+  }
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100",
+   "iamtanzil-120030"
+  ],
+  "notes": "One continuous take where the wall becomes the hero (tile turns green, lifts onto a plate, the logo pops in on a spring) from twoclipping; the soft-edged spotlight that dims everything around the focal object from iamtanzil."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:43:30.810Z",
+ "buildSeconds": 398,
+ "halfChecked": true
+}

@@ -1,0 +1,58 @@
+{
+ "slug": "iceberg",
+ "name": "Iceberg 95/5",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "mindset",
+  "hidden-work",
+  "reveal",
+  "percent",
+  "signature",
+  "iceberg"
+ ],
+ "use": "The hidden work behind success: what people don't see, sacrifices, 'everyone sees the result but not the work behind it'. BTA's core idea, use it for the key line of a clip.",
+ "min": 2.4,
+ "max": 4,
+ "fields": {
+  "top": {
+   "type": "text",
+   "label": "Above the water (≤ 14 chars)"
+  },
+  "below": {
+   "type": "lines",
+   "label": "Below the water (2-4 words)",
+   "max": 4
+  },
+  "topPct": {
+   "type": "text",
+   "label": "Top % (default 5%)"
+  },
+  "belowPct": {
+   "type": "text",
+   "label": "Below % (default 95%)"
+  }
+ },
+ "sample": {
+  "top": "Erfolg",
+  "below": [
+   "Training",
+   "Verzicht",
+   "Rückschläge",
+   "Disziplin"
+  ],
+  "topPct": "5%",
+  "belowPct": "95%"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "thegrootdev-966114"
+  ],
+  "notes": "Restrained premium pacing with one continuous camera move (no cuts) and tightly damped settles; digits spin up instead of popping in."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:51:22.947Z",
+ "buildSeconds": 472,
+ "halfChecked": true
+}

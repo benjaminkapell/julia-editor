@@ -39,6 +39,7 @@ export default function create(ctx) {
   const land = W > H * 1.5;
   const half = !land && H < W * 1.3; // one half of a stacked clip: number on top, stacks below, both scaled to the short side
   const shell = cutaway(ctx);
+  const SH = Math.min(H, ctx.region?.safeH || H * 0.86); // keep text and stacks above TikTok's own overlay
   const raw = (ctx.content.value || '').trim() || '€10,000';
   const amt = parseAmount(raw);
   const sym = (raw.match(CUR) || ['€'])[0];
@@ -191,7 +192,7 @@ export default function create(ctx) {
   const digitW = sz => Math.max(...'0123456789'.split('').map(c => textWidth(c, sz, fam, wgt)));
   const strW = (s, sz) => [...s].reduce((a, ch) => a + (/\d/.test(ch) ? digitW(sz) : textWidth(ch, sz, fam, wgt)) + ls * sz, -ls * sz);
   let fs = (land ? 150 : 250) * (S.display.scale || 1);
-  if (half) fs = Math.min(fs, H * 0.21);
+  if (half) fs = Math.min(fs, SH * 0.22);
   fs = Math.min(fs, fs * (land ? W * 0.4 : Math.min(920, W - 160)) / strW(raw, fs));
   const DW = digitW(fs), charW = {};
   for (const ch of new Set(raw + '0123456789,.-')) charW[ch] = /\d/.test(ch) ? DW : textWidth(ch, fs, fam, wgt);
@@ -199,7 +200,7 @@ export default function create(ctx) {
   const fm = mc.measureText('0');
   const base = (fs - (fm.fontBoundingBoxAscent + fm.fontBoundingBoxDescent)) / 2 + fm.fontBoundingBoxAscent;
   const capH = fm.actualBoundingBoxAscent;
-  const NX = land ? W * 0.26 : W / 2, NY = land ? H * 0.44 : half ? H * 0.2 : H * 0.26;
+  const NX = land ? W * 0.26 : W / 2, NY = land ? H * 0.44 : half ? SH * 0.07 + capH / 2 : H * 0.26;
   const numBox = el('div', shell.panel, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', zIndex: 20, pointerEvents: 'none' });
   const spans = [];
   const span = i => {
@@ -230,8 +231,11 @@ export default function create(ctx) {
 
   // ---------- camera framing: stacks fill the lower part of the frame (right half in landscape) ----------
   const tallest = counts[2] * T;
-  const cx = land ? W * 0.72 : W / 2, cy = land ? H * 0.56 : half ? H * 0.71 : H * 0.7;
-  const ppu = land ? Math.min(W * 0.4 / 6.4, H * 0.6 / (tallest + 1.6)) : Math.min(Math.min(930, W - 150) / 6.4, H * (half ? 0.55 : 0.42) / (tallest + 1.6));
+  // half: the stacks fill the band between the label and the safe line
+  const bandTop = ulY + fs * 0.16 + lsz * 1.5 + SH * 0.03, bandH = SH * 0.96 - bandTop;
+  const cx = land ? W * 0.72 : W / 2;
+  const ppu = land ? Math.min(W * 0.4 / 6.4, H * 0.6 / (tallest + 1.6)) : Math.min(Math.min(930, W - 150) / 6.4, half ? bandH / (tallest + 1.1) : H * 0.42 / (tallest + 1.6));
+  const cy = land ? H * 0.56 : half ? bandTop + (tallest * 0.58 + 0.45) * ppu : H * 0.7;
   const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
   const D0 = H / (2 * tanV * ppu);
   cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);

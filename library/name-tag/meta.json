@@ -1,0 +1,41 @@
+{
+ "slug": "name-tag",
+ "name": "Name tag (lower-third)",
+ "type": "overlay",
+ "kind": "mindset",
+ "tags": [
+  "name",
+  "guest",
+  "lower-third",
+  "intro",
+  "person",
+  "role"
+ ],
+ "use": "The first time the guest (or another person) is seen on screen and should be named with their role; not when they are only talked about.",
+ "min": 1.6,
+ "max": 3.4,
+ "fields": {
+  "name": {
+   "type": "text",
+   "label": "Full name (first name + surname)"
+  },
+  "role": {
+   "type": "text",
+   "label": "Role (≤ 36)"
+  }
+ },
+ "sample": {
+  "name": "Diego Demme",
+  "role": "Ex-Profi & Pizza-Unternehmer"
+ },
+ "credit": {
+  "inspiration": [
+   "iamtanzil-120030",
+   "heyiamnick-119558"
+  ],
+  "notes": "Mask-wipe reveal from a leading edge (x-ray wipe header); strong weight contrast between a heavy display word and a light companion, with an accent that arrives as a second beat (showreel type system)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T15:02:28.297Z",
+ "buildSeconds": 170
+}

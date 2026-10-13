@@ -1,0 +1,74 @@
+{
+ "slug": "head-to-head",
+ "name": "Head to head",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "rivalry",
+  "versus",
+  "comparison",
+  "duel",
+  "two people",
+  "face-off"
+ ],
+ "use": "Two athletes or people compared or faced: a rivalry, 'I played against Messi and Ronaldo', 'him or me', two coaches, two clubs' stars.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "leftName": {
+   "type": "text",
+   "label": "Left name (≤ 10 chars)"
+  },
+  "leftImage": {
+   "type": "image",
+   "kind": "person",
+   "label": "Left photo"
+  },
+  "leftStat": {
+   "type": "text",
+   "label": "Left stat (optional, e.g. 8× Ballon d'Or)"
+  },
+  "rightName": {
+   "type": "text",
+   "label": "Right name (≤ 10 chars)"
+  },
+  "rightImage": {
+   "type": "image",
+   "kind": "person",
+   "label": "Right photo"
+  },
+  "rightStat": {
+   "type": "text",
+   "label": "Right stat (optional)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label under both (optional)"
+  }
+ },
+ "sample": {
+  "leftName": "MESSI",
+  "leftImage": {
+   "q": "Lionel Messi",
+   "kind": "person"
+  },
+  "leftStat": "8× Ballon d'Or",
+  "rightName": "RONALDO",
+  "rightImage": {
+   "q": "Cristiano Ronaldo",
+   "kind": "person"
+  },
+  "rightStat": "5× Ballon d'Or",
+  "label": "Gegen beide gespielt"
+ },
+ "credit": {
+  "inspiration": [
+   "alexwtlf-981005"
+  ],
+  "notes": "Two-camera face-off framing (two figures facing each other across a hard divide), pacing of build-up then a single impact beat."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:36:52.799Z",
+ "buildSeconds": 377,
+ "halfChecked": true
+}

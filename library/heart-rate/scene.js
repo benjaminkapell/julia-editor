@@ -40,15 +40,23 @@ export default function create(ctx) {
     const strW = s => [...s].reduce((a, ch) => a + chW(ch), 0);
     return { cw, chW, uSize, hs, uw, gapU, strW, grpW: s => strW(s) + gapU + uw };
   };
+  let traceH = Math.min(600, H * (H < 1200 ? 0.38 : 0.34));
+  const lab = clamp(H * 0.058, 44, 60);
+  // room for the spike and its ring to stay clear of the number
+  let g1 = Math.max(56, traceH * 0.42), g2 = Math.max(40, H * 0.045);
+  // everything readable sits above the TikTok overlay: shrink the stack to fit the safe height
+  const SH = ctx.region?.safeH || H * 0.86, avail = SH * 0.9, labH = label ? lab : 0;
+  const stackH = () => numSize * 0.7 + g1 + traceH + (label ? g2 : 0);
+  if (stackH() + labH > avail) {
+    // the number keeps more of its size, the strip and gaps give up the rest
+    const room = avail - labH, cap0 = numSize * 0.7, a = Math.sqrt(room / stackH()), b = (room - cap0 * a) / (stackH() - cap0);
+    numSize *= a; traceH *= b; g1 *= b; g2 *= b;
+  }
   let M = metrics(numSize);
   if (M.grpW(finalStr) > W * 0.86) { numSize *= (W * 0.86) / M.grpW(finalStr); M = metrics(numSize); }
   const capH = numSize * 0.7; // Bebas cap height
-  const traceH = Math.min(600, H * (H < 1200 ? 0.38 : 0.34));
-  const lab = clamp(H * 0.058, 44, 60);
-  // room for the spike and its ring to stay clear of the number
-  const g1 = Math.max(56, traceH * 0.42), g2 = Math.max(40, H * 0.045);
   const total = capH + g1 + traceH + (label ? g2 + lab : 0);
-  const top = (H - total) / 2;
+  const top = (SH - total) / 2;
   const numBase = top + capH;
   const tTop = numBase + g1, base = tTop + traceH * 0.7;
   const labBase = tTop + traceH + g2 + lab * 0.78;

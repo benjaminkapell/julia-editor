@@ -3,8 +3,16 @@
  "name": "Finish line",
  "type": "cutaway",
  "kind": "field",
- "tags": [],
- "use": "Finishing, reaching a goal, a breakthrough, winning a race, the end of a long road.",
+ "tags": [
+  "finish",
+  "race",
+  "goal",
+  "breakthrough",
+  "track",
+  "3d",
+  "word"
+ ],
+ "use": "Finishing, reaching a goal, a breakthrough, winning a race, the end of a long road: the word the speaker lands on (ZIEL, GESCHAFFT, OLYMPIA).",
  "min": 1.6,
  "max": 3.2,
  "fields": {
@@ -14,7 +22,7 @@
   },
   "label": {
    "type": "text",
-   "label": "Small label (optional)"
+   "label": "Small label under the word (optional)"
   }
  },
  "sample": {
@@ -22,8 +30,14 @@
   "label": "Nach 8 Jahren"
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "twoclipping-041659",
+   "daniel-haida-636937"
+  ],
+  "notes": "Camera that never rests (stride bob easing out into the hit), real streak lines instead of ghost copies, every element drawn in code; restrained Apple-style hold with one accent."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:24:23.638Z",
+ "buildSeconds": 558,
+ "halfChecked": true
 }

@@ -71,8 +71,11 @@ export default function create(ctx) {
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.75;
   // framed for 1080 × 1920; on a squatter stage narrow the lens so the calendar keeps its size against min(W, 0.68 H)
-  const zoom = (Math.min(W, H * 0.68) / 1080) / (H / 1920);
+  const fit = Math.min(W, H * 0.68) / 1080, zoom = fit / (H / 1920);
+  // on a short stage lift the calendar so it sits centred above TikTok's caption overlay
+  const safeH = (ctx.region && ctx.region.safeH) || H * 0.86, lift = Math.max(0, H / 2 - safeH * 0.58);
   const cam = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(13 * Math.PI / 180) / zoom) * 180 / Math.PI, W / H, 0.1, 100);
+  if (lift) cam.setViewOffset(W, H, 0, lift, W, H);
   const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-5, 11, 9); key.castShadow = true;
   key.target.position.set(0, 2.4, 0); scene.add(key.target);
   Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 });
@@ -131,12 +134,13 @@ export default function create(ctx) {
     mc.font = dfont(100); mc.letterSpacing = S.display.ls * 100 + 'px';
     return Math.min(600 * (S.display.scale || 1), 100 * 860 / Math.max(1, mc.measureText(str).width));
   };
-  // label: one line if it fits at 72, else two balanced lines
+  // label: one line if it fits at 72, else two balanced lines; bigger on the page when the calendar renders smaller
+  const LK = clamp(1 / fit, 1, 1.6);
   const LS = (() => {
     if (!label) return null;
     mc.letterSpacing = '0px';
     const wOf = (s, z) => { mc.font = bfont(z); return mc.measureText(s).width * (1 + 0); };
-    for (let z = 92; z >= 60; z -= 4) if (wOf(label, z) <= 860) return { size: z, lines: [label] };
+    for (let z = Math.round(92 * LK); z >= 60 * LK; z -= 4) if (wOf(label, z) <= 860) return { size: z, lines: [label] };
     const words = label.split(' ');
     let best = null;
     for (let i = 1; i < words.length; i++) {
@@ -145,7 +149,7 @@ export default function create(ctx) {
       if (!best || w < best.w) best = { w, l };
     }
     const lines = best ? best.l : [label];
-    const size = Math.max(48, Math.min(68, 60 * 860 / Math.max(...lines.map(l => wOf(l, 60)))));
+    const size = Math.max(48, Math.min(68 * LK, 60 * 860 / Math.max(...lines.map(l => wOf(l, 60)))));
     return { size, lines };
   })();
   const labelH = LS ? LS.size * (0.78 + (LS.lines.length - 1) * 1.15) + 74 : 0;

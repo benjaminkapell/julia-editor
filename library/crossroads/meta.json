@@ -1,0 +1,52 @@
+{
+ "slug": "crossroads",
+ "name": "Crossroads",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "decision",
+  "fork",
+  "path",
+  "choice",
+  "turning point",
+  "road",
+  "career"
+ ],
+ "use": "Decisions and turning points: 'I had two options', 'I quit to go pro', choosing one path over another. Left/right are the two options (short, ≤ 16 chars), chosen is the one taken.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "left": {
+   "type": "text",
+   "label": "Left option (≤ 16 chars)"
+  },
+  "right": {
+   "type": "text",
+   "label": "Right option (≤ 16 chars)"
+  },
+  "chosen": {
+   "type": "select",
+   "label": "Chosen",
+   "options": [
+    "right",
+    "left"
+   ]
+  }
+ },
+ "sample": {
+  "left": "College",
+  "right": "Profi werden",
+  "chosen": "right"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "ultimaxbt-549714"
+  ],
+  "notes": "Locked, drafting-table camera with one slow eased push; one line that keeps getting promoted (thin trail swells into the lit road); text rising from a mask line; accent floods from one object instead of crossfades."
+ },
+ "status": "ready",
+ "built": "2026-10-13T15:03:39.716Z",
+ "buildSeconds": 600,
+ "halfChecked": true
+}

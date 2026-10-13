@@ -1,0 +1,41 @@
+{
+ "slug": "number-tag",
+ "name": "Stat tag",
+ "type": "overlay",
+ "kind": "sport",
+ "tags": [
+  "stat",
+  "number",
+  "counter",
+  "lower-third",
+  "broadcast",
+  "overlay"
+ ],
+ "use": "A single number the speaker names (a stat, a count, a year, a fee) that should appear while the speaker stays fully visible.",
+ "min": 1.4,
+ "max": 3,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Number as shown (≤ 8 chars, e.g. 250, 1998, 2,5 MIO.)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (≤ 22)"
+  }
+ },
+ "sample": {
+  "value": "250",
+  "label": "Bundesliga-Spiele"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100",
+   "everestchris6-399895"
+  ],
+  "notes": "Shape-driven entrance instead of fades (the accent edge strikes and the card springs out of it, then wipes the card away); one timeline with a landing beat when the counter settles."
+ },
+ "status": "ready",
+ "built": "2026-10-13T15:03:44.732Z",
+ "buildSeconds": 204
+}

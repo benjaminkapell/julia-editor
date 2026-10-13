@@ -1,0 +1,73 @@
+{
+ "slug": "transfer-fee",
+ "name": "Transfer fee",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "transfer",
+  "deal",
+  "fee",
+  "money",
+  "club",
+  "acquisition",
+  "odometer",
+  "stamp",
+  "football"
+ ],
+ "use": "When the speaker talks about a transfer, a move between clubs or companies, a loan, an acquisition, or a deal with a price tag.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "from": {
+   "type": "text",
+   "label": "From (club or company)"
+  },
+  "to": {
+   "type": "text",
+   "label": "To (club or company)"
+  },
+  "fromLogo": {
+   "type": "image",
+   "kind": "logo",
+   "label": "From logo (optional)"
+  },
+  "toLogo": {
+   "type": "image",
+   "kind": "logo",
+   "label": "To logo (optional)"
+  },
+  "fee": {
+   "type": "text",
+   "label": "Fee, number first, e.g. 12 Mio. € / 2,5 Mio. € / 36.000 $"
+  },
+  "stamp": {
+   "type": "text",
+   "label": "Stamp, one word (TRANSFER, DEAL, LEIHE, ABLÖSEFREI)"
+  }
+ },
+ "sample": {
+  "from": "RB Leipzig",
+  "to": "SSC Neapel",
+  "fromLogo": {
+   "q": "RB Leipzig",
+   "kind": "logo"
+  },
+  "toLogo": {
+   "q": "SSC Neapel",
+   "kind": "logo"
+  },
+  "fee": "12 Mio. €",
+  "stamp": "TRANSFER"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "twoclipping-496100"
+  ],
+  "notes": "Restraint and premium-fintech number treatment (big figure, small stacked unit); objects change shape instead of fading: tiles spring in, the arrow draws, digits roll out of a baseline mask, the stamp lands on a beat with a short squash."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:39:14.908Z",
+ "buildSeconds": 474,
+ "halfChecked": true
+}

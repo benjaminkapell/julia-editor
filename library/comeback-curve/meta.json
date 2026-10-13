@@ -1,0 +1,50 @@
+{
+ "slug": "comeback-curve",
+ "name": "Comeback curve",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "comeback",
+  "injury",
+  "setback",
+  "chart",
+  "line",
+  "resilience",
+  "peak",
+  "career"
+ ],
+ "use": "Injuries, setbacks and comebacks: the speaker talks about a low point (injury, relegation, failure) and coming back stronger than before.",
+ "min": 2.2,
+ "max": 3.8,
+ "fields": {
+  "low": {
+   "type": "text",
+   "label": "Low point label (≤ 16 chars, e.g. Kreuzbandriss)"
+  },
+  "high": {
+   "type": "text",
+   "label": "New high label (≤ 22 chars)"
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (optional, one word)"
+  }
+ },
+ "sample": {
+  "low": "Verletzung",
+  "high": "Stärker als vorher",
+  "title": "Comeback"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "twoclipping-747965",
+   "notdwd-998633"
+  ],
+  "notes": "One line that never leaves the screen and carries the whole story (heyiamnick); the camera zoom rides the same ease as the line and pulls back as the payoff lands (twoclipping); crisp straight chart segments instead of wobbly 'worm' graph lines (notdwd's ban list)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T15:00:20.343Z",
+ "buildSeconds": 475,
+ "halfChecked": true
+}

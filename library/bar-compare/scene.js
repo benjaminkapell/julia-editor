@@ -60,13 +60,15 @@ export default function create(ctx) {
   const base = n <= 2 ? { h: 210, lab: 80, val: 200 } : n === 3 ? { h: 184, lab: 74, val: 176 } : { h: 144, lab: 64, val: 144 };
   // short frames (a half of a stacked clip): tighter rows, fill a bit more of the height
   const short = H < W * 1.3, gapK = short ? 0.42 : 0.72;
+  // everything readable stays above TikTok's caption overlay
+  const SH = Math.min(H, (ctx.region && ctx.region.safeH) || H);
   const unitH = n * (base.lab * 1.3 + base.h) + (n - 1) * base.h * gapK;
-  const s = Math.min(1, (H * (short ? 0.76 : 0.74)) / unitH);
+  const s = Math.min(1, Math.min(H * (short ? 0.76 : 0.74), SH * 0.82) / unitH);
   const h = base.h * s, lab = Math.max(44, base.lab * (short ? Math.min(1, s * 1.22) : s)), rowGap = base.h * gapK * s;
   const texts = items.map(it => fmt(it, isFinite(it.num) ? it.num : 0));
   const wAt = (str, size) => textWidth(str, size, F, FW) + str.length * LS * size;
   const widest = Math.max(...texts.map(x => wAt(x, 100)), 1);
-  const vs0 = Math.min(base.val * s * SC, (360 / widest) * 100);
+  const vs0 = Math.min(base.val * s * SC * (short ? 1.15 : 1), (360 / widest) * 100);
 
   // display-font metrics: digit height, and where the baseline sits in a line-height:1 box
   mc.font = `${FW} 100px "${F}"`;
@@ -97,7 +99,7 @@ export default function create(ctx) {
   // wide values (€1,850) would starve the bars: trade a little type size for bar length
   const size = v => { vs = v; vals.forEach(x => (x.w = (x.w0 * v) / vs0)); };
   size(vs0);
-  for (let k = 0; k < 10 && fitLen() < 600 && vs > Math.max(lab * 1.25, 96 * s); k++) size(vs * 0.94);
+  for (let k = 0; k < 10 && fitLen() < (short ? 400 : 600) && vs > (short ? lab * 1.7 : Math.max(lab * 1.25, 96 * s)); k++) size(vs * 0.94);
   vals.forEach(x => (x.node.style.fontSize = vs + 'px'));
   const maxLen = fitLen();
   const lens = ratio.map(r => r * maxLen);
@@ -106,7 +108,7 @@ export default function create(ctx) {
 
   // --- vertical layout --------------------------------------------------------------------------
   const rowH = lab * 1.3 + h, total = n * rowH + (n - 1) * rowGap;
-  const y0 = H * 0.49 - total / 2;
+  const y0 = Math.max(lab * 0.9, Math.min((short ? SH * 0.5 : H * 0.49) - total / 2, SH - h * 0.6 - total));
   const rows = items.map((it, i) => {
     const yl = y0 + i * (rowH + rowGap) + lab * 0.78; // label baseline
     const cy = yl + lab * 0.52 + h / 2;               // bar centre

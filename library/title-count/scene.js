@@ -37,17 +37,19 @@ export default function create(ctx) {
   const ic = ICONS[kind];
 
   // ---- layout: one unit for full (1080 × 1920) and half (1080 × ~850)
-  const u = Math.min(1.3, H / 1040);
+  // fit the whole block (≈ 758 u + label tall) inside the TikTok-safe height and centre it there
+  const sH = (ctx.region && ctx.region.safeH) || H * 0.86, cy = sH / 2;
+  const labMin = 58, u = Math.min(1.3, H / 1040, (sH * 0.92 - labMin) / 758);
   const gapF = 0.2;
   const s = Math.min(225 * u, (W * 0.84) / (n + gapF * (n - 1)));    // icon width
   const ih = s * 1.2, gap = s * gapF, rowW = n * s + (n - 1) * gap;
   const numF = 520 * u, numH = numF * 0.74;                             // Bebas cap height ≈ 0.7 em
-  let labF = Math.round(72 * u);
+  let labF = Math.round(Math.max(labMin, 72 * u));
   while (labF > 44 && textWidth(label, labF, S.display.font, S.display.weight) > W * 0.86) labF -= 2;
   const g1 = 64 * u, g2 = 40 * u;
   const blockH = ih + g1 + numH + g2 + labF;
-  const top = H / 2 - blockH / 2 + 10 * u;
-  const shelfA = H / 2 + ih / 2 + 10 * u;   // row alone, centred
+  const top = cy - blockH / 2 + 10 * u;
+  const shelfA = cy + ih / 2 + 10 * u;   // row alone, centred
   const shelfB = top + ih;                   // row lifted above the number
   const numTop = shelfB + g1;
   const labTop = numTop + numH + g2;

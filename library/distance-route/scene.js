@@ -73,8 +73,27 @@ function routeSamples(P, step) {
 }
 
 export default function create(ctx) {
+  const shell = cutaway(ctx), CF = ctx.style.cond.font, CW = ctx.style.cond.weight;
+  // the condensed face isn't preloaded by the engine: lay out once now, and again the moment it's ready
+  const spec = `${CW} 100px "${CF}"`;
+  document.fonts.load(spec).catch(() => {});
+  let draw = null, ready = false;
+  return {
+    frame(t) {
+      shell.frame(t, ctx.d);
+      const ok = document.fonts.check(spec);
+      if (!draw || (ok && !ready)) {
+        ready = ok;
+        shell.panel.querySelectorAll('.droute').forEach(e => e.remove());
+        draw = build(ctx, shell);
+      }
+      draw(t);
+    },
+  };
+}
+
+function build(ctx, shell) {
   const S = ctx.style, W = stage.W, H = stage.H, d = ctx.d, C = ctx.content || {};
-  const shell = cutaway(ctx);
   const SH = (ctx.region && ctx.region.safeH) || H;
   const CF = S.cond.font, CW = S.cond.weight, CL = S.cond.ls || 0;
   const BF = S.body.font, BW = S.body.weight;
@@ -126,8 +145,8 @@ export default function create(ctx) {
 
   // the route: a gentle map line through a few fixed waypoints
   const WP = tall
-    ? [[0, 0.9], [0.1, 0.56], [0.27, 0.66], [0.4, 0.34], [0.6, 0.5], [0.74, 0.1], [0.9, 0.06], [1, 0.26]]
-    : [[0, 0.8], [0.14, 0.3], [0.33, 0.6], [0.52, 0.42], [0.72, 0.1], [0.88, 0.28], [1, 0.12]];
+    ? [[0, 0.78], [0.07, 0.46], [0.19, 0.3], [0.29, 0.44], [0.38, 0.74], [0.5, 0.8], [0.6, 0.5], [0.7, 0.2], [0.83, 0.16], [0.92, 0.4], [1, 0.3]]
+    : [[0, 0.7], [0.1, 0.3], [0.24, 0.24], [0.38, 0.66], [0.52, 0.8], [0.66, 0.42], [0.8, 0.14], [0.91, 0.36], [1, 0.26]];
   const STEP = 2;
   const R = routeSamples(WP.map(([x, y]) => [lerp(rx0, rx1, x), bandTop + y * L.bandH]), STEP);
   const RL = (R.length - 1) * STEP;
@@ -142,9 +161,9 @@ export default function create(ctx) {
 
   // --- timing ---
   const t0 = 0.34;
-  const stampAt = Math.max(t0 + 0.7, Math.min(d - 0.92, t0 + 2.1 + 0.08));
+  const stampAt = Math.max(t0 + 0.9, Math.min(d - (tall ? 0.92 : 0.82), t0 + 2.2));
   // the last label lands before the total (in a half the route clears for it)
-  const drawEnd = stampAt - (tall ? 0.3 : 0.48);
+  const drawEnd = stampAt - (tall ? 0.3 : 0.6);
   let tacc = t0;
   for (const l of legs) { l.t0 = tacc; tacc += (drawEnd - t0) * ((l.b - l.a) / RL); l.t1 = tacc; }
   // head position (arc length) at time t: each leg eases out of and into its transition pin
@@ -158,6 +177,7 @@ export default function create(ctx) {
 
   // --- build ---
   const cam = el('div', shell.panel, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `50% ${(top + L.U / 2).toFixed(0)}px` });
+  cam.className = 'droute';
   const grp = el('div', cam, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `50% ${(top + L.U / 2).toFixed(0)}px` });
   const svg = sv('svg', grp, { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
   Object.assign(svg.style, { position: 'absolute', left: '0', top: '0', overflow: 'visible' });
@@ -226,7 +246,6 @@ export default function create(ctx) {
     const A = legs[i], B = legs[j], need = A.wd / 2 + B.wd / 2 + 56 * u - (B.cx - A.cx);
     if (need > 0) { const sh = clamp(need, 0, W - 50 - B.wd / 2 - B.cx); B.cx += sh; A.cx = Math.max(50 + A.wd / 2, A.cx - (need - sh)); }
   }
-  console.error('DBG', JSON.stringify(legs.map(l => [l.wd, l.cx, l.mid.x, l.up])));
   for (const l of legs) {
     const wd = l.wd, cx = l.cx;
     const y0 = l.up ? bandTop - L.tick - L.lab : belowTop;
@@ -247,9 +266,8 @@ export default function create(ctx) {
   el('span', tot).textContent = totNum;
   if (totUnit) el('span', tot, { color: S.accent, marginLeft: '0.12em' }).textContent = totUnit;
 
-  return {
-    frame(t) {
-      shell.frame(t, d);
+  return t => {
+    {
       // a slow push in over the whole moment, with a small jolt when the total lands
       const land = t - stampAt - 0.11;
       const jolt = land > 0 ? Math.exp(-land * 16) * Math.sin(land * 60) * 7 * u : 0;
@@ -308,12 +326,12 @@ export default function create(ctx) {
 
       // half: the route clears the stage for the total
       if (!tall) {
-        const g = ease.inCubic(seg(t, stampAt - 0.06, stampAt + 0.12));
+        const g = ease.inCubic(seg(t, stampAt - 0.14, stampAt + 0.04));
         grp.style.opacity = (1 - g).toFixed(3);
         grp.style.transform = `translateY(${(-g * 40 * u).toFixed(1)}px) scale(${(1 - 0.06 * g).toFixed(4)})`;
       }
       // the total stamps: drops from oversized, slams, settles with a small spring
-      const st = t - stampAt;
+      const st = t - stampAt - (tall ? 0 : 0.01);
       if (st < 0) { tot.style.opacity = 0; }
       else {
         const slam = ease.inCubic(seg(st, 0, 0.11));
@@ -322,6 +340,6 @@ export default function create(ctx) {
         tot.style.opacity = clamp(st / 0.06).toFixed(3);
         tot.style.transform = `scale(${sc.toFixed(4)})`;
       }
-    },
+    }
   };
 }
