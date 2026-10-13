@@ -32,7 +32,11 @@ export default function create(ctx) {
   const fsH = fs0 * s1, wH = w0 * s1, hH = h0 * s1;
   const sw = Math.max(1.4, fs0 * 0.017); // visible outline width on the wall
   const pitch = w0 + fs0 * 0.5, rowH = h0 * 1.6;
-  const C = { x: W / 2, y: H * (sub ? 0.465 : 0.5) };
+  // sub sized from the short side (stays readable in a half); keep hero + sub above TikTok's overlay
+  const subSize = clamp(Math.min(W, H * 0.9) * 0.056, 44, 60);
+  const safeH = ctx.region?.safeH ?? H * 0.86;
+  const below = hH / 2 + (sub ? subSize * 2.4 : 0) + H * 0.035;
+  const C = { x: W / 2, y: Math.min(H * (sub ? 0.465 : 0.5), safeH - below) };
 
   // timing: lock-on, then a spring push that lands (with a small overshoot) on full width
   const tA = clamp(0.2 * d + 0.05, 0.3, 0.65);
@@ -79,7 +83,6 @@ export default function create(ctx) {
   const fillBox = el('div', hero, { position: 'absolute', left: '0', top: '0', width: wH + 'px', height: hH + 'px' });
   const fill = glyph(fillBox, fsH, sw * s1, S.accent, 0, 0);
 
-  const subSize = clamp(H * 0.031, 34, 60);
   const subY = C.y + hH / 2 + subSize * 1.75;
   const label = sub ? new KineticText(shell.panel, [{ at: 0, text: sub, dur: 0.5 }], {
     family: S.body.font, weight: S.body.weight, size: subSize, ls: S.body.ls, color: S.ink, x: W / 2, y: subY, z: 20, stagger: 0.014 }) : null;

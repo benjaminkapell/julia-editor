@@ -70,8 +70,10 @@ export default function create(ctx) {
   const cap = mc.measureText('H').actualBoundingBoxAscent / 100;
   const tLH = 1.04;
   const titleBlock = tSize * cap + (tLines.length - 1) * tSize * tLH;
-  const gap = 165 * u, ch = Math.min(800, H * 0.42);
-  const top = (H - (titleBlock + gap + ch)) / 2;
+  // keep the whole unit above TikTok's bottom overlay (matters in the half, where safeH is ~70 % of H)
+  const SH = (ctx.region && ctx.region.safeH) || H;
+  const gap = 165 * u, ch = Math.min(800, H * 0.42, SH - titleBlock - gap - 160 * u);
+  const top = Math.max(24, Math.min((H - (titleBlock + gap + ch)) / 2, SH - (titleBlock + gap + ch) - 80 * u));
   const cy0 = top + titleBlock + gap, cy1 = cy0 + ch;
 
   const lo0 = Math.min(...vals), hi0 = Math.max(...vals), span = hi0 - lo0 || Math.abs(hi0) || 1;

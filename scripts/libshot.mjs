@@ -37,11 +37,14 @@ try {
       s.textContent = 'html,body{background:#7d8794 url(/library/_assets/still2.jpg) center/cover no-repeat !important;min-height:100vh}';
       document.head.appendChild(s);
     });
+    // a magenta dashed line where TikTok's own caption/music overlay starts (keep text above it)
+    await p.evaluate(() => { const l = document.createElement('div'); l.id = 'safe'; Object.assign(l.style, { position: 'fixed', left: 0, right: 0, top: '86%', borderTop: '4px dashed #ff00ff', zIndex: 99999, pointerEvents: 'none' }); document.body.appendChild(l); });
     for (const t of times) {
       await p.evaluate(t => window.renderAt(t), t);
       await p.screenshot({ path: join(tmp, `s_${String(n++).padStart(3, '0')}.png`) });
     }
     if (look === 'black' && place === 'full') {
+      await p.evaluate(() => document.getElementById('safe')?.remove());
       await p.evaluate(t => window.renderAt(t), d * 0.6);
       await p.screenshot({ path: join(dir, 'thumb.png') });
     }

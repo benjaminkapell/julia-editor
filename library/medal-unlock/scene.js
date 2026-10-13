@@ -62,10 +62,13 @@ export default function create(ctx) {
   const wide = H < W * 0.9;
 
   // --- layout: medal in pixels, then the world scale that puts it there -------------------------
-  const medalPx = wide ? H * 0.68 : 680;
+  // wide (a half of a stacked clip): medal left, line right, both centred in the part above TikTok's overlay
+  const SH = (ctx.region && ctx.region.safeH) || H;
+  const medalPx = wide ? Math.min(SH * 0.76, W * 0.42) : 680;
   const ppu = medalPx / 2;                       // pixels per world unit (medal radius = 1)
-  const mx = wide ? (sub ? W * 0.3 : W / 2) : W / 2;
-  const my = wide ? H * 0.5 : (sub ? H * 0.415 : H * 0.47);
+  const textL = 60 + medalPx + 50, textR = W - 110; // right edge clear of TikTok's buttons
+  const mx = wide ? (sub ? 60 + medalPx / 2 : W / 2) : W / 2;
+  const my = wide ? SH * 0.52 : (sub ? H * 0.415 : H * 0.47);
   const fov = 22, D = H / (2 * Math.tan((fov / 2) * Math.PI / 180) * ppu);
   const MX = (mx - W / 2) / ppu, MY = (H / 2 - my) / ppu;
 
@@ -248,7 +251,7 @@ export default function create(ctx) {
   let subT = null;
   if (sub) {
     const F = S.display.font, FW = S.display.weight, LS = S.display.ls, scl = S.display.scale || 1;
-    const maxW = wide ? W * 0.5 : 900, cap = (wide ? 78 : 124) * scl;
+    const maxW = wide ? textR - textL : 900, cap = (wide ? 100 : 124) * scl;
     let lines = [sub], size = fitSize(lines, F, FW, maxW, cap, LS);
     const words = sub.split(/\s+/);
     // two balanced lines when that reads clearly bigger than one squeezed line
@@ -257,8 +260,8 @@ export default function create(ctx) {
       const bal = Math.abs(two[0].length - two[1].length), cur = lines.length > 1 ? Math.abs(lines[0].length - lines[1].length) : Infinity;
       if (s2 > size * 1.12 || (lines.length > 1 && s2 >= size - 0.5 && bal < cur)) { lines = two; size = s2; }
     }
-    const lh = 1.04, cx = wide ? W * 0.72 : W / 2;
-    const cy = wide ? H * 0.5 : my + medalPx / 2 + 105 + (lines.length * size * lh) / 2;
+    const lh = 1.04, cx = wide ? (textL + textR) / 2 : W / 2;
+    const cy = wide ? my : my + medalPx / 2 + 105 + (lines.length * size * lh) / 2;
     subT = new KineticText(shell.panel, [{ at: 0, text: lines.join('\n'), dur: 0.55 }], {
       family: F, weight: FW, size, ls: LS, lh, color: S.ink, x: cx, y: cy - ((lines.length - 1) * size * lh) / 2, z: 20, stagger: 0.012, roll: 0.5, blur: 8 });
   }

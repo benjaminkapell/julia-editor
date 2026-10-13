@@ -15,6 +15,9 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 
 export default function create(ctx) {
   const S = ctx.style, W = stage.W, H = stage.H, d = ctx.d;
+  // half-screen stage (wide and short): wider, shallower steps so the staircase fills the width and the labels stay big
+  const half = H < W * 1.3;
+  const SAFE = Math.min(H, (ctx.region && ctx.region.safeH) || H);
   const shell = cutaway(ctx);
   let items = ctx.content.items;
   if (typeof items === 'string') items = items.split('\n');
@@ -35,7 +38,7 @@ export default function create(ctx) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
 
   // stair dimensions (world units): width across, tread depth, rise per step
-  const SW = 2.4, D = 0.76, RISE = 0.9, GAP = 0.03, BALL = 0.19;
+  const SW = half ? 3.9 : 2.4, D = half ? 0.52 : 0.76, RISE = half ? 0.6 : 0.9, GAP = 0.03, BALL = 0.19;
   const Z0 = (N * (D + GAP) - GAP) / 2;
   const zf = i => Z0 - i * (D + GAP);   // front face of step i
   const zc = i => zf(i) - D / 2;        // middle of its tread
@@ -150,7 +153,7 @@ export default function create(ctx) {
       V.set(...p); const a = V.dot(B.right), b = V.dot(B.up);
       x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b);
     }
-    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.min(W * 0.86 / (x1 - x0), H * 0.7 / (y1 - y0)) };
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.min(W * (half ? 0.9 : 0.86) / (x1 - x0), (half ? SAFE * 0.94 : H * 0.7) / (y1 - y0)) };
   };
 
   return {
@@ -158,7 +161,7 @@ export default function create(ctx) {
       shell.frame(t, d);
 
       // camera
-      const yaw = lerp(0.62, 0.52, ease.inOutCubic(seg(t, 0, d))), pitch = 0.44;
+      const yaw = lerp(0.62, 0.52, ease.inOutCubic(seg(t, 0, d))), pitch = half ? 0.32 : 0.44;
       const B = basis(yaw, pitch);
       let k = 1;
       for (let i = 1; i < N; i++) k += ease.inOutCubic(seg(t, R[i] - 0.3, R[i] + 0.4)); // reframe ahead of each new step
@@ -166,7 +169,7 @@ export default function create(ctx) {
       const full = frameFor(N, B);
       const push = 1 + 0.05 * ease.inOutCubic(seg(t, F - 0.4, d));
       const s = Math.min(lerp(a.s, b.s, fk), full.s * 1.3) * push;
-      const cx = lerp(a.cx, b.cx, fk), cy = lerp(a.cy, b.cy, fk) - (H * 0.03) / s;
+      const cx = lerp(a.cx, b.cx, fk), cy = lerp(a.cy, b.cy, fk) - (half ? H / 2 - SAFE / 2 : H * 0.03) / s;
       cam.left = -W / 2 / s; cam.right = W / 2 / s; cam.top = H / 2 / s; cam.bottom = -H / 2 / s;
       cam.updateProjectionMatrix();
       const T = B.right.clone().multiplyScalar(cx).add(B.up.clone().multiplyScalar(cy));

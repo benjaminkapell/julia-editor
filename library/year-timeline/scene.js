@@ -22,12 +22,14 @@ export default function create(ctx) {
   const n = items.length;
 
   const u = clamp(H / 1920, 0.55, 1);
-  const Ly = H * 0.565, SP = W * 0.96;
   const lw = 9 * u, tickLen = 40 * u, R = 18 * u;
+  const safeH = ctx.region?.safeH ?? H * 0.86, capMax0 = Math.min(86, H * 0.09);
+  // in a short half the line rises so the captions stay clear of TikTok's bottom overlay
+  const Ly = Math.min(H * 0.565, safeH - tickLen - capMax0 * 2 - 64 * u), SP = W * 0.96;
   const df = S.display.font, dw = S.display.weight, dls = S.display.ls ?? -0.03;
   const bf = S.body.font, bw = S.body.weight, bls = S.body.ls ?? 0;
   const yMax = Math.min(420, H * 0.27) * (S.display.scale || 1);
-  const capMax = Math.min(86, H * 0.09);
+  const capMax = capMax0;
 
   // timing: first slam, then even beats, and the last year gets the longest hold
   const T0 = 0.38, exitAt = d - 0.22;

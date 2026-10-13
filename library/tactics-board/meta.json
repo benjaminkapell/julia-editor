@@ -1,0 +1,35 @@
+{
+ "slug": "tactics-board",
+ "name": "Tactics board",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [],
+ "use": "Tactics, game plans, positions, how a team plays, defending/marking someone, strategy in sport or business.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "sport": {
+   "type": "select",
+   "label": "Sport",
+   "options": [
+    "football",
+    "handball",
+    "basketball",
+    "americanfootball"
+   ]
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (≤ 24)"
+  }
+ },
+ "sample": {
+  "sport": "football",
+  "label": "Messi zustellen"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

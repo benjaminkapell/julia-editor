@@ -59,10 +59,12 @@ export default function create(ctx) {
     const rT = Math.max(4, pw * 0.009);
     return { L, g, pw, rT, total: L.reduce((a, l) => a + l.h, 0) + g * (n - 1) + 2 * (g + rT) };
   };
+  // fit the stack inside the TikTok-safe part of the stage (full screen or one half)
+  const safe = (ctx.region && ctx.region.safeH) || H * 0.86, maxT = Math.min(H * 0.76, safe * 0.8);
   let P = layout(Math.min(960, W - 120));
-  for (let k = 0; k < 2 && P.total > H * 0.76; k++) P = layout(P.pw * (H * 0.76) / P.total);
+  for (let k = 0; k < 2 && P.total > maxT; k++) P = layout(P.pw * maxT / P.total);
   const { L, g, pw, rT } = P;
-  const x0 = (W - pw) / 2, cy = H * 0.48;
+  const x0 = (W - pw) / 2, cy = Math.min(H * 0.48, safe * 0.53);
 
   // timing: one word per beat, then the mark, then hold
   const t0 = 0.2, beat = clamp((d - 1.45) / n, 0.13, 0.32);

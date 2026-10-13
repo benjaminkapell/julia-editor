@@ -70,8 +70,8 @@ export default function create(ctx) {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.75;
-  // framed for 1080 × 1920; on a squatter stage narrow the lens so the calendar keeps its size against min(W, 0.75 H)
-  const zoom = (Math.min(W, H * 0.75) / 1080) / (H / 1920);
+  // framed for 1080 × 1920; on a squatter stage narrow the lens so the calendar keeps its size against min(W, 0.68 H)
+  const zoom = (Math.min(W, H * 0.68) / 1080) / (H / 1920);
   const cam = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(13 * Math.PI / 180) / zoom) * 180 / Math.PI, W / H, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(-5, 11, 9); key.castShadow = true;
   key.target.position.set(0, 2.4, 0); scene.add(key.target);

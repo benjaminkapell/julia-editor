@@ -1,0 +1,29 @@
+{
+ "slug": "finish-line",
+ "name": "Finish line",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [],
+ "use": "Finishing, reaching a goal, a breakthrough, winning a race, the end of a long road.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word on the tape (≤ 14)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Small label (optional)"
+  }
+ },
+ "sample": {
+  "text": "ZIEL",
+  "label": "Nach 8 Jahren"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

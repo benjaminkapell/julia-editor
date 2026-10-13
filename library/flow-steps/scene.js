@@ -34,10 +34,13 @@ export default function create(ctx) {
   const DF = S.display.font, DW = S.display.weight, LS = S.display.ls, dsc = S.display.scale || 1;
 
   // ---- layout ----
-  const s = horiz ? Math.min(132, H * 0.22) : { 2: 204, 3: 186, 4: 162 }[n];
-  const pitch = horiz ? Math.min(330, (W - 200) / (n - 1)) : { 2: 520, 3: 424, 4: 346 }[n];
+  // wide stages (the half of a stacked clip, 16:9) scale from the short side; tall ones shrink only if the column won't fit
+  const m = Math.min(W, H * 0.9), vs = { 2: [204, 520], 3: [186, 424], 4: [162, 346] }[n];
+  const k = horiz ? 1 : Math.min(1, (H * 0.8) / (last * vs[1] + vs[0]));
+  const pitch = horiz ? Math.min(m * 0.5, (W - 360) / (n - 1)) : vs[1] * k;
+  const s = horiz ? Math.min(m * 0.24, pitch * 0.55) : vs[0] * k;
   const gap = s * (horiz ? 0.22 : 0.3), R = s * 0.27;
-  const maxW = horiz ? pitch - 36 : W - 140 - s - gap, maxFs = (horiz ? 54 : 104) * dsc, minOne = horiz ? 44 : 72;
+  const maxW = horiz ? pitch - 36 : W - 140 - s - gap, maxFs = (horiz ? m * 0.1 : 104 * k) * dsc, minOne = horiz ? 44 : Math.max(44, 72 * k);
   const oneLine = fitSize(items, DF, DW, maxW, maxFs, LS);
   const lines = items.map(t => (oneLine >= minOne || fitSize([t], DF, DW, maxW, maxFs, LS) >= minOne ? [t] : halves(t)));
   const fs = oneLine >= minOne ? oneLine : fitSize(lines.flat(), DF, DW, maxW, maxFs, LS);

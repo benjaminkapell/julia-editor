@@ -26,7 +26,10 @@ export default function create(ctx) {
   const iw = photo.naturalWidth || photo.width, ih = photo.naturalHeight || photo.height;
 
   // the card the letters open into: portrait on 9:16, landscape on 16:9
-  const cw = W * 0.88, ch = Math.min(H * 0.68, cw * 1.4), cx = W / 2, cy = H * 0.475, cr = Math.min(cw, ch) * 0.06;
+  // kept above TikTok's bottom overlay (safeH), so in a half it centres in the visible part
+  const sH = ctx.region?.safeH || H * 0.86;
+  const cw = W * 0.88, ch = Math.min(H * 0.68, cw * 1.4, sH * 0.84), cx = W / 2;
+  const cy = Math.min(H * 0.475, sH - ch / 2 - sH * 0.05), cr = Math.min(cw, ch) * 0.06;
 
   // type, measured on its ink so the word is optically centred
   const mg = document.createElement('canvas').getContext('2d');

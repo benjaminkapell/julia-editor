@@ -17,8 +17,13 @@ export default function create(ctx) {
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+  // scale the cube from the shorter usable side (full screen keeps the 28° look), and lift it clear of the TikTok overlay
+  const safeH = ctx.region?.safeH ?? H, D = Math.hypot(0.9, 15);
+  const ppu = 1920 / (2 * D * Math.tan(THREE.MathUtils.degToRad(14))) * Math.min(W, safeH * 1.15) / 1080;
+  const cam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(H / (2 * D * ppu))), W / H, 0.1, 100);
   cam.position.set(0, 0.9, 15); cam.lookAt(0, 0, 0);
+  const cy = Math.min(H / 2, safeH - 2.4 * ppu * 0.75);
+  if (cy < H / 2) cam.setViewOffset(W, H, 0, H / 2 - cy, W, H);
   const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-3, 5, 6); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; scene.add(key);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.18 }));

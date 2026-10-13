@@ -50,15 +50,28 @@ export function analyzeLayout(faces, text) {
     caption = { top: +(pct(band.map(b => b.y), 0.05) - 0.012).toFixed(3), bottom: +(pct(band.map(b => b.y + b.h), 0.95) + 0.012).toFixed(3) };
   }
 
-  // the halves: split at the seam, minus the caption band where it sits on the seam
+  // the halves
   const seam = 0.5;
   let top = { y0: 0, y1: seam }, bottom = { y0: seam, y1: 1 };
-  if (caption) {
-    if (caption.top < seam + 0.12) top.y1 = Math.min(seam, caption.top - 0.008);
-    if (caption.bottom > seam - 0.12) bottom.y0 = Math.max(seam, caption.bottom + 0.008);
-    // too thin to be useful: give the half back and let the captions be covered there
-    if (top.y1 - top.y0 < 0.3) top = { y0: 0, y1: seam };
-    if (bottom.y1 - bottom.y0 < 0.3) bottom = { y0: seam, y1: 1 };
+  if (stacked) {
+    // split at the seam, minus the caption band where it sits on the seam
+    if (caption) {
+      if (caption.top < seam + 0.12) top.y1 = Math.min(seam, caption.top - 0.008);
+      if (caption.bottom > seam - 0.12) bottom.y0 = Math.max(seam, caption.bottom + 0.008);
+      // too thin to be useful: give the half back and let the captions be covered there
+      if (top.y1 - top.y0 < 0.3) top = { y0: 0, y1: seam };
+      if (bottom.y1 - bottom.y0 < 0.3) bottom = { y0: seam, y1: 1 };
+    }
+  } else {
+    // one camera: the speaker's face is in the upper part. "bottom" = the biggest free band under the
+    // face (below or above the captions); "top" = above the face if there's room, else the same as bottom
+    const fb = pct(faces.flatMap(f => (f.faces || []).filter(b => b.h > 0.04).map(b => b.y + b.h)), 0.8) ?? 0.45;
+    const ft = pct(faces.flatMap(f => (f.faces || []).filter(b => b.h > 0.04).map(b => b.y)), 0.2) ?? 0.15;
+    const below = Math.max(fb + 0.03, 0.4);
+    const cands = caption ? [{ y0: Math.max(below, caption.bottom + 0.008), y1: 1 }, { y0: below, y1: caption.top - 0.008 }] : [{ y0: below, y1: 1 }];
+    const best = cands.filter(c => c.y1 - c.y0 >= 0.25).sort((a, b) => (b.y1 - b.y0) - (a.y1 - a.y0))[0];
+    bottom = best || { y0: Math.max(fb + 0.02, seam), y1: 1 };
+    top = ft - 0.03 >= 0.25 ? { y0: 0, y1: ft - 0.03 } : { ...bottom };
   }
   if (wordmark) wordmark = Object.fromEntries(Object.entries(wordmark).map(([k, v]) => [k, +v.toFixed(3)]));
   const r3 = o => ({ y0: +o.y0.toFixed(3), y1: +o.y1.toFixed(3) });

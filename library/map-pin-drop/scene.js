@@ -27,7 +27,8 @@ export default function create(ctx) {
   const shell = cutaway(ctx);
   const place = String(ctx.content.place || '').trim() || 'Alexanderplatz';
   const caption = String(ctx.content.caption ?? '').trim();
-  const k = clamp((H / 1920) * 1.45, 0.62, 1);
+  const k = clamp(Math.min(W, H * 0.9) / 1080, 0.62, 1);
+  const safe = (ctx.region && ctx.region.safeH) || H * 0.86;
 
   // ---- palette
   const BG = rgb(S.bg), INK = rgb(S.ink), ACC = rgb(S.accent), AC2 = rgb(S.accent2), BAND = rgb(S.onBand);
@@ -189,7 +190,7 @@ export default function create(ctx) {
     background: `linear-gradient(to bottom, ${css(BG, 0.96)} 0%, ${css(BG, 0.6)} 32%, ${css(BG, 0)} 100%)` });
 
   const nameSize = fitSize([place], S.display.font, S.display.weight, 800 * k, 120 * k * (S.display.scale || 1), S.display.ls);
-  const capSize = 54 * k, iconS = 52 * k, iconGap = 12 * k;
+  const capSize = Math.max(44, 54 * k), iconS = 52 * k, iconGap = 12 * k;
   const padX = 48 * k, padT = 44 * k, padB = 42 * k;
   const nameW = textWidth(place, nameSize, S.display.font, S.display.weight) + S.display.ls * nameSize * (place.length - 1);
   const capW = caption ? textWidth(caption, capSize, S.body.font, S.body.weight) + S.body.ls * capSize * caption.length + iconS + iconGap : 0;
@@ -232,7 +233,7 @@ export default function create(ctx) {
     const z = Z0 * Math.pow(1 / Z0, e) * (1 + 0.06 * dr);
     const th = (lerp(-26, -8, e) + 3 * dr) * Math.PI / 180;
     const ph = TILT * ease.inOutCubic(seg(t, 0.05, zoomEnd + 0.12)) * Math.PI / 180;
-    const tx = lerp(420, 0, e), ty = lerp(640, 0, e), ay = H * lerp(0.5, H > W ? 0.62 : 0.72, e);
+    const tx = lerp(420, 0, e), ty = lerp(640, 0, e), ay = lerp(H * 0.5, Math.min(H * (H > W ? 0.62 : 0.72), safe - 80 * k), e);
     const cz = Math.cos(th) * z, sz = Math.sin(th) * z, cp = Math.cos(ph);
     const a = cz, c = -sz, b = sz * cp, dd = cz * cp;
     return { a, b, c, d: dd, e: W / 2 - (a * tx + c * ty), f: ay - (b * tx + dd * ty), z, th, ph, cp, up: z * Math.sin(ph), tiltP: ph / (TILT * Math.PI / 180) };

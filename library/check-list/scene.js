@@ -39,11 +39,13 @@ export default function create(ctx) {
   const hair = tint(S.ink, light ? 9 : 12);
 
   // ---- layout (card-local px) ----
-  const CW = 940, pad = 72, inner = CW - pad * 2;
+  // half-screen (short stage): tighter vertical rhythm so the card scales down less and type stays big
+  const tight = H < W * 1.3;
+  const CW = 940, pad = tight ? 56 : 72, inner = CW - pad * 2;
   let y = pad;
   const ts = title ? Math.max(52, fitSize([title], D.family, D.weight, inner, 128 * D.k, D.ls)) : 0;
   const titleBase = y + ts * 0.8;
-  if (title) y = titleBase + ts * 0.3 + 26;
+  if (title) y = titleBase + ts * 0.3 + (tight ? 14 : 26);
   // progress row: bar ━━━━━━━━── 2/4
   const cs = 70 * D.k, clh = cs * 1.2;
   const digW = Math.max(...Array.from({ length: n + 1 }, (_, i) => textWidth(String(i), cs, D.family, D.weight)));
@@ -52,20 +54,20 @@ export default function create(ctx) {
   const cntBase = y + cs * 0.8;
   const barH = 14, barY = cntBase - cs * 0.36 - barH / 2;
   const barX = 0, barW = inner - cntW - 30;
-  y = cntBase + cs * 0.2 + 34;
+  y = cntBase + cs * 0.2 + (tight ? 20 : 34);
   // rows
   const B = 96, textX = B + 44, avail = inner - textX - 8;
   let is = fitSize(items, D.family, D.weight, avail - 24, 104 * D.k, D.ls);
   let texts = items;
   if (is < 58 * D.k) { is = 58 * D.k; texts = items.map(s => wrap(s, is, D.family, D.weight, avail)); }
   const rows = texts.map(text => {
-    const lines = text.split('\n'), rh = Math.max(180, lines.length * is * 1.08 + 76);
+    const lines = text.split('\n'), rh = Math.max(tight ? 132 : 180, lines.length * is * 1.08 + (tight ? 36 : 76));
     const r = { text, lines, top: y, h: rh, cy: y + rh / 2 };
     y += rh;
     return r;
   });
   const CH = y + pad * 0.5;
-  const fit = Math.min(1, (H * 0.86) / CH);
+  const fit = Math.min(1, (H * (tight ? 0.9 : 0.86)) / CH);
 
   // ---- build ----
   const group = el('div', shell.panel, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', zIndex: 10 });

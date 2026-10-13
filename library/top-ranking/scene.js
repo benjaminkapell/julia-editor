@@ -19,17 +19,20 @@ export default function create(ctx) {
   const hi = clamp(Math.round(parseInt(String(C.highlight ?? '').replace(/[^\d]/g, ''), 10) || 1), 1, n) - 1;
 
   // layout: optional title, then n cards, the whole block centred a touch above the middle
+  // in a half the block fits inside the part above TikTok's bottom overlay (safeH) and centres there
   const tall = H / W > 1.2;
-  const cardW = tall ? 920 : 760, L = (W - cardW) / 2;
-  const rowGuess = tall ? 300 : 150;
+  const SH = (ctx.region && ctx.region.safeH) || H;
+  const cardW = tall ? 920 : Math.min(W * 0.8, 860), L = (W - cardW) / 2;
+  const rowGuess = tall ? 300 : 170;
   // when #1 is the winner its star sits beside the title, so the title leaves room for it
-  const tSize = title ? fitSize([title], D.font, D.weight, hi === 0 ? cardW - rowGuess * 0.95 : cardW, (tall ? 128 : 60) * D.k, D.ls) : 0;
+  const tSize = title ? fitSize([title], D.font, D.weight, hi === 0 ? cardW - rowGuess * 0.95 : cardW, (tall ? 128 : 58) * D.k, D.ls) : 0;
   const tGap = tSize * 0.6;
   const head = title ? tSize + tGap : 0;
-  const avail = H * (tall ? 0.7 : 0.8) - head;
+  const avail = (tall ? H * 0.7 : SH * 0.9) - head;
   const rowH = Math.min(rowGuess, avail / (n + (n - 1) * 0.12)), gap = rowH * 0.12;
   const blockH = head + n * rowH + (n - 1) * gap;
-  const top = H * 0.47 - blockH / 2, rowsTop = top + head;
+  const cy = tall ? Math.min(H * 0.47, SH - blockH / 2 - 40) : SH * 0.5;
+  const top = cy - blockH / 2, rowsTop = top + head;
   const rad = rowH * 0.2;
 
   // rank numbers: huge, optically centred on the card by their real ink bounds
@@ -48,7 +51,7 @@ export default function create(ctx) {
 
   // item text: one size for every row, wrapped to at most two lines
   const textX = padL + numW + rowH * 0.17, textMax = cardW - textX - rowH * 0.2, tls = D.ls * 0.5;
-  let txt = rowH * 0.3 * D.k, wrapped = [];
+  let txt = rowH * (tall ? 0.3 : 0.43) * D.k, wrapped = [];
   for (let k = 0; k < 14; k++) {
     wrapped = items.map(s => wrap(s, txt, D.font, D.weight, textMax).split('\n'));
     const ok = wrapped.every(ls => ls.length <= 2 && ls.every(l => textWidth(l, txt, D.font, D.weight) + l.length * tls * txt <= textMax + 2));

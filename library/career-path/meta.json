@@ -3,19 +3,28 @@
  "name": "Career path",
  "type": "cutaway",
  "kind": "sport",
- "tags": [],
- "use": "A career path, transfers between clubs, stages of a life (athlete → founder), 'I started at..., then...'.",
+ "tags": [
+  "career",
+  "transfer",
+  "clubs",
+  "journey",
+  "timeline",
+  "route",
+  "stations",
+  "path"
+ ],
+ "use": "A career told as stations: transfers between clubs, teams or companies, stages of a life (athlete → founder), 'I started at…, then…'. 2-5 stops with year and name; one stop (the turning point) gets the green ring and the final hold.",
  "min": 2,
  "max": 3.8,
  "fields": {
   "stops": {
    "type": "lines",
-   "label": "Stops: 'year · name' (2-5)",
+   "label": "Stops as 'year · name' (2-5, name ≤ 16 chars)",
    "max": 5
   },
   "highlight": {
    "type": "text",
-   "label": "Stop to highlight (optional, default last)"
+   "label": "Stop to highlight: name or full line (optional, default last)"
   }
  },
  "sample": {
@@ -28,8 +37,13 @@
   "highlight": "2020 · SSC Neapel"
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "techhalla-498547",
+   "daniel-haida-636937"
+  ],
+  "notes": "stop-and-go rhythm of beats landing in order, restrained editorial camera move that settles on the payoff; reworked as a transit-map route with a following camera"
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:07:54.718Z",
+ "buildSeconds": 356
 }

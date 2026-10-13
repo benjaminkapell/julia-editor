@@ -34,7 +34,6 @@ export default function create(ctx) {
   const shell = cutaway(ctx);
   const oldTxt = (C.old || '').trim() || '€12', newTxt = (C.new || '').trim() || '€4.50';
   const labelTxt = (C.label || '').trim(), badgeTxt = (C.badge || '').trim().replace(/^-/, '−');
-  const s = Math.min(1, H / 1500);
   const F = S.display.font, FW = S.display.weight, LS = S.display.ls, SC = S.display.scale || 1;
 
   // font metrics: digit height and where the baseline sits in a line-height:1 box
@@ -78,21 +77,32 @@ export default function create(ctx) {
 
   // --- layout: struck price top-left, new price centre, label under it on the same left edge.
   // The badge tucks into the pocket under raised cents, else takes the free top-right slot.
-  const newL = layout(newTxt, fit(newTxt, 940, 520 * s * SC));
-  const oldL = layout(oldTxt, fit(oldTxt, 880, 380 * s * SC));
-  const newBase = H * 0.6;
-  const left = Math.max(70, W / 2 - newL.w / 2 + newL.size * 0.02), right = W / 2 + newL.w / 2;
-  const rowY = newBase - newL.cap - 175 * s; // visual centre of the struck price at rest
-  const oldK = Math.min(0.62, (205 * s * SC) / oldL.size);
-  const oldFrom = { x: W / 2, y: H * 0.5 + oldL.cap / 2 };
-  const oldTo = { x: left + (oldL.w * oldK) / 2, y: rowY + (oldL.cap * oldK) / 2 };
-  const R = 140 * s, bxMax = W - R * 1.15 - 30 * s;
+  // Sized from the shorter side, then the whole block is centred in the safe area (full or half).
+  const safe = Math.min(H, ctx.region?.safeH || H);
   const pocket = /[.,]\d{1,2}\D*$/.test(newTxt) && /\d/.test(newTxt);
-  const bAt = pocket ? { x: Math.min(bxMax, right - R * 0.7), y: newBase + R * 0.38 }
-    : left + oldL.w * oldK + R * 2.4 < W - 30 * s ? { x: bxMax, y: rowY }
+  const geom = s => {
+    const newL = layout(newTxt, fit(newTxt, 940, 520 * s * SC));
+    const oldL = layout(oldTxt, fit(oldTxt, 880, 380 * s * SC));
+    const left = Math.max(70, W / 2 - newL.w / 2 + newL.size * 0.02), right = W / 2 + newL.w / 2;
+    const oldK = Math.min(0.62, (205 * s * SC) / oldL.size);
+    const R = 140 * s, bxMax = W - R * 1.15 - 30 * s, rowOff = newL.cap + 175 * s; // struck price centre, above the baseline
+    const slot = pocket ? 'pocket' : left + oldL.w * oldK + R * 2.4 < W - 30 * s ? 'top' : 'low';
+    const labelSize = Math.max(44, 60 * s);
+    const top = rowOff + Math.max(oldL.cap * oldK * 0.62, badgeTxt && slot === 'top' ? R * 1.1 : 0);
+    const bot = Math.max(labelTxt ? 135 * s + labelSize * 0.6 : 0, badgeTxt && slot !== 'top' ? (slot === 'pocket' ? R * 0.38 : R * 1.2) + R * 1.1 : 0);
+    return { s, newL, oldL, left, right, oldK, R, bxMax, rowOff, slot, labelSize, top, bot };
+  };
+  let G = geom(Math.min(1, Math.min(W, H * 0.9) / 1080));
+  for (let i = 0; i < 3 && G.top + G.bot > safe * 0.86; i++) G = geom(G.s * (safe * 0.86) / (G.top + G.bot));
+  const { s, newL, oldL, left, right, oldK, R, bxMax, labelSize } = G;
+  const newBase = Math.min(H * 0.6, (safe + G.top - G.bot) / 2);
+  const rowY = newBase - G.rowOff; // visual centre of the struck price at rest
+  const oldFrom = { x: W / 2, y: safe * 0.5 + oldL.cap / 2 };
+  const oldTo = { x: left + (oldL.w * oldK) / 2, y: rowY + (oldL.cap * oldK) / 2 };
+  const bAt = G.slot === 'pocket' ? { x: Math.min(bxMax, right - R * 0.7), y: newBase + R * 0.38 }
+    : G.slot === 'top' ? { x: bxMax, y: rowY }
     : { x: bxMax, y: newBase + R * 1.2 };
   const low = bAt.y > rowY;
-  const labelSize = Math.max(44, 60 * s);
   const labelW = labelTxt ? textWidth(labelTxt, labelSize, S.body.font, S.body.weight) + labelTxt.length * S.body.ls * labelSize : 0;
   // label hangs off the price's left edge unless it would run into a low badge, then it centres
   const labelX = !badgeTxt || !low || left + labelW < bAt.x - R * 1.15 ? left + labelW / 2 : W / 2;

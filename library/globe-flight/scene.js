@@ -340,8 +340,8 @@ export default function create(ctx) {
   };
 
   // zoom so the route spans about half the frame, within "whole globe" and "skimming the horizon"
-  const target = Math.min(W * 0.6, H * 0.85);
-  const Rmax = Math.min(W * 2.7, H * 2);
+  const target = Math.min(W * 0.6, H * 0.42);
+  const Rmax = Math.min(W * 2.7, H * 3.4);
   const span = R => { pose(R, 0); const p = scr(a), q = scr(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
   let R1;
   if (span(Rmin) >= target) R1 = Rmin;
@@ -430,7 +430,7 @@ export default function create(ctx) {
   const hot = mixHex(S.accent, '#ffffff', 0.7);
 
   // ---- name cards ----
-  const fs0 = Math.round(clamp(H * 0.034, 36, 66));
+  const fs0 = Math.round(clamp(Math.min(W, H * 0.9) * 0.074, 44, 66));
   const card = (name, bg, fg) => {
     const ls = B.ls * fs0;
     const fs = Math.min(fs0, fs0 * (W * 0.5) / (textWidth(name, fs0, B.font, B.weight) + name.length * ls));

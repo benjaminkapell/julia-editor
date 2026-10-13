@@ -3,14 +3,21 @@
  "name": "Podium",
  "type": "cutaway",
  "kind": "sport",
- "tags": [],
- "use": "Winning, finishing positions, a ranking of athletes, 'I was the best', 'I came second'.",
+ "tags": [
+  "ranking",
+  "winner",
+  "podium",
+  "3d",
+  "reveal",
+  "person"
+ ],
+ "use": "Winning, finishing positions, a ranking of the top three: 'I won Kona', 'I was the best', 'I came second', who beat whom.",
  "min": 1.8,
  "max": 3.6,
  "fields": {
   "first": {
    "type": "text",
-   "label": "1st place"
+   "label": "1st place (name, ≤ 12 chars)"
   },
   "second": {
    "type": "text",
@@ -41,8 +48,13 @@
   "label": "Ironman WM Kona"
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "heyiamnick-119558",
+   "twoclipping-551116"
+  ],
+  "notes": "Locked front-on camera with objects doing the moving, nothing pops in (letters drop and squash on a spring, blocks rise through a floor mask), one accent colour as the focal light, a slow continuous push through the hold."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:08:31.847Z",
+ "buildSeconds": 393
 }

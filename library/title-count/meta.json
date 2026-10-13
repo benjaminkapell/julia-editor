@@ -1,0 +1,54 @@
+{
+ "slug": "title-count",
+ "name": "Title count",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "titles",
+  "trophy",
+  "medal",
+  "count",
+  "championship",
+  "wins",
+  "number",
+  "reveal"
+ ],
+ "use": "Counting titles, championships, medals, rings, caps or wins: 'I won Kona three times', 'two Olympic medals', 'five rings'.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "count": {
+   "type": "text",
+   "label": "How many (1-7)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Of what (≤ 26 chars)"
+  },
+  "icon": {
+   "type": "select",
+   "label": "Icon",
+   "options": [
+    "trophy",
+    "medal",
+    "ring",
+    "star"
+   ]
+  }
+ },
+ "sample": {
+  "count": "3",
+  "label": "Ironman-Weltmeister",
+  "icon": "trophy"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-551116",
+   "twoclipping-496100"
+  ],
+  "notes": "Type rising out of a mask line (here the shelf the icons land on), a slow constant camera push, one accent colour, spring-like weighty settles instead of pop-ins."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:13:12.760Z",
+ "buildSeconds": 305
+}

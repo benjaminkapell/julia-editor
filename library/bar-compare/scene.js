@@ -61,8 +61,8 @@ export default function create(ctx) {
   // short frames (a half of a stacked clip): tighter rows, fill a bit more of the height
   const short = H < W * 1.3, gapK = short ? 0.42 : 0.72;
   const unitH = n * (base.lab * 1.3 + base.h) + (n - 1) * base.h * gapK;
-  const s = Math.min(1, (H * (short ? 0.8 : 0.74)) / unitH);
-  const h = base.h * s, lab = Math.max(44, base.lab * s), rowGap = base.h * gapK * s;
+  const s = Math.min(1, (H * (short ? 0.76 : 0.74)) / unitH);
+  const h = base.h * s, lab = Math.max(44, base.lab * (short ? Math.min(1, s * 1.22) : s)), rowGap = base.h * gapK * s;
   const texts = items.map(it => fmt(it, isFinite(it.num) ? it.num : 0));
   const wAt = (str, size) => textWidth(str, size, F, FW) + str.length * LS * size;
   const widest = Math.max(...texts.map(x => wAt(x, 100)), 1);

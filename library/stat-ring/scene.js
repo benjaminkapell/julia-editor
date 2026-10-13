@@ -51,7 +51,11 @@ export default function create(ctx) {
   const fill = fillOf(C, valueTxt, P);
   // vertical: ring over label, a touch above centre. Wide frames: ring left, label right.
   const wide = H < W * 0.9;
-  const s = wide ? H / 1250 : Math.min(1, H / 1700);
+  // a half: fit the dial (plus the sparkle above it when the fill ends near the top) inside the safe height
+  const safeH = Math.min(H, ctx.region?.safeH ?? H);
+  const P0 = parse(String(C.value || '').trim() || '87%');
+  const topK = Math.max(0, -Math.cos(fillOf(C, String(C.value || '').trim() || '87%', P0) * TAU));
+  const s = wide ? Math.min(H / 1250, safeH / ((858 + 130 * topK) * 1.1)) : Math.min(1, H / 1700);
   const F = S.display.font, FW = S.display.weight, LS = S.display.ls, SC = S.display.scale || 1;
   const id = `sr${++uid}`;
 
@@ -59,8 +63,8 @@ export default function create(ctx) {
   const R = 345 * s, SW = 72 * s, N = 50;
   const r0 = R + SW / 2 + 18 * s, TL = [15 * s, 30 * s], TW = [5 * s, 7.5 * s];
   const rOut = r0 + TL[1];
-  const cx = wide && labelTxt ? W * 0.31 : W / 2;
-  const colL = cx + rOut + 64 * s, labelW = wide ? W - 48 - colL : 920, labelMax = wide ? 60 : 78 * s;
+  // wide: ring + label column sit side by side as one group, centred on the frame
+  const gapL = 64 * s, labelW = wide ? W - 2 * 64 - rOut * 2 - gapL : 920, labelMax = wide ? 72 : 78 * s;
   let labelSize = 0, labelLines = labelTxt;
   if (labelTxt) {
     labelSize = fitSize([labelTxt], S.body.font, S.body.weight, labelW, labelMax, S.body.ls);
@@ -88,13 +92,17 @@ export default function create(ctx) {
     labelSize = Math.max(44, labelSize);
   }
   const nLines = labelLines.split('\n').length, LH = 1.12;
+  const labelWReal = labelTxt ? Math.min(labelW, Math.max(...labelLines.split('\n').map(l => textWidth(l, labelSize, S.body.font, S.body.weight) + l.length * S.body.ls * labelSize))) : 0;
+  const cx = wide && labelTxt ? (W - (rOut * 2 + gapL + labelWReal)) / 2 + rOut : W / 2;
+  const colL = cx + rOut + gapL;
   const labelGap = 132 * s;
   const compH = wide ? rOut * 2 : rOut * 2 + (labelTxt ? labelGap + labelSize * (nLines - 0.25) * LH : 0);
-  const cy = wide ? H / 2 : (H - compH) / 2 - H * 0.015 + rOut;
+  const cy = wide ? safeH / 2 + topK * 65 * s : (H - compH) / 2 - H * 0.015 + rOut;
   // label anchor = first baseline, centred on its column
-  const labelX = wide ? colL + labelW / 2 : cx;
+  const labelX = wide ? colL + labelWReal / 2 : cx;
   const labelY = wide ? cy + labelSize * 0.36 - ((nLines - 1) * labelSize * LH) / 2 : cy + rOut + labelGap;
   const dotX = cx, dotY = cy - R;
+  const focusY = wide ? cy : H / 2; // the camera frames the dial's centre (in a half that's inside the safe height)
 
   // --- timeline (compresses for short moments) -------------------------------------------------
   const k = clamp((d - 0.55) / 1.85, 0.55, 1.2);
@@ -233,8 +241,8 @@ export default function create(ctx) {
       // camera: locked on the dot, then pulls back (log-space zoom) to frame the dial, then a slow push
       const e = ease.inOutCubic(seg(t, tCam, tCam + dCam));
       const z = Math.pow(Z0, 1 - e) * (1 + 0.03 * ease.inOutCubic(seg(t, tLand - 0.2, d)));
-      const fx = lerp(dotX, W / 2, e), fy = lerp(dotY, H / 2, e);
-      content.style.transform = `translate(${W / 2 - fx * z}px, ${H / 2 - fy * z}px) scale(${z})`;
+      const fx = lerp(dotX, W / 2, e), fy = lerp(dotY, focusY, e);
+      content.style.transform = `translate(${W / 2 - fx * z}px, ${focusY - fy * z}px) scale(${z})`;
 
       // ring pulse when the number lands
       const pu = bump(t - tLand, 0.08);

@@ -35,16 +35,19 @@ export default function create(ctx) {
   };
 
   // --- layout: biggest size that fits 4 lines in the column and the block in the frame
+  // in a half the block lives above TikTok's overlay: size and centre it in safeH
+  const SH = (ctx.region && ctx.region.safeH) || H * 0.86, half = SH < H * 0.8;
+  const LH = Math.min(H, SH / 0.86), maxB = half ? SH * 0.92 : H * 0.84;
   const x0 = 104, colW = W - x0 - 84, lh = 1.04;
   const aSize = Math.max(44, Math.min(52, H * 0.027));
-  const markH = size => Math.min(H * 0.155, Math.max(170, size * 1.9));
+  const markH = size => Math.min(half ? SH * 0.15 : H * 0.155, Math.max(half ? 80 : 170, size * 1.9));
   const gapM = size => size * 0.32;
   const tail = size => (author ? size * 0.5 + aSize * 2.1 : 0);
   const blockH = (size, n) => markH(size) + gapM(size) + n * size * lh + tail(size);
   let size = 186 * (S.display.scale || 1), lines = wrapAt(size, colW);
   for (let i = 0; i < 40; i++) {
     lines = wrapAt(size, colW);
-    if (lines.length <= 4 && words.every(w => wOf(w, size) <= colW) && blockH(size, lines.length) <= H * 0.84) break;
+    if (lines.length <= 4 && words.every(w => wOf(w, size) <= colW) && blockH(size, lines.length) <= maxB) break;
     size *= 0.95;
   }
   // balance the rag: the narrowest measure that still needs the same number of lines
@@ -53,7 +56,7 @@ export default function create(ctx) {
   lines = wrapAt(size, hi + 1);
 
   const n = lines.length, mh = markH(size), pitch = size * lh;
-  const top = (H - blockH(size, n)) / 2 - H * 0.012;
+  const top = half ? (SH - blockH(size, n)) / 2 : (H - blockH(size, n)) / 2 - H * 0.012;
   const textTop = top + mh + gapM(size);
   const ruleY = textTop + n * pitch + size * 0.5;
   const authorTop = ruleY + aSize * 0.75;

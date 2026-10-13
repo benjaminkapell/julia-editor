@@ -41,7 +41,7 @@ export default function create(ctx) {
   const gapName = U * (img ? 0.035 : 0.05);
   const vpDist = U * 0.95, dep1 = vpDist * F;
   const total = cap + gapName + personBox + dep1 + h1 + (label ? U * (compact ? 0.06 : 0.075) + labelSize : 0);
-  const top0 = (H - total) / 2 - (compact ? 0 : H * 0.02);
+  const top0 = (H - total) / 2 + (compact ? 0 : H * 0.03);
   const nameBase = top0 + cap;
   const top1 = nameBase + gapName + personBox + dep1, floorY = top1 + h1;
   const vp = [W / 2, top1 - vpDist];
@@ -156,7 +156,7 @@ export default function create(ctx) {
       g.restore();
       const fade = g.createLinearGradient(0, floorY, 0, floorY + h1 * 0.4);
       fade.addColorStop(0, rgba(S.bg, 0)); fade.addColorStop(1, rgba(S.bg, 1));
-      g.fillStyle = fade; g.fillRect(0, floorY, W, h1 * 0.4 + 2);
+      g.fillStyle = fade; g.fillRect(0, floorY, W, H - floorY);
 
       if (lit > 0) {
         const pool = g.createRadialGradient(W / 2, floorY, 0, W / 2, floorY, bw * 1.25);

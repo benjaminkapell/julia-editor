@@ -37,7 +37,7 @@ export default function create(ctx) {
 
   // world layout: nodes zig-zag between two lanes, one stop every `g` px
   const base = Math.min(W, H);
-  const g = clamp(base * 0.4, 300, 440);
+  const g = clamp(Math.max(base * 0.4, H * 0.245), 300, 480);
   const xL = W * 0.17, xR = W * 0.83, r = clamp(base * 0.016, 12, 17);
   const off = r * 2 + 34;
   const avail = W - 96 - (xL + off);

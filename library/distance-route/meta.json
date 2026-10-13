@@ -1,0 +1,46 @@
+{
+ "slug": "distance-route",
+ "name": "Distance route",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "distance",
+  "route",
+  "triathlon",
+  "marathon",
+  "endurance",
+  "km",
+  "counter",
+  "map"
+ ],
+ "use": "Distances and endurance: triathlon legs, a marathon, weekly training kilometres, a long journey or route the guest describes.",
+ "min": 2.4,
+ "max": 3.8,
+ "fields": {
+  "segments": {
+   "type": "lines",
+   "label": "Legs: 'distance discipline', e.g. '42,2 km Laufen' (1-3)",
+   "max": 3
+  },
+  "total": {
+   "type": "text",
+   "label": "Total (optional, else the sum)"
+  }
+ },
+ "sample": {
+  "segments": [
+   "3,8 km Schwimmen",
+   "180 km Rad",
+   "42,2 km Laufen"
+  ],
+  "total": "226 km"
+ },
+ "credit": {
+  "inspiration": [
+   "brainextends-606193",
+   "ultimaxbt-549714"
+  ],
+  "notes": "Restrained near-black stage with one green emphasis and compact centred composition; text rising from mask lines and one eased camera move per scene (slow push-in, no reversals)."
+ },
+ "status": "building"
+}

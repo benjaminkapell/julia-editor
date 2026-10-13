@@ -3,14 +3,21 @@
  "name": "Race clock",
  "type": "cutaway",
  "kind": "sport",
- "tags": [],
- "use": "A race time, a record, a duration ('in under 8 hours'), how long something took.",
+ "tags": [
+  "time",
+  "record",
+  "race",
+  "duration",
+  "count-up",
+  "splits"
+ ],
+ "use": "A race time, a record or a duration the guest names ('7:35 in Roth', 'in unter 8 Stunden', '9,58'), how long something took.",
  "min": 1.8,
  "max": 3.6,
  "fields": {
   "time": {
    "type": "text",
-   "label": "Final time, e.g. 7:35:39"
+   "label": "Final time, e.g. 7:35:39 or 3:43,13 or 9,58"
   },
   "label": {
    "type": "text",
@@ -22,7 +29,7 @@
   },
   "splits": {
    "type": "lines",
-   "label": "Splits (optional) e.g. Schwimmen 0:44",
+   "label": "Splits (optional), name + time, e.g. Schwimmen 0:45:22",
    "max": 3
   }
  },
@@ -37,8 +44,13 @@
   ]
  },
  "credit": {
-  "inspiration": [],
-  "notes": ""
+  "inspiration": [
+   "twoclipping-747965",
+   "heyiamnick-119558"
+  ],
+  "notes": "Restraint and one-curve easing (every move rides a single decelerating curve, no bouncy springs, no glows); fine drafting-table hairlines and tracked condensed labels for the chronograph dial."
  },
- "status": "building"
+ "status": "ready",
+ "built": "2026-10-13T14:08:07.342Z",
+ "buildSeconds": 369
 }

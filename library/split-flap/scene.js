@@ -12,7 +12,11 @@ export default function create(ctx) {
   const text = (ctx.content.text || 'BERLIN').toUpperCase().slice(0, 10);
   const n = text.length, gap = 14;
   const tw = Math.min(150, (960 - gap * (n - 1)) / n), th = tw * 1.42;
-  const x0 = W / 2 - (n * tw + (n - 1) * gap) / 2, y0 = H * 0.46 - th / 2;
+  const x0 = W / 2 - (n * tw + (n - 1) * gap) / 2;
+  // board + underline + label must sit inside the TikTok-safe height; in a half, centre the group there
+  const safe = ctx.region?.safeH ?? H * 0.86, groupH = th + (ctx.content.label ? 150 : 50);
+  let y0 = H * 0.46 - th / 2;
+  if (y0 + groupH > safe - 40) y0 = Math.max(20, (safe - groupH) / 2);
   const tileBg = S.ink, glyph = S.bg;
   const fs = th * 0.74, fd = 0.055; // flip duration
   const font = `${S.display.weight} ${fs}px "${S.display.font}"`;

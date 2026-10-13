@@ -20,8 +20,9 @@ const only = process.argv.slice(2);
 const todo = [];
 for (const slug of await readdir(LIB)) {
   const m = await readJSON(join(LIB, slug, 'meta.json'));
-  if (!m || m.type === 'overlay' || m.status !== 'ready' || !legacy.has(slug) || m.halfChecked) continue;
-  if (only.length && !only.includes(slug)) continue;
+  // named slugs are always (re)checked, new graphics included; otherwise only unchecked legacy ones
+  if (!m || m.type === 'overlay' || m.status !== 'ready') continue;
+  if (only.length ? !only.includes(slug) : (!legacy.has(slug) || m.halfChecked)) continue;
   todo.push(slug);
 }
 
@@ -35,7 +36,7 @@ Folder: ${dir} (edit ONLY scene.js there).
 Read ${join(LIB, 'CONTRACT.md')} (especially "Full and half"), ${join(dir, 'meta.json')} and ${join(dir, 'scene.js')}.
 Then open ${join(dir, 'check.png')} with Read: rows 1-3 are the three looks full screen (1080x1920), row 4 is the BTA Black look in the bottom half of a stacked clip (1080 x ~850; stage.H is the half's height there).
 
-TASK: if row 4 shows problems (type or objects cut off or overflowing the half, labels too small to read, the composition crammed or off-centre, important parts outside the frame), fix the LAYOUT in scene.js so it works in both sizes: lay out from stage.W/stage.H, size type and objects from Math.min(stage.W, stage.H * 0.9) or similar, keep the focal point centred. Keep the idea, the motion, the timing and the looks exactly as they are. Don't touch meta.json.
+TASK: if row 4 shows problems (type or objects cut off or overflowing the half, labels too small to read, the composition crammed or off-centre, important parts outside the frame), or any text or focal point sits below the magenta dashed TikTok line in any row (see "TikTok safe zone" in the contract: use ctx.region.safeH), fix the LAYOUT in scene.js so it works in both sizes: lay out from stage.W/stage.H, size type and objects from Math.min(stage.W, stage.H * 0.9) or similar, keep the focal point centred. Keep the idea, the motion, the timing and the looks exactly as they are. Don't touch meta.json.
 After a change run: node ${join(ROOT, 'scripts', 'libshot.mjs')} ${slug}   and open check.png again. All four rows must look right and there must be no page errors. At most 4 rounds.
 If row 4 already looks good, change nothing.
 Reply with exactly one line: OK ${slug} (unchanged), FIXED ${slug}: <what you changed>, or FAILED ${slug}: <reason>.`;

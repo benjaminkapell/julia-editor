@@ -36,5 +36,6 @@
  },
  "status": "ready",
  "built": "2026-10-13T07:31:29.776Z",
- "buildSeconds": 670
+ "buildSeconds": 670,
+ "halfChecked": true
 }

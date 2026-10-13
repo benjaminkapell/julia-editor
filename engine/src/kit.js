@@ -105,7 +105,8 @@ export function faceTools(ctx) {
     const clear = (y, list) => list.every(([a, b]) => y + size / 2 + 12 < a || y - size / 2 - 12 > b);
     let best = null;
     for (const list of [[...hard, ...soft], hard]) {
-      for (let y = H * 0.08 + size / 2; y <= H * 0.94 - size / 2; y += H * 0.005) if (clear(y, list) && (best === null || Math.abs(y - pref) < Math.abs(best - pref))) best = y;
+      // stay above TikTok's own caption/music overlay at the bottom of the screen
+      for (let y = H * 0.08 + size / 2; y <= H * 0.85 - size / 2; y += H * 0.005) if (clear(y, list) && (best === null || Math.abs(y - pref) < Math.abs(best - pref))) best = y;
       if (best !== null) break;
     }
     const y = best ?? pref;

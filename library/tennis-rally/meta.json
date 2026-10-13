@@ -1,0 +1,34 @@
+{
+ "slug": "tennis-rally",
+ "name": "Tennis rally",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [],
+ "use": "Tennis (Mark's own sport), back-and-forth, rivalry, rallies in negotiations, winning point by point.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "scores": {
+   "type": "lines",
+   "label": "Score steps (2-4)",
+   "max": 4
+  },
+  "label": {
+   "type": "text",
+   "label": "Final label"
+  }
+ },
+ "sample": {
+  "scores": [
+   "15:0",
+   "30:0",
+   "40:0"
+  ],
+  "label": "Spiel, Satz, Sieg"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

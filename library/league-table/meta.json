@@ -1,0 +1,58 @@
+{
+ "slug": "league-table",
+ "name": "League table",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "table",
+  "standings",
+  "ranking",
+  "climb",
+  "league",
+  "football",
+  "points"
+ ],
+ "use": "Standings and climbing the table: 'from fifth to first', promotion, winning the league, overtaking rivals in the ranking.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "rows": {
+   "type": "lines",
+   "label": "Rows in final order: 'name points' (4-6)",
+   "max": 6
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Team that climbs (name as in rows)"
+  },
+  "from": {
+   "type": "text",
+   "label": "Start position before the climb (number, lower in the table)"
+  },
+  "label": {
+   "type": "text",
+   "label": "League / season (optional)"
+  }
+ },
+ "sample": {
+  "rows": [
+   "SSC Neapel 90",
+   "Lazio 74",
+   "Inter 72",
+   "AC Mailand 70",
+   "Atalanta 64"
+  ],
+  "highlight": "SSC Neapel",
+  "from": "5",
+  "label": "Serie A 2022/23"
+ },
+ "credit": {
+  "inspiration": [
+   "brainextends-606193"
+  ],
+  "notes": "Restrained product-film craft: near-black stage, one green emphasis element, compact centred layout with negative space, spring-settled moves instead of fades."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:14:42.389Z",
+ "buildSeconds": 408
+}

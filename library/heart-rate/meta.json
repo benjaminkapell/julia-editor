@@ -1,0 +1,48 @@
+{
+ "slug": "heart-rate",
+ "name": "Heart rate",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "heart",
+  "pulse",
+  "pressure",
+  "nerves",
+  "adrenaline",
+  "intensity",
+  "number",
+  "ecg"
+ ],
+ "use": "Pressure, nerves, adrenaline, physical limits, intensity: 'my heart was racing', 'Puls bei 190', the moment before a penalty or a final.",
+ "min": 1.6,
+ "max": 3.4,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Peak value, e.g. 190"
+  },
+  "unit": {
+   "type": "text",
+   "label": "Unit (BPM, km/h, %)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (≤ 28)"
+  }
+ },
+ "sample": {
+  "value": "190",
+  "unit": "BPM",
+  "label": "Elfmeter im Finale"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "thegrootdev-966114"
+  ],
+  "notes": "One line that never leaves the screen and gets promoted (heyiamnick); something intentional on every beat, tightly damped motion, no glows on chrome (TheGrootDev)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T14:15:06.043Z",
+ "buildSeconds": 394
+}

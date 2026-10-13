@@ -34,8 +34,13 @@ export default function create(ctx) {
   const win = wv.startsWith('l') ? 0 : wv.startsWith('n') ? -1 : 1; // index of the winner, -1 = no winner
 
   // layout: two wide slabs stacked on a slightly tilted seam, the disc sits on the seam
-  const cw = 920, ch = Math.min(440, (H - 160) / 2.3), u = ch / 440, gap = 80 * u, tilt = -3;
-  const cy = H * 0.5;
+  // sized so the whole verdict pose (crown, winner, sunk loser) fits above the TikTok overlay
+  const safeH = Math.min(H, (ctx.region && ctx.region.safeH) || H * 0.86);
+  // (in card heights: crown + sparkles reach ~A above the centre, the lowest words ~B below it)
+  const ck = clamp(safeH / 800, 0.72, 1);                        // crown scale: tighter in the short half
+  const A = 0.62 + 1.03 * ck, B = 1.08;
+  const cw = 920, ch = Math.min(440, (H - 160) / 2.3, (safeH - 20) / (A + B)), u = ch / 440, cu = u * ck, gap = 80 * u, tilt = -3;
+  const cy = Math.min(H * 0.5, safeH - 10 - B * ch);
   const D = 300 * u;
   const side = [-1, 1];                                          // -1 = top/left slab, 1 = bottom/right slab
   const contactY = [cy - ch / 2, cy + ch / 2];
@@ -88,18 +93,18 @@ export default function create(ctx) {
   let jewels = [], sparks = [];
   if (win >= 0) {
     const wTop = winY - (ch * 1.06) / 2;
-    const cwid = 250 * u, chei = 160 * u, ccx = W / 2, ccy = wTop - 44 * u - chei / 2, rot = -0.1;
+    const cwid = 250 * cu, chei = 160 * cu, ccx = W / 2, ccy = wTop - 44 * cu - chei / 2, rot = -0.1;
     const P = ([x, y]) => { const yy = y + chei * 0.5, cs = Math.cos(rot), sn = Math.sin(rot); return [ccx + x * cs - yy * sn, ccy + x * sn + yy * cs]; };
     const pts = [[-0.5, 0], [-0.62, -0.95], [-0.26, -0.42], [0, -1.1], [0.26, -0.42], [0.62, -0.95], [0.5, 0], [-0.5, 0]].map(([x, y]) => P([x * cwid, y * chei]));
     let total = 0;
     for (let i = 0; i < pts.length - 1; i++) {
-      const s = new Stroke(shell.paint, [pts[i], pts[i + 1]], { width: 22 * u, color: S.paint, taperIn: 0.02, taperOut: 0.02, wobble: 0.04, seed: i + 1 });
+      const s = new Stroke(shell.paint, [pts[i], pts[i + 1]], { width: 22 * cu, color: S.paint, taperIn: 0.02, taperOut: 0.02, wobble: 0.04, seed: i + 1 });
       crown.push({ s, a: total }); total += s.L;
     }
     crown.forEach(k => { k.a /= total; k.b = k.a + k.s.L / total; });
     jewels = [pts[1], pts[3], pts[5]].map(([x, y]) => el('circle', shell.paint, {}, { cx: x, cy: y, r: 0, fill: S.paint }));
     sparks = [...sparkle(ccx, ccy - chei * 0.15, cwid * 0.8, 3, -0.3 + rot, 0.55), ...sparkle(ccx, ccy - chei * 0.15, cwid * 0.8, 3, -Math.PI + 0.3 + rot, 0.55)]
-      .map((p, i) => new Stroke(shell.paint, p, { width: 13 * u, color: S.paint, taperIn: 0.05, taperOut: 0.45, wobble: 0, seed: i }));
+      .map((p, i) => new Stroke(shell.paint, p, { width: 13 * cu, color: S.paint, taperIn: 0.05, taperOut: 0.45, wobble: 0, seed: i }));
   }
 
   const dimFill = q => mixc(S.ink, S.bg, 0.8 * q);
@@ -186,7 +191,7 @@ export default function create(ctx) {
       if (crown.length) {
         const cp = ease.inOutCubic(seg(t, tC, tC + 0.34));
         for (const k of crown) k.s.draw(seg(cp, k.a, k.b));
-        jewels.forEach((j, i) => j.setAttribute('r', (Math.max(0, spring(t - tC - 0.28 - i * 0.05, 3.5, 0.45)) * 14 * u).toFixed(1)));
+        jewels.forEach((j, i) => j.setAttribute('r', (Math.max(0, spring(t - tC - 0.28 - i * 0.05, 3.5, 0.45)) * 14 * cu).toFixed(1)));
         sparks.forEach((s, i) => s.draw(ease.outCubic(seg(t, tC + 0.34 + (i % 3) * 0.03, tC + 0.5 + (i % 3) * 0.03))));
       }
     },

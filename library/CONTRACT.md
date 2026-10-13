@@ -79,6 +79,8 @@ The three looks are **BTA Black** (black / white / BTA green #51A051, the TikTok
 
 Every `cutaway` graphic is placed either full screen (1080 × 1920) or into **one half** of a stacked clip (1080 × about 850, the other half and the captions stay visible). Most BTA moments use a half. So **design for both**: lay out from `stage.W` and `stage.H`, size type with `Math.min(stage.W, stage.H)` in mind, keep the focal point centred, and don't depend on a tall canvas. The check renders a fourth row in the half size: it must look just as good there.
 
+**TikTok safe zone.** TikTok lays its own description and music line over the bottom ~14 % of the screen (and its buttons over a strip on the right, ~120 px). Keep all text and the focal point inside `ctx.region.safeH` (the height of your stage that sits above that overlay; for a bottom half it's ~70 % of `stage.H`, full screen ~86 %). Backgrounds still fill the whole stage.
+
 ### Rules
 
 1. **Deterministic.** `frame(t)` must produce the same image for the same `t`, in any order. Don't use `Math.random()` (use `rand(seed)`), `Date`, `requestAnimationFrame`, timers, CSS transitions or animations, or physics that accumulates. Use closed-form motion: `ease.*`, `spring(dt, hz, damping)`, `seg(t, a, b)`.
@@ -93,4 +95,4 @@ Every `cutaway` graphic is placed either full screen (1080 × 1920) or into **on
 
 ## Check your work
 
-`node /Users/ben/bta-studio/scripts/libshot.mjs <slug>` renders 8 moments of the graphic using `meta.json`'s `sample` into `library/<slug>/check.png`: rows 1-3 are the three looks full screen, row 4 (cutaways) is the BTA Black look in the bottom half of a real stacked BTA clip. It prints any page errors. Image fields get sample pictures (a cut-out footballer, a logo, a stadium photo). Open check.png with Read, look hard, fix, repeat. It also writes `thumb.jpg`.
+`node /Users/ben/bta-studio/scripts/libshot.mjs <slug>` renders 8 moments of the graphic using `meta.json`'s `sample` into `library/<slug>/check.png`: rows 1-3 are the three looks full screen, row 4 (cutaways) is the BTA Black look in the bottom half of a real stacked BTA clip. It prints any page errors. Image fields get sample pictures (a cut-out footballer, a logo, a stadium photo). The magenta dashed line marks where TikTok's own overlay starts: keep text above it. Open check.png with Read, look hard, fix, repeat. It also writes `thumb.jpg`.
