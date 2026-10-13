@@ -99,6 +99,7 @@ async function api(req, res, url) {
     const upload = 'upload' + (extname(name).toLowerCase() || '.mp4');
     await pipeline(req, createWriteStream(join(dir, upload)));
     await writeJSON(join(dir, 'project.json'), { id, name, style, guest, topic, upload, created: new Date().toISOString(), status: 'uploaded', step: 'Uploaded', progress: 0 });
+    await refreshLibrary(); // plan with every graphic that's ready now
     job(id, 'analyze', analyze);
     return send(res, 200, { id });
   }
@@ -161,6 +162,7 @@ async function api(req, res, url) {
     return send(res, 200, { moments: ms });
   }
   if (sub === 'analyze' && method === 'POST') {
+    await refreshLibrary();
     job(id, 'analyze', async (d, update) => { await update({ error: null }); await analyze(d, update); });
     return send(res, 200, { ok: true });
   }
