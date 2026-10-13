@@ -1,0 +1,44 @@
+{
+ "slug": "photo-in-type",
+ "name": "Photo inside the word",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "place",
+  "feeling",
+  "word",
+  "photo",
+  "reveal",
+  "travel",
+  "lifestyle"
+ ],
+ "use": "When the speaker names a place, a moment or a feeling and the footage itself is the hero (city, summer, home, freedom): one word, then the shot it stands for.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "word": {
+   "type": "text",
+   "label": "Word (≤ 8 chars)"
+  },
+  "stills": {
+   "type": "times",
+   "label": "Second of the video to use as the photo",
+   "max": 1
+  }
+ },
+ "sample": {
+  "word": "KONA",
+  "stills": [
+   1
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "koldo2k-778767"
+  ],
+  "notes": "Borrowed the constant-speed exponential zoom (scale interpolated in log space) and the idea of a frame (here the letters) being a portal onto the next image, plus a soft cutout shadow under the photo shapes."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:11:00.062Z",
+ "buildSeconds": 599
+}

@@ -1,0 +1,35 @@
+{
+ "slug": "stripe-wipe",
+ "name": "Stripe wipe",
+ "type": "cutaway",
+ "kind": "transition",
+ "tags": [
+  "transition",
+  "wipe",
+  "chapter",
+  "next",
+  "punchy",
+  "word"
+ ],
+ "use": "A chapter change or topic switch: when the speaker says 'next', 'now', 'part two', 'but', or moves to a new idea and you want a fast graphic punch with one word.",
+ "min": 1,
+ "max": 2,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word or short phrase (≤ 14 chars)"
+  }
+ },
+ "sample": {
+  "text": "HALBZEIT"
+ },
+ "credit": {
+  "inspiration": [
+   "reflex-cloud-304046"
+  ],
+  "notes": "Pacing cut-to-music and colour-shift transitions from the reel prompt: layered slanted bands with a staggered, accordion rhythm; the type is recoloured in every band so it survives the wipe."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:22:49.285Z",
+ "buildSeconds": 586
+}

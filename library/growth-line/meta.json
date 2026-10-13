@@ -1,0 +1,57 @@
+{
+ "slug": "growth-line",
+ "name": "Growth chart",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "growth",
+  "chart",
+  "trend",
+  "data",
+  "numbers",
+  "before-after",
+  "traction",
+  "takeoff"
+ ],
+ "use": "The speaker talks about growth or a trend over time: users, revenue or followers climbing, before-to-after numbers, 'it took off'.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "values": {
+   "type": "lines",
+   "label": "Data points, one number per line (3-10), oldest first",
+   "max": 10
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (what is measured, ≤ 20 chars)"
+  },
+  "tag": {
+   "type": "text",
+   "label": "Tag at the end, e.g. +240% (empty = auto % change)"
+  }
+ },
+ "sample": {
+  "values": [
+   "2",
+   "3",
+   "3",
+   "5",
+   "8",
+   "13",
+   "24"
+  ],
+  "title": "Follower",
+  "tag": "+1100%"
+ },
+ "credit": {
+  "inspiration": [
+   "nummanali-340931",
+   "dale-vaz-879074"
+  ],
+  "notes": "Pacing from the 'bang, bang, boom' LLM-trajectory prompt (slow build, then a hard landing with a burst); camera push-in onto the key number from the trading-terminal zoom prompt."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:01:01.242Z",
+ "buildSeconds": 461
+}

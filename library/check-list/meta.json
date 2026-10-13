@@ -1,0 +1,56 @@
+{
+ "slug": "check-list",
+ "name": "Checklist",
+ "type": "cutaway",
+ "kind": "explainer",
+ "tags": [
+  "list",
+  "checklist",
+  "to-do",
+  "steps",
+  "requirements",
+  "done",
+  "progress",
+  "packing"
+ ],
+ "use": "When the speaker lists what you need, the steps they did, or things to tick off (packing list, requirements, to-dos, 'done, done, done').",
+ "min": 2,
+ "max": 4,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Items (2-5, short)",
+   "max": 5
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (optional)"
+  },
+  "done": {
+   "type": "select",
+   "label": "Ticked rows",
+   "options": [
+    "bold",
+    "strike"
+   ]
+  }
+ },
+ "sample": {
+  "items": [
+   "Schlaf",
+   "Ernährung",
+   "Training",
+   "Mentaltraining"
+  ],
+  "title": "Vor jedem Spiel"
+ },
+ "credit": {
+  "inspiration": [
+   "alex-prompter-997524"
+  ],
+  "notes": "Explainer pacing: bold type, one step at a time, steady rhythm; each step lands with a painted tick, a rolling counter and a filling progress bar."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:10:11.849Z",
+ "buildSeconds": 479
+}

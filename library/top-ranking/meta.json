@@ -1,0 +1,50 @@
+{
+ "slug": "top-ranking",
+ "name": "Ranking list",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "list",
+  "ranking",
+  "top 3",
+  "tips",
+  "order",
+  "best"
+ ],
+ "use": "When the speaker lists things in order: a top 3, best/worst, ranked tips or rules. The winning rank gets highlighted.",
+ "min": 2.2,
+ "max": 4,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Items in order, #1 first (2-5, ≤ 28 chars each)",
+   "max": 5
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (optional, ≤ 18 chars)"
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Rank to highlight (1-5, default 1)"
+  }
+ },
+ "sample": {
+  "items": [
+   "Pünktlichkeit",
+   "Disziplin",
+   "Demut"
+  ],
+  "title": "Top 3 aus der NFL",
+  "highlight": "1"
+ },
+ "credit": {
+  "inspiration": [
+   "alex-prompter-997524"
+  ],
+  "notes": "Bold explainer-style text with smooth staggered transitions: cards slide in from alternating sides with a speed lean, masked number/line reveals, and an accent wipe whose colour swap follows the wipe edge."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:01:27.659Z",
+ "buildSeconds": 431
+}

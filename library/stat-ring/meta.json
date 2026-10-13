@@ -1,0 +1,48 @@
+{
+ "slug": "stat-ring",
+ "name": "Stat with progress ring",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "percent",
+  "stat",
+  "share",
+  "score",
+  "rating",
+  "progress",
+  "goal",
+  "number",
+  "data"
+ ],
+ "use": "When the speaker states a percentage, a share ('3 in 4'), a score or rating ('4.8/5') or progress toward a goal: one number that fills a ring.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Number as shown, e.g. 87%, 4.8/5, $1,250 (≤ 7 chars)"
+  },
+  "percent": {
+   "type": "text",
+   "label": "Ring fill 0-100 (optional: defaults to the % or the x/y ratio)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Short line under the ring, e.g. of startups skip this (≤ 40 chars)"
+  }
+ },
+ "sample": {
+  "value": "95%",
+  "percent": "95",
+  "label": "siehst du nie"
+ },
+ "credit": {
+  "inspiration": [
+   "dale-vaz-879074"
+  ],
+  "notes": "From dale_vaz's trading-terminal film: open on a single dot on an empty screen, then a camera pull-back across scales to reveal the whole instrument, and terminal-style tabular figures (fixed-width odometer digits, ghosted leading zeros, a tick scale that lights up)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T06:56:25.485Z",
+ "buildSeconds": 619
+}

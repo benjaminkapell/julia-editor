@@ -1,0 +1,50 @@
+{
+ "slug": "versus",
+ "name": "Versus",
+ "type": "cutaway",
+ "kind": "explainer",
+ "tags": [
+  "comparison",
+  "versus",
+  "winner",
+  "before-after",
+  "old-vs-new",
+  "battle"
+ ],
+ "use": "Pick when the speaker pits two options against each other (this vs that, old way vs new way, them vs us) and one clearly wins; set winner to none for a neutral face-off.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "left": {
+   "type": "text",
+   "label": "First / top side (≤ 14 chars)"
+  },
+  "right": {
+   "type": "text",
+   "label": "Second / bottom side (≤ 14 chars)"
+  },
+  "winner": {
+   "type": "select",
+   "label": "Winner",
+   "options": [
+    "right",
+    "left",
+    "none"
+   ]
+  }
+ },
+ "sample": {
+  "left": "Talent",
+  "right": "Fleiß",
+  "winner": "right"
+ },
+ "credit": {
+  "inspiration": [
+   "ishuagra02-922825"
+  ],
+  "notes": "From the anime AI-battle trailer: the fighting-game face-off beat. Slabs smash together with a smear lean, squash and camera shake, an impact slash escapes the seam, and the winner is crowned while the loser falls behind it."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:21:36.065Z",
+ "buildSeconds": 684
+}

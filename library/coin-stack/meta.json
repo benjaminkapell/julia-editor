@@ -1,0 +1,42 @@
+{
+ "slug": "coin-stack",
+ "name": "Coin stacks",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "money",
+  "savings",
+  "revenue",
+  "earnings",
+  "growth",
+  "number",
+  "finance",
+  "investment"
+ ],
+ "use": "Money that adds up: the speaker names an amount saved, earned, made, raised or invested (\"we saved €10,000\", \"$2.4M in revenue\"). Coins rain into three growing stacks while the amount counts up.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "value": {
+   "type": "text",
+   "label": "Amount with currency, e.g. €10,000 or $2.4M (≤ 9 characters)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Short line under the amount (optional)"
+  }
+ },
+ "sample": {
+  "value": "2 Mio. €",
+  "label": "Preisgeld in der Karriere"
+ },
+ "credit": {
+  "inspiration": [
+   "fornyapayzeka-795431"
+  ],
+  "notes": "Rhythm that builds to one designed finale moment (the last coin on the tallest stack lands late and heavy, the number pops and is underlined) and light/depth over many uniform bursts; reworked as a coin rain."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:29:31.020Z",
+ "buildSeconds": 702
+}

@@ -1,0 +1,48 @@
+{
+ "slug": "podium",
+ "name": "Podium",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [],
+ "use": "Winning, finishing positions, a ranking of athletes, 'I was the best', 'I came second'.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "first": {
+   "type": "text",
+   "label": "1st place"
+  },
+  "second": {
+   "type": "text",
+   "label": "2nd place (optional)"
+  },
+  "third": {
+   "type": "text",
+   "label": "3rd place (optional)"
+  },
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Winner photo (optional)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Event (optional)"
+  }
+ },
+ "sample": {
+  "first": "FRODENO",
+  "second": "KIENLE",
+  "third": "LANGE",
+  "image": {
+   "q": "Jan Frodeno",
+   "kind": "person"
+  },
+  "label": "Ironman WM Kona"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

@@ -1,0 +1,82 @@
+# BTA Studio
+
+Motion-graphics B-roll for **Behind The Athletes** TikTok clips. Drop a finished podcast clip (9:16, captions burned in). BTA Studio transcribes and studies it on your Mac. Claude plans sports and business graphics, looks up and sources any extra facts, and finds pictures of the athletes, clubs and brands. You review and edit the plan, then it renders:
+
+- **the finished clip** with every graphic cut in, and
+- **each moment as its own clip**: a transparent `.mov` (ProRes 4444) for CapCut, plus an `.mp4` of the moment over the clip.
+
+Forked from B-roll Studio (`~/broll-studio`, Ben's own TikTok). Both run side by side: BTA Studio on port 4858, B-roll Studio on 4848.
+
+## Built for the BTA format
+
+Most BTA clips are a **stacked split**: the guest on top, Mark below, word-by-word captions on the seam, a hook box in the first seconds, and the "Behind The Athletes" wordmark top right. On upload the studio finds all of that (Apple Vision text and face detection), then:
+
+| Placement | What it does |
+|---|---|
+| **Half screen** (default) | A graphic fills the top or bottom half, usually the listener's. The speaker and the captions stay visible. Every full-screen graphic can also run in a half. |
+| **Full screen** | Covers everything for 1–3 s (captions included). For the 1–2 biggest beats. |
+| **Overlay** | Transparent, kept clear of faces, captions, the hook box and the wordmark. |
+
+The planner aims for **4–6 moments in a 30–60 s clip**, and its graphics *add* to the captions (numbers, who and what, comparisons, lessons) instead of repeating them.
+
+## Facts and images
+
+- **Facts:** Claude may add context that wasn't said (a title, a salary, a record). It must check each fact with a web search and list it with its source. Those moments show ⚠️, and **Render stays locked until you tick "I checked these facts"**.
+- **Images:** an image field takes a search ("Diego Demme", "SSC Neapel"). The studio pulls candidates from Wikipedia, Wikimedia Commons and Openverse, and cuts people out with Apple Vision. On each moment you can search again and pick, paste **any** image or page link (a page link uses its preview image), upload a file, or switch between the cut-out and the full photo. Google, Bing and DuckDuckGo block automated image searches, which is why other web images go in by link. Image rights stay with their owners: the credit and source sit next to every picture.
+
+## Motion-graphics library
+
+`library/<slug>/` holds the graphics Claude picks from, following `library/CONTRACT.md`. Each one works in the three looks, both full screen and in a half.
+
+| Family | Examples |
+|---|---|
+| Sports data | Scoreboard, race clock, podium, career path, athlete stat card, league table, title count, heart rate, distance route, stat tag |
+| Sports visuals | Tactics board, tennis rally, finish line, ball shot, stadium lights, jersey back, athlete intro (cut-out), crest reveal, race lanes, head to head |
+| Business & money | Transfer fee, contract (signed / ABGELEHNT), market chart, sponsor wall, in the red, funding round, athlete to founder, fine ticket, multiplier |
+| Mindset & BTA | Iceberg 95/5, BTA quote card, pressure gauge, habit grid, summit path, comeback curve, crossroads, balance scale, lesson card, name tag |
+| General (from B-roll Studio) | Split-flap, versus, bar compare, growth line, stat ring, medal, year timeline, top ranking, coin stack and more |
+
+- `node scripts/build-library.mjs` builds every brief in `library/briefs.json` that isn't ready yet (headless Claude writes it, renders checks, looks at them and fixes them). It runs on its own server (port 4959) and logs to `library/build.log`.
+- `node scripts/adapt-half.mjs` makes the graphics carried over from B-roll Studio work in the half size. It logs to `library/adapt.log`.
+- The **Custom graphic** button on each moment has Claude design a new graphic for that moment. It stays a *draft* until you click **Keep in library**.
+
+### Looks
+
+**BTA Black** (default: black, white, BTA green), **Court Green** (the cover's tennis-court green), **BTA White**. Type: Inter ExtraBold (like the wordmark), Bebas Neue for scoreboards and numbers. Fonts are SIL Open Font License.
+
+## Use it
+
+Open **BTA Studio** from Applications. It starts the local server itself and stops it when you quit. In a browser: `node server.mjs` → http://localhost:4858
+
+## Setup (already done on Ben's Mac)
+
+```sh
+npm install && npx playwright install chromium
+python3 -m venv .venv && .venv/bin/pip install mlx-whisper pyobjc-framework-Vision pyobjc-framework-Quartz
+```
+
+Needs ffmpeg (Homebrew) and the `claude` CLI, logged in. Apple Vision's cut-out needs macOS 14+.
+
+Rebuild the Mac app:
+
+```sh
+cd mac && BROLL_ROOT=$HOME/bta-studio BROLL_NODE=$(which node) npx tauri build --bundles app
+ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA Studio.app"
+```
+
+## Files
+
+| Path | What |
+|---|---|
+| `server.mjs` | local server + job runner |
+| `lib/analyze.mjs` | upload → source.mp4, transcript (Whisper primed with host and guest names), faces, on-screen text, layout, contact sheets, then planning |
+| `lib/plan.mjs` | the Claude prompts (whole plan, redo one moment), with web search for facts |
+| `lib/images.mjs` | image search, download, person cut-out |
+| `lib/render.mjs` | frame capture, ProRes/MP4 encode, final composite |
+| `shared/layout.mjs` | stacked/single, caption band, wordmark, half-screen regions |
+| `shared/templates.mjs` | template list, placements, image and facts fields |
+| `shared/styles.mjs` | the BTA looks and fonts |
+| `engine/` | scene engine and basic templates |
+| `tools/` | `transcribe.py` (MLX Whisper), `faces.py`, `text.py`, `cutout.py` (Apple Vision) |
+| `scripts/` | library build, half adaptation, checks (`libshot.mjs`), wordmark and icon renders |
+| `projects/`, `testclips/` | uploads, renders and test clips (not in git) |

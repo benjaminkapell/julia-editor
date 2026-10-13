@@ -1,0 +1,242 @@
+// BTA Studio: local server. `node server.mjs` -> http://localhost:4858
+import { createServer } from 'node:http';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { stat, mkdir, readdir, rm } from 'node:fs/promises';
+import { join, extname, normalize } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { ROOT, PROJECTS, run, readJSON, writeJSON, projDir } from './lib/util.mjs';
+import { analyze } from './lib/analyze.mjs';
+import { planVideo, redoMoment } from './lib/plan.mjs';
+import { renderProject } from './lib/render.mjs';
+import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
+import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
+import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
+import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
+import { tmpdir } from 'node:os';
+
+const PORT = Number(process.env.PORT || 4858);
+// library graphics are templates too (drafts included, so a moment can use one before it's kept)
+const refreshLibrary = async () => registerLibrary(await listLibrary({ includeDrafts: true }));
+await refreshLibrary();
+await mkdir(PROJECTS, { recursive: true });
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.wav': 'audio/wav' };
+const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/projects/', '/library/'];
+
+// one job at a time per project; status lives in project.json so the page can poll it
+const busy = new Map();
+async function patch(dir, v) { const p = await readJSON(join(dir, 'project.json')); Object.assign(p, v); await writeJSON(join(dir, 'project.json'), p); return p; }
+function job(id, kind, fn) {
+  if (busy.get(id)) throw Object.assign(new Error('Already working on this project'), { code: 409 });
+  const dir = projDir(id);
+  busy.set(id, kind);
+  let chain = Promise.resolve();
+  const update = v => (chain = chain.then(() => patch(dir, v)));
+  (async () => {
+    try { await fn(dir, update); }
+    catch (e) { console.error(e); await chain; await patch(dir, { status: 'error', error: e.message.slice(0, 600) }); }
+    finally { await chain; busy.delete(id); }
+  })();
+}
+
+const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+const body = async req => { let s = ''; for await (const c of req) s += c; return s ? JSON.parse(s) : {}; };
+
+async function serveFile(req, res, file) {
+  let st; try { st = await stat(file); } catch { return send(res, 404, { error: 'not found' }); }
+  if (st.isDirectory()) return send(res, 404, { error: 'not found' });
+  const type = MIME[extname(file).toLowerCase()] || 'application/octet-stream';
+  const range = req.headers.range?.match(/bytes=(\d*)-(\d*)/);
+  if (range) {
+    const start = range[1] ? +range[1] : 0, end = range[2] ? +range[2] : st.size - 1;
+    res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${start}-${end}/${st.size}`, 'accept-ranges': 'bytes', 'content-length': end - start + 1 });
+    return createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+  createReadStream(file).pipe(res);
+}
+
+async function api(req, res, url) {
+  const parts = url.pathname.split('/').filter(Boolean); // api, projects, id, ...
+  const method = req.method;
+  if (parts[1] === 'styles') return send(res, 200, STYLES);
+  if (parts[1] === 'templates') { await refreshLibrary(); return send(res, 200, TEMPLATES); }
+  if (parts[1] === 'library') {
+    const slug = parts[2]?.replace(/[^\w-]/g, '');
+    if (!slug && method === 'GET') return send(res, 200, await listLibrary({ includeDrafts: true, all: url.searchParams.has('all') }));
+    if (slug === 'jobs') return send(res, 200, [...jobs.values()]);
+    if (slug === 'generate' && method === 'POST') {
+      const b = await body(req);
+      const name = String(b.name || 'New graphic').slice(0, 40);
+      const s2 = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) + '-' + Date.now().toString(36).slice(-4);
+      const job = enqueue(s2, { name, type: b.type === 'overlay' ? 'overlay' : 'cutaway', kind: b.kind || 'custom', concept: String(b.description || ''), fields: {}, sample: {}, status: 'ready' },
+        { query: b.description || name, onLog: l => console.log('[library]', l) }, 2);
+      return send(res, 200, job);
+    }
+    const dir = join(LIB, slug || '_');
+    if (slug && parts[3] === 'keep' && method === 'POST') { const m = await readJSON(join(dir, 'meta.json')); if (!m) return send(res, 404, { error: 'no graphic' }); m.status = 'ready'; await writeJSON(join(dir, 'meta.json'), m); await refreshLibrary(); return send(res, 200, m); }
+    if (slug && method === 'DELETE') { if (slug === 'split-flap' || slug === 'word-cube') return send(res, 400, { error: 'reference graphic' }); await rm(dir, { recursive: true, force: true }); await refreshLibrary(); return send(res, 200, { ok: true }); }
+    return send(res, 404, { error: 'unknown library route' });
+  }
+
+  if (parts[1] === 'open' && method === 'POST') {
+    // source links open in the default browser (the app window can't open new windows)
+    const u = String((await body(req)).url || '');
+    if (!/^https?:\/\//.test(u)) return send(res, 400, { error: 'not a web link' });
+    await run('open', [u]); return send(res, 200, { ok: true });
+  }
+  if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
+    const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
+    const list = (await Promise.all(ids.map(id => readJSON(join(PROJECTS, id, 'project.json'))))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
+    return send(res, 200, list);
+  }
+  if (parts[1] === 'upload' && method === 'POST') {
+    const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\w. -]/g, '_');
+    const style = STYLES[url.searchParams.get('style')] ? url.searchParams.get('style') : DEFAULT_STYLE;
+    const guest = (url.searchParams.get('guest') || '').trim().slice(0, 80), topic = (url.searchParams.get('topic') || '').trim().slice(0, 200);
+    const id = new Date().toISOString().replace(/\D/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6);
+    const dir = projDir(id); await mkdir(dir, { recursive: true });
+    const upload = 'upload' + (extname(name).toLowerCase() || '.mp4');
+    await pipeline(req, createWriteStream(join(dir, upload)));
+    await writeJSON(join(dir, 'project.json'), { id, name, style, guest, topic, upload, created: new Date().toISOString(), status: 'uploaded', step: 'Uploaded', progress: 0 });
+    job(id, 'analyze', analyze);
+    return send(res, 200, { id });
+  }
+
+  const id = parts[2], dir = id && projDir(id);
+  if (!id) return send(res, 404, { error: 'no project' });
+  const P = await readJSON(join(dir, 'project.json'));
+  if (!P) return send(res, 404, { error: 'unknown project' });
+  const sub = parts[3];
+
+  if (!sub && method === 'GET') {
+    const [plan, transcript] = await Promise.all([readJSON(join(dir, 'plan.json'), { moments: [] }), readJSON(join(dir, 'transcript.json'), null)]);
+    const clips = (await readdir(join(dir, 'clips')).catch(() => [])).filter(f => /\.(mp4|mov)$/.test(f)).sort();
+    const final = await stat(join(dir, 'final.mp4')).then(s => s.mtimeMs).catch(() => null);
+    return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final });
+  }
+  if (!sub && method === 'DELETE') { if (busy.get(id)) return send(res, 409, { error: 'busy' }); await rm(dir, { recursive: true, force: true }); return send(res, 200, { ok: true }); }
+  if (sub === 'info') {
+    // on-screen text at 1 sample per second is plenty for keeping overlays clear of it
+    const text = (await readJSON(join(dir, 'text.json'), [])).filter((r, i) => i % (P.faceFps || 4) === 0);
+    return send(res, 200, { ...P, faces: await readJSON(join(dir, 'faces.json'), []), text });
+  }
+  if (sub === 'details' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { guest: String(b.guest ?? P.guest ?? '').slice(0, 80), topic: String(b.topic ?? P.topic ?? '').slice(0, 200) })); }
+  if (sub === 'images') {
+    // athlete / logo / photo for an image field: search candidates, pick one, paste a link, or upload
+    const kind = url.searchParams.get('kind') || 'photo';
+    try {
+      if (parts[4] === 'search') return send(res, 200, await searchImages(url.searchParams.get('q') || '', kind));
+      if (parts[4] === 'pick' && method === 'POST') { const b = await body(req); return send(res, 200, { ...(await fetchImage(dir, b.cand, { kind: b.kind || kind })), kind: b.kind || kind, q: b.q || '', pick: b.pick ?? null }); }
+      if (parts[4] === 'link' && method === 'POST') { const b = await body(req); return send(res, 200, { ...(await imageFromLink(dir, String(b.url || ''), b.kind || kind)), kind: b.kind || kind, q: b.q || '' }); }
+      if (parts[4] === 'upload' && method === 'POST') {
+        const name = (url.searchParams.get('name') || 'image.jpg').replace(/[^\w. -]/g, '_');
+        const tmp = join(tmpdir(), `bta-img-${Date.now()}-${name}`);
+        await pipeline(req, createWriteStream(tmp));
+        try { return send(res, 200, { ...(await imageFromUpload(dir, tmp, name, kind)), kind, q: url.searchParams.get('q') || '' }); } finally { await rm(tmp, { force: true }); }
+      }
+    } catch (e) { return send(res, 400, { error: e.message }); }
+    return send(res, 404, { error: 'unknown image route' });
+  }
+  if (sub === 'moment') {
+    const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
+    const m = plan.moments.find(x => x.id === parts[4]);
+    return m ? send(res, 200, m) : send(res, 404, { error: 'no moment' });
+  }
+  if (sub === 'still') {
+    const t = Math.max(0, Math.min(P.duration - 0.05, Number(url.searchParams.get('t')) || 0));
+    const f = join(dir, 'stills', `s_${t.toFixed(2)}.jpg`);
+    try { await stat(f); } catch {
+      await mkdir(join(dir, 'stills'), { recursive: true });
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(dir, 'source.mp4'), '-frames:v', '1', '-q:v', '2', f]);
+    }
+    return serveFile(req, res, f);
+  }
+  if (sub === 'plan' && method === 'PUT') {
+    await refreshLibrary();
+    const b = await body(req);
+    const ms = (b.moments || []).map(m => sanitizeMoment(m, P.duration)).filter(Boolean).sort((a, x) => a.start - x.start);
+    await writeJSON(join(dir, 'plan.json'), { moments: ms, edited: new Date().toISOString() });
+    if (b.style && STYLES[b.style]) await patch(dir, { style: b.style });
+    return send(res, 200, { moments: ms });
+  }
+  if (sub === 'analyze' && method === 'POST') {
+    job(id, 'analyze', async (d, update) => { await update({ error: null }); await analyze(d, update); });
+    return send(res, 200, { ok: true });
+  }
+  if (sub === 'replan' && method === 'POST') {
+    await refreshLibrary();
+    const b = await body(req);
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); await planVideo(d, update, b.note || ''); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); });
+    return send(res, 200, { ok: true });
+  }
+  if (sub === 'custom' && method === 'POST') {
+    // a brand-new graphic for one moment, built by Claude; saved as a draft until Ben keeps it
+    const b = await body(req), m = b.moment;
+    const tr = await readJSON(join(dir, 'transcript.json'), { words: [] });
+    const said = tr.words.filter(w => w.e > m.start - 3 && w.s < m.end + 3).map(w => w.w).join(' ');
+    const slug = `custom-${String(m.id).replace(/[^\w]/g, '').slice(0, 8)}-${Date.now().toString(36).slice(-4)}`;
+    const T = TEMPLATES[m.template] || {};
+    const brief = { name: 'Custom graphic', type: m.type === 'overlay' ? 'overlay' : 'cutaway', kind: 'custom', status: 'draft', min: 1, max: 4,
+      concept: b.note || 'Invent the strongest possible motion graphic for exactly this moment of the video.', fields: T.fields || {}, sample: m.content || {} };
+    const extra = `\nTHIS IS A CUSTOM GRAPHIC FOR ONE MOMENT of a Behind The Athletes podcast clip (${P.width}x${P.height}, look: ${STYLES[P.style]?.name}${P.guest ? `, guest: ${P.guest}` : ''}). It plays ${m.type === 'half' ? `in the ${m.place} half of the frame (about 1080 x 850): design it to work there AND full screen` : 'full screen'}.
+What is being said around it: "${said}"
+The moment: ${JSON.stringify({ start: m.start, end: m.end, type: m.type, place: m.place, template: m.template, content: m.content })}
+Ben's note: ${b.note || '(none) — surprise him'}
+Design a graphic specifically for this. Give meta.json a fitting name, use, tags and fields, and set "sample" to the actual content for THIS moment (keep the existing field names where they fit, so Ben's text carries over). Its duration will be ${(m.end - m.start).toFixed(2)} s.\n`;
+    const job = enqueue(slug, brief, { extra, query: `${said} ${b.note || ''}`, onLog: l => console.log('[custom]', l) }, 2);
+    return send(res, 200, job);
+  }
+  if (sub === 'redo' && method === 'POST') {
+    await refreshLibrary();
+    const b = await body(req);
+    if (busy.get(id)) return send(res, 409, { error: 'busy' });
+    busy.set(id, 'redo');
+    try { return send(res, 200, await redoMoment(dir, b.moment, b.note)); }
+    catch (e) { return send(res, 500, { error: e.message }); }
+    finally { busy.delete(id); }
+  }
+  if (sub === 'render' && method === 'POST') {
+    const b = await body(req);
+    await refreshLibrary();
+    // facts Claude added (not said in the clip) must be confirmed by Ben first
+    const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
+    const open = plan.moments.filter(m => m.approved && (!b.only || b.only.includes(m.id)) && m.facts?.length && !m.factsOk);
+    if (open.length) return send(res, 400, { error: `Check the facts first: ${open.length} moment${open.length > 1 ? 's have' : ' has'} facts that weren't said in the clip (marked ⚠️).` });
+    job(id, 'render', async (d, update) => {
+      await update({ status: 'rendering', step: 'Starting the renderer', progress: 0, error: null });
+      if (!b.only) { await rm(join(d, 'clips'), { recursive: true, force: true }); await rm(join(d, 'final.mp4'), { force: true }); }
+      await renderProject(d, PORT, update, b.only || null);
+      await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString() });
+    });
+    return send(res, 200, { ok: true });
+  }
+  if (sub === 'reveal' && method === 'POST') {
+    const b = await body(req);
+    const target = normalize(join(dir, b.path || 'final.mp4'));
+    if (!target.startsWith(dir)) return send(res, 400, { error: 'bad path' });
+    await run('open', ['-R', target]).catch(() => run('open', [dir]));
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 404, { error: 'unknown route' });
+}
+
+createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname === '/' || url.pathname === '/index.html') return serveFile(req, res, join(ROOT, 'public', 'index.html'));
+    if (STATIC.some(p => url.pathname.startsWith(p))) {
+      const f = normalize(join(ROOT, decodeURIComponent(url.pathname)));
+      if (!f.startsWith(ROOT)) return send(res, 403, { error: 'forbidden' });
+      return serveFile(req, res, f);
+    }
+    send(res, 404, { error: 'not found' });
+  } catch (e) { console.error(e); send(res, e.code === 409 ? 409 : 500, { error: e.message }); }
+}).listen(PORT, '127.0.0.1', () => console.log(`BTA Studio on http://localhost:${PORT}`));
+
+// projects that were mid-job when the server stopped can't resume (only the app's own server checks)
+if (PORT === 4858) for (const id of await readdir(PROJECTS)) {
+  const p = await readJSON(join(PROJECTS, id, 'project.json'));
+  if (p && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(p.status)) await patch(join(PROJECTS, id), { status: 'error', error: 'The app was closed while this was running. Click "Try again".' });
+}

@@ -1,0 +1,48 @@
+{
+ "slug": "stat-card",
+ "name": "Athlete stat card",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [],
+ "use": "Introducing the guest or an athlete with their record: who they are, their key numbers.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "name": {
+   "type": "text",
+   "label": "Name"
+  },
+  "role": {
+   "type": "text",
+   "label": "Role / position"
+  },
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo (cut out)"
+  },
+  "stats": {
+   "type": "lines",
+   "label": "Stats: 'label value' (2-4), e.g. 'Bundesliga-Spiele 245'",
+   "max": 4
+  }
+ },
+ "sample": {
+  "name": "Diego Demme",
+  "role": "Mittelfeld · Ex-Nationalspieler",
+  "image": {
+   "q": "Diego Demme",
+   "kind": "person"
+  },
+  "stats": [
+   "Bundesliga-Spiele 245",
+   "Länderspiele 1",
+   "Meistertitel 1"
+  ]
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

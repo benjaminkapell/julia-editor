@@ -1,0 +1,38 @@
+{
+ "slug": "split-flap",
+ "name": "Split-flap board",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "travel",
+  "reveal",
+  "word",
+  "number",
+  "destination",
+  "airport"
+ ],
+ "use": "Reveal ONE short word or number like an airport departure board: a destination, a city, a time, a price, a short answer. Strong for travel and 'and the answer is…' moments.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word or number (≤ 10 characters)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Small line under the board (optional)"
+  }
+ },
+ "sample": {
+  "text": "NEAPEL",
+  "label": "Wechsel 2020"
+ },
+ "credit": {
+  "inspiration": [
+   "rpa-dake-593915"
+  ],
+  "notes": "values slamming in with mechanical rhythm; reworked as a departure board"
+ },
+ "status": "ready"
+}

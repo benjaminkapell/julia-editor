@@ -1,0 +1,42 @@
+{
+ "slug": "year-timeline",
+ "name": "Timeline slam",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "timeline",
+  "history",
+  "journey",
+  "years",
+  "milestones",
+  "story",
+  "then-and-now"
+ ],
+ "use": "A story told through dates or stages: company history, a personal journey, 'three years ago… today'. Each stop is a big year (or short stage word) with a few-word caption; the last stop is the payoff.",
+ "min": 2,
+ "max": 4,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Stops as '2019: First idea' (2-5; year or ≤ 8-char stage, caption ≤ 24 chars)",
+   "max": 5
+  }
+ },
+ "sample": {
+  "items": [
+   "2009: Profidebüt",
+   "2017: Nationalteam",
+   "2023: Gründer"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "rpa-dake-593915",
+   "retropunkai-277590"
+  ],
+  "notes": "years slamming in with a spring 3D flip and the 'rhythm over information' pacing (rpa-dake); a start-to-today history beat told as a tracked timeline (retropunkai)"
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:03:10.925Z",
+ "buildSeconds": 551
+}

@@ -1,0 +1,44 @@
+{
+ "slug": "race-clock",
+ "name": "Race clock",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [],
+ "use": "A race time, a record, a duration ('in under 8 hours'), how long something took.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "time": {
+   "type": "text",
+   "label": "Final time, e.g. 7:35:39"
+  },
+  "label": {
+   "type": "text",
+   "label": "What it is (≤ 24)"
+  },
+  "badge": {
+   "type": "text",
+   "label": "Badge (optional): WELTREKORD, PB, SIEG"
+  },
+  "splits": {
+   "type": "lines",
+   "label": "Splits (optional) e.g. Schwimmen 0:44",
+   "max": 3
+  }
+ },
+ "sample": {
+  "time": "7:35:39",
+  "label": "Ironman Roth 2016",
+  "badge": "WELTBESTZEIT",
+  "splits": [
+   "Schwimmen 0:45:22",
+   "Rad 4:08:07",
+   "Laufen 2:39:18"
+  ]
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

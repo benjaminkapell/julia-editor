@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+projects/
+.DS_Store
+mac/node_modules/
+mac/src-tauri/target/
+mac/src-tauri/gen/
+server.log
+__pycache__/
+library/build.log
+library/*/check.png
+testclips/
+library/adapt.log
+library/*/scene.orig.js

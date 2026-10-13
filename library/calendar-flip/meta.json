@@ -1,0 +1,42 @@
+{
+ "slug": "calendar-flip",
+ "name": "Calendar flip",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "days",
+  "streak",
+  "date",
+  "deadline",
+  "countdown",
+  "calendar",
+  "time",
+  "habit"
+ ],
+ "use": "Days, dates, deadlines, streaks: 'every day for 30 days', 'it launches Monday', 'day 100'. Counts up to a number, steps through weekdays or months to a day/month name, or counts down to a word.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "What the last page shows (≤ 8 chars), e.g. 30, MON, 2025"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label under it, e.g. days in a row"
+  }
+ },
+ "sample": {
+  "text": "300",
+  "label": "Tage Reha"
+ },
+ "credit": {
+  "inspiration": [
+   "rpa-dake-593915"
+  ],
+  "notes": "From rpa-dake: numbers slammed in one after another with springy 3D rotation, pacing built on the hit rather than information. Here each page whips over the hinge and slaps down, accelerating, and the last one lands with a thud."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:44:36.014Z",
+ "buildSeconds": 905
+}

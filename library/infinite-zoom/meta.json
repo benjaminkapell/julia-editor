@@ -1,0 +1,44 @@
+{
+ "slug": "infinite-zoom",
+ "name": "Infinite zoom",
+ "type": "cutaway",
+ "kind": "transition",
+ "tags": [
+  "zoom",
+  "deeper",
+  "transition",
+  "words",
+  "detail",
+  "core",
+  "nested"
+ ],
+ "use": "Going deeper or zooming in on a detail: 'it all comes down to…', big picture to the core, from the world to one thing.",
+ "min": 1.6,
+ "max": 3.2,
+ "fields": {
+  "lines": {
+   "type": "lines",
+   "label": "Words, big picture to core (2-5, short)",
+   "max": 5
+  }
+ },
+ "sample": {
+  "lines": [
+   "Stadion",
+   "Spieler",
+   "Kopf",
+   "Wille"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "koldo2k-778767",
+   "acoramaa-053577",
+   "irinatoxi-962937"
+  ],
+  "notes": "Self-similar exponential zoom to a fixed point with each level's time spent in log space (koldo2k), parallax depth layers where the words scale at camera^1.15, and one unbroken push from the outermost frame to the core (acoramaa, irinatoxi)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:43:45.225Z",
+ "buildSeconds": 627
+}

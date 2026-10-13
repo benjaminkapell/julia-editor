@@ -1,0 +1,96 @@
+# Library graphic contract (BTA Studio)
+
+These graphics go into **Behind The Athletes** podcast clips on TikTok: German-language sports business talk, mostly a stacked split (guest on top, host Mark Hartmann below) with burned-in captions on the seam and a small stacked "Behind The Athletes" wordmark top right. The brand is black, white and BTA green, premium and calm, like a sports-broadcast package or a Nike/Apple Fitness spot, never cheesy.
+
+Every graphic lives in `library/<slug>/` with two files:
+
+- `meta.json`: what the planner and the editor know about it
+- `scene.js`: the animation, an ES module
+
+## meta.json
+
+```json
+{
+  "slug": "split-flap",
+  "name": "Split-flap board",
+  "type": "cutaway",            // "cutaway" (covers the frame OR one half of it, see "Full and half") or "overlay" (transparent, on top of the footage)
+  "kind": "sport",              // "sport" (sports data) | "field" (sports visuals) | "business" | "mindset" | "text" | "3d" | "explainer" | "transition"
+  "tags": ["travel", "reveal", "word"],
+  "use": "One sentence for the planner: WHEN to pick this graphic (what the speaker is saying).",
+  "min": 1.4, "max": 3.2,       // seconds it works at
+  "fields": {                   // what Ben (and the planner) can fill in. types: text | lines | select | times
+    "text": { "type": "text", "label": "Word or number (≤ 12 chars)" },
+    "label": { "type": "text", "label": "Small label under it" }
+  },
+  "sample": { "text": "BERLIN", "label": "Gate 4B" },   // realistic sample content (German, BTA-like), used for checks and thumbnails
+  "credit": { "inspiration": ["slug-from-prompt-library"], "notes": "what was borrowed" },
+  "status": "ready"             // "building" | "draft" | "ready" | "failed"
+}
+```
+
+Field types: `text` = string, `lines` = string[] (give `"max"`), `select` = one of `"options"`, `times` = seconds in the source video whose frames you want as images (`ctx.assets.still(t)` returns a loaded `<img>`), `image` = a real picture found on the web (give `"kind"`: `"person"`, `"logo"` or `"photo"`). An image field's `sample` is a search like `{ "q": "Diego Demme", "kind": "person" }`; in your scene, `ctx.assets.image('<field>')` returns the loaded `<img>` or null.
+
+## scene.js
+
+```js
+import { el, Card, stage, rand } from '/engine/src/util.js';
+import { KineticText, fitSize } from '/engine/src/text.js';
+import { Stroke, loop, wave, check, star4, sparkle } from '/engine/src/paint.js';
+import { Odometer, band, cutaway, faceTools, textWidth, ease, seg, lerp, clamp, spring, shadow } from '/engine/src/kit.js';
+import { wrap, bigLines } from '/engine/templates/cutaways.js';
+import * as THREE from 'three';   // only if you need 3D
+
+export default function create(ctx) {
+  // build every element ONCE here
+  return {
+    frame(t) { /* pose everything for time t (seconds from 0 to ctx.d) */ },
+    dispose() { /* release WebGL renderers etc. (required if you create one) */ },
+  };
+}
+```
+
+### ctx
+
+| key | what |
+|---|---|
+| `ctx.root` | a 1080 × `stage.H` div. Put everything inside it. |
+| `stage.W`, `stage.H` | design size. Width is always 1080; height follows the video (1920 for 9:16, 608 for 16:9). Lay out relative to `stage.H`. |
+| `ctx.d` | duration in seconds. The graphic must finish its exit by `ctx.d`. |
+| `ctx.content` | the fields from meta.json, filled in. Always fall back to sensible defaults when a field is empty. |
+| `ctx.style` | the look Ben picked (see below). Use ONLY these colours and fonts. |
+| `ctx.assets.still(t)` | `<img>` of the source video at second `t` (for `times` fields), or null. |
+| `ctx.assets.image(field)` | `<img>` for an `image` field, or **null** (no picture found, or Ben removed it). `person` images are cut out: a transparent PNG of the person, cropped to them (head at the top). `logo` = a crest or brand logo (any shape, may be transparent). `photo` = a normal photo (cover-crop it). **Always design a strong fallback for null** (type only). |
+| `ctx.assets.logo` | `<img>` of the stacked BTA wordmark ("Behind / The / Athletes", B, T, A in green), white or black to suit the look. Use it rarely, for sign-offs and BTA-signature moments only. |
+| `ctx.place`, `ctx.region` | `'full'`, `'top'` or `'bottom'`, and `{ top, h, fullH }` in px. For half placements `stage.H` is already the half's height: just lay out relative to `stage.W`/`stage.H`. |
+| `faceTools(ctx)` | `{ at(t), avg, zone() }`: where the speaker's face is, and a free y-position away from it. **Overlays must not cover the face.** |
+
+### ctx.style (the look)
+
+```
+bg, ink, muted, accent, accent2, paint, band, onBand, overlayInk
+display: { font, weight, ls (letter-spacing em), scale? }   // headlines (Inter ExtraBold, tight): fontFamily `"${font}"`, fontWeight weight
+body:    { font, weight, ls }                               // labels
+cond:    { font, weight, ls }                               // condensed all-caps (Bebas Neue): scoreboards, big numbers, cover-card type
+```
+
+The three looks are **BTA Black** (black / white / BTA green #51A051, the TikTok look and the default), **Court Green** (deep tennis-court green #12301A / white / lighter green, the podcast cover) and **BTA White** (white / black / green). **Your graphic must look intentional in all three**: never hard-code a colour (white/black only via `ink`/`bg`), and check contrast (`onBand` is the readable colour on `band`). Green is an accent: one focal element, not everything.
+
+### Full and half
+
+Every `cutaway` graphic is placed either full screen (1080 × 1920) or into **one half** of a stacked clip (1080 × about 850, the other half and the captions stay visible). Most BTA moments use a half. So **design for both**: lay out from `stage.W` and `stage.H`, size type with `Math.min(stage.W, stage.H)` in mind, keep the focal point centred, and don't depend on a tall canvas. The check renders a fourth row in the half size: it must look just as good there.
+
+### Rules
+
+1. **Deterministic.** `frame(t)` must produce the same image for the same `t`, in any order. Don't use `Math.random()` (use `rand(seed)`), `Date`, `requestAnimationFrame`, timers, CSS transitions or animations, or physics that accumulates. Use closed-form motion: `ease.*`, `spring(dt, hz, damping)`, `seg(t, a, b)`.
+2. **Cutaways** cover the whole frame from about 0.25 s until shortly before `ctx.d`, then get out of the way: the footage returns at `ctx.d`. `cutaway(ctx, { bg })` gives you a panel that circle-reveals in and slides out, plus `.paint` (an SVG for strokes); call `shell.frame(t, ctx.d)` every frame. You can also do your own entrance and exit, but the first and last frames should show the footage (transparent) or be clearly mid-transition.
+3. **Overlays** are transparent, sit in free space (`faceTools(ctx).zone(heightPx)` keeps clear of faces, the burned-in captions, the hook box and the wordmark), stay legible over any footage (use bands, cards or shadows), and wipe out in the last 0.2 s. Never repeat the spoken words: the captions already show them.
+4. **Type.** Big, confident, few words, in German as the sample shows ("2,5 Mio. €", "36.000 $", "3× Weltmeister"). Use `KineticText` for type that morphs or rolls; `fitSize` / `bigLines` to fit 900 px. Min 44 px for anything that must be read.
+5. **Motion.** Every move eases. Stagger, overshoot with taste, hold long enough to read (≥ 0.6 s for the key moment). One clear focal point at a time. No jitter, no linear slides, no fades-only.
+6. **3D (three.js).** One `WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true })` on a canvas inside `ctx.root`, `setPixelRatio(window.devicePixelRatio)`, size `stage.W × stage.H`, `outputColorSpace = SRGBColorSpace`, `toneMapping = NeutralToneMapping`. Render inside `frame(t)`. In `dispose()`, call `renderer.dispose()` and `renderer.forceContextLoss()`. Clean studio lighting (RoomEnvironment from `three/addons/environments/RoomEnvironment.js` + one key light) and colours from the style. Text on 3D surfaces goes through CanvasTexture using the style fonts.
+7. **Fonts** are already loaded: style.display.font and style.body.font. Canvas text: `ctx2d.font = \`${weight} ${size}px "${font}"\``.
+8. **No external assets** or network requests (except `ctx.assets`). Everything else is drawn in code: no clip-art, no emoji. Sports objects (balls, pitches, courts, trophies, jerseys) are drawn with SVG/canvas/three.js, simplified and premium.
+9. **Taste.** Avoid generic AI-motion tells: no corner labels or "eyebrow" kickers, no random floating blobs, no rainbow gradients, no glassmorphism, no lens flares, no fake "sports" clichés (flames, lightning, metallic chrome). Design like a senior motion designer making a premium sports-broadcast package: strong grids, real typography, crisp lines, one green accent.
+
+## Check your work
+
+`node /Users/ben/bta-studio/scripts/libshot.mjs <slug>` renders 8 moments of the graphic using `meta.json`'s `sample` into `library/<slug>/check.png`: rows 1-3 are the three looks full screen, row 4 (cutaways) is the BTA Black look in the bottom half of a real stacked BTA clip. It prints any page errors. Image fields get sample pictures (a cut-out footballer, a logo, a stadium photo). Open check.png with Read, look hard, fix, repeat. It also writes `thumb.jpg`.

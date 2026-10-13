@@ -1,0 +1,40 @@
+{
+ "slug": "flow-steps",
+ "name": "Step flow",
+ "type": "cutaway",
+ "kind": "explainer",
+ "tags": [
+  "process",
+  "how it works",
+  "steps",
+  "explainer",
+  "list"
+ ],
+ "use": "When the speaker walks through how something works or a short process: 'it's 3 steps', 'first you..., then..., and done', a recipe-like sequence of 2-4 actions.",
+ "min": 2.6,
+ "max": 4.4,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Steps, in order (2-4, ≤ 18 chars each)",
+   "max": 4
+  }
+ },
+ "sample": {
+  "items": [
+   "Talent",
+   "Training",
+   "Titel"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "mattbean-917572",
+   "alex-prompter-997524"
+  ],
+  "notes": "The numbered '1. 2. 3.' how-it-works beat from both explainer prompts, drawn on like mattbean's drawing-style clip; heyiamnick's 'every shot is made out of the previous one' idea became the dot that grows into the next tile."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:05:41.760Z",
+ "buildSeconds": 561
+}

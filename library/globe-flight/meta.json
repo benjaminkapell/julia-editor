@@ -1,0 +1,41 @@
+{
+ "slug": "globe-flight",
+ "name": "Globe flight",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "travel",
+  "map",
+  "globe",
+  "route",
+  "international",
+  "3d"
+ ],
+ "use": "Someone travels, moves country or reaches abroad: 'from X to Y', flights, relocating, global reach. Works for any two cities or countries.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "from": {
+   "type": "text",
+   "label": "From: city or country (≤ 18 chars)"
+  },
+  "to": {
+   "type": "text",
+   "label": "To: city or country (≤ 18 chars)"
+  }
+ },
+ "sample": {
+  "from": "Leipzig",
+  "to": "Neapel"
+ },
+ "credit": {
+  "inspiration": [
+   "kgonia7-746268",
+   "0xsolty-735200"
+  ],
+  "notes": "Everything-is-math Earth (no textures): continents are hand-plotted coastlines bent by layered sine noise and drawn as a halftone dot sphere; a cinematic camera descent toward the horizon with an atmosphere rim, scaled to the route length."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:40:40.442Z",
+ "buildSeconds": 1377
+}

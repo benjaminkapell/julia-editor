@@ -1,0 +1,40 @@
+{
+ "slug": "medal-unlock",
+ "name": "Achievement medal",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "milestone",
+  "achievement",
+  "award",
+  "celebration",
+  "number",
+  "3d"
+ ],
+ "use": "A milestone or achievement the speaker is proud of: 'we hit 100K', 'number one in our category', 'one year in business', an award or a record.",
+ "min": 1.8,
+ "max": 3.4,
+ "fields": {
+  "title": {
+   "type": "text",
+   "label": "Title on the medal (≤ 12 chars, e.g. 100K, #1, 1 YEAR)"
+  },
+  "subtitle": {
+   "type": "text",
+   "label": "Line underneath (what the milestone is)"
+  }
+ },
+ "sample": {
+  "title": "WELTMEISTER",
+  "subtitle": "Ironman Hawaii 2015"
+ },
+ "credit": {
+  "inspiration": [
+   "bthreeagency-827092"
+  ],
+  "notes": "Badge-unlock beat: the badge as a solid premium 3D object that settles fast and smooth (one soft overshoot, not bouncy), then a celebratory particle burst in the look's colours."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:31:29.776Z",
+ "buildSeconds": 670
+}

@@ -1,0 +1,41 @@
+{
+ "slug": "word-wall-zoom",
+ "name": "Word wall zoom",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "word",
+  "emphasis",
+  "focus",
+  "mindset",
+  "repetition",
+  "zoom",
+  "typography"
+ ],
+ "use": "One single word the speaker hammers on or repeats as the core idea (focus, consistency, patience, freedom, discipline): the wall of repeats sells the repetition, the push-in sells the emphasis.",
+ "min": 1.4,
+ "max": 3,
+ "fields": {
+  "word": {
+   "type": "text",
+   "label": "The word (≤ 12 chars)"
+  },
+  "sub": {
+   "type": "text",
+   "label": "Small line under it (optional)"
+  }
+ },
+ "sample": {
+  "word": "DISZIPLIN",
+  "sub": "jeden Tag"
+ },
+ "credit": {
+  "inspiration": [
+   "reflex-cloud-304046"
+  ],
+  "notes": "Borrowed the résumé-reel craft: a striking typographic hook in the first frame, a confident camera move cut like a beat (slow drift, then a hard spring push with velocity-driven motion blur), and a clean memorable end frame, with depth-of-field separating the hero from the wall."
+ },
+ "status": "ready",
+ "built": "2026-10-13T06:54:16.523Z",
+ "buildSeconds": 490
+}

@@ -1,0 +1,37 @@
+{
+ "slug": "halftone-burst",
+ "name": "Halftone burst",
+ "type": "cutaway",
+ "kind": "transition",
+ "tags": [
+  "comic",
+  "pop",
+  "impact",
+  "reveal",
+  "wow",
+  "result",
+  "energy",
+  "word"
+ ],
+ "use": "A punchy one-word hit for surprise or excitement: a big reveal, a result landing, 'and then… BOOM', 'sold out', 'done'.",
+ "min": 1,
+ "max": 2.4,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word (≤ 10 chars)"
+  }
+ },
+ "sample": {
+  "text": "TOR!"
+ },
+ "credit": {
+  "inspiration": [
+   "pound75423-464968"
+  ],
+  "notes": "Borrowed the beat-hit grammar: a one-frame flash on impact, a giant word slammed at centre, a radial pattern that keeps turning underneath, and a halftone-screen transition instead of a fade."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:28:28.741Z",
+ "buildSeconds": 622
+}

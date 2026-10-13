@@ -1,0 +1,39 @@
+{
+ "slug": "quote-poster",
+ "name": "Quote poster",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "quote",
+  "editorial",
+  "typography",
+  "statement",
+  "attribution"
+ ],
+ "use": "When the speaker quotes someone, cites a famous line, or says a sentence that should land like a pull quote.",
+ "min": 2,
+ "max": 4,
+ "fields": {
+  "quote": {
+   "type": "text",
+   "label": "Quote, no quotation marks (≤ 90 characters)"
+  },
+  "author": {
+   "type": "text",
+   "label": "Who said it (optional)"
+  }
+ },
+ "sample": {
+  "quote": "Der Druck ist ein Privileg.",
+  "author": "Billie Jean King"
+ },
+ "credit": {
+  "inspiration": [
+   "gdgtify-929495"
+  ],
+  "notes": "Editorial, monument-like typographic staging from gdgtify-929495: the words build the frame, high-contrast hierarchy, a calm literary pace, and a restrained rule plus small byline as structure."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:03:36.695Z",
+ "buildSeconds": 431
+}

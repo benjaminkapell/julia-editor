@@ -1,0 +1,51 @@
+{
+ "slug": "price-drop",
+ "name": "Price drop",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "price",
+  "saving",
+  "deal",
+  "cheaper",
+  "cost",
+  "discount",
+  "money"
+ ],
+ "use": "When the speaker compares an old price or cost with a cheaper new one: a saving, a discount, 'instead of X it's only Y', 'from just Y'.",
+ "min": 1.9,
+ "max": 3.2,
+ "fields": {
+  "old": {
+   "type": "text",
+   "label": "Old price, e.g. €12 (≤ 8 chars)"
+  },
+  "new": {
+   "type": "text",
+   "label": "New price, e.g. €4.50 (≤ 8 chars; cents are set small and raised)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Small label under the new price, e.g. per day (optional)"
+  },
+  "badge": {
+   "type": "text",
+   "label": "Badge sticker, e.g. -60% or save €7 (optional)"
+  }
+ },
+ "sample": {
+  "old": "40 Mio. €",
+  "new": "12 Mio. €",
+  "label": "Marktwert",
+  "badge": "-70%"
+ },
+ "credit": {
+  "inspiration": [
+   "felipemoller-936736"
+  ],
+  "notes": "Everyday-spending price story from felipemoller's 9:16 product film: prices as the hero, retail price-tag typography (small raised currency and cents), a cheaper number that physically lands. Pacing borrowed from the 'each beat grows from the last' idea: the struck price is moved aside, not cut away."
+ },
+ "status": "ready",
+ "built": "2026-10-13T06:45:45.068Z",
+ "buildSeconds": 716
+}

@@ -1,0 +1,41 @@
+{
+ "slug": "step-stairs",
+ "name": "Steps up",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "progress",
+  "growth",
+  "steps",
+  "process",
+  "levels",
+  "roadmap"
+ ],
+ "use": "When the speaker describes a progression in 2-4 stages: levelling up, a growth path, a roadmap, or a process that builds step by step towards a goal.",
+ "min": 2.4,
+ "max": 4,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Steps from bottom to top (2-4, one or two short words each)",
+   "max": 4
+  }
+ },
+ "sample": {
+  "items": [
+   "Jugend",
+   "Profi",
+   "Nationalteam",
+   "Gründer"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "anirockshady-032809"
+  ],
+  "notes": "A ball travelling point to point along a 3D path, with a grey gradient carrying the progression and one hot accent for the ball."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:42:59.588Z",
+ "buildSeconds": 690
+}

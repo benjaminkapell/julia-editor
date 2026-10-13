@@ -1,0 +1,41 @@
+{
+ "slug": "sticker-slap",
+ "name": "Sticker slap",
+ "type": "overlay",
+ "kind": "text",
+ "tags": [
+  "reaction",
+  "punchline",
+  "one-liner",
+  "sticker",
+  "playful",
+  "word",
+  "fun"
+ ],
+ "use": "A fun reaction, a punchline or a strong one-liner over the speaker: a die-cut sticker with the phrase slaps onto the footage, curls a corner and peels off.",
+ "min": 1,
+ "max": 2.6,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word or short phrase (≤ 14 chars)"
+  },
+  "sub": {
+   "type": "text",
+   "label": "Small line on a tag sticker (optional)"
+  }
+ },
+ "sample": {
+  "text": "KEINE AUSREDEN",
+  "sub": "nie"
+ },
+ "credit": {
+  "inspiration": [
+   "abderrahmen-g-899031"
+  ],
+  "notes": "Playful hand-made energy and sound-led pacing: a hard, accelerating slap with squash, shake and impact ticks, then paper-craft tactility (a curling corner, a peel-off exit)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:17:43.416Z",
+ "buildSeconds": 872
+}

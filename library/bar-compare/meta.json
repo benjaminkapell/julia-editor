@@ -1,0 +1,46 @@
+{
+ "slug": "bar-compare",
+ "name": "Bar comparison",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "compare",
+  "price",
+  "numbers",
+  "chart",
+  "data",
+  "versus",
+  "cheaper"
+ ],
+ "use": "Comparing 2-4 amounts the speaker names side by side (prices, times, distances, counts), especially when one option clearly wins.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Bars as 'Label: value' (2-4), e.g. 'Hotel: €12'",
+   "max": 4
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Label to highlight (optional, defaults to the largest)"
+  }
+ },
+ "sample": {
+  "items": [
+   "Kreisliga: 400 €",
+   "2. Liga: 15.000 €",
+   "Bundesliga: 120.000 €"
+  ],
+  "highlight": "Bundesliga"
+ },
+ "credit": {
+  "inspiration": [
+   "felipemoller-936736"
+  ],
+  "notes": "Everyday-spending comparison idea (prices at places you know) from felipemoller; restrained palette, one accent per stage and generous empty margins from heyiamnick."
+ },
+ "status": "ready",
+ "built": "2026-10-13T06:53:20.142Z",
+ "buildSeconds": 433
+}

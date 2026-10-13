@@ -1,0 +1,2092 @@
+[
+ {
+  "slug": "poster-stack",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Poster type stack",
+  "concept": "A street-poster typographic build. 2-5 words of the sentence slam in one per beat and stack into a tight justified poster: each word scaled so every line fills the same width (big short words, smaller long ones), alternating display weight / outline (stroke-only via -webkit-text-stroke in ink) / solid accent block behind one word. Lines push each other down as new ones land (springy). Finishes with a painted underline or circle on the most important word. Hard cuts on the beat, no fades.",
+  "fields": {
+   "lines": {
+    "type": "lines",
+    "label": "Words or short phrases (2-5)",
+    "max": 5
+   },
+   "accent": {
+    "type": "text",
+    "label": "Word to mark (optional)"
+   }
+  },
+  "sample": {
+   "lines": [
+    "Launch",
+    "before",
+    "you feel",
+    "ready"
+   ],
+   "accent": "ready"
+  },
+  "use": "A punchy rule, motto or claim of 3-8 words that deserves a poster moment.",
+  "min": 1.6,
+  "max": 3.5,
+  "inspiration": [
+   "gdgtify-929495",
+   "techhalla-498547"
+  ]
+ },
+ {
+  "slug": "word-wall-zoom",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Word wall zoom",
+  "concept": "The frame is tiled with one key word repeated in rows (outline type, muted ink, rows offset and slowly sliding in alternating directions). The camera pushes hard into one instance in the middle; it fills in solid accent as it reaches full width, the rest of the wall blurs and falls away. Optional small subline appears under it. Feels like a zoom-through on a typographic wallpaper.",
+  "fields": {
+   "word": {
+    "type": "text",
+    "label": "The word (≤ 12 chars)"
+   },
+   "sub": {
+    "type": "text",
+    "label": "Small line under it (optional)"
+   }
+  },
+  "sample": {
+   "word": "FOCUS",
+   "sub": "on one thing"
+  },
+  "use": "One single word the speaker hammers on (focus, consistency, patience, freedom).",
+  "min": 1.4,
+  "max": 3,
+  "inspiration": [
+   "reflex-cloud-304046"
+  ]
+ },
+ {
+  "slug": "stat-ring",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Stat with progress ring",
+  "concept": "A big circular progress ring (thick stroke, round caps, track in muted at low opacity) sweeps to a percentage while the number in the middle counts up in sync (Odometer or computed text, tabular feel). Tick marks around the ring light up as it passes. A label rises in under the ring. At the end the ring pulses once and a small painted sparkle pops at the arc's end.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Number as shown, e.g. 87%"
+   },
+   "percent": {
+    "type": "text",
+    "label": "Ring fill 0-100 (defaults to the number if it is a %)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label"
+   }
+  },
+  "sample": {
+   "value": "87%",
+   "percent": "87",
+   "label": "of startups skip this"
+  },
+  "use": "A percentage, a share, a score or progress toward a goal that was said in the video.",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "dale-vaz-879074"
+  ]
+ },
+ {
+  "slug": "bar-compare",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Bar comparison",
+  "concept": "2-4 horizontal bars grow from the left with staggered springs, each with its label above (body font) and its value counting up at the bar's tip. Bars are muted except the biggest (or the 'highlight' one) in accent; that one gets a painted loop around its value after it lands. Clean axis line, generous spacing, big type.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Bars as 'Label: value' (2-4)",
+    "max": 4
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Label to highlight (optional, defaults to the largest)"
+   }
+  },
+  "sample": {
+   "items": [
+    "Hotel: €12",
+    "Station: €9",
+    "Keeper: €4.50"
+   ],
+   "highlight": "Keeper"
+  },
+  "use": "Comparing 2-4 amounts the speaker names (prices, times, counts).",
+  "min": 1.8,
+  "max": 3.6,
+  "inspiration": [
+   "felipemoller-936736"
+  ]
+ },
+ {
+  "slug": "growth-line",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Growth chart",
+  "concept": "A line chart draws itself left to right through the given values (smooth monotone curve), with a soft area fill in accent at low opacity revealed under it, faint horizontal gridlines, and a glowing end dot that pulses. When the line reaches the end, a value tag (rounded pill in accent with onBand text) pops beside the dot and the camera (whole chart group) gives a small push-in. Title above in display font.",
+  "fields": {
+   "values": {
+    "type": "lines",
+    "label": "Data points, one number per line (3-10)",
+    "max": 10
+   },
+   "title": {
+    "type": "text",
+    "label": "Title"
+   },
+   "tag": {
+    "type": "text",
+    "label": "Tag at the end, e.g. +240%"
+   }
+  },
+  "sample": {
+   "values": [
+    "2",
+    "3",
+    "3",
+    "5",
+    "8",
+    "13",
+    "24"
+   ],
+   "title": "Monthly users",
+   "tag": "+1100%"
+  },
+  "use": "Growth, a trend over time, before-to-after numbers, 'it took off'.",
+  "min": 1.8,
+  "max": 3.6,
+  "inspiration": [
+   "nummanali-340931",
+   "dale-vaz-879074"
+  ]
+ },
+ {
+  "slug": "year-timeline",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Timeline slam",
+  "concept": "A horizontal timeline that the camera tracks along. Each item is a big year/label that slams in with a spring 3D flip (CSS rotateX from -90° with perspective) onto a tick on the line, with its short caption sliding up beneath. The line extends ahead of the camera; previous items scroll out to the left, scaled down. Last item lands center and gets a painted circle.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Items as '2019: Started' (2-5)",
+    "max": 5
+   }
+  },
+  "sample": {
+   "items": [
+    "2019: First idea",
+    "2022: First customer",
+    "2026: Launch"
+   ]
+  },
+  "use": "A story told through dates or stages (history, journey, 'three years ago… today').",
+  "min": 2,
+  "max": 4,
+  "inspiration": [
+   "rpa-dake-593915",
+   "retropunkai-277590"
+  ]
+ },
+ {
+  "slug": "top-ranking",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Ranking list",
+  "concept": "A numbered ranking (1-5). Rows are rounded cards that slide in from alternating sides with stagger; the rank number is huge display type on the left of each card, the text on the right. The highlighted row (default #1) expands slightly, turns accent, and gets a painted star sparkle; others dim. Title optional at top.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Items in order (2-5)",
+    "max": 5
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Rank to highlight (1-5, default 1)"
+   }
+  },
+  "sample": {
+   "items": [
+    "Talk to users",
+    "Ship fast",
+    "Do things that don't scale"
+   ],
+   "title": "Top 3 rules",
+   "highlight": "1"
+  },
+  "use": "A list with an order: top 3, best/worst, ranked tips.",
+  "min": 2,
+  "max": 4,
+  "inspiration": [
+   "alex-prompter-997524"
+  ]
+ },
+ {
+  "slug": "price-drop",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Price drop",
+  "concept": "The old price appears big in muted ink, then a painted strike (Stroke) slashes through it and it shrinks and slides up to the top-left; the new price drops in from above in accent with a heavy spring bounce and a squash, coins of light (small dots) burst out on impact. Label under the new price. Optional 'save X' badge sticker rotates in.",
+  "fields": {
+   "old": {
+    "type": "text",
+    "label": "Old price"
+   },
+   "new": {
+    "type": "text",
+    "label": "New price"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label"
+   },
+   "badge": {
+    "type": "text",
+    "label": "Badge, e.g. -60% (optional)"
+   }
+  },
+  "sample": {
+   "old": "€12",
+   "new": "€4.50",
+   "label": "per day, max",
+   "badge": "-60%"
+  },
+  "use": "A price, a saving, a cost that got cheaper, 'instead of X it's only Y'.",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "felipemoller-936736"
+  ]
+ },
+ {
+  "slug": "quote-poster",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Quote poster",
+  "concept": "Giant quotation marks in accent draw on like brush strokes (two thick tapered Strokes), then the quote reveals word by word (each word rises from a mask), wrapped in up to 4 lines, large display type, left-aligned with a strong margin. The author line slides in at the bottom after a thin rule draws across. Calm, editorial, magazine-like.",
+  "fields": {
+   "quote": {
+    "type": "text",
+    "label": "Quote (≤ 90 characters)"
+   },
+   "author": {
+    "type": "text",
+    "label": "Who said it (optional)"
+   }
+  },
+  "sample": {
+   "quote": "Make something people truly want.",
+   "author": "Paul Graham"
+  },
+  "use": "When the speaker quotes someone or says a line that should feel like a quote.",
+  "min": 2,
+  "max": 4,
+  "inspiration": [
+   "gdgtify-929495"
+  ]
+ },
+ {
+  "slug": "photo-in-type",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Photo inside the word",
+  "concept": "One huge bold word fills the frame; its letters are a window onto a still from the video (background-clip: text with the still as background, or canvas compositing). The word starts very large (letters only show texture), scales down while the photo inside slowly zooms the other way, then the letters' outline expands outwards until the full photo is revealed as a rounded card, with the word ending as a solid label on top.",
+  "fields": {
+   "word": {
+    "type": "text",
+    "label": "Word (≤ 8 chars)"
+   },
+   "stills": {
+    "type": "times",
+    "label": "Second of the video to use as the photo",
+    "max": 1
+   }
+  },
+  "sample": {
+   "word": "CITY",
+   "stills": [
+    1
+   ]
+  },
+  "use": "A place, a moment or a feeling where the footage itself is the hero (city, summer, home, freedom).",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "koldo2k-778767"
+  ]
+ },
+ {
+  "slug": "sticker-slap",
+  "kind": "text",
+  "type": "overlay",
+  "name": "Sticker slap",
+  "concept": "A die-cut sticker (thick white border around a rounded shape filled with band colour, word in onBand display type, slight rotation, drop shadow) slaps onto the footage in the free zone: it comes in large and tilted, impacts with a squash and a tiny shake, the shadow tightens as it lands; a corner curls slightly (CSS 3D) mid-hold; at the end it peels off (rotates out). Optional small second line.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word or short phrase (≤ 14 chars)"
+   },
+   "sub": {
+    "type": "text",
+    "label": "Small line (optional)"
+   }
+  },
+  "sample": {
+   "text": "NO QUEUES",
+   "sub": "ever"
+  },
+  "use": "A fun reaction, a punchline, a strong one-liner over the speaker.",
+  "min": 1,
+  "max": 2.6,
+  "inspiration": [
+   "abderrahmen-g-899031"
+  ]
+ },
+ {
+  "slug": "donut-split",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Donut breakdown",
+  "concept": "A donut chart whose segments sweep in one after another (SVG arcs with round joins and small gaps), each segment's label + percentage flying out to the side on a leader line. The biggest or highlighted segment pops out radially. Centre shows a total or title in display type.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Segments as 'Label: %' (2-5)",
+    "max": 5
+   },
+   "center": {
+    "type": "text",
+    "label": "Text in the middle"
+   }
+  },
+  "sample": {
+   "items": [
+    "Rent: 45%",
+    "Food: 25%",
+    "Travel: 20%",
+    "Other: 10%"
+   ],
+   "center": "Budget"
+  },
+  "use": "A breakdown or split of something into parts (time, money, share of users).",
+  "min": 2,
+  "max": 3.6,
+  "inspiration": [
+   "dale-vaz-879074"
+  ]
+ },
+ {
+  "slug": "globe-flight",
+  "kind": "3d",
+  "type": "cutaway",
+  "name": "Globe flight",
+  "concept": "A stylised 3D globe made of dots (sphere of instanced small dots, denser in a pseudo-continent pattern generated by layered sin noise; NOT a photo texture) in muted ink, slowly rotating. An arc in accent rises from point A to point B over the surface with a travelling glow head; pins pop at both ends with labels (A, B) in body font on small cards. Use a lookup table of ~40 major cities with lat/long; unknown names get deterministic positions.",
+  "fields": {
+   "from": {
+    "type": "text",
+    "label": "From (city)"
+   },
+   "to": {
+    "type": "text",
+    "label": "To (city)"
+   }
+  },
+  "sample": {
+   "from": "London",
+   "to": "Berlin"
+  },
+  "use": "Travel, moving countries, international, 'from X to Y', global reach.",
+  "min": 2,
+  "max": 3.6,
+  "inspiration": [
+   "kgonia7-746268",
+   "0xsolty-735200"
+  ]
+ },
+ {
+  "slug": "coin-stack",
+  "kind": "3d",
+  "type": "cutaway",
+  "name": "Coin stacks",
+  "concept": "3D coins (cylinders with bevelled rims, metallic material tinted with accent; one face embossed with a simple currency symbol via CanvasTexture) rain down and stack into 3 columns of increasing height with satisfying spring landings (deterministic per-coin timing). Camera slowly orbits. The value counts up in display type above the tallest stack.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Amount, e.g. €10,000"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label"
+   }
+  },
+  "sample": {
+   "value": "€10,000",
+   "label": "saved in year one"
+  },
+  "use": "Money: revenue, savings, earnings, costs, investment.",
+  "min": 1.8,
+  "max": 3.6,
+  "inspiration": [
+   "fornyapayzeka-795431"
+  ]
+ },
+ {
+  "slug": "medal-unlock",
+  "kind": "3d",
+  "type": "cutaway",
+  "name": "Achievement medal",
+  "concept": "A premium 3D medallion (thick disc with raised rim, metallic accent material, title engraved/printed via CanvasTexture) spins in fast and decelerates to face front with a spring, a light sweep glints across it, and confetti-like flat shards (deterministic) burst outward in look colours. Title and subtitle appear below in display/body type.",
+  "fields": {
+   "title": {
+    "type": "text",
+    "label": "Title on the medal (≤ 12 chars)"
+   },
+   "subtitle": {
+    "type": "text",
+    "label": "Line underneath"
+   }
+  },
+  "sample": {
+   "title": "100K",
+   "subtitle": "followers in 6 months"
+  },
+  "use": "A milestone, achievement, award, 'we hit X'.",
+  "min": 1.8,
+  "max": 3.4,
+  "inspiration": [
+   "bthreeagency-827092"
+  ]
+ },
+ {
+  "slug": "calendar-flip",
+  "kind": "3d",
+  "type": "cutaway",
+  "name": "Calendar flip",
+  "concept": "A 3D desk tear-off calendar (block with rings on top). Pages flip over the top hinge one after another, accelerating (CSS 3D or three.js), each page showing a number counting toward the target; the last page lands with a thud and shows the big target text in accent with the label under it.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "What the last page shows, e.g. 30 or MON"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label, e.g. days in a row"
+   }
+  },
+  "sample": {
+   "text": "30",
+   "label": "days in a row"
+  },
+  "use": "Days, dates, deadlines, streaks, 'every day for 30 days'.",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "rpa-dake-593915"
+  ]
+ },
+ {
+  "slug": "step-stairs",
+  "kind": "3d",
+  "type": "cutaway",
+  "name": "Steps up",
+  "concept": "An isometric 3D staircase of rounded blocks rises step by step (each block springs up from the floor), each step labelled on its front face (CanvasTexture) with the items. A ball/marker in accent hops from step to step with arcing jumps synced to each block landing, and finally a small flag pops on top.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Steps from bottom to top (2-4)",
+    "max": 4
+   }
+  },
+  "sample": {
+   "items": [
+    "Idea",
+    "MVP",
+    "Users",
+    "Scale"
+   ]
+  },
+  "use": "Progression, levelling up, a process with stages, growth path.",
+  "min": 2,
+  "max": 3.8,
+  "inspiration": [
+   "anirockshady-032809"
+  ]
+ },
+ {
+  "slug": "infinite-zoom",
+  "kind": "transition",
+  "type": "cutaway",
+  "name": "Infinite zoom",
+  "concept": "A seamless zoom-through: nested frames (rounded rectangles, each a different look colour, each containing one word) sit inside each other; the camera dives continuously through the centre of each frame into the next (scale-based, exponential, motion blur via subtle CSS blur proportional to speed) until the last word lands full screen and settles. Pure 2D/CSS is fine; it must feel like an endless push.",
+  "fields": {
+   "lines": {
+    "type": "lines",
+    "label": "Words, outer to inner (2-5)",
+    "max": 5
+   }
+  },
+  "sample": {
+   "lines": [
+    "Desk",
+    "Laptop",
+    "Code",
+    "Idea"
+   ]
+  },
+  "use": "Going deeper, zooming in on a detail, 'it all comes down to…', from big picture to the core.",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "koldo2k-778767",
+   "acoramaa-053577",
+   "irinatoxi-962937"
+  ]
+ },
+ {
+  "slug": "flow-steps",
+  "kind": "explainer",
+  "type": "cutaway",
+  "name": "Step flow",
+  "concept": "2-4 numbered nodes (rounded squares with the step number in display type) appear top to bottom (vertical flow for 9:16), connected by dashed connectors that draw on with a travelling dot moving along each connector before the next node pops in. Each node has its label to the right. The final node turns accent with a painted check.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Steps (2-4)",
+    "max": 4
+   }
+  },
+  "sample": {
+   "items": [
+    "Find a locker",
+    "Drop your bag",
+    "Explore the city"
+   ]
+  },
+  "use": "How it works, a process, 3 steps, a recipe-like sequence.",
+  "min": 2,
+  "max": 4,
+  "inspiration": [
+   "mattbean-917572",
+   "alex-prompter-997524"
+  ]
+ },
+ {
+  "slug": "map-pin-drop",
+  "kind": "explainer",
+  "type": "cutaway",
+  "name": "Map pin drop",
+  "concept": "A stylised flat map generated in code (no tiles): soft land colour, a river curve, a grid of streets with a few diagonal avenues, parks as rounded blobs, all in tints of the look. The map zooms in from far (scale + slight rotation) toward a point; a pin in accent drops with a bounce and a pulse ring; a label card with the place name and a caption pops above the pin. Optional dotted walking route draws to the pin from the bottom.",
+  "fields": {
+   "place": {
+    "type": "text",
+    "label": "Place name"
+   },
+   "caption": {
+    "type": "text",
+    "label": "Caption, e.g. 2 min walk"
+   }
+  },
+  "sample": {
+   "place": "Alexanderplatz",
+   "caption": "2 min walk"
+  },
+  "use": "A location, 'near you', directions, a city spot, where something is.",
+  "min": 1.8,
+  "max": 3.6,
+  "inspiration": [
+   "techartist-786274"
+  ]
+ },
+ {
+  "slug": "check-list",
+  "kind": "explainer",
+  "type": "cutaway",
+  "name": "Checklist",
+  "concept": "A checklist card: 2-5 rows with checkbox squares; rows appear, then boxes tick in sequence with painted checks (Stroke) that overshoot slightly, the row text gets a subtle strike or turns ink-strong, and a progress bar at the top fills with a counter (2/4…). Final state: all checked, card pulses.",
+  "fields": {
+   "items": {
+    "type": "lines",
+    "label": "Items (2-5)",
+    "max": 5
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   }
+  },
+  "sample": {
+   "items": [
+    "Passport",
+    "Tickets",
+    "Drop bags",
+    "Explore"
+   ],
+   "title": "Travel day"
+  },
+  "use": "To-dos, requirements, a list of things done, what you need.",
+  "min": 2,
+  "max": 4,
+  "inspiration": [
+   "alex-prompter-997524"
+  ]
+ },
+ {
+  "slug": "versus",
+  "kind": "explainer",
+  "type": "cutaway",
+  "name": "Versus",
+  "concept": "Two cards slam in from the left and right and collide in the middle with a shake; a big 'VS' disc pops between them. Then the winner (left or right) scales up and turns accent while the loser tilts, desaturates and slides down; a painted crown/check appears over the winner.",
+  "fields": {
+   "left": {
+    "type": "text",
+    "label": "Left side"
+   },
+   "right": {
+    "type": "text",
+    "label": "Right side"
+   },
+   "winner": {
+    "type": "select",
+    "label": "Winner",
+    "options": [
+     "right",
+     "left",
+     "none"
+    ]
+   }
+  },
+  "sample": {
+   "left": "Hotel desk",
+   "right": "Keeper",
+   "winner": "right"
+  },
+  "use": "Comparing two options, this vs that, old way vs new way with a clear winner.",
+  "min": 1.8,
+  "max": 3.4,
+  "inspiration": [
+   "ishuagra02-922825"
+  ]
+ },
+ {
+  "slug": "stripe-wipe",
+  "kind": "transition",
+  "type": "cutaway",
+  "name": "Stripe wipe",
+  "concept": "A fast graphic transition: 4-6 diagonal stripes in accent, accent2, ink and bg sweep across the frame with staggered timing (each stripe a skewed rectangle), revealing a centred word in big display type in their wake; then the stripes sweep out the other side taking the word with them. Crisp, rhythmic, 1-2 seconds.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word (≤ 14 chars)"
+   }
+  },
+  "sample": {
+   "text": "NEXT UP"
+  },
+  "use": "A chapter change, 'next', a switch in topic, a quick punch between ideas.",
+  "min": 0.9,
+  "max": 2,
+  "inspiration": [
+   "reflex-cloud-304046"
+  ]
+ },
+ {
+  "slug": "halftone-burst",
+  "kind": "transition",
+  "type": "cutaway",
+  "name": "Halftone burst",
+  "concept": "A comic-pop moment: a radial burst of halftone dots (canvas, dot size increasing outward, rotating slowly) and sunburst rays in accent/accent2 explode behind a punchy word that slams in with a heavy squash and slight rotation, outlined in ink with an offset hard shadow. The burst pulses once on impact.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word (≤ 10 chars)"
+   }
+  },
+  "sample": {
+   "text": "BOOM"
+  },
+  "use": "Surprise, excitement, a big reveal or result, 'and then…BOOM'.",
+  "min": 1,
+  "max": 2.4,
+  "inspiration": [
+   "pound75423-464968"
+  ]
+ },
+ {
+  "slug": "particle-word",
+  "kind": "transition",
+  "type": "cutaway",
+  "name": "Particle word",
+  "concept": "Thousands of small particles (canvas 2D, positions computed in closed form from t, no simulation) swirl in a vortex in accent/ink, then each flies to its target pixel of the word (sampled from an offscreen canvas of the word in display font) and the word forms crisply; at the end the particles blow away to the right like dust.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word (≤ 10 chars)"
+   }
+  },
+  "sample": {
+   "text": "Dream"
+  },
+  "use": "Ideas forming, magic, transformation, AI, 'it all came together'.",
+  "min": 1.6,
+  "max": 3.2,
+  "inspiration": [
+   "fornyapayzeka-795431",
+   "nolkeeg-635633"
+  ]
+ },
+ {
+  "slug": "shard-reveal",
+  "kind": "transition",
+  "type": "cutaway",
+  "name": "Shard reveal",
+  "concept": "A word is first drawn as a thin wireframe outline (stroke-dasharray draw-on of the text outline via SVG text with stroke), then faceted low-poly shards (triangles in accent/accent2/ink tints) fly in from off-screen with rotation and lock into place to fill the letters (triangles clipped to the text), finishing with a light sweep across the solid word.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word or name (≤ 10 chars)"
+   }
+  },
+  "sample": {
+   "text": "LAUNCH"
+  },
+  "use": "A big name or brand reveal, a launch, an announcement.",
+  "min": 1.6,
+  "max": 3,
+  "inspiration": [
+   "mounnna-497266"
+  ]
+ },
+ {
+  "slug": "scoreboard",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Stadium scoreboard",
+  "concept": "A premium stadium/broadcast scoreboard. Two team or player names in condensed caps (style.cond) with small colour chips, the score digits flip in one by one like a real board (split-flap or rolling digits, tabular), a label strip below (the minute, the round, the competition). On the deciding point the winning side's score flashes to accent and a thin accent line sweeps under it. Grid-perfect, broadcast-package feel, generous negative space.",
+  "fields": {
+   "home": {
+    "type": "text",
+    "label": "Left team / player (≤ 12)"
+   },
+   "away": {
+    "type": "text",
+    "label": "Right team / player (≤ 12)"
+   },
+   "homeScore": {
+    "type": "text",
+    "label": "Left score"
+   },
+   "awayScore": {
+    "type": "text",
+    "label": "Right score"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (minute, round, competition)"
+   },
+   "winner": {
+    "type": "select",
+    "label": "Highlight",
+    "options": [
+     "home",
+     "away",
+     "none"
+    ]
+   }
+  },
+  "sample": {
+   "home": "NAPOLI",
+   "away": "JUVENTUS",
+   "homeScore": "1",
+   "awayScore": "0",
+   "label": "SERIE A · 90+3'",
+   "winner": "home"
+  },
+  "use": "A match result, a final score, a deciding game, a comeback or a famous win the guest talks about.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "race-clock",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Race clock",
+  "concept": "A chronograph/race clock. Huge tabular digits (style.cond) count up fast and decelerate onto the final time (hh:mm:ss or mm:ss,cc), the last digits ticking. Thin split lines tick in on the left with segment labels if given. When it stops, a badge stamps in (e.g. 'WELTREKORD', 'PB', 'SIEG'). A fine circular seconds ring around or behind the digits sweeps in sync.",
+  "fields": {
+   "time": {
+    "type": "text",
+    "label": "Final time, e.g. 7:35:39"
+   },
+   "label": {
+    "type": "text",
+    "label": "What it is (≤ 24)"
+   },
+   "badge": {
+    "type": "text",
+    "label": "Badge (optional): WELTREKORD, PB, SIEG"
+   },
+   "splits": {
+    "type": "lines",
+    "label": "Splits (optional) e.g. Schwimmen 0:44",
+    "max": 3
+   }
+  },
+  "sample": {
+   "time": "7:35:39",
+   "label": "Ironman Roth 2016",
+   "badge": "WELTBESTZEIT",
+   "splits": [
+    "Schwimmen 0:45:22",
+    "Rad 4:08:07",
+    "Laufen 2:39:18"
+   ]
+  },
+  "use": "A race time, a record, a duration ('in under 8 hours'), how long something took.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "podium",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Podium",
+  "concept": "A clean 3D-feeling podium (three blocks, 2-1-3 order, drawn with flat shaded faces or three.js) rises out of the floor with staggered springs. The winner's name lands on top of block 1 (optionally the person cut-out image stands on it, scaled to the block), a medal/rank numeral on each block face. Accent light only on the winner's block. Optional names on 2 and 3.",
+  "fields": {
+   "first": {
+    "type": "text",
+    "label": "1st place"
+   },
+   "second": {
+    "type": "text",
+    "label": "2nd place (optional)"
+   },
+   "third": {
+    "type": "text",
+    "label": "3rd place (optional)"
+   },
+   "image": {
+    "type": "image",
+    "kind": "person",
+    "label": "Winner photo (optional)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Event (optional)"
+   }
+  },
+  "sample": {
+   "first": "FRODENO",
+   "second": "KIENLE",
+   "third": "LANGE",
+   "image": {
+    "q": "Jan Frodeno",
+    "kind": "person"
+   },
+   "label": "Ironman WM Kona"
+  },
+  "use": "Winning, finishing positions, a ranking of athletes, 'I was the best', 'I came second'.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "career-path",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Career path",
+  "concept": "A career path as a route: a line draws from stop to stop (2-5 stops, vertical zig-zag that fits both full and half frames), each stop a node with the year in condensed type and the club/team/company name in display type. The camera (a translate on the group) follows the line's head; the final or highlighted stop gets an accent ring pulse and stays big.",
+  "fields": {
+   "stops": {
+    "type": "lines",
+    "label": "Stops: 'year · name' (2-5)",
+    "max": 5
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Stop to highlight (optional, default last)"
+   }
+  },
+  "sample": {
+   "stops": [
+    "2010 · SC Paderborn",
+    "2014 · RB Leipzig",
+    "2020 · SSC Neapel",
+    "2022 · Bochum"
+   ],
+   "highlight": "2020 · SSC Neapel"
+  },
+  "use": "A career path, transfers between clubs, stages of a life (athlete → founder), 'I started at..., then...'.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "stat-card",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Athlete stat card",
+  "concept": "A premium athlete card (not FIFA-cheesy: think a minimalist broadcast lower-third blown up). The person cut-out rises into the card from below; name in huge display type with surname bold; role/position line; then 2-4 stat rows (label + value, condensed digits) count up with thin bars filling to proportion. A subtle court/pitch line pattern in the card background. Falls back to a big initial monogram when there is no image.",
+  "fields": {
+   "name": {
+    "type": "text",
+    "label": "Name"
+   },
+   "role": {
+    "type": "text",
+    "label": "Role / position"
+   },
+   "image": {
+    "type": "image",
+    "kind": "person",
+    "label": "Photo (cut out)"
+   },
+   "stats": {
+    "type": "lines",
+    "label": "Stats: 'label value' (2-4), e.g. 'Bundesliga-Spiele 245'",
+    "max": 4
+   }
+  },
+  "sample": {
+   "name": "Diego Demme",
+   "role": "Mittelfeld · Ex-Nationalspieler",
+   "image": {
+    "q": "Diego Demme",
+    "kind": "person"
+   },
+   "stats": [
+    "Bundesliga-Spiele 245",
+    "Länderspiele 1",
+    "Meistertitel 1"
+   ]
+  },
+  "use": "Introducing the guest or an athlete with their record: who they are, their key numbers.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "league-table",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "League table",
+  "concept": "A league table (5-6 rows, position, name, points in condensed tabular type). Rows slide in with a stagger; then the highlighted team's row lifts off, glides past the others (they shift down with springs) from its 'from' position to its 'to' position, turning accent. An arrow and the delta (+5) pop beside it.",
+  "fields": {
+   "rows": {
+    "type": "lines",
+    "label": "Rows in final order: 'name points' (4-6)",
+    "max": 6
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Team that climbs (name as in rows)"
+   },
+   "from": {
+    "type": "text",
+    "label": "Start position (number)"
+   },
+   "label": {
+    "type": "text",
+    "label": "League / season (optional)"
+   }
+  },
+  "sample": {
+   "rows": [
+    "SSC Neapel 90",
+    "Lazio 74",
+    "Inter 72",
+    "AC Mailand 70",
+    "Atalanta 64"
+   ],
+   "highlight": "SSC Neapel",
+   "from": "5",
+   "label": "Serie A 2022/23"
+  },
+  "use": "Standings, climbing the table, promotion, winning the league, 'from fifth to first'.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "title-count",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Title count",
+  "concept": "Titles counted with objects: N simple drawn trophies or medals (choose by the icon field, line-art with one accent fill) drop in a row one by one with a weighty bounce and a tick sound-like flash; then a huge 'N×' in condensed type slides in with the label ('Ironman-Weltmeister'). Scale the row to fit up to 7 items.",
+  "fields": {
+   "count": {
+    "type": "text",
+    "label": "How many (1-7)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Of what (≤ 26)"
+   },
+   "icon": {
+    "type": "select",
+    "label": "Icon",
+    "options": [
+     "trophy",
+     "medal",
+     "ring",
+     "star"
+    ]
+   }
+  },
+  "sample": {
+   "count": "3",
+   "label": "Ironman-Weltmeister",
+   "icon": "trophy"
+  },
+  "use": "Number of titles, championships, wins, medals, rings, caps.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "heart-rate",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Heart rate",
+  "concept": "A heart-rate monitor: an ECG trace draws left to right with a glowing head; the BPM number (condensed, tabular) climbs with each beat and the trace gets faster and taller; at the peak the line spikes and the number turns accent with a pulse ring. Fine grid behind like a medical/sports-science display, all in style colours.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Peak value, e.g. 190"
+   },
+   "unit": {
+    "type": "text",
+    "label": "Unit (BPM, km/h, %)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 24)"
+   }
+  },
+  "sample": {
+   "value": "190",
+   "unit": "BPM",
+   "label": "Elfmeter im Finale"
+  },
+  "use": "Pressure, nerves, adrenaline, physical limits, intensity, 'my heart was racing'.",
+  "min": 1.6,
+  "max": 3.4
+ },
+ {
+  "slug": "distance-route",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Distance route",
+  "concept": "Distances as a route line: a long path (abstract map line, slightly curved) draws through 1-3 segments, each in its own line style (wave for swim, solid for bike, dotted for run, chosen by order), a km counter rolls up at the moving head, and segment labels pin in. At the end the total stamps big in condensed type.",
+  "fields": {
+   "segments": {
+    "type": "lines",
+    "label": "Segments: 'distance label' (1-3)",
+    "max": 3
+   },
+   "total": {
+    "type": "text",
+    "label": "Total (optional)"
+   }
+  },
+  "sample": {
+   "segments": [
+    "3,8 km Schwimmen",
+    "180 km Rad",
+    "42,2 km Laufen"
+   ],
+   "total": "226 km"
+  },
+  "use": "Distances, endurance, triathlon, marathon, training volume, a long journey.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "tactics-board",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Tactics board",
+  "concept": "A top-down pitch/court as a coach's tactics board, drawn in thin ink lines on the background (football by default, handball/basketball/american football variants by field). 5-8 player dots (accent for 'us', outlined for opponents) settle into a formation, then 2-3 chalky arrows draw a move (pass, run, shot) and a curved final arrow ends in a ring at the target, with the label written in condensed type. Slight 3D tilt (perspective rotateX) for depth.",
+  "fields": {
+   "sport": {
+    "type": "select",
+    "label": "Sport",
+    "options": [
+     "football",
+     "handball",
+     "basketball",
+     "americanfootball"
+    ]
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 24)"
+   }
+  },
+  "sample": {
+   "sport": "football",
+   "label": "Messi zustellen"
+  },
+  "use": "Tactics, game plans, positions, how a team plays, defending/marking someone, strategy in sport or business.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "tennis-rally",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Tennis rally",
+  "concept": "A tennis court in perspective (court lines in ink on the background colour, the Court Green look is the hero), a ball arcs back and forth over the net with a motion trail and small bounce marks, 3-4 shots getting faster; the score above changes per point in condensed type (15:0, 30:0, 40:0) and the final shot lands as a winner with an accent bounce ring and the closing label ('Spiel, Satz, Sieg').",
+  "fields": {
+   "scores": {
+    "type": "lines",
+    "label": "Score steps (2-4)",
+    "max": 4
+   },
+   "label": {
+    "type": "text",
+    "label": "Final label"
+   }
+  },
+  "sample": {
+   "scores": [
+    "15:0",
+    "30:0",
+    "40:0"
+   ],
+   "label": "Spiel, Satz, Sieg"
+  },
+  "use": "Tennis (Mark's own sport), back-and-forth, rivalry, rallies in negotiations, winning point by point.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "finish-line",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Finish line",
+  "concept": "First-person sprint down a running track: lane lines rush toward the camera (perspective, accelerating), lane numbers flash past, a finish tape stretched across with the word on it; the tape snaps on contact and its two halves fly out with spring physics as the word holds big. Speed lines, no blur cheats beyond what is needed.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Word on the tape (≤ 14)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Small label (optional)"
+   }
+  },
+  "sample": {
+   "text": "ZIEL",
+   "label": "Nach 8 Jahren"
+  },
+  "use": "Finishing, reaching a goal, a breakthrough, winning a race, the end of a long road.",
+  "min": 1.6,
+  "max": 3.2
+ },
+ {
+  "slug": "ball-shot",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Ball shot",
+  "concept": "A ball (football, basketball, tennis or american football, drawn cleanly with a canvas/SVG pattern and soft shading) flies along a dotted arc from bottom-left into a goal/net/hoop target drawn in line-art; the net bulges with spring physics, impact rings pop in accent and the word slams in. Camera pushes slightly with the ball.",
+  "fields": {
+   "ball": {
+    "type": "select",
+    "label": "Ball",
+    "options": [
+     "football",
+     "basketball",
+     "tennis",
+     "americanfootball"
+    ]
+   },
+   "text": {
+    "type": "text",
+    "label": "Word (≤ 14)"
+   }
+  },
+  "sample": {
+   "ball": "football",
+   "text": "TOR!"
+  },
+  "use": "A goal, a decisive shot, hitting a target, 'the moment it went in', scoring in business.",
+  "min": 1.6,
+  "max": 3.2
+ },
+ {
+  "slug": "stadium-lights",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Stadium lights",
+  "concept": "A dark stadium silhouette (stands, roof rim, floodlight masts in simple geometry) - floodlights switch on bank by bank with a hard on-flicker and light cones fanning down, revealing a crowd texture (tiny dots); the name/text rises into the light, label below. Works in all looks by using bg as the night and ink/accent as light.",
+  "fields": {
+   "text": {
+    "type": "text",
+    "label": "Text (≤ 18)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "text": "DEBÜT",
+   "label": "80.000 Zuschauer"
+  },
+  "use": "The big stage, a debut, the first pro game, a final, pressure of a full stadium, 'the lights went on'.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "jersey-back",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Jersey back",
+  "concept": "The back of a sports jersey (clean vector shape with collar and seams, fabric micro-texture from a pattern, ink or accent colour), seen in slight 3D with a slow dolly; the surname arcs/prints across the shoulders and the big number punches in with a heat-press flash. Optional small label under it.",
+  "fields": {
+   "name": {
+    "type": "text",
+    "label": "Name on the back"
+   },
+   "number": {
+    "type": "text",
+    "label": "Number"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "name": "VOLLMER",
+   "number": "76",
+   "label": "New England Patriots"
+  },
+  "use": "Introducing a player, a famous number, club identity, legacy, 'I wore the jersey of...'.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "athlete-intro",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Athlete intro",
+  "concept": "Nike-ad style athlete intro: the person cut-out slides/scales up from the bottom edge, behind them their surname in giant outlined display type (stroke-only, cropped by the frame) scrolls slowly, in front a solid first name / role line; a thin accent bar underlines the role. Strong parallax between the three layers. Falls back to a giant typographic name lockup when there's no image.",
+  "fields": {
+   "image": {
+    "type": "image",
+    "kind": "person",
+    "label": "Photo (cut out)"
+   },
+   "name": {
+    "type": "text",
+    "label": "Full name"
+   },
+   "label": {
+    "type": "text",
+    "label": "Role / achievement (≤ 32)"
+   }
+  },
+  "sample": {
+   "image": {
+    "q": "Sebastian Vollmer",
+    "kind": "person"
+   },
+   "name": "Sebastian Vollmer",
+   "label": "2× Super-Bowl-Sieger"
+  },
+  "use": "Introducing the guest or an athlete who is mentioned, especially early in the clip.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "crest-reveal",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Crest reveal",
+  "concept": "A club crest / brand logo reveal: a ring of thin ticks draws around the centre, the logo image scales in from 0.6 with a soft settle and a single light sweep (masked gradient) across it, then the name sets in display type below with a small label (years, league). Falls back to a monogram badge drawn in code when there's no image.",
+  "fields": {
+   "image": {
+    "type": "image",
+    "kind": "logo",
+    "label": "Crest / logo"
+   },
+   "name": {
+    "type": "text",
+    "label": "Name"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (years, league)"
+   }
+  },
+  "sample": {
+   "image": {
+    "q": "SSC Neapel",
+    "kind": "logo"
+   },
+   "name": "SSC Neapel",
+   "label": "2020 – 2023 · Meister"
+  },
+  "use": "A club, team, league or brand being named: 'when I came to Napoli', 'my time at Mercedes'.",
+  "min": 1.6,
+  "max": 3.4
+ },
+ {
+  "slug": "race-lanes",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Race lanes",
+  "concept": "Top-down race lanes (swimming pool lanes with lane ropes or a running track, pick from field): 3-5 dots/markers race to the right with different speeds; the highlighted lane surges ahead in accent at the end and its name label pops, others fade to muted. A finish line flashes. Names sit at the lane starts.",
+  "fields": {
+   "lanes": {
+    "type": "lines",
+    "label": "Names (3-5)",
+    "max": 5
+   },
+   "winner": {
+    "type": "text",
+    "label": "Who wins (name from lanes)"
+   },
+   "kind": {
+    "type": "select",
+    "label": "Track",
+    "options": [
+     "track",
+     "pool"
+    ]
+   }
+  },
+  "sample": {
+   "lanes": [
+    "Konkurrenz",
+    "Markt",
+    "Wir",
+    "Alte Firma"
+   ],
+   "winner": "Wir",
+   "kind": "track"
+  },
+  "use": "Competition, racing rivals or the market, being faster than others, a head start.",
+  "min": 2,
+  "max": 3.6
+ },
+ {
+  "slug": "head-to-head",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Head to head",
+  "concept": "Fight-poster head to head of two people: two person cut-outs slide in from left and right and face each other, names in condensed caps under each, a sharp diagonal split (accent line) between them and a compact 'VS' that punches in at the split. Optional stat line under each name. Fallback without images: two giant initials.",
+  "fields": {
+   "leftName": {
+    "type": "text",
+    "label": "Left name"
+   },
+   "leftImage": {
+    "type": "image",
+    "kind": "person",
+    "label": "Left photo"
+   },
+   "rightName": {
+    "type": "text",
+    "label": "Right name"
+   },
+   "rightImage": {
+    "type": "image",
+    "kind": "person",
+    "label": "Right photo"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "leftName": "MESSI",
+   "leftImage": {
+    "q": "Lionel Messi",
+    "kind": "person"
+   },
+   "rightName": "RONALDO",
+   "rightImage": {
+    "q": "Cristiano Ronaldo",
+    "kind": "person"
+   },
+   "label": "Gegen beide gespielt"
+  },
+  "use": "Two athletes or people compared, played against, a rivalry, 'I defended against Messi and Ronaldo'.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "transfer-fee",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Transfer fee",
+  "concept": "A transfer graphic: 'from' card on the left and 'to' card on the right (logo image if available, else name type), an arrow draws between them, then the fee rolls up big in condensed digits (odometer) with currency, and a 'TRANSFER' / 'DEAL' stamp hits at an angle. Broadcast transfer-window feel.",
+  "fields": {
+   "from": {
+    "type": "text",
+    "label": "From"
+   },
+   "to": {
+    "type": "text",
+    "label": "To"
+   },
+   "fromLogo": {
+    "type": "image",
+    "kind": "logo",
+    "label": "From logo (optional)"
+   },
+   "toLogo": {
+    "type": "image",
+    "kind": "logo",
+    "label": "To logo (optional)"
+   },
+   "fee": {
+    "type": "text",
+    "label": "Fee, e.g. 12 Mio. €"
+   },
+   "stamp": {
+    "type": "text",
+    "label": "Stamp (TRANSFER, DEAL, LEIHE)"
+   }
+  },
+  "sample": {
+   "from": "RB Leipzig",
+   "to": "SSC Neapel",
+   "fromLogo": {
+    "q": "RB Leipzig",
+    "kind": "logo"
+   },
+   "toLogo": {
+    "q": "SSC Neapel",
+    "kind": "logo"
+   },
+   "fee": "12 Mio. €",
+   "stamp": "TRANSFER"
+  },
+  "use": "Transfers, moving clubs or companies, a deal with a price, acquisitions.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "contract-stamp",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Contract",
+  "concept": "A contract sheet (paper in ink/bg tones with ruled lines, a title and a few greyed text lines) slides up at a slight angle; a signature draws itself with a pen stroke OR (stamp = declined) a big rubber stamp 'ABGELEHNT' slams on with a shake; the amount/term sits in a highlighted line. Tactile, real, not cartoony.",
+  "fields": {
+   "title": {
+    "type": "text",
+    "label": "Title, e.g. Sponsorvertrag"
+   },
+   "amount": {
+    "type": "text",
+    "label": "Amount / term"
+   },
+   "outcome": {
+    "type": "select",
+    "label": "Outcome",
+    "options": [
+     "signed",
+     "declined"
+    ]
+   },
+   "stamp": {
+    "type": "text",
+    "label": "Stamp text (optional)"
+   }
+  },
+  "sample": {
+   "title": "Sponsorvertrag",
+   "amount": "> 100.000 €",
+   "outcome": "declined",
+   "stamp": "ABGELEHNT"
+  },
+  "use": "Signing or turning down a contract, a sponsorship deal, an offer, a negotiation outcome.",
+  "min": 2,
+  "max": 3.6
+ },
+ {
+  "slug": "market-chart",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Market chart",
+  "concept": "A trading-style chart: candlesticks or a line with area fill builds left to right with a moving price tag at the head, gridlines and a ticker label; direction up (accent, rising) or down (crashing, muted with a sharp drop); the final value lands big. Clean fintech, not crypto-hype.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Final value, e.g. 1,2 Mrd. €"
+   },
+   "label": {
+    "type": "text",
+    "label": "What it is (≤ 26)"
+   },
+   "direction": {
+    "type": "select",
+    "label": "Direction",
+    "options": [
+     "up",
+     "down"
+    ]
+   }
+  },
+  "sample": {
+   "value": "1,2 Mrd. €",
+   "label": "Bewertung nach 5 Jahren",
+   "direction": "up"
+  },
+  "use": "Valuations, investing, returns, stock prices, a company growing or crashing, market value of a player.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "sponsor-wall",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Sponsor wall",
+  "concept": "A press-conference step-and-repeat wall: brand names (from lines, set in alternating weights/caps as fake logotypes) tile in a diagonal repeat that slowly pans; then one brand (highlight, or the logo image) pushes forward out of the wall, scales up and gets a spotlight while the rest dims. Camera flashes pop a few times (white dots, deterministic).",
+  "fields": {
+   "brands": {
+    "type": "lines",
+    "label": "Brands (2-6)",
+    "max": 6
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Brand to push forward"
+   },
+   "logo": {
+    "type": "image",
+    "kind": "logo",
+    "label": "Logo of that brand (optional)"
+   }
+  },
+  "sample": {
+   "brands": [
+    "Mercedes",
+    "Red Bull",
+    "Adidas",
+    "Allianz"
+   ],
+   "highlight": "Mercedes",
+   "logo": {
+    "q": "Mercedes-Benz",
+    "kind": "logo"
+   }
+  },
+  "use": "Sponsors, brand partners, endorsements, marketing value of an athlete, media days.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "in-the-red",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "In the red",
+  "concept": "An account balance display: a big number counts DOWN past zero into the negative, the minus sign appears and the figure turns to a warning tone (use accent2/muted, no hard-coded red) while a thin balance line dips below a dashed zero line; a label explains ('2 Jahre im Minus'). Calm, serious, bank-statement precise.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Lowest value, e.g. -40.000 €"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 26)"
+   }
+  },
+  "sample": {
+   "value": "-40.000 €",
+   "label": "Zwei Jahre im Minus"
+  },
+  "use": "Losses, debt, being in the red, financial struggle, a costly mistake, an investment gone wrong.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "funding-round",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Funding round",
+  "concept": "A term-sheet card: the round name in condensed caps (SEED, SERIES A), the amount rolls up big, a valuation line below; investor names (lines) arrive as chips that stack onto the card with springy offsets. Accent only on the amount. Feels like a VC announcement post, premium.",
+  "fields": {
+   "round": {
+    "type": "text",
+    "label": "Round, e.g. Seed"
+   },
+   "amount": {
+    "type": "text",
+    "label": "Amount"
+   },
+   "valuation": {
+    "type": "text",
+    "label": "Valuation (optional)"
+   },
+   "investors": {
+    "type": "lines",
+    "label": "Investors (optional, ≤ 4)",
+    "max": 4
+   }
+  },
+  "sample": {
+   "round": "SEED",
+   "amount": "2,5 Mio. €",
+   "valuation": "Bewertung 12 Mio. €",
+   "investors": [
+    "Business Angels",
+    "Ex-Profis"
+   ]
+  },
+  "use": "Fundraising, investing in a startup, VC deals, raising money, an investment the guest made.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "athlete-founder",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Athlete to founder",
+  "concept": "The athlete-to-entrepreneur switch, the core BTA theme: the person cut-out (or a monogram) stays centred while the role line flips like a departure board from the 'before' role to the 'after' role (e.g. 'PROFI' → 'GRÜNDER'), a thin arrow line connects the two states, then the company name lands under it in display type with an accent bar.",
+  "fields": {
+   "image": {
+    "type": "image",
+    "kind": "person",
+    "label": "Photo (cut out, optional)"
+   },
+   "before": {
+    "type": "text",
+    "label": "Before (≤ 14)"
+   },
+   "after": {
+    "type": "text",
+    "label": "After (≤ 14)"
+   },
+   "company": {
+    "type": "text",
+    "label": "Company / project (optional)"
+   }
+  },
+  "sample": {
+   "image": {
+    "q": "Diego Demme",
+    "kind": "person"
+   },
+   "before": "FUSSBALLPROFI",
+   "after": "UNTERNEHMER",
+   "company": "Pizzeria in Leipzig"
+  },
+  "use": "An athlete becoming a founder, investor or entrepreneur; a career switch; 'besides football I built...'.",
+  "min": 2,
+  "max": 3.6
+ },
+ {
+  "slug": "fine-ticket",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Fine ticket",
+  "concept": "A penalty/fine notice: a receipt-like ticket prints downward out of a slot (paper feeding, perforated edge), lines of small text, then the amount in big condensed digits gets circled with a painted stroke; a referee-style flag or whistle icon (drawn simply) pops at the corner of the ticket - not a corner label, part of the ticket design.",
+  "fields": {
+   "amount": {
+    "type": "text",
+    "label": "Amount, e.g. 36.000 $"
+   },
+   "reason": {
+    "type": "text",
+    "label": "For what (≤ 26)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Header, e.g. STRAFE"
+   }
+  },
+  "sample": {
+   "amount": "36.000 $",
+   "reason": "Zu spät zum Meeting",
+   "label": "STRAFE"
+  },
+  "use": "Fines, penalties, the cost of a mistake, rules with consequences, 'that cost me...'.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "multiplier",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Multiplier",
+  "concept": "Value multiplying: a small 'from' amount sits left, an arrow draws and the 'to' amount grows out of it to the right in much bigger type while a '×N' factor badge spins in on the arrow; little stacked bars behind each amount show the proportion. Clean, punchy, mathematical.",
+  "fields": {
+   "from": {
+    "type": "text",
+    "label": "From"
+   },
+   "to": {
+    "type": "text",
+    "label": "To"
+   },
+   "factor": {
+    "type": "text",
+    "label": "Factor, e.g. ×10 (optional)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "from": "50.000 €",
+   "to": "2 Mio. €",
+   "factor": "×40",
+   "label": "Erstes Investment"
+  },
+  "use": "Returns, leverage, an investment multiplying, growth from small to big, 'ten times more'.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "iceberg",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Iceberg 95/5",
+  "concept": "The BTA signature. A crisp vector iceberg: above the waterline only the tip with '5%' and the top word (e.g. 'Erfolg'); the camera (group translate) dives through the waterline (subtle wave line, a gradient deeper in bg tones) to reveal the massive underwater part with '95%' and 2-4 words appearing at depth in sequence (Training, Verzicht, Rückschläge). Lines in ink, the tip and the 95% in accent. Must be majestic in half placement too (dive less, scale fits).",
+  "fields": {
+   "top": {
+    "type": "text",
+    "label": "Above the water (≤ 14)"
+   },
+   "below": {
+    "type": "lines",
+    "label": "Below the water (2-4)",
+    "max": 4
+   },
+   "topPct": {
+    "type": "text",
+    "label": "Top % (default 5%)"
+   },
+   "belowPct": {
+    "type": "text",
+    "label": "Below % (default 95%)"
+   }
+  },
+  "sample": {
+   "top": "Erfolg",
+   "below": [
+    "Training",
+    "Verzicht",
+    "Rückschläge",
+    "Disziplin"
+   ],
+   "topPct": "5%",
+   "belowPct": "95%"
+  },
+  "use": "The hidden work behind success, what people don't see, sacrifices, 'everyone sees the result but not...'. BTA's core idea.",
+  "min": 2.4,
+  "max": 4
+ },
+ {
+  "slug": "bta-quote",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "BTA quote card",
+  "concept": "A shareable BTA quote card: a big quotation mark in accent draws in, the quote sets line by line in display type (word-by-word rise, strong rag, max ~12 words), then the name in bold + role in muted with a small circular cut-out of the person (optional) and the small BTA wordmark (ctx.assets.logo) aligned to the grid at the bottom. Everything on a strict margin grid.",
+  "fields": {
+   "quote": {
+    "type": "text",
+    "label": "Quote (≤ 90 characters)"
+   },
+   "name": {
+    "type": "text",
+    "label": "Name"
+   },
+   "role": {
+    "type": "text",
+    "label": "Role (optional)"
+   },
+   "image": {
+    "type": "image",
+    "kind": "person",
+    "label": "Photo (optional)"
+   }
+  },
+  "sample": {
+   "quote": "Ich musste mein Ego beiseitelegen.",
+   "name": "Jan Frodeno",
+   "role": "3× Ironman-Weltmeister",
+   "image": {
+    "q": "Jan Frodeno",
+    "kind": "person"
+   }
+  },
+  "use": "A line from the guest that deserves to be shared as a quote: a lesson, a belief, a confession.",
+  "min": 2.2,
+  "max": 4
+ },
+ {
+  "slug": "pressure-gauge",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Pressure gauge",
+  "concept": "An analogue pressure gauge (semi-circle dial, fine tick marks, numbers in condensed type) - the needle swings up with spring overshoot and trembles at the top in the danger zone (last ticks in accent); the label sits under the dial in display type, a value readout in the centre. Precise instrument design.",
+  "fields": {
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 18), e.g. DRUCK"
+   },
+   "level": {
+    "type": "text",
+    "label": "Needle level 0-100"
+   },
+   "readout": {
+    "type": "text",
+    "label": "Readout (optional), e.g. MAXIMAL"
+   }
+  },
+  "sample": {
+   "label": "DRUCK",
+   "level": "96",
+   "readout": "MAXIMAL"
+  },
+  "use": "Pressure, stress, nerves, expectations, high stakes, 'that was maximum pressure'.",
+  "min": 1.6,
+  "max": 3.4
+ },
+ {
+  "slug": "habit-grid",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Habit grid",
+  "concept": "A habit/streak tracker: a grid of day squares (7 columns, rows fit the frame) fills square by square at increasing speed with accent checks, a streak counter ticks up in condensed type, and a single missed day (optional) stays empty and gets circled. Label above the grid in display type.",
+  "fields": {
+   "days": {
+    "type": "text",
+    "label": "Streak number"
+   },
+   "label": {
+    "type": "text",
+    "label": "Habit (≤ 24)"
+   },
+   "missed": {
+    "type": "select",
+    "label": "Show one missed day",
+    "options": [
+     "no",
+     "yes"
+    ]
+   }
+  },
+  "sample": {
+   "days": "365",
+   "label": "Jeden Tag trainiert",
+   "missed": "no"
+  },
+  "use": "Routines, discipline, daily training, consistency, streaks, 'every single day'.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "summit-path",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Summit path",
+  "concept": "A mountain in clean line-art (2-3 overlapping ridges, ink strokes on bg), a dot climbs a dashed path with stage labels pinned along it; once it slips back a little (a setback, small accent mark 'Rückschlag' if given) before pushing on to the summit where a flag plants and the final word lands big.",
+  "fields": {
+   "steps": {
+    "type": "lines",
+    "label": "Stages on the way (2-4)",
+    "max": 4
+   },
+   "summit": {
+    "type": "text",
+    "label": "Summit word (≤ 14)"
+   }
+  },
+  "sample": {
+   "steps": [
+    "Kreisliga",
+    "Verletzung",
+    "Comeback"
+   ],
+   "summit": "Bundesliga"
+  },
+  "use": "The long journey to the top, overcoming setbacks, a career story with a climax.",
+  "min": 2.2,
+  "max": 4
+ },
+ {
+  "slug": "comeback-curve",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Comeback curve",
+  "concept": "A line chart over time: the line rises, crashes down hard at the low point (label pinned: e.g. 'Kreuzbandriss', with a small impact mark), then climbs back and breaks through the old peak line (dashed) into a new high where the top label lands in accent. Camera eases along the line.",
+  "fields": {
+   "low": {
+    "type": "text",
+    "label": "Low point label"
+   },
+   "high": {
+    "type": "text",
+    "label": "New high label"
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   }
+  },
+  "sample": {
+   "low": "Verletzung",
+   "high": "Stärker als vorher",
+   "title": "Comeback"
+  },
+  "use": "Injuries, setbacks and comebacks, failure then success, bouncing back stronger.",
+  "min": 2.2,
+  "max": 3.8
+ },
+ {
+  "slug": "crossroads",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Crossroads",
+  "concept": "A decision fork seen from above in perspective: a road/path splits into two, each branch labelled; a travelling dot pauses at the fork, then takes the chosen branch which lights up in accent while the other fades; the chosen word scales up at its end.",
+  "fields": {
+   "left": {
+    "type": "text",
+    "label": "Left option"
+   },
+   "right": {
+    "type": "text",
+    "label": "Right option"
+   },
+   "chosen": {
+    "type": "select",
+    "label": "Chosen",
+    "options": [
+     "right",
+     "left"
+    ]
+   }
+  },
+  "sample": {
+   "left": "College",
+   "right": "Profi werden",
+   "chosen": "right"
+  },
+  "use": "Decisions, turning points, choosing a path, 'I had two options', 'I quit to...'.",
+  "min": 1.8,
+  "max": 3.6
+ },
+ {
+  "slug": "balance-scale",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Balance scale",
+  "concept": "A precise balance scale (thin beam, two pans, line-art): words drop into the two pans and the beam tips with damped spring physics toward the heavier one, which goes accent; at the end it can settle level (if heavier = balance). Elegant, minimal.",
+  "fields": {
+   "left": {
+    "type": "text",
+    "label": "Left (≤ 14)"
+   },
+   "right": {
+    "type": "text",
+    "label": "Right (≤ 14)"
+   },
+   "heavier": {
+    "type": "select",
+    "label": "Heavier side",
+    "options": [
+     "left",
+     "right",
+     "balance"
+    ]
+   }
+  },
+  "sample": {
+   "left": "Demut",
+   "right": "Ego",
+   "heavier": "balance"
+  },
+  "use": "Balancing two things, trade-offs, values against each other, humility and confidence, sport vs business.",
+  "min": 1.8,
+  "max": 3.4
+ },
+ {
+  "slug": "lesson-card",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Lesson card",
+  "concept": "BTA's 'lessons for life and business' framing: a large condensed index ('LEKTION 03') slides in, a thin accent rule draws, then the takeaway sets in display type (max ~8 words, rising lines) with one key word underlined by a painted stroke. Grid-strict, editorial.",
+  "fields": {
+   "number": {
+    "type": "text",
+    "label": "Number (optional)"
+   },
+   "lesson": {
+    "type": "text",
+    "label": "The lesson (≤ 60 characters)"
+   },
+   "accent": {
+    "type": "text",
+    "label": "Word to underline (optional)"
+   }
+  },
+  "sample": {
+   "number": "03",
+   "lesson": "Pünktlichkeit ist Respekt",
+   "accent": "Respekt"
+  },
+  "use": "When the guest states a lesson, a rule or a principle for sport, life or business.",
+  "min": 2,
+  "max": 3.8
+ },
+ {
+  "slug": "name-tag",
+  "kind": "mindset",
+  "type": "overlay",
+  "name": "Name tag",
+  "concept": "A BTA lower-third over the footage: a solid band (style.band) wipes in from the left with an accent tick, the name sets in display type (first name regular, SURNAME bold caps), the role in body type on a second smaller band; it sits in faceTools(ctx).zone() free space (never on a face or the captions) and wipes out in the last 0.2 s.",
+  "fields": {
+   "name": {
+    "type": "text",
+    "label": "Name"
+   },
+   "role": {
+    "type": "text",
+    "label": "Role (≤ 36)"
+   }
+  },
+  "sample": {
+   "name": "Diego Demme",
+   "role": "Ex-Profi & Pizza-Unternehmer"
+  },
+  "use": "The first time the guest (or another person) is seen and should be named.",
+  "min": 1.6,
+  "max": 3.4
+ },
+ {
+  "slug": "number-tag",
+  "kind": "sport",
+  "type": "overlay",
+  "name": "Stat tag",
+  "concept": "A compact broadcast stat tag over the footage: a small card (bg colour, slight shadow) with a big condensed number rolling up and a short label beside it, an accent edge; it pops into free space (faceTools(ctx).zone()) with a spring and wipes out in the last 0.2 s. Readable over any footage.",
+  "fields": {
+   "value": {
+    "type": "text",
+    "label": "Number as shown"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 22)"
+   }
+  },
+  "sample": {
+   "value": "250",
+   "label": "Bundesliga-Spiele"
+  },
+  "use": "A number that should appear while the speaker stays fully visible (a stat, a count, a year).",
+  "min": 1.4,
+  "max": 3
+ }
+]

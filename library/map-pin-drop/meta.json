@@ -1,0 +1,41 @@
+{
+ "slug": "map-pin-drop",
+ "name": "Map pin drop",
+ "type": "cutaway",
+ "kind": "explainer",
+ "tags": [
+  "location",
+  "map",
+  "directions",
+  "near you",
+  "city",
+  "travel",
+  "where"
+ ],
+ "use": "A specific location: 'it's right by X', 'near you', directions, a city spot, a shop or venue, where something is or how far it is.",
+ "min": 1.8,
+ "max": 3.6,
+ "fields": {
+  "place": {
+   "type": "text",
+   "label": "Place name (≤ 18 chars)"
+  },
+  "caption": {
+   "type": "text",
+   "label": "Caption, e.g. 2 min walk"
+  }
+ },
+ "sample": {
+  "place": "Allianz Arena",
+  "caption": "München"
+ },
+ "credit": {
+  "inspiration": [
+   "techartist-786274"
+  ],
+  "notes": "From the Annecy canal-city prototype: a destination as a small built world. The camera flies in, turns and tilts the city into 2.5D with extruded blocks, a river with bridges and tree-lined banks."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:13:03.578Z",
+ "buildSeconds": 843
+}

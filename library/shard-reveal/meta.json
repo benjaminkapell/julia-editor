@@ -1,0 +1,38 @@
+{
+ "slug": "shard-reveal",
+ "name": "Shard reveal",
+ "type": "cutaway",
+ "kind": "transition",
+ "tags": [
+  "word",
+  "name",
+  "brand",
+  "launch",
+  "reveal",
+  "announcement",
+  "logo",
+  "low-poly",
+  "assemble"
+ ],
+ "use": "A big name, brand or product reveal: a launch, an announcement, 'introducing…'. One word draws on as a wireframe, then low-poly shards fly in and lock into it.",
+ "min": 1.6,
+ "max": 3,
+ "fields": {
+  "text": {
+   "type": "text",
+   "label": "Word or name (≤ 10 chars)"
+  }
+ },
+ "sample": {
+  "text": "DEBÜT"
+ },
+ "credit": {
+  "inspiration": [
+   "mounnna-497266"
+  ],
+  "notes": "Mounnna slow-reveal: draw the mark as a wireframe first, then fly in faceted low-poly shards one by one until they assemble it. Type construction guides (cap height, baseline) nod to the blueprint stage of heyiamnick's pencil-to-wire showreel."
+ },
+ "status": "ready",
+ "built": "2026-10-13T08:29:52.487Z",
+ "buildSeconds": 496
+}

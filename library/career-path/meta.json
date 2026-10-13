@@ -1,0 +1,35 @@
+{
+ "slug": "career-path",
+ "name": "Career path",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [],
+ "use": "A career path, transfers between clubs, stages of a life (athlete → founder), 'I started at..., then...'.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "stops": {
+   "type": "lines",
+   "label": "Stops: 'year · name' (2-5)",
+   "max": 5
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Stop to highlight (optional, default last)"
+  }
+ },
+ "sample": {
+  "stops": [
+   "2010 · SC Paderborn",
+   "2014 · RB Leipzig",
+   "2020 · SSC Neapel",
+   "2022 · Bochum"
+  ],
+  "highlight": "2020 · SSC Neapel"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": ""
+ },
+ "status": "building"
+}

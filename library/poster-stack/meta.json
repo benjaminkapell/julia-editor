@@ -1,0 +1,48 @@
+{
+ "slug": "poster-stack",
+ "name": "Poster type stack",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "poster",
+  "motto",
+  "rule",
+  "claim",
+  "quote",
+  "words",
+  "bold",
+  "typography"
+ ],
+ "use": "A punchy rule, motto or claim of 3-8 words that deserves a poster moment: words slam in on the beat into a justified stack and the key word gets circled.",
+ "min": 1.8,
+ "max": 3.5,
+ "fields": {
+  "lines": {
+   "type": "lines",
+   "label": "Words or short phrases, one per line (2-5, short)",
+   "max": 5
+  },
+  "accent": {
+   "type": "text",
+   "label": "Word to circle (optional, defaults to the last line)"
+  }
+ },
+ "sample": {
+  "lines": [
+   "Ego",
+   "beiseite",
+   "legen"
+  ],
+  "accent": "Ego"
+ },
+ "credit": {
+  "inspiration": [
+   "gdgtify-929495",
+   "techhalla-498547"
+  ],
+  "notes": "Street-poster build from techhalla (words slam in with spring overshoot, print misregistration on impact frames only); words with structural roles from gdgtify (column rules that the words physically push apart, every line built to the same width)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T06:53:59.478Z",
+ "buildSeconds": 473
+}

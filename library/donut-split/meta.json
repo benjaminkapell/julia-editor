@@ -1,0 +1,45 @@
+{
+ "slug": "donut-split",
+ "name": "Donut breakdown",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "data",
+  "chart",
+  "money",
+  "split",
+  "percent",
+  "breakdown"
+ ],
+ "use": "A breakdown or split of something into parts: where money or time goes, market or user share, the mix of a whole ('45% goes on rent').",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "items": {
+   "type": "lines",
+   "label": "Segments as 'Label: 45%' (2-5; start a line with * to highlight it, else the biggest pops)",
+   "max": 5
+  },
+  "center": {
+   "type": "text",
+   "label": "Word in the middle (≤ 12 chars)"
+  }
+ },
+ "sample": {
+  "items": [
+   "Gehalt: 55%",
+   "Sponsoren: 30%",
+   "Investments: 15%"
+  ],
+  "center": "Einkommen"
+ },
+ "credit": {
+  "inspiration": [
+   "dale-vaz-879074"
+  ],
+  "notes": "Opening on a single dot and pulling the camera back through scales as the chart assembles (from the trading-terminal intro)."
+ },
+ "status": "ready",
+ "built": "2026-10-13T07:17:49.021Z",
+ "buildSeconds": 852
+}

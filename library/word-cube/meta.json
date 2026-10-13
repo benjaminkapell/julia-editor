@@ -1,0 +1,38 @@
+{
+ "slug": "word-cube",
+ "name": "3D word cube",
+ "type": "cutaway",
+ "kind": "3d",
+ "tags": [
+  "3d",
+  "words",
+  "list",
+  "sequence",
+  "options"
+ ],
+ "use": "Two to four short words or phrases said in a row (options, steps, a progression like 'idea, build, launch'). Each one lands on a face of a tumbling 3D cube.",
+ "min": 1.6,
+ "max": 3.6,
+ "fields": {
+  "lines": {
+   "type": "lines",
+   "label": "Words, one per face (2-4, ≤ 10 characters)",
+   "max": 4
+  }
+ },
+ "sample": {
+  "lines": [
+   "Trainieren",
+   "Gewinnen",
+   "Gründen"
+  ]
+ },
+ "credit": {
+  "inspiration": [
+   "iniyanai-856596",
+   "dannnnnok-716687"
+  ],
+  "notes": "clean studio-lit 3D object, cut on the beat"
+ },
+ "status": "ready"
+}
