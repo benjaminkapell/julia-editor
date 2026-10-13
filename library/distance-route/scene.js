@@ -4,6 +4,7 @@
 import { el, stage } from '/engine/src/util.js';
 import { fitSize } from '/engine/src/text.js';
 import { cutaway, ease, seg, lerp, clamp, spring } from '/engine/src/kit.js';
+import { STYLES } from '/shared/styles.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, parent, attrs = {}) => {
@@ -72,21 +73,17 @@ function routeSamples(P, step) {
   return out;
 }
 
+// the condensed face isn't preloaded by the engine: load every style's condensed face before the module
+// resolves (the engine awaits the import), so the layout is measured once, with the real metrics
+await Promise.all([...new Set(Object.values(STYLES).map(s => s.cond && `${s.cond.weight} 100px "${s.cond.font}"`).filter(Boolean))]
+  .map(spec => document.fonts.load(spec).catch(() => {})));
+
 export default function create(ctx) {
-  const shell = cutaway(ctx), CF = ctx.style.cond.font, CW = ctx.style.cond.weight;
-  // the condensed face isn't preloaded by the engine: lay out once now, and again the moment it's ready
-  const spec = `${CW} 100px "${CF}"`;
-  document.fonts.load(spec).catch(() => {});
-  let draw = null, ready = false;
+  const shell = cutaway(ctx);
+  const draw = build(ctx, shell);
   return {
     frame(t) {
       shell.frame(t, ctx.d);
-      const ok = document.fonts.check(spec);
-      if (!draw || (ok && !ready)) {
-        ready = ok;
-        shell.panel.querySelectorAll('.droute').forEach(e => e.remove());
-        draw = build(ctx, shell);
-      }
       draw(t);
     },
   };

@@ -3,6 +3,11 @@
 import { el, stage } from '/engine/src/util.js';
 import { KineticText, fitSize } from '/engine/src/text.js';
 import { cutaway, ease, seg, lerp, clamp, spring } from '/engine/src/kit.js';
+import { STYLES } from '/shared/styles.mjs';
+
+// the engine preloads only display/body faces: load the condensed one before the first frame, so the score and
+// label are measured once in the right face instead of re-measured whenever it happens to arrive
+await Promise.all(Object.values(STYLES).map(s => s.cond && document.fonts.load(`${s.cond.weight} 100px "${s.cond.font}"`).catch(() => {})));
 
 // court in metres: x across, z along (net at z = 0), y up
 const DX = 5.485, SX = 4.115, BZ = 11.885, SZ = 6.4, POST = 6.4, HIT = 12.4;
@@ -126,24 +131,15 @@ export default function create(ctx) {
   const keys = [{ at: 0.2, text: scores[sc0], dur: 0.42 }];
   for (let i = 0; i < n - 1; i++) if (scores[sc0 + i + 1]) keys.push({ at: shots[i].tb, text: scores[sc0 + i + 1], dur: 0.3 });
   const lkey = { at: last.tb + 0.02, text: label, dur: 0.42, size: fs };
+  lkey.size = fitSize([label], S.cond.font, S.cond.weight, W * 0.88, fs * 0.9, S.cond.ls);
+  const labelY = scoreY - (fs - lkey.size) * 0.36;
   keys.push(lkey);
   const score = new KineticText(shell.panel, keys, {
     family: S.cond.font, weight: S.cond.weight, size: fs, ls: S.cond.ls, color: S.ink, x: W / 2, y: scoreY, z: 20, roll: 0.5, blur: 8, stagger: 0.012 });
-  // the engine preloads only display/body faces: load the condensed one and re-measure once it's in
-  const condFace = `${S.cond.weight} 100px "${S.cond.font}"`;
-  document.fonts?.load(condFace);
-  let labelY = null, measured = false;
 
   return {
     frame(t) {
       shell.frame(t, d);
-      if (!measured && (labelY === null || document.fonts?.check(condFace))) {
-        measured = !document.fonts || document.fonts.check(condFace);
-        score.cache = new Map();
-        for (const kk of Object.keys(score)) if (kk.startsWith('bf')) delete score[kk];
-        lkey.size = fitSize([label], S.cond.font, S.cond.weight, W * 0.88, fs * 0.9, S.cond.ls);
-        labelY = scoreY - (fs - lkey.size) * 0.36;
-      }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       // gentle push in on entry, a slow drift during the rally, a small punch on the winner

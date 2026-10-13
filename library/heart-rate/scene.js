@@ -3,6 +3,11 @@
 import { el, stage } from '/engine/src/util.js';
 import { KineticText } from '/engine/src/text.js';
 import { cutaway, textWidth, ease, seg, lerp, clamp } from '/engine/src/kit.js';
+import { STYLES } from '/shared/styles.mjs';
+
+// the engine only preloads display/body; the number is canvas text in the cond face, so load it before the
+// first frame, or a fresh render draws a fallback serif that a played-forward one doesn't
+await Promise.all(Object.values(STYLES).map(s => s.cond && document.fonts.load(`${s.cond.weight} 100px "${s.cond.font}"`)));
 
 const rgb = h => { const n = parseInt(String(h).replace('#', '').replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3'), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;

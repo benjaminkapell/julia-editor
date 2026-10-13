@@ -46,7 +46,9 @@ let buildToken = 0;
 async function build(moment, styleKey) {
   const my = ++buildToken;
   const style = STYLES[styleKey] || STYLES[DEFAULT_STYLE];
-  await Promise.all([style.display, style.body].map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
+  // every font of the look (display, body and the condensed one) before the first frame, so nothing is
+  // ever drawn in a fallback face and then re-laid out
+  await Promise.all([style.display, style.body, style.cond].filter(Boolean).map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
   // preload stills and the logo so templates can use them synchronously
   const stills = new Map();
   for (const [i, t] of (moment.content.stills || []).entries()) {

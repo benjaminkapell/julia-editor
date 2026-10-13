@@ -5,6 +5,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { el, stage } from '/engine/src/util.js';
 import { KineticText, fitSize } from '/engine/src/text.js';
 import { cutaway, ease, seg, spring, lerp, clamp } from '/engine/src/kit.js';
+import { STYLES } from '/shared/styles.mjs';
+
+// the engine only preloads the display and body faces: load the condensed face before create() runs,
+// so the print is set in the same font whether a frame is rendered fresh or after playing forward
+await Promise.all([...new Set(Object.values(STYLES).map(s => `${s.cond.weight} 100px "${s.cond.font}"`))]
+  .map(f => document.fonts?.load(f).catch(() => {})));
 
 // jersey in world units and its texture in px (same aspect)
 const JW = 4.2, JH = 4.4, TW = 1200, TH = Math.round(TW * JH / JW);
@@ -157,7 +163,6 @@ export default function create(ctx) {
   const NX = 1.14; // twill digits run a little wider than the font
   const numCy = TH * 0.545;
   const fontOf = size => `${S.cond.weight} ${size}px "${S.cond.font}"`;
-  document.fonts?.load(fontOf(100), name + number);
   let M = null;
   const metrics = () => {
     if (M?.ok) return M;
@@ -248,7 +253,6 @@ export default function create(ctx) {
   const k = clamp((d - 1.8) / 1.6);
   const tName = lerp(0.34, 0.46, k), tNum = lerp(0.76, 1.0, k);
   const st = Math.min(0.05, 0.3 / name.length);
-  let last = '';
 
   return {
     frame(t) {
@@ -256,8 +260,7 @@ export default function create(ctx) {
       const letter = i => seg(t, tName + i * st, tName + i * st + 0.16);
       const dn = t - tNum, stamp = seg(t, tNum, tNum + 0.13);
       const heat = dn <= 0 ? 0 : clamp(dn / 0.03) * Math.exp(-Math.max(0, dn - 0.03) * 5.5);
-      const keyS = name.split('').map((_, i) => letter(i).toFixed(3)).join() + stamp.toFixed(3) + heat.toFixed(3);
-      if (keyS !== last) { drawPrint(letter, stamp, heat); last = keyS; }
+      drawPrint(letter, stamp, heat);
       cloth3.emissiveIntensity = heat * 1.3;
 
       // fabric: the press pushes the number in, then a ripple runs out through the shirt

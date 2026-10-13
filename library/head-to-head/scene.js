@@ -2,14 +2,17 @@
 // a compact VS punches in on the split, names rise in condensed caps underneath.
 import { el, stage } from '/engine/src/util.js';
 import { KineticText } from '/engine/src/text.js';
-import { cutaway, textWidth, ease, seg, lerp, clamp, spring } from '/engine/src/kit.js';
+import { cutaway, ease, seg, lerp, clamp, spring } from '/engine/src/kit.js';
 
 const rgb = h => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
 const lum = h => rgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-// width at 100px of condensed caps: real metrics once the face is loaded, else Bebas-like estimates
-const condW = (t, f) => document.fonts?.check(`${f.weight} 100px "${f.font}"`) ? textWidth(t, 100, f.font, f.weight)
-  : [...t].reduce((w, ch) => w + (/[MW]/.test(ch) ? 55 : /[IJ1]/.test(ch) ? 22 : /\s/.test(ch) ? 17 : /[.,'\-]/.test(ch) ? 16 : 40), 0) * (1 + f.ls);
+// width at 100px of condensed caps (letter-spacing included), from Bebas Neue's own advance widths, so the
+// layout never depends on whether the font has finished loading when it is measured
+const BEBAS = { A: 40.1, B: 40.4, C: 38.3, D: 40.6, E: 36.3, F: 34.4, G: 39.1, H: 42, I: 19.2, J: 26.5, K: 41.4, L: 34.4, M: 53.8, N: 42.7, O: 40, P: 38.6,
+  Q: 40, R: 40.3, S: 37.2, T: 36.4, U: 40.2, V: 38.2, W: 55.7, X: 40.6, Y: 39.4, Z: 36.2, 'Ä': 40.1, 'Ö': 40, 'Ü': 40.2, 'ß': 40.7, 'É': 36.3, 'È': 36.3,
+  'Á': 40.1, 'À': 40.1, 'Ç': 38.3, 'Ñ': 42.7, ' ': 16, '.': 18.8, ',': 18.8, "'": 18.8, '-': 27, '&': 41.7, '!': 21, '?': 36.3 };
+const condW = (t, f) => [...t].reduce((w, ch) => w + (BEBAS[ch.toUpperCase()] ?? 40) + f.ls * 100, 0);
 const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 
 export default function create(ctx) {
@@ -82,7 +85,9 @@ export default function create(ctx) {
     const stat = stats[s] ? el('div', shell.panel, { position: 'absolute', left: colX[s] - colW / 2 - 20 + 'px', top: nameTop + nameH + statSize * 0.2 + 'px', width: colW + 40 + 'px', textAlign: 'center',
       fontFamily: `"${S.body.font}"`, fontWeight: S.body.weight, fontSize: statSize + 'px', lineHeight: '1.1', letterSpacing: S.body.ls + 'em', color: S.muted, whiteSpace: 'nowrap', zIndex: 8 }) : null;
     if (stat) stat.textContent = stats[s];
-    return { half, glow, ghost, gw, fig, slot, name, stat, img };
+    // shrink to the column if the name runs wider than it (fixed metrics, never the live layout)
+    const fit = Math.min(1, colW / (condW(names[s], cond) * N / 100));
+    return { half, glow, ghost, gw, fig, slot, name, stat, img, fit };
   });
 
   // the accent line along the split
@@ -134,9 +139,7 @@ export default function create(ctx) {
         // names rise out of their slot
         const tn0 = i ? T.nameR : T.nameL;
         const np = ease.outQuart(seg(t, tn0, tn0 + 0.42));
-        // shrink to the column if the real face runs wider than the estimate
-        const fit = Math.min(1, colW / (s.name.scrollWidth || colW));
-        s.name.style.transform = `translateX(-50%) translateY(${(1 - np) * 105}%) scale(${fit})`;
+        s.name.style.transform = `translateX(-50%) translateY(${(1 - np) * 105}%) scale(${s.fit})`;
         if (s.stat) {
           const sp = ease.outCubic(seg(t, tn0 + 0.14, tn0 + 0.5));
           s.stat.style.opacity = sp;
