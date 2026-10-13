@@ -12,3 +12,4 @@ library/*/check.png
 testclips/
 library/adapt.log
 library/*/scene.orig.js
+library/determinism.log

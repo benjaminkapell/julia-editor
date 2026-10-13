@@ -39,7 +39,12 @@ const loadImg = src => {
 let libVersion = Date.now();
 let current = null, footageImg = null, footageVid = null, momentStart = 0, playing = false;
 
+// Loading is async (fonts, stills, images, the graphic's module); the swap onto the stage is not. When
+// scrubbing across several moments quickly, only the newest request gets to swap in, so an older,
+// slower load can never replace the graphic that belongs to where the playhead is.
+let buildToken = 0;
 async function build(moment, styleKey) {
+  const my = ++buildToken;
   const style = STYLES[styleKey] || STYLES[DEFAULT_STYLE];
   await Promise.all([style.display, style.body].map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
   // preload stills and the logo so templates can use them synchronously
@@ -57,6 +62,15 @@ async function build(moment, styleKey) {
     const src = project && f ? `/projects/${project}/images/${f}` : !project ? SAMPLE_IMG[v.kind || fields[k]?.kind || 'photo'] : null;
     images.set(k, src ? await loadImg(src) : null);
   }
+  let fn = T[moment.template];
+  if (!fn) {
+    // library graphic: /library/<slug>/scene.js, default export (ctx) => ({ frame(t), dispose?() })
+    const mod = await import(`/library/${moment.template}/scene.js?v=${q.get('v') || libVersion}`);
+    fn = mod.default;
+  }
+  if (!fn) throw new Error('unknown template ' + moment.template);
+  if (my !== buildToken) return false;
+  // everything is loaded: swap synchronously from here on
   try { current?.tpl.dispose?.(); } catch {}
   stageEl.innerHTML = '';
   // half-screen moments: the graphic gets its own stage (1080 x region height) placed in that half
@@ -67,13 +81,6 @@ async function build(moment, styleKey) {
   Object.assign(root.style, { position: 'absolute', left: '0', top: reg.top + 'px', width: S.W + 'px', height: S.H + 'px', overflow: place === 'full' ? 'visible' : 'hidden' });
   stageEl.appendChild(root);
   momentStart = moment.start;
-  let fn = T[moment.template];
-  if (!fn) {
-    // library graphic: /library/<slug>/scene.js, default export (ctx) => ({ frame(t), dispose?() })
-    const mod = await import(`/library/${moment.template}/scene.js?v=${q.get('v') || libVersion}`);
-    fn = mod.default;
-  }
-  if (!fn) throw new Error('unknown template ' + moment.template);
   const d = Math.max(0.3, moment.end - moment.start);
   if (moment.template === 'pip') {
     if (RENDER) footageImg = footageImg || new Image();
@@ -95,6 +102,7 @@ async function build(moment, styleKey) {
     },
   };
   current = { tpl: fn(ctx), d, moment };
+  return true;
 }
 
 // render mode: the server calls renderAt(t) for every (sub)frame
@@ -119,25 +127,28 @@ if (RENDER) {
   // preview: fit the stage into the iframe and follow the parent's clock
   const fit = () => { const s = innerWidth / S.W; stageEl.style.transform = `scale(${s})`; };
   addEventListener('resize', fit); fit();
-  let token = 0;
+  // the last time the parent sent, for which moment; drawn whenever it or the graphic changes.
+  // A time for another moment than the one on stage hides the stage instead of drawing the wrong graphic.
+  // (The library page's hover previews send no id: they always mean the graphic on stage.)
+  let last = null;
+  const show = () => {
+    if (!current || !last || last.t < 0 || (last.id && last.id !== current.moment.id)) { stageEl.style.display = 'none'; return; }
+    const t = last.t, inside = t >= 0 && t <= current.d;
+    stageEl.style.display = inside ? '' : 'none';
+    if (footageVid && current.tpl.footage && inside) {
+      const src = parent.document.querySelector('.screen video');
+      if (src?.readyState >= 2) footageVid.getContext('2d').drawImage(src, 0, 0, footageVid.width, footageVid.height);
+    }
+    if (inside) current.tpl.frame(t);
+  };
   addEventListener('message', async (e) => {
     const m = e.data || {};
     if (m.type === 'reload-library') { libVersion = Date.now(); return; }
     if (m.type === 'moment') {
-      const my = ++token;
-      stageEl.style.visibility = 'hidden';
-      await build(m.moment, m.style);
-      if (my === token) stageEl.style.visibility = '';
-      parent.postMessage({ type: 'ready', id: m.moment.id }, '*');
-    } else if (m.type === 'time' && current) {
-      const t = m.t;
-      const inside = t >= 0 && t <= current.d;
-      stageEl.style.display = inside ? '' : 'none';
-      if (footageVid && current.tpl.footage && inside) {
-        const src = parent.document.querySelector('.screen video');
-        if (src?.readyState >= 2) footageVid.getContext('2d').drawImage(src, 0, 0, footageVid.width, footageVid.height);
-      }
-      if (inside) current.tpl.frame(t);
+      if (await build(m.moment, m.style)) { show(); parent.postMessage({ type: 'ready', id: m.moment.id }, '*'); }
+    } else if (m.type === 'time') {
+      last = { id: m.id, t: m.t };
+      show();
     }
   });
   parent.postMessage({ type: 'scene-ready' }, '*');

@@ -149,3 +149,24 @@ select.field { padding-right: 30px; }
 .place { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; height: 32px; }
 .place button { border: 0; background: var(--card); padding: 0 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); }
 .place button.on { background: var(--ink); color: #fff; }
+
+/* suggested alternatives: a strip of rendered previews on each moment card */
+.alts { margin-top: 12px; }
+.alts .lbl { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.alts .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+.alt { flex: 0 0 auto; width: 96px; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; font: inherit; }
+.alt .pic { position: relative; width: 96px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); transition: transform .15s, box-shadow .15s; }
+.alt:hover .pic { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ink); }
+.alt .pic img, .alt .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.alt .pic .wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.alt .pic > * { pointer-events: none; } /* the playing clip must not swallow the click */
+.alt .name { display: block; margin-top: 5px; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.alt .kind { display: block; font-size: 11px; color: var(--muted); }
+
+/* the viewer opens over the player: click through the suggestions, use one */
+.altview { position: absolute; inset: 0; z-index: 5; background: #000; display: flex; flex-direction: column; }
+.altview .wait { flex: 1; display: grid; place-items: center; color: #bbb; font-size: 14px; text-align: center; padding: 20px; }
+.altview .bar2 { display: flex; align-items: center; gap: 6px; padding: 10px; background: var(--card); }
+.altview .bar2 .t { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
+.altview .bar2 .t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.altview .bar2 .t span { color: var(--muted); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

@@ -6,7 +6,8 @@ import { join, extname, normalize } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { ROOT, PROJECTS, run, readJSON, writeJSON, projDir } from './lib/util.mjs';
 import { analyze } from './lib/analyze.mjs';
-import { planVideo, redoMoment } from './lib/plan.mjs';
+import { planVideo, redoMoment, suggestAlternatives, fillContent } from './lib/plan.mjs';
+import { kickPreviews, previewStatus } from './lib/previews.mjs';
 import { renderProject } from './lib/render.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -25,6 +26,7 @@ const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/t
 
 // one job at a time per project; status lives in project.json so the page can poll it
 const busy = new Map();
+const suggesting = new Set();
 async function patch(dir, v) { const p = await readJSON(join(dir, 'project.json')); Object.assign(p, v); await writeJSON(join(dir, 'project.json'), p); return p; }
 function job(id, kind, fn) {
   if (busy.get(id)) throw Object.assign(new Error('Already working on this project'), { code: 409 });
@@ -100,7 +102,7 @@ async function api(req, res, url) {
     await pipeline(req, createWriteStream(join(dir, upload)));
     await writeJSON(join(dir, 'project.json'), { id, name, style, guest, topic, upload, created: new Date().toISOString(), status: 'uploaded', step: 'Uploaded', progress: 0 });
     await refreshLibrary(); // plan with every graphic that's ready now
-    job(id, 'analyze', analyze);
+    job(id, 'analyze', async (d, update) => { await analyze(d, update); kickPreviews(d, id, PORT); });
     return send(res, 200, { id });
   }
 
@@ -156,21 +158,57 @@ async function api(req, res, url) {
   if (sub === 'plan' && method === 'PUT') {
     await refreshLibrary();
     const b = await body(req);
-    const ms = (b.moments || []).map(m => sanitizeMoment(m, P.duration)).filter(Boolean).sort((a, x) => a.start - x.start);
+    // a page that loaded before the alternatives arrived doesn't know them: keep the stored ones
+    const stored = new Map(((await readJSON(join(dir, 'plan.json'), { moments: [] })).moments || []).map(m => [m.id, m]));
+    const ms = (b.moments || []).map(m => sanitizeMoment(Array.isArray(m.alternatives) ? m : { ...m, alternatives: stored.get(m.id)?.alternatives }, P.duration)).filter(Boolean).sort((a, x) => a.start - x.start);
     await writeJSON(join(dir, 'plan.json'), { moments: ms, edited: new Date().toISOString() });
     if (b.style && STYLES[b.style]) await patch(dir, { style: b.style });
+    kickPreviews(dir, id, PORT);
     return send(res, 200, { moments: ms });
   }
   if (sub === 'analyze' && method === 'POST') {
     await refreshLibrary();
-    job(id, 'analyze', async (d, update) => { await update({ error: null }); await analyze(d, update); });
+    job(id, 'analyze', async (d, update) => { await update({ error: null }); await analyze(d, update); kickPreviews(d, id, PORT); });
     return send(res, 200, { ok: true });
   }
   if (sub === 'replan' && method === 'POST') {
     await refreshLibrary();
     const b = await body(req);
-    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); await planVideo(d, update, b.note || ''); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); });
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); await planVideo(d, update, b.note || ''); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); });
     return send(res, 200, { ok: true });
+  }
+  if (sub === 'previews') {
+    // what's rendered so far; also restarts the worker if something is missing (e.g. after a restart)
+    const st = await previewStatus(dir);
+    if (st.pending && !st.running && !busy.get(id)) kickPreviews(dir, id, PORT);
+    return send(res, 200, st);
+  }
+  if (sub === 'alternatives' && method === 'POST') {
+    // Claude suggests alternatives for moments that have none (or for the ids given)
+    if (suggesting.has(id)) return send(res, 409, { error: 'Claude is already suggesting alternatives' });
+    await refreshLibrary();
+    const b = await body(req);
+    const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
+    const target = plan.moments.filter(m => b.ids ? b.ids.includes(m.id) : !m.alternatives?.length);
+    if (!target.length) return send(res, 200, { alternatives: {} });
+    suggesting.add(id);
+    try {
+      const alts = await suggestAlternatives(dir, target);
+      const now = await readJSON(join(dir, 'plan.json'), { moments: [] }); // Ben may have edited meanwhile
+      for (const m of now.moments) if (alts[m.id] && m.template === target.find(t => t.id === m.id)?.template) m.alternatives = alts[m.id];
+      await writeJSON(join(dir, 'plan.json'), now);
+      kickPreviews(dir, id, PORT);
+      return send(res, 200, { alternatives: alts });
+    } catch (e) { return send(res, 500, { error: e.message }); }
+    finally { suggesting.delete(id); }
+  }
+  if (sub === 'fill' && method === 'POST') {
+    // Ben picked a graphic by hand: Claude writes its text (and image searches, sourced facts) for this moment
+    await refreshLibrary();
+    const b = await body(req);
+    if (!TEMPLATES[b.template]) return send(res, 400, { error: 'unknown graphic' });
+    try { return send(res, 200, await fillContent(dir, b.moment, b.template)); }
+    catch (e) { return send(res, 500, { error: e.message }); }
   }
   if (sub === 'custom' && method === 'POST') {
     // a brand-new graphic for one moment, built by Claude; saved as a draft until Ben keeps it
@@ -210,6 +248,7 @@ Design a graphic specifically for this. Give meta.json a fitting name, use, tags
       if (!b.only) { await rm(join(d, 'clips'), { recursive: true, force: true }); await rm(join(d, 'final.mp4'), { force: true }); }
       await renderProject(d, PORT, update, b.only || null);
       await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString() });
+      kickPreviews(d, id, PORT); // previews pause while a full render runs
     });
     return send(res, 200, { ok: true });
   }

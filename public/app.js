@@ -1,4 +1,4 @@
-import { TEMPLATES, defaultsFor, registerLibrary, KINDS, BUILTIN, IMAGE_KINDS, imageFile } from '/shared/templates.mjs';
+import { TEMPLATES, defaultsFor, registerLibrary, KINDS, BUILTIN, IMAGE_KINDS, imageFile, pickOf } from '/shared/templates.mjs';
 import { STYLES, DEFAULT_STYLE } from '/shared/styles.mjs';
 
 const app = document.getElementById('app'), crumbs = document.getElementById('crumbs');
@@ -27,11 +27,12 @@ async function route() {
 }
 const refreshLib = async () => registerLibrary(await api('/library').catch(() => []));
 // <option>s grouped: basic templates, then the library by kind
-function templateOptions(selected) {
-  const groups = { Basic: [] };
+const typeLabel = t => t === 'cutaway' ? 'half / full' : t;
+function templateOptions(selected, suggested = []) {
+  const groups = suggested.length ? { 'Suggested for this moment': suggested.filter(k => TEMPLATES[k]).map(k => `<option value="${k}">✦ ${esc(TEMPLATES[k].label)} · ${typeLabel(TEMPLATES[k].type)}</option>`), Basic: [] } : { Basic: [] };
   for (const [k, t] of Object.entries(TEMPLATES)) {
     const g = BUILTIN.has(k) ? 'Basic' : (KINDS[t.kind] || 'Library') + (t.status === 'draft' ? ' (draft)' : '');
-    (groups[g] = groups[g] || []).push(`<option value="${k}" ${k === selected ? 'selected' : ''}>${esc(t.label)} · ${t.type === 'cutaway' ? 'half / full' : t.type}</option>`);
+    (groups[g] = groups[g] || []).push(`<option value="${k}" ${k === selected ? 'selected' : ''}>${esc(t.label)} · ${typeLabel(t.type)}</option>`);
   }
   return Object.entries(groups).map(([g, o]) => `<optgroup label="${esc(g)}">${o.join('')}</optgroup>`).join('');
 }
@@ -245,7 +246,7 @@ function review(P) {
   }
 
   // transcript
-  words.forEach((w, i) => { const s = h(`<span>${esc(w.w)}</span>`); s.onclick = () => { video.currentTime = w.s + 0.01; }; s.dataset.i = i; tr.appendChild(s); tr.append(' '); });
+  words.forEach((w, i) => { const s = h(`<span>${esc(w.w)}</span>`); s.onclick = () => seekTo(w.s + 0.01); s.dataset.i = i; tr.appendChild(s); tr.append(' '); });
   if (!words.length) tr.innerHTML = '<span class="empty">No speech found.</span>';
   const paintTranscript = () => {
     tr.querySelectorAll('span[data-i]').forEach(s => {
@@ -283,7 +284,7 @@ function review(P) {
       const r = await api(`/projects/${id}/plan`, { method: 'PUT', body: { moments, style } }).catch(e => (toast(e.message), null));
       // keep the same objects (the cards hold them); only take over what the server clamps or derives
       if (r) { const byId = new Map(r.moments.map(m => [m.id, m])); for (const m of moments) { const sv = byId.get(m.id); if (sv) Object.assign(m, { start: sv.start, end: sv.end, type: sv.type, place: sv.place }); } }
-      paintTranscript(); drawScrub(); updateBar();
+      paintTranscript(); drawScrub(); updateBar(); pollPreviews();
     }, 450);
     paintTranscript(); drawScrub(); updateBar();
   }
@@ -367,42 +368,30 @@ function review(P) {
         <div class="head">
           <input type="checkbox" class="check" ${m.approved ? 'checked' : ''} title="Include in render">
           <span class="tag">${m.type === 'half' ? 'half' : m.type}</span>
-          <select class="field" style="width:auto;height:32px;max-width:260px">${templateOptions(m.template)}</select>
+          <select class="field" style="width:auto;height:32px;max-width:260px">${templateOptions(m.template, (m.alternatives || []).map(a => a.template))}</select>
           ${T.type === 'cutaway' ? `<span class="place">${[['bottom', 'Bottom half'], ['top', 'Top half'], ['full', 'Full']].map(([k, l]) => `<button data-place="${k}" class="${(m.place || 'full') === k ? 'on' : ''}">${l}</button>`).join('')}</span>` : ''}
           <span class="times"><input class="field" type="number" step="0.05" min="0" value="${m.start}"> → <input class="field" type="number" step="0.05" min="0" value="${m.end}"></span>
           <span style="flex:1"></span>
           <button class="btn small" data-a="play">▶ Preview</button>
           <button class="btn small ghost" data-a="del" title="Remove">✕</button>
         </div>
+        <div class="alts"></div>
         <div class="body"></div>
         ${m.reason ? `<p class="reason">${esc(m.reason)}</p>` : ''}
         <div class="redo"><input class="field grow" placeholder="Tell Claude what to change, or describe a custom graphic"><button class="btn small" data-a="redo">Redo with Claude</button><button class="btn small" data-a="custom" title="Claude designs a brand-new motion graphic for this moment (a few minutes)">✦ Custom graphic</button></div>
         ${T.status === 'draft' ? `<div class="row" style="margin-top:10px"><span class="pill work">Custom draft</span><span class="sub" style="margin:0;font-size:13px">Like it? Keep it so Claude can use it in other videos.</span><button class="btn small" data-a="keep">Keep in library</button></div>` : ''}
       </div>`);
       const body = card.querySelector('.body');
-      for (const [k, f] of Object.entries(T.fields)) body.appendChild(fieldEditor(m, k, f));
+      if (filling.has(m.id)) body.appendChild(h(`<div class="row sub" style="margin:0;font-size:13px"><span class="spin"></span> Claude is writing the text for this graphic (and checking any facts)…</div>`));
+      for (const [k, f] of Object.entries(T.fields)) { const l = fieldEditor(m, k, f); if (filling.has(m.id)) l.querySelectorAll('input,textarea,select,button').forEach(x => x.disabled = true); body.appendChild(l); }
       const fb = factsBox(m); if (fb) card.querySelector('.body').after(fb);
       card.querySelectorAll('[data-place]').forEach(b => b.onclick = () => { m.place = b.dataset.place; m.type = m.place === 'full' ? 'cutaway' : 'half'; loaded = null; drawMoments(); save(); });
       card.querySelector('.check').onchange = e => { m.approved = e.target.checked; card.classList.toggle('off', !m.approved); save(); };
-      card.querySelector('select').onchange = e => {
-        const k = e.target.value, old = m.content;
-        m.template = k; m.type = TEMPLATES[k].type === 'cutaway' ? ((m.place && m.place !== 'full') || m.type === 'half' ? 'half' : 'cutaway') : TEMPLATES[k].type;
-        m.place = TEMPLATES[k].type !== 'cutaway' ? 'full' : m.type === 'half' ? (m.place === 'top' ? 'top' : 'bottom') : 'full';
-        m.content = { ...defaultsFor(k) };
-        // carry text over where it makes sense
-        const firstText = old.text || old.title || old.caption || old.label || (old.lines || old.items || [])[0] || old.value || '';
-        for (const [fk, f] of Object.entries(TEMPLATES[k].fields)) {
-          if (old[fk] !== undefined && typeof old[fk] === typeof m.content[fk]) m.content[fk] = old[fk];
-          else if (f.type === 'image') { const img = Object.values(old).find(x => x && typeof x === 'object' && !Array.isArray(x) && x.file && (x.kind || 'photo') === (f.kind || 'photo')); if (img) m.content[fk] = img; }
-          else if (f.type === 'text' && !m.content[fk] && firstText && ['text', 'title', 'caption', 'label', 'value'].includes(fk)) m.content[fk] = firstText;
-          else if (f.type === 'lines' && !m.content[fk].length && firstText) m.content[fk] = [firstText];
-        }
-        loaded = null; drawMoments(); save();
-      };
+      card.querySelector('select').onchange = e => pickTemplate(m, e.target.value);
       const [ts, te] = card.querySelectorAll('.times input');
       ts.onchange = () => { m.start = Math.max(0, +ts.value); loaded = null; save(); };
       te.onchange = () => { m.end = Math.min(P.duration, +te.value); loaded = null; save(); };
-      card.querySelector('[data-a=play]').onclick = () => { video.currentTime = Math.max(0, m.start - 0.6); video.play(); };
+      card.querySelector('[data-a=play]').onclick = () => { seekTo(Math.max(0, m.start - 0.6)); video.play(); };
       card.querySelector('[data-a=del]').onclick = () => { moments = moments.filter(x => x !== m); drawMoments(); save(); };
       card.querySelector('[data-a=redo]').onclick = async e => {
         const b = e.currentTarget, note = card.querySelector('.redo input').value;
@@ -417,8 +406,143 @@ function review(P) {
       if (building.has(m.id)) { const b = card.querySelector('[data-a=custom]'); b.innerHTML = '<span class="spin"></span> Designing…'; b.disabled = true; }
       list.appendChild(card);
     });
-    paintTranscript(); drawScrub(); updateBar();
+    paintTranscript(); drawScrub(); updateBar(); paintAlts();
   }
+
+  // ---- suggested alternatives ----
+  const filling = new Set(), asking = new Set();
+  let pv = { moments: {} }, pvTimer = null, viewer = null;
+  const placeLabel = a => a.type === 'overlay' ? 'overlay' : a.type === 'split' ? 'split' : a.place === 'top' ? 'top half' : a.place === 'bottom' ? 'bottom half' : 'full screen';
+
+  // switch to suggestion i; the previous pick takes its place in the list, so Ben can switch back.
+  // An alternative's own facts come with it, still unchecked unless they were checked before.
+  function useAlt(m, i) {
+    const a = m.alternatives[i];
+    m.alternatives = m.alternatives.slice(); m.alternatives[i] = pickOf(m);
+    Object.assign(m, { template: a.template, type: a.type, place: a.place, content: structuredClone(a.content), facts: a.facts || [], factsOk: a.facts?.length ? a.factsOk === true : true, reason: a.reason });
+    loaded = null; drawMoments(); save();
+    toast(`Switched to ${TEMPLATES[a.template]?.label || a.template}${m.facts.length && !m.factsOk ? ': check its facts before rendering' : ''}`);
+  }
+
+  // picked from the full list: show it right away, then Claude writes the text that fits this moment
+  async function pickTemplate(m, k) {
+    const i = (m.alternatives || []).findIndex(a => a.template === k);
+    if (i >= 0) return useAlt(m, i);
+    const old = m.content, oldT = m.template, T = TEMPLATES[k];
+    m.alternatives = [pickOf(m), ...(m.alternatives || []).filter(a => a.template !== k)].slice(0, 4);
+    m.template = k; m.reason = 'Picked by you'; m.facts = []; m.factsOk = true;
+    // placement: a full-screen-type graphic goes into a half unless the moment was already full screen
+    if (T.type === 'cutaway') { m.place = m.type === 'cutaway' ? 'full' : m.place === 'top' ? 'top' : 'bottom'; m.type = m.place === 'full' ? 'cutaway' : 'half'; }
+    else { m.type = T.type; m.place = 'full'; }
+    // until Claude answers: the graphic's sample for selects, Ben's own text carried over where it fits, no sample pictures
+    m.content = { ...defaultsFor(k), ...Object.fromEntries(Object.entries(T.sample || {}).filter(([fk]) => T.fields[fk] && T.fields[fk].type !== 'image')) };
+    const oldF = TEMPLATES[oldT]?.fields || {};
+    const texts = Object.entries(old).filter(([fk]) => ['text', 'lines'].includes(oldF[fk]?.type)).flatMap(([, v]) => Array.isArray(v) ? v : [v]).filter(v => typeof v === 'string' && v.trim());
+    let ti = 0;
+    for (const [fk, f] of Object.entries(T.fields)) {
+      if (f.type === 'image') { const img = Object.values(old).find(x => x && typeof x === 'object' && !Array.isArray(x) && x.file && (x.kind || 'photo') === (f.kind || 'photo')); if (img) m.content[fk] = img; }
+      else if (f.type === 'lines' && ti < texts.length) { m.content[fk] = texts.slice(ti, ti + (f.max || 3)); ti += m.content[fk].length; }
+      else if (f.type === 'text' && ti < texts.length) m.content[fk] = texts[ti++];
+    }
+    filling.add(m.id); loaded = null; drawMoments(); save();
+    try {
+      const r = await api(`/projects/${id}/fill`, { method: 'POST', body: { moment: { ...m, alternatives: undefined }, template: k } });
+      if (m.template === k && r?.content) Object.assign(m, { content: r.content, start: r.start, end: r.end, reason: r.reason, facts: r.facts || [], factsOk: !r.facts?.length });
+    } catch (err) { toast('Claude could not write the text: ' + err.message); }
+    filling.delete(m.id);
+    if (alive()) { loaded = null; drawMoments(); save(); }
+  }
+
+  // older projects (or moments added by hand) have no suggestions yet: ask Claude
+  async function askAlts(ids) {
+    const targets = ids || moments.filter(m => !m.alternatives?.length).map(m => m.id);
+    targets.forEach(x => asking.add(x)); paintAlts();
+    try {
+      const r = await api(`/projects/${id}/alternatives`, { method: 'POST', body: ids ? { ids } : {} });
+      for (const m of moments) if (r.alternatives?.[m.id] && targets.includes(m.id)) m.alternatives = r.alternatives[m.id];
+    } catch (err) { toast(err.message); }
+    targets.forEach(x => asking.delete(x));
+    if (alive()) { drawMoments(); pollPreviews(); }
+  }
+
+  const tileMedia = (pic, url, playing) => {
+    pic.innerHTML = !url ? '<div class="wait"><span class="spin"></span></div>'
+      : playing ? `<video src="${url.mp4}" poster="${url.jpg}" muted loop playsinline autoplay></video>` : `<img src="${url.jpg}" alt="">`;
+  };
+  function paintAlts() {
+    for (const card of list.querySelectorAll('.moment')) {
+      const m = moments.find(x => x.id === card.dataset.id), box = card.querySelector('.alts');
+      if (!m || !box) continue;
+      const st = pv.moments?.[m.id] || { main: null, alts: [] };
+      const sig = JSON.stringify([m.template, (m.alternatives || []).map(a => [a.template, a.place]), st, asking.has(m.id)]);
+      if (box.dataset.sig === sig) continue;
+      box.dataset.sig = sig; box.innerHTML = '';
+      if (m.alternatives?.length) {
+        box.appendChild(h(`<div class="lbl">Suggested alternatives <span style="font-weight:500">· hover to play, click to compare</span></div>`));
+        const strip = h('<div class="strip"></div>');
+        m.alternatives.forEach((a, i) => {
+          const T = TEMPLATES[a.template]; if (!T) return;
+          const t = h(`<button class="alt ${a.type}" title="${esc(a.reason)}"><div class="pic"></div><span class="name">${a.facts?.length ? '⚠️ ' : ''}${esc(T.label)}</span><span class="kind">${esc(T.library ? KINDS[T.kind] || 'Library' : 'Basic')} · ${placeLabel(a)}</span></button>`);
+          const pic = t.querySelector('.pic');
+          tileMedia(pic, st.alts[i], false);
+          t.onmouseenter = () => tileMedia(pic, st.alts[i], true);
+          t.onmouseleave = () => tileMedia(pic, st.alts[i], false);
+          t.onclick = () => openViewer(m, i + 1);
+          strip.appendChild(t);
+        });
+        box.appendChild(strip);
+      } else if (asking.has(m.id)) {
+        box.appendChild(h(`<div class="lbl"><span class="spin"></span> Claude is suggesting alternatives…</div>`));
+      } else {
+        const b = h(`<button class="btn small">✦ Suggest alternatives</button>`);
+        b.onclick = () => askAlts([m.id]);
+        box.appendChild(b);
+      }
+    }
+  }
+
+  async function pollPreviews() {
+    clearTimeout(pvTimer);
+    if (!alive()) return;
+    const r = await api(`/projects/${id}/previews`).catch(() => null);
+    if (r) { pv = r; paintAlts(); showViewer(); }
+    pvTimer = setTimeout(pollPreviews, r && (r.pending || r.running) ? 2500 : 10000);
+  }
+
+  // viewer over the player: the current pick first, then each suggestion
+  function openViewer(m, idx) {
+    closeViewer(); video.pause();
+    const el = h(`<div class="altview"><div class="media" style="flex:1;min-height:0;display:flex"></div><div class="bar2">
+      <button class="btn small ghost" data-v="prev" title="Previous">‹</button><div class="t"></div><button class="btn small ghost" data-v="next" title="Next">›</button>
+      <button class="btn small accent" data-v="use">Use this</button><button class="btn small ghost" data-v="close" title="Close">✕</button></div></div>`);
+    page.querySelector('.screen').appendChild(el);
+    viewer = { el, m, idx, shown: null };
+    const n = () => 1 + (viewer.m.alternatives || []).length;
+    el.querySelector('[data-v=prev]').onclick = () => { viewer.idx = (viewer.idx + n() - 1) % n(); showViewer(); };
+    el.querySelector('[data-v=next]').onclick = () => { viewer.idx = (viewer.idx + 1) % n(); showViewer(); };
+    el.querySelector('[data-v=close]').onclick = closeViewer;
+    el.querySelector('[data-v=use]').onclick = () => { const i = viewer.idx - 1; closeViewer(); if (i >= 0) useAlt(m, i); };
+    showViewer();
+  }
+  function closeViewer() { viewer?.el.remove(); viewer = null; }
+  function showViewer() {
+    if (!viewer) return;
+    const { el, m, idx } = viewer, st = pv.moments?.[m.id] || { main: null, alts: [] };
+    const item = idx === 0 ? pickOf(m) : m.alternatives[idx - 1], url = idx === 0 ? st.main : st.alts[idx - 1];
+    if (!item) return closeViewer();
+    const key = idx + '|' + (url?.mp4 || '') + '|' + item.template;
+    if (viewer.shown !== key) {
+      viewer.shown = key;
+      const media = el.querySelector('.media');
+      media.innerHTML = url ? `<video src="${url.mp4}" autoplay loop playsinline style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>`
+        : `<div class="wait"><div><span class="spin" style="display:inline-block"></span><br><br>Rendering this preview…<br>${pv.pending || ''} left in the queue</div></div>`;
+    }
+    const T = TEMPLATES[item.template] || { label: item.template };
+    el.querySelector('.t').innerHTML = `<b>${esc(T.label)} · ${placeLabel(item)}</b><span>${idx === 0 ? 'Current pick' : `Suggestion ${idx} of ${m.alternatives.length}`}${item.facts?.length ? ' · ⚠️ adds facts (with sources) you check before rendering' : ''}${item.reason ? ' · ' + esc(item.reason) : ''}</span>`;
+    el.querySelector('[data-v=use]').disabled = idx === 0;
+  }
+  const onEsc = e => { if (e.key === 'Escape') closeViewer(); };
+  addEventListener('keydown', onEsc);
 
   // custom graphic: Claude designs + checks a new one (minutes), then the moment switches to it
   const building = new Set();
@@ -445,7 +569,7 @@ function review(P) {
     for (const m of moments) if (m.approved) scrub.appendChild(h(`<div class="seg ${m.type}" style="left:${m.start / P.duration * 100}%;width:${(m.end - m.start) / P.duration * 100}%;background:var(--c)"></div>`));
   }
   const head = h('<div class="head"></div>'); scrub.appendChild(head);
-  const seek = e => { const r = scrub.getBoundingClientRect(); video.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * P.duration; };
+  const seek = e => { const r = scrub.getBoundingClientRect(); seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * P.duration); };
   scrub.onpointerdown = e => { seek(e); scrub.setPointerCapture(e.pointerId); scrub.onpointermove = seek; };
   scrub.onpointerup = () => { scrub.onpointermove = null; };
   playBtn.onclick = () => (video.paused ? video.play() : video.pause());
@@ -454,28 +578,71 @@ function review(P) {
   addEventListener('keydown', onKey);
 
   // live preview: the scene iframe follows the video clock
-  let loaded = null, sceneReady = false, lastActive = null;
+  let loaded = null, sceneReady = false, lastActive = null, posted = null, lastWord = -2;
   addEventListener('message', e => { if (e.data?.type === 'scene-ready') sceneReady = true; });
+
+  // Seeking: one seek at a time. Dragging on the timeline used to start a new seek on every mouse
+  // move before the last one had finished; now the latest position waits for the current seek.
+  let seekTarget = null;
+  function seekTo(t) {
+    seekTarget = Math.max(0, Math.min(P.duration, t));
+    if (!video.seeking) video.currentTime = seekTarget;
+  }
+  video.addEventListener('seeked', () => {
+    if (seekTarget !== null && Math.abs(video.currentTime - seekTarget) > 0.02) { video.currentTime = seekTarget; return; }
+    seekTarget = null; anchor(video.currentTime); posted = null;
+  });
+
+  // A smooth clock for the graphics. WebKit's (the Mac app's) video.currentTime stutters while
+  // playing and even jumps back by up to ~0.3 s, which made the graphics jitter. So: while playing,
+  // run on the wall clock, anchored to the frames the video actually shows (requestVideoFrameCallback),
+  // corrected gently and never going backwards. Paused or seeking: the exact video time.
+  const clock = { media: 0, wall: 0, t: 0 };
+  let shown = null; // the last frame the video presented: { media, wall }
+  const anchor = media => { clock.media = media; clock.wall = performance.now(); clock.t = media; shown = null; };
+  if (video.requestVideoFrameCallback) {
+    const onFrame = (now, md) => { shown = { media: md.mediaTime, wall: now }; video.requestVideoFrameCallback(onFrame); };
+    video.requestVideoFrameCallback(onFrame);
+  }
+  for (const ev of ['play', 'playing', 'pause']) video.addEventListener(ev, () => { anchor(video.currentTime); posted = null; });
+  function clockNow() {
+    if (seekTarget !== null) return seekTarget;              // dragging: follow the finger
+    if (video.paused || video.seeking) return video.currentTime;
+    const now = performance.now(), rate = video.playbackRate || 1;
+    const ref = shown ? shown.media + Math.max(0, now - shown.wall) / 1000 * rate : video.currentTime;
+    let t = clock.media + (now - clock.wall) / 1000 * rate;
+    if (Math.abs(ref - t) > 0.5) { anchor(ref); return ref; } // a real jump (stall, buffering)
+    clock.media += (ref - t) * 0.08;                            // drift correction, no visible jumps
+    t = Math.max(clock.t, clock.media + (now - clock.wall) / 1000 * rate);
+    clock.t = t;
+    return Math.min(t, P.duration);
+  }
   let raf;
   const tick = () => {
-    const t = video.currentTime;
-    playBtn.innerHTML = video.paused ? ICON_PLAY : ICON_PAUSE;
+    const t = clockNow();
+    const icon = video.paused ? ICON_PLAY : ICON_PAUSE;
+    if (playBtn.dataset.icon !== icon) { playBtn.dataset.icon = icon; playBtn.innerHTML = icon; }
     timeEl.textContent = `${fmt(t)} / ${fmt(P.duration)}`;
     head.style.left = (t / P.duration * 100) + '%';
     const m = moments.find(m => m.approved && t >= m.start - 0.4 && t <= m.end + 0.05);
     if (sceneReady && m) {
       const key = m.id + JSON.stringify(m) + style;
-      if (loaded !== key) { loaded = key; frame.contentWindow.postMessage({ type: 'moment', moment: m, style }, '*'); }
-      frame.contentWindow.postMessage({ type: 'time', t: t - m.start, playing: !video.paused }, '*');
-    } else if (sceneReady) frame.contentWindow.postMessage({ type: 'time', t: -1 }, '*');
+      if (loaded !== key) { loaded = key; posted = null; frame.contentWindow.postMessage({ type: 'moment', moment: m, style }, '*'); }
+      // only when something changed: a paused 3D graphic no longer re-renders 60 times a second
+      const msg = m.id + '|' + (t - m.start).toFixed(4);
+      if (msg !== posted) { posted = msg; frame.contentWindow.postMessage({ type: 'time', id: m.id, t: t - m.start, playing: !video.paused }, '*'); }
+    } else if (sceneReady && posted !== 'none') { posted = 'none'; frame.contentWindow.postMessage({ type: 'time', t: -1 }, '*'); }
     const active = m && t >= m.start ? m.id : null;
     if (active !== lastActive) {
       lastActive = active;
       list.querySelectorAll('.moment').forEach(c => c.classList.toggle('active', c.dataset.id === active));
     }
     const wi = words.findIndex(w => t >= w.s && t < w.e);
-    tr.querySelectorAll('span.now').forEach(s => s.classList.remove('now'));
-    if (wi >= 0) tr.querySelector(`span[data-i="${wi}"]`)?.classList.add('now');
+    if (wi !== lastWord) {
+      lastWord = wi;
+      tr.querySelectorAll('span.now').forEach(s => s.classList.remove('now'));
+      if (wi >= 0) tr.querySelector(`span[data-i="${wi}"]`)?.classList.add('now');
+    }
     raf = requestAnimationFrame(tick);
   };
   tick();
@@ -525,8 +692,10 @@ function review(P) {
   drawMoments();
   showResults(P);
   if (P.status === 'rendering') poll();
+  pollPreviews();
+  if (moments.length && moments.every(m => !m.alternatives?.length)) askAlts(null);
   const prevStop = stopView;
-  stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); bar.remove(); video.pause(); };
+  stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('keydown', onEsc); clearTimeout(pvTimer); bar.remove(); video.pause(); };
 }
 
 await refreshLib();

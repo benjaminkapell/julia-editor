@@ -97,13 +97,30 @@ export function sanitizeMoment(m, duration) {
   // facts that were NOT said in the clip (added by Claude from what it knows/found). Ben confirms them before rendering.
   const facts = (Array.isArray(m.facts) ? m.facts : []).map(f => typeof f === 'string' ? { text: f } : f)
     .filter(f => f && String(f.text || '').trim()).slice(0, 5).map(f => ({ text: String(f.text).trim().slice(0, 200), source: f.source ? String(f.source).slice(0, 400) : '' }));
-  return {
+  const out = {
     id: m.id || Math.random().toString(36).slice(2, 9),
     start: +start.toFixed(2), end: +end.toFixed(2), type: T.type === 'cutaway' && place !== 'full' ? 'half' : T.type, place, template: m.template, content,
     reason: m.reason ? String(m.reason) : '', approved: m.approved !== false,
     facts, factsOk: facts.length ? m.factsOk === true : true,
   };
+  // suggested alternatives: other graphics for the same moment, each with its own placement, content and facts
+  if (Array.isArray(m.alternatives)) {
+    const seen = new Set([m.template]);
+    out.alternatives = m.alternatives.map(a => {
+      if (!a || seen.has(a.template)) return null;
+      const s = sanitizeMoment({ start: m.start, end: m.end, template: a.template, type: a.type, place: a.place, content: a.content, facts: a.facts, factsOk: a.factsOk }, duration);
+      if (!s) return null;
+      seen.add(a.template);
+      return { template: s.template, type: s.type, place: s.place, content: s.content, facts: s.facts, factsOk: s.factsOk, reason: a.reason ? String(a.reason) : '' };
+    }).filter(Boolean).slice(0, 4);
+  }
+  return out;
 }
+
+// an alternative as a full moment (same id and start, its own template's duration limits, placement and facts)
+export const altMoment = (m, a, duration) => sanitizeMoment({ ...m, template: a.template, type: a.type, place: a.place, content: a.content, facts: a.facts, factsOk: a.factsOk, alternatives: undefined }, duration);
+// the part of a moment that an alternative slot holds (for swapping back and forth)
+export const pickOf = m => ({ template: m.template, type: m.type, place: m.place, content: m.content, facts: m.facts || [], factsOk: m.factsOk, reason: m.reason });
 
 function cleanImage(v, f) {
   if (typeof v === 'string') return { q: v.trim(), kind: f.kind || 'photo' };
