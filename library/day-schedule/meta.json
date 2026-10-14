@@ -1,0 +1,60 @@
+{
+ "slug": "day-schedule",
+ "name": "Tagesablauf (24-h-Uhr)",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "schedule",
+  "routine",
+  "clock",
+  "day",
+  "time",
+  "double-life",
+  "training"
+ ],
+ "use": "When the guest walks through how a day looked with clock times: job and sport side by side (\"7 bis 16 Uhr Arbeit, 18 Uhr Training\"), a training day, a routine, how little time was left.",
+ "min": 2.4,
+ "max": 4.2,
+ "fields": {
+  "blocks": {
+   "type": "lines",
+   "label": "Blocks as \"07–16 Bank\" (start–end label, 24 h), 2-6",
+   "max": 6
+  },
+  "accent": {
+   "type": "text",
+   "label": "Block to highlight (its label, e.g. Training)"
+  },
+  "total": {
+   "type": "text",
+   "label": "Total in the middle (optional), e.g. \"13 h unterwegs\""
+  }
+ },
+ "sample": {
+  "blocks": [
+   "07–16 Bank",
+   "16–17 Heim",
+   "17–18 Zug",
+   "18–20 Training"
+  ],
+  "accent": "Training",
+  "total": "13 h unterwegs"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100",
+   "heyiamnick-119558"
+  ],
+  "notes": "Mask-line text rises and lines that draw across instead of fades (twoclipping); a locked, drafting-table camera with precise ticks and one accent ink (heyiamnick)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "Cofe87vgxkY",
+  "start": 7.8,
+  "end": 18,
+  "title": "From Banking Apprentice to the Bundesliga",
+  "quote": "Mein Leben war sieben bis vier Arbeiten im Anzug. Vier Uhr nach Hause, Zug, eine Stunde nach Bern, 18 Uhr war Training.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:15:46.815Z"
+}

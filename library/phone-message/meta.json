@@ -1,0 +1,66 @@
+{
+ "slug": "phone-message",
+ "name": "Phone message",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "phone",
+  "message",
+  "call",
+  "email",
+  "news",
+  "turning point",
+  "decision",
+  "contract"
+ ],
+ "use": "A message, call or e-mail that changed things: getting cut, signed, invited or turned down (\"dann kam die Nachricht\", \"McLaren rief an\", \"ich habe eine E-Mail geschrieben\"). Put the real words of the message in \"text\".",
+ "min": 2,
+ "max": 4,
+ "fields": {
+  "mode": {
+   "type": "select",
+   "label": "Kind",
+   "options": [
+    "message",
+    "call",
+    "mail"
+   ]
+  },
+  "sender": {
+   "type": "text",
+   "label": "From (name, team, company)"
+  },
+  "text": {
+   "type": "text",
+   "label": "Message / e-mail subject (≤ 70 chars; unused for call)"
+  },
+  "time": {
+   "type": "text",
+   "label": "Time stamp, e.g. 07:42"
+  }
+ },
+ "sample": {
+  "mode": "message",
+  "sender": "Team Office",
+  "text": "Hey Marcel, kommst du bitte nochmal in die Facility?",
+  "time": "07:42"
+ },
+ "credit": {
+  "inspiration": [
+   "ultimaxbt-549714",
+   "daniel-haida-636937"
+  ],
+  "notes": "Typing-indicator bubble that grows into the message (UI grows out of UI, no crossfades), text rising from mask lines, restrained product-film pacing with one eased camera move."
+ },
+ "status": "review",
+ "moment": {
+  "short": "e0AoT-_e2_E",
+  "start": 32.6,
+  "end": 37.8,
+  "title": "Marcel Dabo: Mindset role model",
+  "quote": "Zwei Wochen später habe ich dann die Nachricht bekommen auf meinem Handy: Hey Marcel, kommst du bitte nochmal in die Facility?",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:07:15.539Z",
+ "buildSeconds": 406
+}

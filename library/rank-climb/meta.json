@@ -1,0 +1,69 @@
+{
+ "slug": "rank-climb",
+ "name": "World ranking climb",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "ranking",
+  "climb",
+  "tennis",
+  "top 100",
+  "world ranking",
+  "progress",
+  "number"
+ ],
+ "use": "Climbing a ranking over time: world ranking, FIFA ranking, breaking into the top 100, \"five months later I was 51 in the world, then 42\".",
+ "min": 2.2,
+ "max": 4,
+ "fields": {
+  "name": {
+   "type": "text",
+   "label": "Name on the tag (≤ 14)"
+  },
+  "ranks": {
+   "type": "text",
+   "label": "Ranks in order, e.g. 127 51 42 (2-4)"
+  },
+  "steps": {
+   "type": "lines",
+   "label": "Short label per rank, e.g. +5 Monate (optional)",
+   "max": 4
+  },
+  "list": {
+   "type": "text",
+   "label": "Ranking name, e.g. ATP-WELTRANGLISTE"
+  },
+  "line": {
+   "type": "text",
+   "label": "Threshold, e.g. 100 (optional)"
+  }
+ },
+ "sample": {
+  "name": "BERRER",
+  "ranks": "127 51 42",
+  "steps": [
+   "Ziel angepasst",
+   "+5 Monate",
+   "Karrierehoch"
+  ],
+  "list": "ATP-Weltrangliste",
+  "line": "100"
+ },
+ "credit": {
+  "inspiration": [
+   "techhalla-498547",
+   "twoclipping-551116"
+  ],
+  "notes": "Spring-overshoot landings with a crouch before each launch, type rising through mask lines, a slow continuous camera push, tick marks drawing in like a waveform."
+ },
+ "status": "review",
+ "moment": {
+  "short": "zWQUW_zXNoY",
+  "start": 37,
+  "end": 42.5,
+  "title": "Beating NADAL as World No. 127",
+  "quote": "Lass uns doch mal dein Ziel anpassen. Fünf Monate später war ich 51 der Welt und dann 42.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:16:36.843Z"
+}

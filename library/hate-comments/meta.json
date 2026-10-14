@@ -1,0 +1,56 @@
+{
+ "slug": "hate-comments",
+ "name": "Hate comments",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "hate",
+  "criticism",
+  "haters",
+  "doubters",
+  "comments",
+  "letters",
+  "proved-wrong",
+  "defiance"
+ ],
+ "use": "Hate, criticism, insults, threatening letters, \"everyone was against me\": the critics' lines pile up as comment cards, one green stroke crosses out the worst, and the answer lands (e.g. the medal that proved them wrong).",
+ "min": 2.4,
+ "max": 4,
+ "fields": {
+  "comments": {
+   "type": "lines",
+   "label": "Comments (2-5, ≤ 60 chars each; the FIRST is the key line, shown big in front and crossed out)",
+   "max": 5
+  },
+  "answer": {
+   "type": "text",
+   "label": "Answer line at the end (optional, \"Lead: Main\", e.g. \"8 Jahre später: Olympiagold\")"
+  }
+ },
+ "sample": {
+  "comments": [
+   "Du bist eine Verschwendung von Steuergeld",
+   "Rio war peinlich für Österreich",
+   "Hör endlich auf zu segeln",
+   "Du gewinnst nie eine Medaille"
+  ],
+  "answer": "8 Jahre später: Olympiagold"
+ },
+ "credit": {
+  "inspiration": [
+   "redpersongpt-284430"
+  ],
+  "notes": "Adapted from HyperFrames block x-post (Apache-2.0, HeyGen): social card anatomy (avatar, handle, body, metrics row), slide-in pacing and the like-count beat, rebuilt as a pile of unbranded comment cards with a green cross-out and answer line. Comment-template idea from redpersongpt-284430. Sample: Lara Vadlau (Rio 2016 → Olympic gold Paris 2024)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "C4iqNa8xeC4",
+  "start": 19.2,
+  "end": 25.8,
+  "title": "\"You’re a waste of taxpayer money\". 8 years later…",
+  "quote": "Ich habe Drohbriefe, Hassbriefe bekommen, dass ich nur eine Verschwendung des österreichischen Steuergelds bin.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:28:55.776Z",
+ "buildSeconds": 372
+}

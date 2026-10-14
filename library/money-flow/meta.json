@@ -1,0 +1,66 @@
+{
+ "slug": "money-flow",
+ "name": "Follow the money",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "money",
+  "sankey",
+  "flow",
+  "investor",
+  "tv-rights",
+  "sponsor",
+  "prize-money",
+  "chain",
+  "business"
+ ],
+ "use": "Follow the money: who pays whom (investors, TV rights, sponsors, prize money) — a chain of 2-4 stops from the real source to the club or athlete, with the amount on each link.",
+ "min": 2.4,
+ "max": 4.2,
+ "fields": {
+  "nodes": {
+   "type": "lines",
+   "label": "Stops in order, source first (2-4), e.g. Saudi-Arabien",
+   "max": 4
+  },
+  "amounts": {
+   "type": "lines",
+   "label": "Amount on each link, one fewer than stops (\"1 Mrd. $ TV-Vertrag\": number big, the rest small)",
+   "max": 3
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (optional)"
+  }
+ },
+ "sample": {
+  "nodes": [
+   "Saudi-Arabien",
+   "DAZN",
+   "FIFA Klub-WM"
+  ],
+  "amounts": [
+   "1 Mrd. $ Investment",
+   "1 Mrd. $ TV-Vertrag"
+  ],
+  "title": "Woher das Geld kommt"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "brainextends-606193"
+  ],
+  "notes": "Restrained premium-fintech pacing (one move at a time, long holds) and liquid/flow treatment of money; Sankey construction after FT/Bloomberg graphics."
+ },
+ "status": "review",
+ "moment": {
+  "short": "8rq6TfjyRR8",
+  "start": 12.4,
+  "end": 19,
+  "title": "Klub-WM vs. Champions League",
+  "quote": "Eigentlich kommt das ganze Geld von den Saudis, weil die über den TV-Vertrag mit DAZN eine Milliarde investiert haben.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:30:09.919Z",
+ "buildSeconds": 793
+}

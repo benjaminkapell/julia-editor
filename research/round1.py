@@ -1,4 +1,5 @@
-# Round 1 of the library expansion (2026-10-14): 25 graphics, each built for a real BTA moment.
+# Round 1 of the library expansion (2026-10-14): 25 briefs, each built for a real BTA moment.
+# Ben cut round 1 to 10 (the 10 in library/briefs.json); the other 15 wait in research/backlog.json.
 # 15 fill gaps found in 69 transcribed BTA Shorts (research/transcripts), 10 adapt HyperFrames blocks (research/hyperframes).
 # python3 research/round1.py  -> appends the briefs to library/briefs.json (skips slugs already there)
 import json

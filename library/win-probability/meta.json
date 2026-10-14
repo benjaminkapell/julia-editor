@@ -1,0 +1,79 @@
+{
+ "slug": "win-probability",
+ "name": "Win probability comeback",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "comeback",
+  "win probability",
+  "chart",
+  "score",
+  "super bowl",
+  "final",
+  "turnaround",
+  "odds",
+  "impossible",
+  "overtime"
+ ],
+ "use": "An impossible comeback in a game: the speaker names a hopeless score (e.g. \"28 zu 3\"), almost no chance left, then the team turned it around and won.",
+ "min": 2.6,
+ "max": 4.2,
+ "fields": {
+  "team": {
+   "type": "text",
+   "label": "Team (≤ 14)"
+  },
+  "score": {
+   "type": "text",
+   "label": "Score at the low point, team first, e.g. 3:28"
+  },
+  "final": {
+   "type": "text",
+   "label": "Final score, team first, e.g. 34:28 n.V."
+  },
+  "low": {
+   "type": "text",
+   "label": "Lowest chance, e.g. < 1 %"
+  },
+  "label": {
+   "type": "text",
+   "label": "Game, e.g. SUPER BOWL LI · 2017"
+  },
+  "periods": {
+   "type": "select",
+   "label": "Time axis",
+   "options": [
+    "Q1–Q4 + OT",
+    "Q1–Q4",
+    "1. HZ · 2. HZ + Verl.",
+    "1. HZ · 2. HZ"
+   ]
+  }
+ },
+ "sample": {
+  "team": "PATRIOTS",
+  "score": "3:28",
+  "final": "34:28 n.V.",
+  "low": "< 1 %",
+  "label": "SUPER BOWL LI · 2017",
+  "periods": "Q1–Q4 + OT"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558",
+   "twoclipping-496100"
+  ],
+  "notes": "Adapted from HyperFrames block decline-chart (Apache-2.0, HeyGen): one progress value drives the line draw, the number and the background darkening. One line that never leaves the screen and changes ink (heyiamnick); bars/lines that draw across, no crossfades (twoclipping)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "27Rec2ykhRs",
+  "start": 50.3,
+  "end": 58.7,
+  "title": "He won the Super Bowl 2X with TOM BRADY",
+  "quote": "Dann war es halt 28 zu 3. Wahrscheinlich die biggest Comeback-Story im Super Bowl ever.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:36:14.931Z",
+ "buildSeconds": 418
+}

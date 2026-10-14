@@ -1,0 +1,77 @@
+{
+ "slug": "two-leg-tie",
+ "name": "Two-leg tie (aggregate)",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "aggregate",
+  "hinspiel",
+  "rückspiel",
+  "knockout",
+  "champions league",
+  "remontada",
+  "comeback",
+  "football",
+  "score",
+  "result",
+  "tie"
+ ],
+ "use": "A two-leg knockout the guest talks about: first-leg and second-leg scores, a lead thrown away (Remontada) or a side going through on aggregate. Use when both legs or the aggregate are named.",
+ "min": 2.4,
+ "max": 4,
+ "fields": {
+  "home": {
+   "type": "text",
+   "label": "Team A (≤ 14)"
+  },
+  "away": {
+   "type": "text",
+   "label": "Team B (≤ 14)"
+  },
+  "leg1": {
+   "type": "text",
+   "label": "1st leg score A:B, e.g. 4:0"
+  },
+  "leg2": {
+   "type": "text",
+   "label": "2nd leg score A:B, e.g. 1:6"
+  },
+  "through": {
+   "type": "select",
+   "label": "Goes through on aggregate",
+   "options": [
+    "home",
+    "away"
+   ]
+  },
+  "label": {
+   "type": "text",
+   "label": "Label, e.g. CL-ACHTELFINALE 2017"
+  }
+ },
+ "sample": {
+  "home": "PARIS",
+  "away": "BARCELONA",
+  "leg1": "4:0",
+  "leg2": "1:6",
+  "through": "away",
+  "label": "CL-ACHTELFINALE 2017"
+ },
+ "credit": {
+  "inspiration": [
+   "thegrootdev-966114"
+  ],
+  "notes": "Tightly damped pops with tiny overshoot and separated enter/exit timing; one element (the GESAMT tile) changes state to land the payoff."
+ },
+ "status": "review",
+ "moment": {
+  "short": "AqOiYmGRQvk",
+  "start": 2.2,
+  "end": 6,
+  "title": "Kevin Trapp on the 6-1 loss at Camp Nou",
+  "quote": "Ihr habt die 4:0 abgezogen im Hinspiel. Das Rückspiel habt ihr 1:6 verloren.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:22:23.866Z",
+ "buildSeconds": 327
+}

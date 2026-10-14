@@ -1,0 +1,79 @@
+{
+ "slug": "penalty-shootout",
+ "name": "Penalty shootout",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "penalty",
+  "shootout",
+  "elfmeter",
+  "football",
+  "final",
+  "miss",
+  "decisive",
+  "scoreboard"
+ ],
+ "use": "A penalty shootout, a decisive penalty, scoring or missing from the spot: who scored, who missed, how it ended.",
+ "min": 2.6,
+ "max": 4.2,
+ "fields": {
+  "home": {
+   "type": "text",
+   "label": "Team A, top row (≤ 12)"
+  },
+  "away": {
+   "type": "text",
+   "label": "Team B, bottom row (≤ 12)"
+  },
+  "homeKicks": {
+   "type": "text",
+   "label": "Team A kicks, e.g. xxxxo (x = scored, o = missed)"
+  },
+  "awayKicks": {
+   "type": "text",
+   "label": "Team B kicks, e.g. xxxxx"
+  },
+  "first": {
+   "type": "select",
+   "options": [
+    "home",
+    "away"
+   ],
+   "label": "Who kicked first (home = Team A)"
+  },
+  "result": {
+   "type": "text",
+   "label": "Result line, e.g. 5:4 i.E. (empty = counted from the kicks)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (competition, year)"
+  }
+ },
+ "sample": {
+  "home": "BRASILIEN",
+  "away": "DEUTSCHLAND",
+  "homeKicks": "xxxxx",
+  "awayKicks": "xxxxo",
+  "first": "away",
+  "result": "5:4 i.E.",
+  "label": "OLYMPIA-FINALE · RIO 2016"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937"
+  ],
+  "notes": "Restrained, editorial pacing borrowed from the Taxtello product-film prompt: a tabular grid that resolves step by step, one held beat before the payoff, no flourish."
+ },
+ "status": "review",
+ "moment": {
+  "short": "Hl6Sb9BiN2s",
+  "start": 31.8,
+  "end": 35.6,
+  "title": "Everyone doing their own thing, on their phones, watching the NBA",
+  "quote": "Ich habe Olympisches Finale als Einziger verschossen und Brasilien ist Olympiasieger geworden.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:06:33.829Z",
+ "buildSeconds": 365
+}

@@ -1,0 +1,62 @@
+{
+ "slug": "injury-report",
+ "name": "Injury report",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "injury",
+  "verletzung",
+  "concussion",
+  "kreuzband",
+  "medical",
+  "comeback",
+  "body"
+ ],
+ "use": "An injury or the body breaking down: a concussion, a torn ligament (Kreuzbandriss), a long time out, the injury that changed or ended a career. Pick the body part that was hurt.",
+ "min": 2.2,
+ "max": 3.8,
+ "fields": {
+  "part": {
+   "type": "select",
+   "label": "Body part",
+   "options": [
+    "head",
+    "shoulder",
+    "back",
+    "hamstring",
+    "knee",
+    "ankle"
+   ]
+  },
+  "diagnosis": {
+   "type": "text",
+   "label": "Diagnosis (≤ 26 chars), e.g. Kreuzbandriss"
+  },
+  "status": {
+   "type": "text",
+   "label": "Status line, e.g. AUSFALL: 9 MONATE (≤ 26 chars)"
+  }
+ },
+ "sample": {
+  "part": "head",
+  "diagnosis": "2× Gehirnerschütterung",
+  "status": "KARRIERE AUF DER KIPPE"
+ },
+ "credit": {
+  "inspiration": [
+   "brainextends-606193"
+  ],
+  "notes": "Restrained product-film pacing: one accent colour for emphasis, compact centred composition, lots of negative space."
+ },
+ "status": "review",
+ "moment": {
+  "short": "FLphcxYpJr8",
+  "start": 27.9,
+  "end": 31.7,
+  "title": "Defended against Messi and CR7",
+  "quote": "Zwei Gehirnerschütterungen, die mich eigentlich komplett rausgeworfen haben.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T10:04:59.930Z",
+ "buildSeconds": 271
+}
