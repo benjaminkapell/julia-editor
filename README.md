@@ -24,6 +24,15 @@ The planner aims for **4–6 moments in a 30–60 s clip**, and its graphics *ad
 - **Facts:** Claude may add context that wasn't said (a title, a salary, a record). It must check each fact with a web search and list it with its source. Those moments show ⚠️, and **Render stays locked until you tick "I checked these facts"**.
 - **Images:** an image field takes a search ("Diego Demme", "SSC Neapel"). The studio pulls candidates from Wikipedia, Wikimedia Commons and Openverse, and cuts people out with Apple Vision. On each moment you can search again and pick, paste **any** image or page link (a page link uses its preview image), upload a file, or switch between the cut-out and the full photo. Google, Bing and DuckDuckGo block automated image searches, which is why other web images go in by link. Image rights stay with their owners: the credit and source sit next to every picture.
 
+## Made for this clip
+
+After planning, **every moment gets a brand-new graphic of its own** (`lib/bespoke.mjs`). The planner's pick and its alternatives are only the references. Claude reads their code and frames of the footage, then designs a new graphic for exactly this moment: the beats land on the spoken words (it gets every word with its time), sized for the half it plays in. It takes about 5–8 minutes per graphic, 3 at a time. Until then the library pick plays. When one is ready, the review page swaps it in, and the library pick moves into the suggestions, so you can switch back.
+
+- State per clip: `projects/<id>/bespoke.json`. The graphics are drafts in `library/made-*` (not in git) that only show in their own clip.
+- **✦ New graphic for this moment** makes another one, with your note. **✦ Make graphics for this clip** starts it for clips planned before this existed.
+- **Keep in library** copies a really good one into the library under a proper name (status ready), so Claude can pick it for other clips.
+- If the app was closed mid-build, the builds start again when it opens.
+
 ## Choosing graphics
 
 - **Suggested alternatives:** every moment comes with 3 other graphics that would also work, each with its own placement, text, pictures and (sourced) facts. Short preview clips of all of them render in the background (`lib/previews.mjs`, 540 px, in `projects/<id>/previews/`). Hover a tile to play it, click to open the viewer over the player, step through with ‹ ›, and **Use this** swaps it in. The previous pick takes its slot, so you can always switch back. An alternative that adds facts comes in under the "I checked these facts" lock. Plans made before this feature get their alternatives the first time you open them.
@@ -79,6 +88,8 @@ ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA 
 | `lib/plan.mjs` | the Claude prompts (whole plan, redo one moment), with web search for facts |
 | `lib/images.mjs` | image search, download, person cut-out |
 | `lib/previews.mjs` | background preview clips of every pick and alternative |
+| `lib/bespoke.mjs` | made-for-this-clip graphics per moment |
+| `lib/reviewclips.mjs` | review clips of new library graphics over their real BTA Short |
 | `lib/render.mjs` | frame capture, ProRes/MP4 encode, final composite |
 | `shared/layout.mjs` | stacked/single, caption band, wordmark, half-screen regions |
 | `shared/templates.mjs` | template list, placements, image and facts fields |

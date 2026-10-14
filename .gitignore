@@ -15,3 +15,5 @@ library/*/scene.orig.js
 library/determinism.log
 library/*/review-*.mp4
 library/*/.review-*/
+library/made-*/
+settings.json

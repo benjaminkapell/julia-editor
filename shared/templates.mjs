@@ -102,6 +102,7 @@ export function sanitizeMoment(m, duration) {
     start: +start.toFixed(2), end: +end.toFixed(2), type: T.type === 'cutaway' && place !== 'full' ? 'half' : T.type, place, template: m.template, content,
     reason: m.reason ? String(m.reason) : '', approved: m.approved !== false,
     facts, factsOk: facts.length ? m.factsOk === true : true,
+    ...(m.bespokeSeen ? { bespokeSeen: String(m.bespokeSeen).slice(0, 80) } : {}),
   };
   // suggested alternatives: other graphics for the same moment, each with its own placement, content and facts
   if (Array.isArray(m.alternatives)) {
@@ -141,6 +142,6 @@ export function registerLibrary(list) {
   for (const k of Object.keys(TEMPLATES)) if (!BUILTIN.has(k)) delete TEMPLATES[k];
   for (const m of list) {
     TEMPLATES[m.slug] = { type: m.type === 'overlay' ? 'overlay' : 'cutaway', label: m.name, min: m.min || 1.2, max: m.max || 3.6, use: m.use || '', fields: m.fields || {},
-      library: true, kind: m.kind, status: m.status, thumb: m.thumb, tags: m.tags || [], sample: m.sample || {} };
+      library: true, kind: m.kind, status: m.status, thumb: m.thumb, tags: m.tags || [], sample: m.sample || {}, ...(m.project ? { project: m.project, from: m.from, kept: m.kept } : {}) };
   }
 }

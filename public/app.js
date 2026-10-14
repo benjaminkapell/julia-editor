@@ -15,6 +15,15 @@ const toast = msg => { const el = h(`<div class="toast">${esc(msg)}</div>`); doc
 const WORKING = ['uploaded', 'analyzing', 'planning'];
 const openLink = url => api('/open', { method: 'POST', body: { url } }).catch(e => toast(e.message));
 let stopView = () => {};
+// app setting: make new graphics for every clip (off = pick from the library, like before)
+let settings = { madeForClip: false };
+const madeToggle = document.getElementById('madeToggle');
+api('/settings').then(s => { settings = s; madeToggle.checked = s.madeForClip; document.body.classList.toggle('made-on', s.madeForClip); }).catch(() => {});
+madeToggle.onchange = async () => {
+  settings = await api('/settings', { method: 'PUT', body: { madeForClip: madeToggle.checked } }).catch(e => (toast(e.message), settings));
+  madeToggle.checked = settings.madeForClip; document.body.classList.toggle('made-on', settings.madeForClip);
+  toast(settings.madeForClip ? '✦ On: every new clip gets graphics made just for it (uses more Claude)' : 'Off: Claude picks graphics from the library, like before');
+};
 
 // ---------------- routing ----------------
 async function route() {
@@ -29,10 +38,12 @@ async function route() {
 const refreshLib = async () => registerLibrary(await api('/library').catch(() => []));
 // <option>s grouped: basic templates, then the library by kind
 const typeLabel = t => t === 'cutaway' ? 'half / full' : t;
+let currentProject = null; // made-for-this-video graphics only show up in their own project
 function templateOptions(selected, suggested = []) {
   const groups = suggested.length ? { 'Suggested for this moment': suggested.filter(k => TEMPLATES[k]).map(k => `<option value="${k}">✦ ${esc(TEMPLATES[k].label)} · ${typeLabel(TEMPLATES[k].type)}</option>`), Basic: [] } : { Basic: [] };
   for (const [k, t] of Object.entries(TEMPLATES)) {
-    const g = BUILTIN.has(k) ? 'Basic' : (KINDS[t.kind] || 'Library') + (t.status === 'draft' ? ' (draft)' : '');
+    if (t.project && t.project !== currentProject && k !== selected) continue;
+    const g = BUILTIN.has(k) ? 'Basic' : t.project ? 'Made for this clip' : (KINDS[t.kind] || 'Library') + (t.status === 'draft' ? ' (draft)' : '');
     (groups[g] = groups[g] || []).push(`<option value="${k}" ${k === selected ? 'selected' : ''}>${esc(t.label)} · ${typeLabel(t.type)}</option>`);
   }
   return Object.entries(groups).map(([g, o]) => `<optgroup label="${esc(g)}">${o.join('')}</optgroup>`).join('');
@@ -112,7 +123,7 @@ async function reviewView() {
   const load = async () => {
     const all = await reviewCount();
     list = all.filter(g => g.status === 'review');
-    const building = all.filter(g => g.status === 'building').length;
+    const building = all.filter(g => g.status === 'building' && !g.project).length;
     stat.innerHTML = [list.length ? `<b>${list.length}</b> to review` : '', building ? `<span class="pill work"><i class="dot"></i>${building} being built</span>` : '', decided ? `${decided} done this session` : ''].filter(Boolean).join(' · ');
     return building;
   };
@@ -213,11 +224,11 @@ async function libraryView() {
   async function draw() {
     const list = await api('/library?all');
     registerLibrary(list.filter(g => g.status === 'ready' || g.status === 'draft'));
-    drawKinds(list.filter(g => !['review', 'dropped'].includes(g.status)));
+    drawKinds(list.filter(g => !['review', 'dropped'].includes(g.status) && !g.project));
     const grid = page.querySelector('#grid'); grid.innerHTML = '';
     const waiting = list.filter(g => g.status === 'review').length;
     if (waiting) grid.appendChild(h(`<a class="card panel revlink" href="#/review"><b>${waiting} new graphic${waiting > 1 ? 's' : ''} waiting for your review</b><span>Keep, redo or drop →</span></a>`));
-    for (const g of list.filter(g => (libKind === 'all' || g.kind === libKind) && !['review', 'dropped'].includes(g.status))) {
+    for (const g of list.filter(g => (libKind === 'all' || g.kind === libKind) && !['review', 'dropped'].includes(g.status) && !g.project)) {
       const usable = g.status === 'ready' || g.status === 'draft';
       const card = h(`<div class="gfx ${usable ? '' : 'state'}"><div class="th" style="${g.thumb && usable ? `background-image:url('${g.thumb}')` : ''}">${usable ? '' : g.status === 'failed' ? 'Didn’t pass its checks' : '<div><div class="spin" style="margin:0 auto 10px"></div>Claude is building this</div>'}</div>
         <b>${esc(g.name)}</b><span>${esc(KINDS[g.kind] || g.kind)} · ${g.type === 'overlay' ? 'overlay' : 'half / full'}${g.status === 'draft' ? ' · draft' : ''}</span>
@@ -278,6 +289,7 @@ async function projectView(id) {
 
 function review(P) {
   const id = P.id;
+  currentProject = id;
   let moments = P.plan.moments.map(m => ({ ...m }));
   let style = P.style;
   const words = P.transcript?.words || [];
@@ -297,7 +309,7 @@ function review(P) {
       </div>
       <div class="card panel"><h2>Transcript</h2><div class="transcript"></div></div>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="mcount"></h2>
-        <div class="row"><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
+        <div class="row"><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
       <div class="moments"></div>
     </div>
   </div>`);
@@ -452,8 +464,10 @@ function review(P) {
         <div class="alts"></div>
         <div class="body"></div>
         ${m.reason ? `<p class="reason">${esc(m.reason)}</p>` : ''}
-        <div class="redo"><input class="field grow" placeholder="Tell Claude what to change, or describe a custom graphic"><button class="btn small" data-a="redo">Redo with Claude</button><button class="btn small" data-a="custom" title="Claude designs a brand-new motion graphic for this moment (a few minutes)">✦ Custom graphic</button></div>
-        ${T.status === 'draft' ? `<div class="row" style="margin-top:10px"><span class="pill work">Custom draft</span><span class="sub" style="margin:0;font-size:13px">Like it? Keep it so Claude can use it in other videos.</span><button class="btn small" data-a="keep">Keep in library</button></div>` : ''}
+        <div class="redo"><input class="field grow" placeholder="Tell Claude what to change, or describe a custom graphic"><button class="btn small" data-a="redo">Redo with Claude</button><button class="btn small" data-a="custom" title="Claude designs a brand-new motion graphic just for this moment, inspired by the current pick and its suggestions (a few minutes)">✦ New graphic for this moment</button></div>
+        ${T.status === 'draft' ? `<div class="row" style="margin-top:10px"><span class="pill ready">✦ Made for this clip</span><span class="sub" style="margin:0;font-size:13px">${T.from && TEMPLATES[T.from] ? `Inspired by ${esc(TEMPLATES[T.from].label)}. ` : ''}${T.kept ? `Kept in the library as “${esc(TEMPLATES[T.kept]?.label || T.kept)}”.</span>` : 'Really good? Keep it so Claude can use it in other videos too.</span><button class="btn small" data-a="keep">Keep in library</button>'}</div>` : ''}
+        ${made[m.id]?.status === 'building' ? `<div class="row" style="margin-top:10px"><span class="pill work"><span class="spin"></span> ✦ Claude is making a graphic just for this moment</span><span class="sub" style="margin:0;font-size:13px">About 5–8 min. It replaces this one when it’s ready; this one stays as a suggestion.</span></div>` : ''}
+        ${made[m.id]?.status === 'failed' && made[m.id].from === m.template ? `<div class="row" style="margin-top:10px"><span class="pill error">The made-for-this graphic didn’t pass its checks</span><span class="sub" style="margin:0;font-size:13px">Try ✦ again, or keep this one.</span></div>` : ''}
       </div>`);
       const body = card.querySelector('.body');
       if (filling.has(m.id)) body.appendChild(h(`<div class="row sub" style="margin:0;font-size:13px"><span class="spin"></span> Claude is writing the text for this graphic (and checking any facts)…</div>`));
@@ -477,7 +491,7 @@ function review(P) {
       };
       card.querySelector('[data-a=custom]').onclick = e => customGraphic(m, card.querySelector('.redo input').value, e.currentTarget);
       card.querySelector('[data-a=keep]')?.addEventListener('click', async () => { await api(`/library/${m.template}/keep`, { method: 'POST' }); await refreshLib(); drawMoments(); toast('Saved to the library'); });
-      if (building.has(m.id)) { const b = card.querySelector('[data-a=custom]'); b.innerHTML = '<span class="spin"></span> Designing…'; b.disabled = true; }
+      if (made[m.id]?.status === 'building') { const b = card.querySelector('[data-a=custom]'); b.innerHTML = '<span class="spin"></span> Designing…'; b.disabled = true; }
       list.appendChild(card);
     });
     paintTranscript(); drawScrub(); updateBar(); paintAlts();
@@ -579,8 +593,8 @@ function review(P) {
     clearTimeout(pvTimer);
     if (!alive()) return;
     const r = await api(`/projects/${id}/previews`).catch(() => null);
-    if (r) { pv = r; paintAlts(); showViewer(); }
-    pvTimer = setTimeout(pollPreviews, r && (r.pending || r.running) ? 2500 : 10000);
+    if (r) { pv = r; paintAlts(); showViewer(); await applyMade(r.bespoke || {}); }
+    pvTimer = setTimeout(pollPreviews, r && (r.pending || r.running || Object.values(r.bespoke || {}).some(b => b.status === 'building')) ? 2500 : 10000);
   }
 
   // viewer over the player: the current pick first, then each suggestion
@@ -618,23 +632,45 @@ function review(P) {
   const onEsc = e => { if (e.key === 'Escape') closeViewer(); };
   addEventListener('keydown', onEsc);
 
-  // custom graphic: Claude designs + checks a new one (minutes), then the moment switches to it
-  const building = new Set();
+  // made for this clip: the server builds a new graphic per moment (lib/bespoke.mjs). When one is ready it
+  // takes the moment's place and the old pick moves into the suggestions, once (bespokeSeen), so Ben can switch back.
+  let made = {};
+  async function applyMade(state) {
+    const was = JSON.stringify(made); made = state;
+    let changed = false;
+    for (const m of moments) {
+      const b = state[m.id];
+      if (!b || b.status !== 'ready' || m.bespokeSeen === b.slug) continue;
+      if (!TEMPLATES[b.slug]) await refreshLib();
+      const T = TEMPLATES[b.slug]; if (!T) continue;
+      // the graphic's sample is this moment's content; pictures Ben already picked carry over by field name
+      const content = { ...defaultsFor(b.slug), ...T.sample };
+      for (const [k, f] of Object.entries(T.fields)) if (f.type === 'image' && m.content?.[k]?.file) content[k] = m.content[k];
+      const item = { template: b.slug, type: T.type === 'cutaway' ? (m.place && m.place !== 'full' ? 'half' : 'cutaway') : T.type, place: T.type === 'cutaway' ? m.place : 'full', content, facts: m.facts || [], factsOk: m.factsOk, reason: 'Made for this moment' };
+      if (m.template === b.from) {
+        m.alternatives = [pickOf(m), ...(m.alternatives || []).filter(a => a.template !== b.slug)].slice(0, 4);
+        Object.assign(m, item);
+        toast(`✦ New graphic made for the moment at ${fmt(m.start)}. Press play to see it`);
+      } else {
+        // Ben picked something else meanwhile: offer it as a suggestion instead
+        m.alternatives = [item, ...(m.alternatives || []).filter(a => a.template !== b.slug)].slice(0, 4);
+      }
+      m.bespokeSeen = b.slug; changed = true;
+    }
+    if (changed) { loaded = null; frame.contentWindow.postMessage({ type: 'reload-library' }, '*'); drawMoments(); save(); }
+    else if (JSON.stringify(made) !== was) drawMoments();
+    // older clips (planned before this existed) get a button to start it
+    const mk = page.querySelector('#makeall');
+    mk.hidden = Object.keys(state).length > 0 || !settings.madeForClip;
+    mk.onclick = async () => { mk.disabled = true; const r = await api(`/projects/${id}/made`, { method: 'POST' }).catch(e => (toast(e.message), null)); if (r) toast(r.started ? `✦ Claude is making ${r.started} new graphic${r.started > 1 ? 's' : ''} for this clip` : 'Nothing to make here'); pollPreviews(); };
+  }
   async function customGraphic(m, note, btn) {
-    building.add(m.id); btn.innerHTML = '<span class="spin"></span> Designing…'; btn.disabled = true;
-    toast('Claude is designing a custom graphic. It takes a few minutes, keep working meanwhile.');
+    btn.innerHTML = '<span class="spin"></span> Designing…'; btn.disabled = true;
     try {
-      const job = await api(`/projects/${id}/custom`, { method: 'POST', body: { moment: m, note } });
-      let j = job;
-      while (j.status === 'queued' || j.status === 'building') { await new Promise(r => setTimeout(r, 4000)); j = (await api('/library/jobs')).find(x => x.id === job.id) || j; if (!alive()) return; }
-      if (j.status !== 'done') throw new Error('The custom graphic failed: ' + (j.error || 'unknown error'));
-      await refreshLib();
-      const T = TEMPLATES[job.slug];
-      Object.assign(m, { template: job.slug, type: T.type === 'cutaway' ? (m.place && m.place !== 'full' ? 'half' : 'cutaway') : T.type, content: { ...defaultsFor(job.slug), ...T.sample } });
-      loaded = null; frame.contentWindow.postMessage({ type: 'reload-library' }, '*');
-      toast('Custom graphic ready. Press play to preview');
-    } catch (err) { toast(err.message); }
-    building.delete(m.id); drawMoments(); save();
+      await api(`/projects/${id}/custom`, { method: 'POST', body: { moment: m, note } });
+      toast('Claude is making a new graphic just for this moment. It takes a few minutes, keep working meanwhile.');
+      pollPreviews();
+    } catch (err) { toast(err.message); btn.textContent = '✦ New graphic for this moment'; btn.disabled = false; }
   }
 
   // scrub bar with coloured moments

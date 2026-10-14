@@ -191,3 +191,15 @@ select.field { padding-right: 30px; }
 .revlink span { color: var(--accent); font-weight: 600; }
 @media (max-width: 900px) { .revcard { grid-template-columns: 1fr; } }
 .revinfo .redo[hidden] { display: none; }
+
+/* made-for-every-clip toggle in the header */
+.madetoggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+.madetoggle input { position: absolute; opacity: 0; pointer-events: none; }
+.madetoggle .sw { position: relative; width: 34px; height: 20px; border-radius: 99px; background: #D4D4CF; transition: background .15s; flex: none; }
+.madetoggle .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+.madetoggle input:checked + .sw { background: var(--accent); }
+.madetoggle input:checked + .sw::after { transform: translateX(14px); }
+.madetoggle input:focus-visible + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.made-on .madetoggle { color: var(--ink); }
+@media (max-width: 760px) { .madetoggle { font-size: 0; gap: 0; } }
+.madetoggle + .nav { margin-left: 18px; }
