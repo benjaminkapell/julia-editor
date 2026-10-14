@@ -21,6 +21,7 @@ async function route() {
   stopView(); stopView = () => {};
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
+  if (location.hash.startsWith('#/review')) return reviewView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
   return homeView();
@@ -91,6 +92,77 @@ async function homeView() {
   }
 }
 
+// ---------------- review: new graphics, one at a time, over the real BTA clip they were built for ----------------
+const reviewCount = async () => {
+  const list = await api('/library?all').catch(() => []);
+  const n = list.filter(g => g.status === 'review').length;
+  document.getElementById('revcount').textContent = n || '';
+  return list;
+};
+setInterval(() => reviewCount(), 30000); reviewCount();
+let revIdx = 0;
+async function reviewView() {
+  crumbs.innerHTML = '<b>Review new graphics</b>';
+  app.innerHTML = '';
+  const page = h(`<div class="revpage"><div class="libhead"><div><h1>New graphics</h1><p class="sub" style="margin:0">Each one plays over the real BTA clip it was made for: in the listener's half, and full screen. Keep it, ask for a redo, or drop it. Only kept graphics go into the library Claude picks from.</p></div><div id="revstat" class="sub" style="margin:0"></div></div><div id="rev"></div></div>`);
+  app.appendChild(page);
+  let alive = true, list = [], decided = 0;
+  stopView = () => { alive = false; removeEventListener('keydown', keys); };
+  const box = page.querySelector('#rev'), stat = page.querySelector('#revstat');
+  const load = async () => {
+    const all = await reviewCount();
+    list = all.filter(g => g.status === 'review');
+    const building = all.filter(g => g.status === 'building').length;
+    stat.innerHTML = [list.length ? `<b>${list.length}</b> to review` : '', building ? `<span class="pill work"><i class="dot"></i>${building} being built</span>` : '', decided ? `${decided} done this session` : ''].filter(Boolean).join(' · ');
+    return building;
+  };
+  const draw = () => {
+    if (!list.length) { box.innerHTML = `<div class="card panel revempty"><h2>Nothing to review right now</h2><p class="sub" style="margin:0">New graphics show up here as soon as they're built and have passed their checks.</p></div>`; return; }
+    revIdx = Math.min(revIdx, list.length - 1);
+    const g = list[revIdx], mo = g.moment;
+    const vid = (src, label) => src ? `<figure><video src="${src}" loop playsinline autoplay muted></video><figcaption>${label}</figcaption></figure>` : `<figure><div class="novid">Clip is being rendered</div><figcaption>${label}</figcaption></figure>`;
+    box.innerHTML = '';
+    const card = h(`<div class="card revcard">
+      <div class="vids">${g.type === 'overlay' ? vid(g.reviewFull, 'Overlay') : vid(g.reviewHalf, 'Half screen') + vid(g.reviewFull, 'Full screen')}</div>
+      <div class="revinfo">
+        <div class="row" style="justify-content:space-between"><span class="sub" style="margin:0">${revIdx + 1} of ${list.length}</span><span><button class="btn small ghost" data-a="prev" title="Previous (←)">‹</button><button class="btn small ghost" data-a="next" title="Next (→)">›</button></span></div>
+        <h2>${esc(g.name)}</h2>
+        <span class="pill">${esc(KINDS[g.kind] || g.kind)} · ${g.type === 'overlay' ? 'overlay' : 'half / full'}</span>
+        ${mo?.quote ? `<blockquote>„${esc(mo.quote)}“<cite>${esc(mo.title || '')}</cite></blockquote>` : ''}
+        <p class="reason"><b>Claude uses it when:</b> ${esc(g.use)}</p>
+        ${/HyperFrames/.test(g.credit?.notes || "") ? `<p class="reason">${esc(g.credit.notes)}</p>` : ''}
+        <label class="sndrow"><input type="checkbox" id="snd"> Sound</label>
+        <div class="revbtns"><button class="btn accent" data-a="keep">Keep <kbd>K</kbd></button><button class="btn" data-a="redo">Redo… <kbd>R</kbd></button><button class="btn" data-a="drop">Drop <kbd>D</kbd></button></div>
+        <div class="redo" hidden><textarea class="field" rows="3" placeholder="What should change? e.g. “Numbers bigger, slower entrance, less green”"></textarea><div class="row"><button class="btn primary small" data-a="send">Rebuild with this note</button><button class="btn small ghost" data-a="cancel">Cancel</button></div></div>
+      </div></div>`);
+    box.appendChild(card);
+    const vids = [...card.querySelectorAll('video')];
+    card.querySelector('#snd').onchange = e => vids.forEach((v, i) => { v.muted = !e.target.checked || i > 0; v.currentTime = 0; v.play(); });
+    const act = async a => {
+      if (a === 'prev') { revIdx = (revIdx - 1 + list.length) % list.length; return draw(); }
+      if (a === 'next') { revIdx = (revIdx + 1) % list.length; return draw(); }
+      if (a === 'redo') { card.querySelector('.redo').hidden = false; card.querySelector('textarea').focus(); return; }
+      if (a === 'cancel') { card.querySelector('.redo').hidden = true; return; }
+      if (a === 'keep') { await api(`/library/${g.slug}/keep`, { method: 'POST' }); toast(`Kept: ${g.name} is in the library`); }
+      if (a === 'drop') { await api(`/library/${g.slug}/drop`, { method: 'POST' }); toast(`Dropped: ${g.name}`); }
+      if (a === 'send') { await api(`/library/${g.slug}/redo`, { method: 'POST', body: { note: card.querySelector('textarea').value.trim() } }); toast('Claude is rebuilding it. It comes back here when it’s done'); }
+      decided++; await load(); draw();
+    };
+    card.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
+    current = act;
+  };
+  let current = null;
+  const keys = e => {
+    if (e.target.closest('textarea, input') || !current) return;
+    const a = { k: 'keep', r: 'redo', d: 'drop', ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
+    if (a) { e.preventDefault(); current(a); }
+  };
+  addEventListener('keydown', keys);
+  await load(); draw();
+  // pick up graphics that finish building while the page is open
+  (async () => { while (alive) { await new Promise(r => setTimeout(r, 15000)); if (!alive) break; const before = list.map(g => g.slug + g.reviewHalf + g.reviewFull).join(); await load(); if (list.map(g => g.slug + g.reviewHalf + g.reviewFull).join() !== before && !box.querySelector('.redo:not([hidden])')) draw(); } })();
+}
+
 // ---------------- library ----------------
 let libLook = STYLES[localStorage.getItem('bta-liblook')] ? localStorage.getItem('bta-liblook') : DEFAULT_STYLE, libKind = 'all';
 async function libraryView() {
@@ -141,9 +213,11 @@ async function libraryView() {
   async function draw() {
     const list = await api('/library?all');
     registerLibrary(list.filter(g => g.status === 'ready' || g.status === 'draft'));
-    drawKinds(list);
+    drawKinds(list.filter(g => !['review', 'dropped'].includes(g.status)));
     const grid = page.querySelector('#grid'); grid.innerHTML = '';
-    for (const g of list.filter(g => libKind === 'all' || g.kind === libKind)) {
+    const waiting = list.filter(g => g.status === 'review').length;
+    if (waiting) grid.appendChild(h(`<a class="card panel revlink" href="#/review"><b>${waiting} new graphic${waiting > 1 ? 's' : ''} waiting for your review</b><span>Keep, redo or drop →</span></a>`));
+    for (const g of list.filter(g => (libKind === 'all' || g.kind === libKind) && !['review', 'dropped'].includes(g.status))) {
       const usable = g.status === 'ready' || g.status === 'draft';
       const card = h(`<div class="gfx ${usable ? '' : 'state'}"><div class="th" style="${g.thumb && usable ? `background-image:url('${g.thumb}')` : ''}">${usable ? '' : g.status === 'failed' ? 'Didn’t pass its checks' : '<div><div class="spin" style="margin:0 auto 10px"></div>Claude is building this</div>'}</div>
         <b>${esc(g.name)}</b><span>${esc(KINDS[g.kind] || g.kind)} · ${g.type === 'overlay' ? 'overlay' : 'half / full'}${g.status === 'draft' ? ' · draft' : ''}</span>

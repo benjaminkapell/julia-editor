@@ -22,7 +22,7 @@ await refreshLibrary();
 await mkdir(PROJECTS, { recursive: true });
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.wav': 'audio/wav' };
-const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/projects/', '/library/'];
+const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/node_modules/gsap/', '/node_modules/d3-geo/', '/node_modules/d3-array/', '/node_modules/internmap/', '/node_modules/topojson-client/', '/projects/', '/library/'];
 
 // one job at a time per project; status lives in project.json so the page can poll it
 const busy = new Map();
@@ -77,6 +77,16 @@ async function api(req, res, url) {
     }
     const dir = join(LIB, slug || '_');
     if (slug && parts[3] === 'keep' && method === 'POST') { const m = await readJSON(join(dir, 'meta.json')); if (!m) return send(res, 404, { error: 'no graphic' }); m.status = 'ready'; await writeJSON(join(dir, 'meta.json'), m); await refreshLibrary(); return send(res, 200, m); }
+    // the Review page: Ben drops a new graphic, or asks for a redo with a note
+    if (slug && parts[3] === 'drop' && method === 'POST') { const m = await readJSON(join(dir, 'meta.json')); if (!m) return send(res, 404, { error: 'no graphic' }); m.status = 'dropped'; await writeJSON(join(dir, 'meta.json'), m); await refreshLibrary(); return send(res, 200, m); }
+    if (slug && parts[3] === 'redo' && method === 'POST') {
+      const m = await readJSON(join(dir, 'meta.json')); if (!m) return send(res, 404, { error: 'no graphic' });
+      const note = String((await body(req)).note || '').slice(0, 1500);
+      const b = (await readJSON(join(LIB, 'briefs.json'), [])).find(x => x.slug === slug) || { type: m.type, kind: m.kind, concept: m.use };
+      const brief = { ...b, name: m.name, use: m.use, tags: m.tags, fields: m.fields, sample: m.sample, min: m.min, max: m.max, inspiration: m.credit?.inspiration || [], status: 'review' };
+      const job = enqueue(slug, brief, { onLog: l => console.log('[library]', l), extra: `\nREDO: Ben reviewed the first version (scene.js in your folder) played over the real clip and wants changes. Keep what works, change what he asks:\n"${note || 'Make it better: smoother, clearer, more premium.'}"\n` }, 2);
+      return send(res, 200, job);
+    }
     if (slug && method === 'DELETE') { if (slug === 'split-flap' || slug === 'word-cube') return send(res, 400, { error: 'reference graphic' }); await rm(dir, { recursive: true, force: true }); await refreshLibrary(); return send(res, 200, { ok: true }); }
     return send(res, 404, { error: 'unknown library route' });
   }

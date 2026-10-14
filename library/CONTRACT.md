@@ -39,6 +39,7 @@ import { Stroke, loop, wave, check, star4, sparkle } from '/engine/src/paint.js'
 import { Odometer, band, cutaway, faceTools, textWidth, ease, seg, lerp, clamp, spring, shadow } from '/engine/src/kit.js';
 import { wrap, bigLines } from '/engine/templates/cutaways.js';
 import * as THREE from 'three';   // only if you need 3D
+import { gsap } from 'gsap';        // optional: GSAP timelines (see "GSAP" below)
 
 export default function create(ctx) {
   // build every element ONCE here
@@ -80,6 +81,33 @@ The three looks are **BTA Black** (black / white / BTA green #51A051, the TikTok
 Every `cutaway` graphic is placed either full screen (1080 × 1920) or into **one half** of a stacked clip (1080 × about 850, the other half and the captions stay visible). Most BTA moments use a half. So **design for both**: lay out from `stage.W` and `stage.H`, size type with `Math.min(stage.W, stage.H)` in mind, keep the focal point centred, and don't depend on a tall canvas. The check renders a fourth row in the half size: it must look just as good there.
 
 **TikTok safe zone.** TikTok lays its own description and music line over the bottom ~14 % of the screen (and its buttons over a strip on the right, ~120 px). Keep all text and the focal point inside `ctx.region.safeH` (the height of your stage that sits above that overlay; for a bottom half it's ~70 % of `stage.H`, full screen ~86 %). Backgrounds still fill the whole stage.
+
+### GSAP (optional, for smoother motion)
+
+GSAP 3 and all its plugins are available: `import { gsap } from 'gsap'`, plugins from `'gsap/SplitText.js'`, `'gsap/DrawSVGPlugin.js'`, `'gsap/MorphSVGPlugin.js'`, `'gsap/MotionPathPlugin.js'`, `'gsap/CustomEase.js'` (register them with `gsap.registerPlugin(...)`). Use it only as a **paused, seeked timeline**, so the graphic stays deterministic:
+
+```js
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+tl.from(words, { yPercent: 110, stagger: 0.06, duration: 0.5 }, 0.3)
+  .to(bar, { scaleX: 1, duration: 0.7, ease: 'expo.out' }, 0.5);
+return { frame(t) { tl.totalTime(Math.min(t, tl.duration())); shell.frame(t, ctx.d); }, dispose() { tl.kill(); split?.revert(); } };
+```
+
+- Build the timeline once in `create`, then **only** `tl.totalTime(t)` in `frame(t)`. Never `play()`, `gsap.to()` outside a paused timeline, `repeat: -1`, `yoyo` with random, `onUpdate` side effects that accumulate, or `gsap.utils.random` (use `rand(seed)`).
+- An element is animated either by GSAP or by your own code in `frame`, never both (GSAP caches transforms).
+- `SplitText` runs after the fonts are loaded (they are, before `create`). Kill the timeline and `revert()` splits in `dispose()`.
+- Plain closed-form motion (`ease`, `seg`, `spring`) is still fine. Use GSAP where it really helps: per-letter/per-word text, line drawing (DrawSVG), shape morphs, staggered lists, motion along paths.
+
+### Maps (optional)
+
+For countries, continents and routes: `import { geoNaturalEarth1, geoMercator, geoPath, geoInterpolate } from 'd3-geo'` and `import { feature } from 'topojson-client'`. The world (Natural Earth via world-atlas, countries with ISO numeric ids and `properties.name`) is a local file. Load it with top-level await at the top of scene.js, so it's ready before `create`:
+
+```js
+const world = await (await fetch('/library/_assets/world-50m.json')).json();   // or world-110m.json (lighter, coarser)
+const countries = feature(world, world.objects.countries).features;
+```
+
+Draw it as SVG paths (`geoPath(projection)(f)`), in the style's colours. Fit the projection to the region you need (`projection.fitExtent`), not the whole globe, and keep it deterministic like everything else.
 
 ### Rules
 

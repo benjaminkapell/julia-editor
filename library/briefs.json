@@ -2088,5 +2088,1198 @@
   "use": "A number that should appear while the speaker stays fully visible (a stat, a count, a year).",
   "min": 1.4,
   "max": 3
+ },
+ {
+  "slug": "penalty-shootout",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Penalty shootout",
+  "concept": "A broadcast penalty-shootout tracker. Two rows (team names in style.cond caps, small colour chip), five round markers each. The kicks resolve one by one alternating between the teams, each marker landing as a filled accent dot (scored) or a crossed-out hollow ring (missed), with a tiny goal-net tick. The decisive kick is held back: a beat of stillness, then it lands and the winning row lights up, the losing decisive marker gets a slow red-free treatment (ink outline, struck through). Optional final score \"5:4 i.E.\" slides in under the rows. Feels like a UEFA/FIFA broadcast bug, grid-perfect, tabular.",
+  "fields": {
+   "home": {
+    "type": "text",
+    "label": "Team A (≤ 12)"
+   },
+   "away": {
+    "type": "text",
+    "label": "Team B (≤ 12)"
+   },
+   "homeKicks": {
+    "type": "text",
+    "label": "Team A kicks, e.g. xxxxo (x = scored, o = missed)"
+   },
+   "awayKicks": {
+    "type": "text",
+    "label": "Team B kicks, e.g. xxxxx"
+   },
+   "result": {
+    "type": "text",
+    "label": "Result line, e.g. 5:4 i.E."
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (competition, year)"
+   }
+  },
+  "sample": {
+   "home": "BRASILIEN",
+   "away": "DEUTSCHLAND",
+   "homeKicks": "xxxxx",
+   "awayKicks": "xxxxo",
+   "result": "5:4 i.E.",
+   "label": "OLYMPIA-FINALE · RIO 2016"
+  },
+  "use": "A penalty shootout, a decisive penalty, scoring or missing from the spot: who scored, who missed, how it ended.",
+  "min": 2.2,
+  "max": 4.0,
+  "moment": {
+   "short": "Hl6Sb9BiN2s",
+   "start": 31.8,
+   "end": 35.6,
+   "title": "Everyone doing their own thing, on their phones, watching the NBA",
+   "quote": "Ich habe Olympisches Finale als Einziger verschossen und Brasilien ist Olympiasieger geworden.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "phone-message",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Phone message",
+  "concept": "The message that changed everything. A minimal, unbranded phone (simple rounded slab drawn in code, no Apple/Android chrome) rises into frame; a notification or message bubble slides in with a soft haptic bounce: sender name, the message text typed in or revealed line by line, a time stamp. Mode \"message\" = chat bubble, \"call\" = incoming call screen with the caller name and a pulsing accept ring, \"mail\" = an email card with subject line. A short beat on the key line (accent underline draws under it). Calm, real, slightly tense, no emoji.",
+  "fields": {
+   "mode": {
+    "type": "select",
+    "label": "Kind",
+    "options": [
+     "message",
+     "call",
+     "mail"
+    ]
+   },
+   "sender": {
+    "type": "text",
+    "label": "From (name, team, company)"
+   },
+   "text": {
+    "type": "text",
+    "label": "Message / subject (≤ 70 chars)"
+   },
+   "time": {
+    "type": "text",
+    "label": "Time stamp, e.g. 07:42"
+   }
+  },
+  "sample": {
+   "mode": "message",
+   "sender": "Team Office",
+   "text": "Hey Marcel, kommst du bitte nochmal in die Facility?",
+   "time": "07:42"
+  },
+  "use": "A message, call or email that changed things: getting cut, signed, invited or turned down (\"dann kam die Nachricht\", \"McLaren rief an\", \"ich habe eine E-Mail geschrieben\").",
+  "min": 2.0,
+  "max": 4.0,
+  "moment": {
+   "short": "e0AoT-_e2_E",
+   "start": 32.6,
+   "end": 37.8,
+   "title": "Marcel Dabo: Mindset role model",
+   "quote": "Zwei Wochen später habe ich dann die Nachricht bekommen auf meinem Handy: Hey Marcel, kommst du bitte nochmal in die Facility?",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "injury-report",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Injury report",
+  "concept": "A sports-medicine injury card. A clean, anatomical-but-simple athlete silhouette (front view, line drawing in ink, drawn on with a stroke) and a pulsing accent marker on the injured body part (head, shoulder, knee, ankle, hamstring, back). A callout line draws from the marker to the diagnosis in style.display (\"2× GEHIRNERSCHÜTTERUNG\"), with a status row below in style.cond (e.g. \"AUSFALL: 9 MONATE\"). Premium, clinical, broadcast medical-desk feel; no blood, no red, no gore.",
+  "fields": {
+   "part": {
+    "type": "select",
+    "label": "Body part",
+    "options": [
+     "head",
+     "shoulder",
+     "back",
+     "hamstring",
+     "knee",
+     "ankle"
+    ]
+   },
+   "diagnosis": {
+    "type": "text",
+    "label": "Diagnosis (≤ 26 chars)"
+   },
+   "status": {
+    "type": "text",
+    "label": "Status line, e.g. AUSFALL: 6 MONATE"
+   }
+  },
+  "sample": {
+   "part": "head",
+   "diagnosis": "2× Gehirnerschütterung",
+   "status": "KARRIERE AUF DER KIPPE"
+  },
+  "use": "An injury: a torn ligament (Kreuzbandriss), a concussion, a long time out, a body that broke down, the injury that changed a career.",
+  "min": 2.0,
+  "max": 3.8,
+  "moment": {
+   "short": "FLphcxYpJr8",
+   "start": 27.9,
+   "end": 31.7,
+   "title": "Defended against Messi and CR7",
+   "quote": "Zwei Gehirnerschütterungen, die mich eigentlich komplett rausgeworfen haben.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "tennis-score",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Tennis score bug",
+  "concept": "A tennis broadcast scoreboard (Mark's own sport). Two player rows (surname caps in style.cond, a small serve dot on the server), set columns that fill in one by one with games (tabular digits, the set winner's digit bold), and a live points box at the end (15, 30, 40, AD) that ticks over. A thin accent rail on the leading row. Optional time label (\"41 MIN\") in a small strip. Looks like a premium ATP/Grand Slam TV graphic, not a toy.",
+  "fields": {
+   "p1": {
+    "type": "text",
+    "label": "Player 1 surname"
+   },
+   "p2": {
+    "type": "text",
+    "label": "Player 2 surname"
+   },
+   "sets1": {
+    "type": "text",
+    "label": "Player 1 games per set, e.g. 0 5"
+   },
+   "sets2": {
+    "type": "text",
+    "label": "Player 2 games per set, e.g. 6 5"
+   },
+   "points": {
+    "type": "text",
+    "label": "Points now, e.g. 15:30 (optional)"
+   },
+   "server": {
+    "type": "select",
+    "label": "Serving",
+    "options": [
+     "p1",
+     "p2"
+    ]
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (tournament, round, time)"
+   }
+  },
+  "sample": {
+   "p1": "BERRER",
+   "p2": "NADAL",
+   "sets1": "0 0",
+   "sets2": "6 5",
+   "points": "15:30",
+   "server": "p2",
+   "label": "MONTE CARLO · NACH 41 MIN"
+  },
+  "use": "A tennis match score: sets and games, a set lost 1:6, a match point, a comeback in tennis, \"41 Minuten später stand es 0:6, 0:5\".",
+  "min": 2.0,
+  "max": 3.8,
+  "moment": {
+   "short": "FWz11L_Yyv8",
+   "start": 34.6,
+   "end": 37.8,
+   "title": "Messing with Nadal? Bad idea...",
+   "quote": "41 Minuten später stand es 0:6, 0:5. 15:30.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "rank-climb",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "World ranking climb",
+  "concept": "A world-ranking climb. A tall vertical rank ladder (tick marks, a few labelled steps: 150, 100, 50, 1) with a \"Top 100\" style threshold line. The athlete's marker (name tag in style.cond) starts low at the first rank and climbs in springy steps through each stop, the big rank number rolling down like an odometer (\"Nr. 127\" → \"51\" → \"42\"), each stop with a small time label. The threshold line flashes accent when crossed. Ends on the final rank, big.",
+  "fields": {
+   "name": {
+    "type": "text",
+    "label": "Name (≤ 14)"
+   },
+   "ranks": {
+    "type": "text",
+    "label": "Ranks in order, e.g. 127 51 42"
+   },
+   "steps": {
+    "type": "lines",
+    "label": "Time label per rank (optional)",
+    "max": 4
+   },
+   "list": {
+    "type": "text",
+    "label": "Ranking name, e.g. ATP-WELTRANGLISTE"
+   },
+   "line": {
+    "type": "text",
+    "label": "Threshold, e.g. 100 (optional)"
+   }
+  },
+  "sample": {
+   "name": "BERRER",
+   "ranks": "127 51 42",
+   "steps": [
+    "Doha",
+    "+5 Monate",
+    "Karrierehoch"
+   ],
+   "list": "ATP-WELTRANGLISTE",
+   "line": "100"
+  },
+  "use": "Climbing a ranking: world ranking, FIFA ranking, top 100, \"five months later I was 51 in the world\", moving up a list over time.",
+  "min": 2.2,
+  "max": 4.0,
+  "moment": {
+   "short": "zWQUW_zXNoY",
+   "start": 37.0,
+   "end": 42.5,
+   "title": "Beating NADAL as World No. 127",
+   "quote": "Lass uns doch mal dein Ziel anpassen. Fünf Monate später war ich 51 der Welt und dann 42.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "day-schedule",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "A day in the life",
+  "concept": "A 24-hour day as a premium timeline: a horizontal or ring clock (pick what reads best in the half size) where coloured blocks fill in hour by hour as a clock hand sweeps: each block is a part of the day with a short label (BANK, ZUG, TRAINING, LERNEN, SCHLAF) and its hours. The block the story is about gets the accent; the others are ink/muted. A big total at the end (\"14 h unterwegs\"). Calm, structured, precise, like a training-science chart.",
+  "fields": {
+   "blocks": {
+    "type": "lines",
+    "label": "Blocks as \"07–16 Bank\" (start–end label), 2-6",
+    "max": 6
+   },
+   "total": {
+    "type": "text",
+    "label": "Total line (optional), e.g. 14 h unterwegs"
+   },
+   "accent": {
+    "type": "text",
+    "label": "Block to highlight (label)"
+   }
+  },
+  "sample": {
+   "blocks": [
+    "07–16 Bank",
+    "16–18 Zug",
+    "18–20 Training",
+    "20–21 Lernen"
+   ],
+   "total": "7 bis 21 Uhr unterwegs",
+   "accent": "Training"
+  },
+  "use": "How a day looked: double life between job and sport, a training day, \"7 to 4 at work, then train at 6\", schedules, routines with clock times.",
+  "min": 2.4,
+  "max": 4.2,
+  "moment": {
+   "short": "Cofe87vgxkY",
+   "start": 7.8,
+   "end": 18.0,
+   "title": "From Banking Apprentice to the Bundesliga",
+   "quote": "Mein Leben war sieben bis vier Arbeiten im Anzug. Vier Uhr nach Hause, Zug, eine Stunde nach Bern, 18 Uhr war Training.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "dot-grid",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Dot grid (X of Y)",
+  "concept": "A unit chart that makes a share physical: a big grid of small dots (one dot = one person / N people) assembles in a quick ripple, then the subset lights up in accent in a second ripple (optionally a third, smaller subset in a stronger accent), with counters rolling beside them (\"60–70 über 1 Mio. €\", \"20 über 2 Mio. €\"). Title in style.display above. The scarcity should be felt instantly. Editorial data-journalism quality (NYT/Bloomberg), tabular numerals.",
+  "fields": {
+   "total": {
+    "type": "text",
+    "label": "Total, e.g. 1.200 Profis"
+   },
+   "part": {
+    "type": "text",
+    "label": "Highlighted group, e.g. 70 > 1 Mio. €"
+   },
+   "part2": {
+    "type": "text",
+    "label": "Smaller group (optional), e.g. 20 > 2 Mio. €"
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (≤ 30 chars)"
+   }
+  },
+  "sample": {
+   "total": "1.200 Radprofis",
+   "part": "70 über 1 Mio. €",
+   "part2": "20 über 2 Mio. €",
+   "title": "Wer im Radsport Millionen verdient"
+  },
+  "use": "How many out of how many: a few of many earn/make it/win (\"of 1,200 pros, 20 earn over 2 million\"), rarity, odds, shares of a group of people.",
+  "min": 2.4,
+  "max": 4.2,
+  "moment": {
+   "short": "YXjac3oXIfQ",
+   "start": 4.0,
+   "end": 11.2,
+   "title": "€500,000!?!?",
+   "quote": "Von diesen 1200 Profis verdienen ca. 60 bis 70 über eine Mille und 20 verdienen über 2 Millionen.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "energy-reserve",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Energy reserve",
+  "concept": "A battery that refuses to die. A large premium battery icon (rounded, line + fill) drains fast to \"0 %\" with the fill turning muted, a short stall, then a hidden reserve cell below the zero line glows up in accent and the readout rolls up to \"+20 %\": the \"you have more left than you think\" beat. Label line under it. Physical, satisfying, minimal; no lightning bolts.",
+  "fields": {
+   "reserve": {
+    "type": "text",
+    "label": "Reserve, e.g. 20 %"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (≤ 36 chars)"
+   }
+  },
+  "sample": {
+   "reserve": "20 %",
+   "label": "Wenn du glaubst, es geht nicht mehr"
+  },
+  "use": "Hidden reserves, pushing past the limit, \"when you think you have nothing left, there is still 20 percent\", energy, recovery, running on empty.",
+  "min": 2.0,
+  "max": 3.6,
+  "moment": {
+   "short": "AqOiYmGRQvk",
+   "start": 54.3,
+   "end": 57.4,
+   "title": "Kevin Trapp on the 6-1 loss at Camp Nou",
+   "quote": "Wenn du glaubst, es geht nicht mehr, gehen immer noch 20 Prozent.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "comfort-zone",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Comfort zone vs potential",
+  "concept": "Two concentric zones: a tiny solid circle in the centre labelled KOMFORTZONE where a small marker sits, and a huge thin accent ring far outside labelled POTENZIAL, with faint unexplored rings between. The camera starts tight on the small circle (it looks big), then pulls back to reveal how far away the potential ring is; the marker pushes outward to the edge and the space it crossed lights up. Simple, profound, Apple-keynote calm.",
+  "fields": {
+   "inner": {
+    "type": "text",
+    "label": "Inner zone (≤ 14)"
+   },
+   "outer": {
+    "type": "text",
+    "label": "Outer ring (≤ 14)"
+   },
+   "line": {
+    "type": "text",
+    "label": "Line under it (optional)"
+   }
+  },
+  "sample": {
+   "inner": "Komfortzone",
+   "outer": "Potenzial",
+   "line": "Finde heraus, wo die Kante ist"
+  },
+  "use": "Leaving the comfort zone, unused potential, going to the edge, growth by doing what feels uncomfortable.",
+  "min": 2.2,
+  "max": 4.0,
+  "moment": {
+   "short": "nWLXFxEPTKA",
+   "start": 3.0,
+   "end": 12.0,
+   "title": "Harvard Doc Shares How To Unlock Your Potential",
+   "quote": "If your potential is way out here, we normally live in this little tiny area in the middle, in the comfort zone.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "valuation-bubble",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Valuation bubble",
+  "concept": "Hot air, priced. A thin-walled glossy-but-flat bubble (no glassmorphism: a crisp ring with a single highlight arc) inflates in steps while a valuation readout inside rolls up absurdly (10 Mio. → 100 Mio. → 1 Mrd. €), wobbling slightly more each step; at the peak a tiny pin-prick, it pops into a few clean line fragments and the number drops to a small real value (\"Umsatz: 2 Mio. €\") or a word (\"HEISSE LUFT\"). Witty, sharp, business-press feel.",
+  "fields": {
+   "values": {
+    "type": "text",
+    "label": "Values while it grows, e.g. 10 Mio. | 100 Mio. | 1 Mrd. €"
+   },
+   "after": {
+    "type": "text",
+    "label": "After the pop, e.g. HEISSE LUFT"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "values": "50 Mio. | 400 Mio. | 1 Mrd. €",
+   "after": "HEISSE LUFT",
+   "label": "Bewertung"
+  },
+  "use": "Overvaluation, startup hype, a bubble, hot air, a deal or company worth far less than claimed, \"fake it till you make it\".",
+  "min": 2.2,
+  "max": 3.8,
+  "moment": {
+   "short": "l28AA2AEQIY",
+   "start": 11.0,
+   "end": 16.4,
+   "title": "Targeting an exit: The biggest red flag?",
+   "quote": "Weil da an so vielen Stellen heiße Luft verkauft wird zu irgendwie absurden Bewertungen.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "depth-chart",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Depth chart (Who is No. 1?)",
+  "concept": "Competition for one spot. A position label at the top (TOR, QUARTERBACK, STARTING XI) and 2-4 name plates stacked as a depth chart (1, 2, 3), each a crisp bar with the name in style.cond. They shuffle order in quick springy swaps as the speaker names them, then settle; the speaker's plate gets the accent ring, and a big \"Nr. 1?\" or the final order lands. Optional small image of each (person cut-outs) in the plates, with a strong type-only fallback.",
+  "fields": {
+   "position": {
+    "type": "text",
+    "label": "Position (≤ 16)"
+   },
+   "names": {
+    "type": "lines",
+    "label": "Names in the final order (2-4)",
+    "max": 4
+   },
+   "highlight": {
+    "type": "text",
+    "label": "Name to highlight"
+   },
+   "question": {
+    "type": "text",
+    "label": "Big line (optional), e.g. Nr. 1?"
+   }
+  },
+  "sample": {
+   "position": "TOR · PARIS SG",
+   "names": [
+    "AREOLA",
+    "BUFFON",
+    "TRAPP"
+   ],
+   "highlight": "TRAPP",
+   "question": "Wer ist die Nummer 1?"
+  },
+  "use": "Fighting for a place: several players for one position, a new star signed for your spot, the coach naming his options, \"ich habe Areola, Buffon und dich\".",
+  "min": 2.2,
+  "max": 4.0,
+  "moment": {
+   "short": "tFiQeJbkP5c",
+   "start": 36.8,
+   "end": 43.2,
+   "title": "When TUCHEL brought Gigi BUFFON to PARIS",
+   "quote": "Thomas Tuchel hat gesagt: Kev, ich habe Areola hier, ich habe Gigi Buffon und ich habe dich.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "two-leg-tie",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Two-leg tie (aggregate)",
+  "concept": "A knockout tie over two matches. Two stacked result rows (HINSPIEL, RÜCKSPIEL), team names once at the top, each score flipping in; then a third row GESAMT adds them up with rolling digits, and the side that goes through gets the accent bar (or the shock is marked: the leader's lead is crossed out). Broadcast Champions-League graphic quality, tabular, one accent.",
+  "fields": {
+   "home": {
+    "type": "text",
+    "label": "Team A"
+   },
+   "away": {
+    "type": "text",
+    "label": "Team B"
+   },
+   "leg1": {
+    "type": "text",
+    "label": "1st leg score A:B, e.g. 4:0"
+   },
+   "leg2": {
+    "type": "text",
+    "label": "2nd leg score A:B, e.g. 1:6"
+   },
+   "through": {
+    "type": "select",
+    "label": "Goes through",
+    "options": [
+     "home",
+     "away"
+    ]
+   },
+   "label": {
+    "type": "text",
+    "label": "Label, e.g. CL-ACHTELFINALE 2017"
+   }
+  },
+  "sample": {
+   "home": "PARIS",
+   "away": "BARCELONA",
+   "leg1": "4:0",
+   "leg2": "1:6",
+   "through": "away",
+   "label": "CL-ACHTELFINALE 2017"
+  },
+  "use": "A two-leg knockout: first leg and second leg, a lead thrown away (Remontada), going through on aggregate.",
+  "min": 2.4,
+  "max": 4.0,
+  "moment": {
+   "short": "AqOiYmGRQvk",
+   "start": 2.2,
+   "end": 6.0,
+   "title": "Kevin Trapp on the 6-1 loss at Camp Nou",
+   "quote": "Ihr habt die 4:0 abgezogen im Hinspiel. Das Rückspiel habt ihr 1:6 verloren.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "acronym",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Acronym principle",
+  "concept": "A personal principle as an acronym. Big stacked initials (e.g. A A A) in style.display slam in one by one, then each initial unrolls sideways into its full word (the rest of the word slides out of the letter like a tape measure), stacked as a crisp list; the initials stay accent, the rest ink. Optional title above (\"Prinzip AAA\"). Tight, typographic, memorable.",
+  "fields": {
+   "words": {
+    "type": "lines",
+    "label": "Words (2-4), each starting with the acronym letter",
+    "max": 4
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   }
+  },
+  "sample": {
+   "words": [
+    "Akzeptieren",
+    "Analysieren",
+    "Anpassen"
+   ],
+   "title": "Prinzip AAA"
+  },
+  "use": "A principle, method or rule with initials or a 2-4 word formula: \"mein Prinzip AAA: akzeptieren, analysieren, anpassen\".",
+  "min": 2.2,
+  "max": 4.0,
+  "moment": {
+   "short": "ik6ZzxtJdrk",
+   "start": 8.1,
+   "end": 13.5,
+   "title": "HOW to learn from your mistakes",
+   "quote": "Mit meinem Prinzip AAA, also akzeptieren, analysieren und anpassen.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "almost-zero",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "99 % = 0 %",
+  "concept": "Almost doesn't count. A thick progress bar fills fast to 99 % with the counter rolling, stalls a hair short of the end (tension: a tiny jitter-free creep), then the whole bar snaps empty and the counter drops to 0 %; the equation lands in big type \"99 % = 0 %\" with the equals sign in accent. Hard, cold, punchy timing. The finish line tick at 100 % stays visible the whole time.",
+  "fields": {
+   "from": {
+    "type": "text",
+    "label": "Almost, e.g. 99 %"
+   },
+   "to": {
+    "type": "text",
+    "label": "Counts as, e.g. 0 %"
+   },
+   "line": {
+    "type": "text",
+    "label": "Line under it (optional)"
+   }
+  },
+  "sample": {
+   "from": "99 %",
+   "to": "0 %",
+   "line": "Fast geschafft interessiert keinen"
+  },
+  "use": "\"Almost\" doesn't count: nobody cares what you nearly achieved, second place is first loser, finishing matters, all or nothing.",
+  "min": 2.0,
+  "max": 3.4,
+  "moment": {
+   "short": "splfXTTnxQM",
+   "start": 0.0,
+   "end": 4.9,
+   "title": "Nobody cares what you ALMOST achieved",
+   "quote": "Es interessiert keinen, was du fast geschafft hast. 99 % gleich 0 %.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "money-flow",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Follow the money",
+  "concept": "Where the money really comes from. 2-4 nodes (name plates in style.cond, optional logo images) connected left-to-right or top-to-bottom by thick flowing ribbons (Sankey-style, width = amount) whose fill travels along them like liquid, with amount labels riding the flow (\"1 Mrd. €\" → \"120 Mio. €\"). The source node gets the accent at the end. Bloomberg/FT-graphics quality, crisp, no clip-art.",
+  "fields": {
+   "nodes": {
+    "type": "lines",
+    "label": "Stops in order (2-4), e.g. Saudi-Arabien",
+    "max": 4
+   },
+   "amounts": {
+    "type": "lines",
+    "label": "Amount on each link (one fewer than stops)",
+    "max": 3
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   }
+  },
+  "sample": {
+   "nodes": [
+    "Saudi-Arabien",
+    "DAZN (TV-Vertrag)",
+    "Klub-WM"
+   ],
+   "amounts": [
+    "1 Mrd. €",
+    "120 Mio. € Prämie"
+   ],
+   "title": "Woher das Geld kommt"
+  },
+  "use": "Follow the money: who pays whom (TV rights, sponsors, investors, prize money), a chain of money from source to club or athlete.",
+  "min": 2.4,
+  "max": 4.2,
+  "moment": {
+   "short": "8rq6TfjyRR8",
+   "start": 12.4,
+   "end": 19.0,
+   "title": "Klub-WM vs. Champions League",
+   "quote": "Eigentlich kommt das ganze Geld von den Saudis, weil die über den TV-Vertrag mit DAZN eine Milliarde investiert haben.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "hate-comments",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Hate comments",
+  "concept": "What the critics said. 3-5 unbranded social comment cards (avatar circle with an initial, handle, comment text, a muted like count) and/or letter cards stack in with slight rotation and overlap, fast like a wave of messages piling up, the key line scaled up front. At the end they get swept aside or crossed out by a single accent stroke and an optional answer line lands (\"8 Jahre später: Olympiagold\"). Real, uncomfortable, then defiant. No real platform logos.",
+  "fields": {
+   "comments": {
+    "type": "lines",
+    "label": "Comments (2-5, ≤ 60 chars each)",
+    "max": 5
+   },
+   "answer": {
+    "type": "text",
+    "label": "Answer line at the end (optional)"
+   }
+  },
+  "sample": {
+   "comments": [
+    "Verschwendung von Steuergeld",
+    "Du wirst es nie schaffen",
+    "Hör endlich auf",
+    "Peinlich für Österreich"
+   ],
+   "answer": ""
+  },
+  "use": "Hate, criticism, insults, threatening letters, \"everyone was against me\", haters and doubters the athlete proved wrong.",
+  "min": 2.2,
+  "max": 4.0,
+  "port": "research/hyperframes/x-post/x-post.html",
+  "moment": {
+   "short": "C4iqNa8xeC4",
+   "start": 19.2,
+   "end": 25.8,
+   "title": "\"You’re a waste of taxpayer money\". 8 years later…",
+   "quote": "Ich habe Drohbriefe, Hassbriefe bekommen, dass ich nur eine Verschwendung des österreichischen Steuergelds bin.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "press-headlines",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Press headlines",
+  "concept": "The media verdict. A newspaper sports page (generic masthead like \"SPORT\", no real newspaper brands) slams in; the main headline lands with a weighty scale-down slam and a tiny 2-3 frame deterministic shake, then 1-2 smaller headlines stack beside it. One word of the main headline gets an accent highlight or a hand-drawn underline. Bold tabloid energy rendered with premium type (style.cond for the headline).",
+  "fields": {
+   "headline": {
+    "type": "text",
+    "label": "Main headline (≤ 34 chars)"
+   },
+   "more": {
+    "type": "lines",
+    "label": "Smaller headlines (0-2)",
+    "max": 2
+   },
+   "mark": {
+    "type": "text",
+    "label": "Word to highlight (optional)"
+   },
+   "paper": {
+    "type": "text",
+    "label": "Masthead (generic), e.g. SPORT"
+   }
+  },
+  "sample": {
+   "headline": "Der schwarze Fleck",
+   "more": [
+    "Friedrich patzt beim 4:2",
+    "Kritik nach WM-Auftakt"
+   ],
+   "mark": "schwarze",
+   "paper": "SPORT"
+  },
+  "use": "What the press wrote: harsh criticism, tabloid headlines, a media storm, \"es wurde unfassbar viel geschrieben\", being the story in the papers.",
+  "min": 2.0,
+  "max": 3.8,
+  "port": "research/hyperframes/headline-slam",
+  "moment": {
+   "short": "RMXlkkEzb5s",
+   "start": 6.1,
+   "end": 13.8,
+   "title": "Arne Friedrich on the 2006 World Cup",
+   "quote": "Das ist halt nicht schön, was du dann da so liest, dass du eigentlich der einzige schwarze Fleck in der Truppe bist.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "win-probability",
+  "kind": "sport",
+  "type": "cutaway",
+  "name": "Win probability comeback",
+  "concept": "The impossible comeback as a live win-probability chart. A line runs left to right through the game (quarters on the x-axis, 0-100 % on the y-axis), dropping toward almost zero as the score label reads \"28:3\"; the background darkens in lockstep with the drop (from the HyperFrames decline-chart). At the bottom a dot marks the low point (\"< 1 %\"), then the line turns and climbs all the way to 100 % in accent, the score label rolls to the final (\"34:28 n.V.\") and the line ends in a bright dot. Sports-analytics broadcast quality.",
+  "fields": {
+   "team": {
+    "type": "text",
+    "label": "Team (≤ 14)"
+   },
+   "score": {
+    "type": "text",
+    "label": "Score at the low point, e.g. 3:28"
+   },
+   "final": {
+    "type": "text",
+    "label": "Final score, e.g. 34:28 n.V."
+   },
+   "low": {
+    "type": "text",
+    "label": "Lowest chance, e.g. < 1 %"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label, e.g. SUPER BOWL LI"
+   }
+  },
+  "sample": {
+   "team": "PATRIOTS",
+   "score": "3:28",
+   "final": "34:28 n.V.",
+   "low": "< 1 %",
+   "label": "SUPER BOWL LI · 2017"
+  },
+  "use": "An impossible comeback in a game: far behind (28:3), almost no chance left, then turned around and won.",
+  "min": 2.6,
+  "max": 4.2,
+  "port": "research/hyperframes/decline-chart",
+  "moment": {
+   "short": "27Rec2ykhRs",
+   "start": 50.3,
+   "end": 58.7,
+   "title": "He won the Super Bowl 2X with TOM BRADY",
+   "quote": "Dann war es halt 28 zu 3. Wahrscheinlich die biggest Comeback-Story im Super Bowl ever.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "talent-flow",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Talent flow map",
+  "concept": "A map of where people go. A calm, flat world or region map (Natural Earth countries via d3-geo, see the contract) fitted to the countries involved; the origin country fills accent, then 1-4 arcs draw from it to destination countries (each destination fills lighter as its arc lands, a city/country label pops), with small travelling dots along the arcs. Optional title. Clean data-map style like the HyperFrames us-map-flow and world-map blocks: thin borders, muted land, one accent.",
+  "fields": {
+   "from": {
+    "type": "text",
+    "label": "From country (English name as in Natural Earth, e.g. United States of America)"
+   },
+   "to": {
+    "type": "lines",
+    "label": "To countries (1-4, English names)",
+    "max": 4
+   },
+   "labels": {
+    "type": "lines",
+    "label": "Labels to show (German), same order as To",
+    "max": 4
+   },
+   "title": {
+    "type": "text",
+    "label": "Title (optional)"
+   }
+  },
+  "sample": {
+   "from": "United States of America",
+   "to": [
+    "Germany",
+    "Spain",
+    "Italy"
+   ],
+   "labels": [
+    "Deutschland",
+    "Spanien",
+    "Italien"
+   ],
+   "title": "Rollstuhlbasketball: Profis gehen nach Europa"
+  },
+  "use": "Players or talent moving between countries, playing abroad, leagues attracting players from overseas, markets or fans in several countries.",
+  "min": 2.4,
+  "max": 4.2,
+  "port": "research/hyperframes/us-map-flow/us-map-flow.html (and research/hyperframes/world-map/world-map.html)",
+  "moment": {
+   "short": "ACIVQyeiuQ0",
+   "start": 21.1,
+   "end": 28.9,
+   "title": "ES GIBT KEINE ROLLSTUHL NBA?",
+   "quote": "Deswegen kommen die meisten Top-Leute aus den USA nach Europa, nach Deutschland, nach Spanien, Italien.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "then-now",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Then and now",
+  "concept": "Two moments years apart. Two full-height panels: THEN (year, place, a low point in muted tones) and NOW (year, place, the result in accent). A persistent vertical divider wipes NOW over THEN (from the HyperFrames before-after wipe), the year counter rolls between them in the middle (\"2016\" → \"2024\"), and the gap (\"8 JAHRE SPÄTER\") is printed on the divider. Each panel can take a photo (cover-cropped, slightly darkened) with a strong type-only fallback.",
+  "fields": {
+   "thenYear": {
+    "type": "text",
+    "label": "Then: year"
+   },
+   "thenText": {
+    "type": "text",
+    "label": "Then: line (≤ 28)"
+   },
+   "nowYear": {
+    "type": "text",
+    "label": "Now: year"
+   },
+   "nowText": {
+    "type": "text",
+    "label": "Now: line (≤ 28)"
+   },
+   "gap": {
+    "type": "text",
+    "label": "Gap label, e.g. 8 Jahre später"
+   },
+   "thenImg": {
+    "type": "image",
+    "label": "Then: photo (optional)",
+    "kind": "photo"
+   },
+   "nowImg": {
+    "type": "image",
+    "label": "Now: photo (optional)",
+    "kind": "photo"
+   }
+  },
+  "sample": {
+   "thenYear": "2016",
+   "thenText": "Rio: „Verschwendung von Steuergeld“",
+   "nowYear": "2024",
+   "nowText": "Paris: Olympiagold",
+   "gap": "8 Jahre später",
+   "thenImg": {
+    "q": "Olympische Spiele Rio 2016 Segeln",
+    "kind": "photo"
+   },
+   "nowImg": {
+    "q": "Olympische Spiele Paris 2024 Segeln Marseille",
+    "kind": "photo"
+   }
+  },
+  "use": "Then vs now, years later, a low point and the payoff: \"8 Jahre später Olympiagold\", before and after a change.",
+  "min": 2.4,
+  "max": 4.0,
+  "port": "research/hyperframes/before-after-wipe (and research/hyperframes/comparison-split)",
+  "moment": {
+   "short": "x0xaQO835S4",
+   "start": 13.2,
+   "end": 18.1,
+   "title": "8 years later: Olympic gold",
+   "quote": "Den habe ich mir aufgehängt und habe mir dann ein paar Jahre später gedacht: dir habe ich es gezeigt.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "cross-out",
+  "kind": "mindset",
+  "type": "cutaway",
+  "name": "Cross it out",
+  "concept": "Focus by elimination. A list or grid of items (e.g. 25 small numbered lines, or 3-6 written items) appears; then a hand-drawn strike line draws through the ones that don't matter, one after another in quick rhythm (from the HyperFrames strikethrough-replace block), dimming them, until only the few that matter stay lit in accent and slide together, with a count (\"25 → 5\"). Calm, decisive, editorial.",
+  "fields": {
+   "keep": {
+    "type": "lines",
+    "label": "Items that stay (1-5)",
+    "max": 5
+   },
+   "drop": {
+    "type": "lines",
+    "label": "Items that get crossed out (optional; else numbered placeholders)",
+    "max": 8
+   },
+   "count": {
+    "type": "text",
+    "label": "Count line, e.g. 25 → 5"
+   }
+  },
+  "sample": {
+   "keep": [
+    "Familie",
+    "Gesundheit",
+    "Sport",
+    "Freunde",
+    "Lernen"
+   ],
+   "drop": [],
+   "count": "25 → 5"
+  },
+  "use": "Priorities and focus: cutting things out, saying no, a long list reduced to the few that matter, ignoring the rest (Buffett's 25/5 rule).",
+  "min": 2.4,
+  "max": 4.2,
+  "port": "research/hyperframes/strikethrough-replace",
+  "moment": {
+   "short": "_18c2u-vlr0",
+   "start": 4.5,
+   "end": 22.7,
+   "title": "How a 3x Ironman World Champion and the Most Successful Investor of All Time Set Priorities",
+   "quote": "Schreib dir 25 Dinge auf, die dir am wichtigsten sind. Finde die 5, die absolute Priorität sind. Dann musst du aktiv daran gehen, die anderen 20 zu ignorieren.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "corner-pick",
+  "kind": "field",
+  "type": "cutaway",
+  "name": "Pick a corner",
+  "concept": "The decision before the kick. A clean goal frame (posts, crossbar, a light net grid, drawn in code) with three zones LINKS / MITTE / RECHTS; a slot-machine ticker in style.cond rolls through the options fast, slows with tension, and locks on the chosen side with an accent flash (from the HyperFrames ticker-takeover block); that zone of the goal lights up and a ball marker settles into the corner. Tense, simple, broadcast.",
+  "fields": {
+   "options": {
+    "type": "lines",
+    "label": "Options (2-3), e.g. LINKS, MITTE, RECHTS",
+    "max": 3
+   },
+   "pick": {
+    "type": "text",
+    "label": "Chosen option"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "options": [
+    "LINKS",
+    "MITTE",
+    "RECHTS"
+   ],
+   "pick": "RECHTS",
+   "label": "Entscheide dich"
+  },
+  "use": "A penalty or shot decision (\"ich schieße rechts\"), choosing one option under pressure, committing to a side.",
+  "min": 2.0,
+  "max": 3.6,
+  "port": "research/hyperframes/ticker-takeover",
+  "moment": {
+   "short": "LfE6sX3k9zc",
+   "start": 64.7,
+   "end": 71.0,
+   "title": "That was MAXIMUM pressure",
+   "quote": "Entscheide dich für ein Eck, fange nicht an zu gambeln. Da habe ich dann gesagt: okay, ich schieße rechts.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "breaking-ticker",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Breaking news ticker",
+  "concept": "Transfer news as it breaks. A premium broadcast news package (from the HyperFrames news-ticker block): an accent EILMELDUNG / GERÜCHT label block snaps in, the headline ribbon wipes across in style.cond, and a thin crawl underneath scrolls 2-3 short lines; optionally the label flips from GERÜCHT to OFFIZIELL with a stamp-like beat. Laid out large for vertical video (not a tiny lower third). No real channel brands.",
+  "fields": {
+   "label": {
+    "type": "text",
+    "label": "Label, e.g. GERÜCHT"
+   },
+   "headline": {
+    "type": "text",
+    "label": "Headline (≤ 40 chars)"
+   },
+   "crawl": {
+    "type": "lines",
+    "label": "Crawl lines (1-3)",
+    "max": 3
+   },
+   "confirm": {
+    "type": "text",
+    "label": "Label it flips to (optional), e.g. OFFIZIELL"
+   }
+  },
+  "sample": {
+   "label": "GERÜCHT",
+   "headline": "Buffon wechselt nach Paris",
+   "crawl": [
+    "PSG holt Weltmeister-Torwart",
+    "Konkurrenz für Trapp und Areola"
+   ],
+   "confirm": "OFFIZIELL"
+  },
+  "use": "News breaking: a transfer rumour or announcement, \"offiziell bestätigt hat es niemand\", a signing, a sacking, headlines in real time.",
+  "min": 2.2,
+  "max": 4.0,
+  "port": "research/hyperframes/news-ticker",
+  "moment": {
+   "short": "tFiQeJbkP5c",
+   "start": 2.7,
+   "end": 11.3,
+   "title": "When TUCHEL brought Gigi BUFFON to PARIS",
+   "quote": "Wir hatten Buffon, der auch noch geholt wurde. Ich habe es vorher schon halb mitbekommen. Offiziell bestätigt hat es niemand.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "freeze-frame",
+  "kind": "text",
+  "type": "cutaway",
+  "name": "Freeze frame",
+  "concept": "Stop the moment. A still from the clip itself (a `times` field, ctx.assets.still) is frozen with a camera-flash beat, then dressed like a scrapbook page (from the HyperFrames freeze-frame-dressing block): it tilts slightly onto a paper card, two strips of tape land on its corners, and a big handwritten-feel label (style.display, not a script font) is stamped next to it (\"MIT 12\"), with a small caption line. Personal, warm, still premium.",
+  "fields": {
+   "shot": {
+    "type": "times",
+    "label": "Frame to freeze (second in the clip)"
+   },
+   "label": {
+    "type": "text",
+    "label": "Big label (≤ 12)"
+   },
+   "caption": {
+    "type": "text",
+    "label": "Caption (optional)"
+   }
+  },
+  "sample": {
+   "shot": [
+    14.0
+   ],
+   "label": "MIT 12",
+   "caption": "Der Traum vom Betzenberg"
+  },
+  "use": "Stopping on a personal moment: \"how old were you then? 12 or 13\", a childhood dream, the moment it all started, a memory.",
+  "min": 2.0,
+  "max": 3.6,
+  "port": "research/hyperframes/freeze-frame-dressing",
+  "moment": {
+   "short": "6dZTVam7qZA",
+   "start": 12.2,
+   "end": 16.0,
+   "title": "How Kevin TRAPP made it to Kaiserslautern",
+   "quote": "Ich möchte irgendwann da unten auf dem Platz stehen. Wie alt warst du da? 12 oder 13.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
+ },
+ {
+  "slug": "reach-counter",
+  "kind": "business",
+  "type": "cutaway",
+  "name": "Reach counter",
+  "concept": "Audience reach as a rolling number. A big number wheel in style.cond (each digit on its own reel, from the HyperFrames number-wheel block) rolls up through the orders of magnitude (\"Tausende\" → \"Hunderttausende\" → \"Millionen\"), with the unit word swapping in sync and a thin ring of small person dots expanding outward behind it at each jump. Ends on the big figure with a label. Makes an athlete's reach and marketing value tangible.",
+  "fields": {
+   "steps": {
+    "type": "lines",
+    "label": "Steps (1-3), e.g. 1.000 | 100.000 | 1.000.000",
+    "max": 3
+   },
+   "unit": {
+    "type": "text",
+    "label": "Unit word, e.g. Menschen"
+   },
+   "label": {
+    "type": "text",
+    "label": "Label (optional)"
+   }
+  },
+  "sample": {
+   "steps": [
+    "1.000",
+    "100.000",
+    "1.000.000+"
+   ],
+   "unit": "Menschen",
+   "label": "auf seine Reise mitgenommen"
+  },
+  "use": "Reach and audience: followers, viewers, fans, people inspired (\"hat Millionen Menschen mitgenommen\"), an athlete's media value.",
+  "min": 2.2,
+  "max": 3.8,
+  "port": "research/hyperframes/number-wheel (and research/hyperframes/count-up)",
+  "moment": {
+   "short": "hajV_X-7DN4",
+   "start": 14.9,
+   "end": 18.1,
+   "title": "Jan Frodeno on Arda Saatçi",
+   "quote": "Tausende, Hunderttausende, hat Millionen Menschen auf seine Reise mitgenommen.",
+   "place": "bottom"
+  },
+  "status": "review",
+  "inspiration": []
  }
 ]

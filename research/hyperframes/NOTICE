@@ -1,0 +1,2 @@
+Blocks and components copied from HyperFrames by HeyGen (https://github.com/heygen-com/hyperframes), Apache License 2.0 (see LICENSE).
+They are reference material: BTA Studio graphics adapted from them are rebuilt from scratch in library/<slug>/scene.js and credit the block in meta.json.

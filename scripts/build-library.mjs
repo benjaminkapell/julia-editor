@@ -1,4 +1,5 @@
-// node scripts/build-library.mjs [slug ...]  -> builds every brief in library/briefs.json that isn't ready yet.
+// node scripts/build-library.mjs [slug ...]  -> builds every brief in library/briefs.json that isn't ready yet
+// (or waiting for review, or dropped). Briefs with "status": "review" land on the Review page first.
 // Runs in the background; progress goes to library/build.log. Needs the server on :4848 (starts one if missing).
 import { readFile, appendFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -19,7 +20,7 @@ if (!(await up())) {
 const only = process.argv.slice(2);
 const briefs = JSON.parse(await readFile(join(LIB, 'briefs.json'), 'utf8')).filter(b => !only.length || only.includes(b.slug));
 const todo = [];
-for (const b of briefs) { const m = await readJSON(join(LIB, b.slug, 'meta.json')); if (m?.status !== 'ready') todo.push(b); }
+for (const b of briefs) { const m = await readJSON(join(LIB, b.slug, 'meta.json')); if (!['ready', 'review', 'dropped'].includes(m?.status)) todo.push(b); }
 const conc = Number(process.env.CONCURRENCY || 3);
 await log(`building ${todo.length} graphics, ${conc} at a time`);
 for (const b of todo) enqueue(b.slug, b, { onLog: log }, conc);
