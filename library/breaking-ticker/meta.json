@@ -52,7 +52,7 @@
   ],
   "notes": "Adapted from HyperFrames block news-ticker (Apache-2.0, HeyGen): label/headline/crawl structure, staged entrance (shell, label, headline wipe, crawl), sheen sweep and continuous crawl. Rebuilt for 9:16 and half size in BTA looks; German +++ crawl separators; colour-leads-ink ribbon wipe; GERÜCHT to OFFIZIELL stamp flip with impact shake (from the prompt library's 'impact frame' and 'letters rise through a mask' ideas)."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "tFiQeJbkP5c",
   "start": 2.7,

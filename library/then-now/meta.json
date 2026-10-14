@@ -69,7 +69,7 @@
   ],
   "notes": "Adapted from HyperFrames block before-after-wipe (and comparison-split) (Apache-2.0, HeyGen): one divider pass that fades in as it leaves the edge and rests, base layer stays put while the after layer is clipped over it. Rebuilt for BTA: year odometer ratchets through every year during the wipe, gap rides on the divider as a flag, grayscale THEN photo vs colour NOW photo. Single eased glide and no crossfades between states from twoclipping; wipe-to-reveal idea from iamtanzil."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "x0xaQO835S4",
   "start": 13.2,

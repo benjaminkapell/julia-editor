@@ -56,7 +56,7 @@
   ],
   "notes": "Adapted from HyperFrames block number-wheel (and count-up) (Apache-2.0, HeyGen): one reel per digit, rolling up from 0 with extra revolutions and a left-to-right stagger, power-out settle and a restrained landing pulse. Rebuilt on canvas as 3D cylinder reels with motion smear. From the prompt library: engraved number wheels as the mechanism (gdgtify), and a camera that never stops / text rising through a mask line (twoclipping)."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "hajV_X-7DN4",
   "start": 14.9,

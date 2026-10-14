@@ -63,7 +63,7 @@
   ],
   "notes": "Tightly damped pops with tiny overshoot and separated enter/exit timing; one element (the GESAMT tile) changes state to land the payoff."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "AqOiYmGRQvk",
   "start": 2.2,

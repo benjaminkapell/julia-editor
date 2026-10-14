@@ -65,7 +65,7 @@
   ],
   "notes": "Adapted from HyperFrames block decline-chart (Apache-2.0, HeyGen): one progress value drives the line draw, the number and the background darkening. One line that never leaves the screen and changes ink (heyiamnick); bars/lines that draw across, no crossfades (twoclipping)."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "27Rec2ykhRs",
   "start": 50.3,

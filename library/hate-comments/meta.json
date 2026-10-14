@@ -42,7 +42,7 @@
   ],
   "notes": "Adapted from HyperFrames block x-post (Apache-2.0, HeyGen): social card anatomy (avatar, handle, body, metrics row), slide-in pacing and the like-count beat, rebuilt as a pile of unbranded comment cards with a green cross-out and answer line. Comment-template idea from redpersongpt-284430. Sample: Lara Vadlau (Rio 2016 → Olympic gold Paris 2024)."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "C4iqNa8xeC4",
   "start": 19.2,

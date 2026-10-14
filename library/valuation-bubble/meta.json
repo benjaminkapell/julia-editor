@@ -42,7 +42,7 @@
   ],
   "notes": "Objects change shape instead of fading (ring bursts into its own arc fragments, no crossfades); one beat per step."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "l28AA2AEQIY",
   "start": 11,

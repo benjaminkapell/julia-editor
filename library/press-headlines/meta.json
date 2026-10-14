@@ -53,7 +53,7 @@
   ],
   "notes": "Adapted from HyperFrames block headline-slam (Apache-2.0, HeyGen): 1.6x expo-out scale-down slam, deterministic three-frame impact shake, quiet drift, fast upward exit. Impact-frame-only shake idea from techhalla-498547."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "RMXlkkEzb5s",
   "start": 6.1,

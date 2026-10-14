@@ -42,7 +42,7 @@
   "inspiration": [],
   "notes": "Adapted from HyperFrames block ticker-takeover (Apache-2.0, HeyGen): slot ticker with spin-up / slow-down and accent lock flash, rebuilt for BTA with a perspective goal, zone chase light and the shot into the corner."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "LfE6sX3k9zc",
   "start": 64.7,

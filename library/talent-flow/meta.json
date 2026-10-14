@@ -58,7 +58,7 @@
   ],
   "notes": "Adapted from HyperFrames block us-map-flow (and world-map) (Apache-2.0, HeyGen): muted flat map with thin borders, curved arcs drawing in sequence, travelling dots along the routes, labels popping as each route lands. Rebuilt from scratch on d3-geo/Natural Earth with a camera that starts close on the origin country and pulls back as the arcs fly, a callout column for clustered destinations, BTA looks. From heyiamnick-119558: one accent ink and a calm, drafting-table restraint."
  },
- "status": "review",
+ "status": "ready",
  "moment": {
   "short": "ACIVQyeiuQ0",
   "start": 21.1,
