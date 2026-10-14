@@ -17,3 +17,4 @@ library/*/review-*.mp4
 library/*/.review-*/
 library/made-*/
 settings.json
+stats.json

@@ -9,7 +9,8 @@ MODEL = "mlx-community/whisper-large-v3-turbo"
 
 
 def main(src, dst, hint=None):
-    r = mlx_whisper.transcribe(src, path_or_hf_repo=MODEL, word_timestamps=True, condition_on_previous_text=False, initial_prompt=hint or None)
+    # verbose=False shows Whisper's progress bar on stderr (frames done / total): the app reads it for its progress bar
+    r = mlx_whisper.transcribe(src, path_or_hf_repo=MODEL, word_timestamps=True, condition_on_previous_text=False, initial_prompt=hint or None, verbose=False)
     words = []
     for seg in r.get("segments", []):
         for w in seg.get("words", []):

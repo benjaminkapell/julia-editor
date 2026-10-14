@@ -24,7 +24,12 @@ def detect(path):
 
 def main(d, fps):
     files = sorted(f for f in os.listdir(d) if f.endswith(".jpg"))
-    print(json.dumps([{"t": round(i / fps, 3), "faces": detect(os.path.join(d, f))} for i, f in enumerate(files)]))
+    out = []
+    for i, f in enumerate(files):
+        out.append({"t": round(i / fps, 3), "faces": detect(os.path.join(d, f))})
+        if i % 8 == 0 or i == len(files) - 1:
+            print(f"PROGRESS {i + 1}/{len(files)}", file=sys.stderr, flush=True)  # read by the app's progress bar
+    print(json.dumps(out))
 
 
 if __name__ == "__main__":

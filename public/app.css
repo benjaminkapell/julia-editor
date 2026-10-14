@@ -203,3 +203,21 @@ select.field { padding-right: 30px; }
 body.made-on .madetoggle { color: var(--ink); }
 @media (max-width: 760px) { .madetoggle { font-size: 0; gap: 0; } }
 .madetoggle + .nav { margin-left: 18px; }
+
+/* progress: one bar from upload to the last made-for-this graphic */
+.pg .pghead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pg .pghead b { font: 800 34px/1 'UI'; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pg .pghead span { color: var(--muted); font-size: 14px; }
+.pg .bar { margin: 14px 0 6px; }
+.pg .bar i { transition: width .8s ease; }
+.pg .phases { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.pg .phases li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.pg .phases li i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; }
+.pg .phases li.done { color: var(--ink); }
+.pg .phases li.done i { background: var(--accent); border-color: var(--accent); }
+.pg .phases li.active { color: var(--ink); font-weight: 600; }
+.pg .phases li.active i { border-color: var(--accent); border-top-color: transparent; animation: r .8s linear infinite; }
+.pg .phases li em { font-style: normal; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pg.compact .pghead b { font-size: 22px; }
+.pg { text-align: left; }
+.pg .phases li span { text-align: left; }

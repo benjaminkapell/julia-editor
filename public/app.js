@@ -25,6 +25,15 @@ madeToggle.onchange = async () => {
   toast(settings.madeForClip ? '✦ On: every new clip gets graphics made just for it (uses more Claude)' : 'Off: Claude picks graphics from the library, like before');
 };
 
+// ---------------- progress: one bar from upload to the last made-for-this graphic ----------------
+const leftText = s => s < 45 ? 'less than a minute left' : s < 90 ? 'about 1 min left' : `about ${Math.round(s / 60)} min left`;
+function progressHTML(g, compact = false, hideDone = false) {
+  const pct = Math.round(g.overall * 100);
+  const rows = g.phases.filter(p => !hideDone || p.state !== 'done').map(p => `<li class="${p.state}"><i></i><span>${esc(p.label)}</span><em>${p.state === 'active' ? (p.detail ? esc(p.detail) : `${Math.round(p.frac * 100)} %`) : p.state === 'done' ? (p.detail ? esc(p.detail) : '') : p.detail ? esc(p.detail) : ''}</em></li>`).join('');
+  return `<div class="pg ${compact ? 'compact' : ''}"><div class="pghead"><b>${pct} %</b><span>${g.done ? 'Done' : esc(g.active?.label || '')}${g.done ? '' : ' · ' + (g.over ? 'taking a little longer than usual' : leftText(g.left))}</span></div>
+    <div class="bar"><i style="width:${(g.overall * 100).toFixed(1)}%"></i></div>${compact ? '' : `<ul class="phases">${rows}</ul>`}</div>`;
+}
+
 // ---------------- routing ----------------
 async function route() {
   stopView(); stopView = () => {};
@@ -266,13 +275,13 @@ async function projectView(id) {
   let alive = true; stopView = () => { alive = false; };
   if (WORKING.includes(P.status)) {
     app.innerHTML = '';
-    const pr = h(`<div class="progress card panel"><h2 id="step">${esc(P.step || 'Working')}</h2><div class="bar"><i style="width:${(P.progress || 0) * 100}%"></i></div><p class="sub" style="margin:0">Transcription, face tracking and frame analysis run on this Mac. Claude's planning usually takes 1–3 minutes.</p></div>`);
+    const pr = h(`<div class="progress card panel"><h2>${esc(P.name || 'Your clip')}</h2><div id="pg"></div><p class="sub" style="margin:14px 0 0">Transcription, face tracking and frame analysis run on this Mac. The time left is learned from earlier clips on this Mac.</p></div>`);
     app.appendChild(pr);
     while (alive) {
-      await new Promise(r => setTimeout(r, 1200));
+      const g = await api(`/projects/${id}/progress`).catch(() => null);
+      if (g) pr.querySelector('#pg').innerHTML = progressHTML(g);
+      await new Promise(r => setTimeout(r, 800));
       P = await api(`/projects/${id}`).catch(() => P);
-      pr.querySelector('#step').textContent = P.step || 'Working';
-      pr.querySelector('.bar i').style.width = (P.progress || 0) * 100 + '%';
       if (!WORKING.includes(P.status)) return alive && route();
     }
     return;
@@ -301,6 +310,7 @@ function review(P) {
       <div class="legend"><span class="half">Half screen</span><span class="cutaway">Full screen</span><span class="overlay">Overlay</span><span class="split">Split</span></div>
     </div>
     <div class="right">
+      <div id="pgcard" class="card panel" hidden></div>
       <div id="results"></div>
       <div class="card panel">
         <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Look</h2><div class="row" id="stylepick"></div></div>
@@ -589,11 +599,21 @@ function review(P) {
     }
   }
 
+  // the project's bar stays up until the last made-for-this graphic is in
+  let pgTimer = null;
+  async function pollProgress() {
+    clearTimeout(pgTimer);
+    if (!alive()) return;
+    const g = await api(`/projects/${id}/progress`).catch(() => null), el = page.querySelector('#pgcard');
+    if (g) { el.hidden = g.done; if (!g.done) el.innerHTML = progressHTML(g, false, true); }
+    if (g && !g.done) pgTimer = setTimeout(pollProgress, 2000);
+  }
+
   async function pollPreviews() {
     clearTimeout(pvTimer);
     if (!alive()) return;
     const r = await api(`/projects/${id}/previews`).catch(() => null);
-    if (r) { pv = r; paintAlts(); showViewer(); await applyMade(r.bespoke || {}); }
+    if (r) { pv = r; paintAlts(); showViewer(); await applyMade(r.bespoke || {}); if (Object.values(r.bespoke || {}).some(b => b.status === 'building') && page.querySelector('#pgcard').hidden) pollProgress(); }
     pvTimer = setTimeout(pollPreviews, r && (r.pending || r.running || Object.values(r.bespoke || {}).some(b => b.status === 'building')) ? 2500 : 10000);
   }
 
@@ -802,7 +822,7 @@ function review(P) {
   drawMoments();
   showResults(P);
   if (P.status === 'rendering') poll();
-  pollPreviews();
+  pollPreviews(); pollProgress();
   if (moments.length && moments.every(m => !m.alternatives?.length)) askAlts(null);
   const prevStop = stopView;
   stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('keydown', onEsc); clearTimeout(pvTimer); bar.remove(); video.pause(); };

@@ -10,6 +10,7 @@ import { planVideo, redoMoment, suggestAlternatives, fillContent } from './lib/p
 import { kickPreviews, previewStatus } from './lib/previews.mjs';
 import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
 import { getSettings, setSettings } from './lib/settings.mjs';
+import { tracker, rates, computeProgress } from './lib/progress.mjs';
 import { renderProject } from './lib/render.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -216,8 +217,12 @@ async function api(req, res, url) {
   if (sub === 'replan' && method === 'POST') {
     await refreshLibrary();
     const b = await body(req);
-    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); await planVideo(d, update, b.note || ''); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, b.note || '', tr); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
     return send(res, 200, { ok: true });
+  }
+  if (sub === 'progress') {
+    // the bar: from upload to the last made-for-this graphic (lib/progress.mjs)
+    return send(res, 200, computeProgress(P, await rates(), await bespokeStatus(dir), jobs, (await getSettings()).madeForClip));
   }
   if (sub === 'previews') {
     // what's rendered so far; also restarts the worker if something is missing (e.g. after a restart)
