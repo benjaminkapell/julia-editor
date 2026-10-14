@@ -1,0 +1,56 @@
+{
+ "slug": "corner-pick",
+ "name": "Pick a corner",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "penalty",
+  "decision",
+  "pressure",
+  "goal",
+  "ticker",
+  "football"
+ ],
+ "use": "A penalty or shot decision (\"ich schieße rechts\"), choosing one option under pressure, committing to a side or corner.",
+ "min": 2.4,
+ "max": 3.6,
+ "fields": {
+  "options": {
+   "type": "lines",
+   "label": "Options (2-3), e.g. LINKS, MITTE, RECHTS",
+   "max": 3
+  },
+  "pick": {
+   "type": "text",
+   "label": "Chosen option"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (optional)"
+  }
+ },
+ "sample": {
+  "options": [
+   "LINKS",
+   "MITTE",
+   "RECHTS"
+  ],
+  "pick": "RECHTS",
+  "label": "Entscheide dich"
+ },
+ "credit": {
+  "inspiration": [],
+  "notes": "Adapted from HyperFrames block ticker-takeover (Apache-2.0, HeyGen): slot ticker with spin-up / slow-down and accent lock flash, rebuilt for BTA with a perspective goal, zone chase light and the shot into the corner."
+ },
+ "status": "review",
+ "moment": {
+  "short": "LfE6sX3k9zc",
+  "start": 64.7,
+  "end": 71,
+  "title": "That was MAXIMUM pressure",
+  "quote": "Entscheide dich für ein Eck, fange nicht an zu gambeln. Da habe ich dann gesagt: okay, ich schieße rechts.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:45:22.042Z",
+ "buildSeconds": 470
+}

@@ -51,8 +51,11 @@ async function build(moment, styleKey) {
   await Promise.all([style.display, style.body, style.cond].filter(Boolean).map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
   // preload stills and the logo so templates can use them synchronously
   const stills = new Map();
-  for (const [i, t] of (moment.content.stills || []).entries()) {
-    stills.set(t, await loadImg(project ? `/api/projects/${project}/still?t=${(+t).toFixed(2)}` : `/library/_assets/still${(i % 3) + 1}.jpg`));
+  // every `times` field (any list of seconds), not just "stills"; review clips (?clip=<Short id>) use that Short's frames
+  const times = [...new Set(Object.values(moment.content || {}).filter(v => Array.isArray(v) && v.length && v.every(x => typeof x === 'number' && isFinite(x))).flat())];
+  const clip = q.get('clip');
+  for (const [i, t] of times.entries()) {
+    stills.set(t, await loadImg(project ? `/api/projects/${project}/still?t=${(+t).toFixed(2)}` : clip ? `/api/clipstill?clip=${encodeURIComponent(clip)}&t=${(+t).toFixed(2)}` : `/library/_assets/still${(i % 3) + 1}.jpg`));
   }
   const logo = style.logo ? await loadImg(style.logo) : null;
   // image fields: the downloaded (and for people cut-out) file, or a sample in library checks

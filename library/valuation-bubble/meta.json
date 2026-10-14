@@ -1,0 +1,56 @@
+{
+ "slug": "valuation-bubble",
+ "name": "Valuation bubble",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "bubble",
+  "valuation",
+  "hype",
+  "hot air",
+  "startup",
+  "exit",
+  "overvalued",
+  "pop",
+  "number"
+ ],
+ "use": "Overvaluation, startup hype, a bubble about to burst, hot air sold at absurd prices, a deal or company worth far less than claimed, \"fake it till you make it\".",
+ "min": 2.2,
+ "max": 3.8,
+ "fields": {
+  "values": {
+   "type": "text",
+   "label": "Values while it grows, 2-4 steps split by | (e.g. 10 Mio. | 100 Mio. | 1 Mrd. €)"
+  },
+  "after": {
+   "type": "text",
+   "label": "After the pop: a word or the real value (e.g. HEISSE LUFT or Umsatz: 2 Mio. €), ≤ 16 chars"
+  },
+  "label": {
+   "type": "text",
+   "label": "Small label inside the bubble (optional), e.g. Bewertung"
+  }
+ },
+ "sample": {
+  "values": "50 Mio. | 400 Mio. | 1 Mrd. €",
+  "after": "HEISSE LUFT",
+  "label": "Bewertung"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-496100"
+  ],
+  "notes": "Objects change shape instead of fading (ring bursts into its own arc fragments, no crossfades); one beat per step."
+ },
+ "status": "review",
+ "moment": {
+  "short": "l28AA2AEQIY",
+  "start": 11,
+  "end": 16.4,
+  "title": "Targeting an exit: The biggest red flag?",
+  "quote": "Weil da an so vielen Stellen heiße Luft verkauft wird zu irgendwie absurden Bewertungen.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:31:15.328Z",
+ "buildSeconds": 218
+}

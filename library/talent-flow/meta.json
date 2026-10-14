@@ -1,0 +1,72 @@
+{
+ "slug": "talent-flow",
+ "name": "Talent flow map",
+ "type": "cutaway",
+ "kind": "field",
+ "tags": [
+  "map",
+  "countries",
+  "abroad",
+  "transfer",
+  "migration",
+  "league",
+  "europe",
+  "usa",
+  "flow",
+  "international"
+ ],
+ "use": "Players or talent moving between countries: playing abroad, a league attracting players from overseas, athletes leaving for Europe or the US, markets or fans spread over several countries.",
+ "min": 2.4,
+ "max": 4.2,
+ "fields": {
+  "from": {
+   "type": "text",
+   "label": "From country (English name as in Natural Earth, e.g. United States of America; USA, Deutschland etc. also work)"
+  },
+  "to": {
+   "type": "lines",
+   "label": "To countries (1-4, English names)",
+   "max": 4
+  },
+  "labels": {
+   "type": "lines",
+   "label": "Labels to show (German, ≤ 14 chars), same order as To",
+   "max": 4
+  },
+  "title": {
+   "type": "text",
+   "label": "Title (optional, ≤ 40 chars)"
+  }
+ },
+ "sample": {
+  "from": "United States of America",
+  "to": [
+   "Germany",
+   "Spain",
+   "Italy"
+  ],
+  "labels": [
+   "Deutschland",
+   "Spanien",
+   "Italien"
+  ],
+  "title": "Die US-Elite spielt in Europa"
+ },
+ "credit": {
+  "inspiration": [
+   "heyiamnick-119558"
+  ],
+  "notes": "Adapted from HyperFrames block us-map-flow (and world-map) (Apache-2.0, HeyGen): muted flat map with thin borders, curved arcs drawing in sequence, travelling dots along the routes, labels popping as each route lands. Rebuilt from scratch on d3-geo/Natural Earth with a camera that starts close on the origin country and pulls back as the arcs fly, a callout column for clustered destinations, BTA looks. From heyiamnick-119558: one accent ink and a calm, drafting-table restraint."
+ },
+ "status": "review",
+ "moment": {
+  "short": "ACIVQyeiuQ0",
+  "start": 21.1,
+  "end": 28.9,
+  "title": "ES GIBT KEINE ROLLSTUHL NBA?",
+  "quote": "Deswegen kommen die meisten Top-Leute aus den USA nach Europa, nach Deutschland, nach Spanien, Italien.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:44:19.195Z",
+ "buildSeconds": 523
+}

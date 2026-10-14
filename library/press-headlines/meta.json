@@ -1,0 +1,67 @@
+{
+ "slug": "press-headlines",
+ "name": "Press headlines",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "press",
+  "media",
+  "headline",
+  "criticism",
+  "newspaper",
+  "slam"
+ ],
+ "use": "What the press wrote: harsh criticism, tabloid headlines, a media storm, \"es wurde unfassbar viel geschrieben\", being the story in the papers.",
+ "min": 2,
+ "max": 3.8,
+ "fields": {
+  "headline": {
+   "type": "text",
+   "label": "Main headline (≤ 34 chars)"
+  },
+  "more": {
+   "type": "lines",
+   "label": "Smaller headlines (0-2)",
+   "max": 2
+  },
+  "mark": {
+   "type": "text",
+   "label": "Word to highlight (optional, one word of the headline)"
+  },
+  "paper": {
+   "type": "text",
+   "label": "Masthead (generic), e.g. SPORT"
+  },
+  "date": {
+   "type": "text",
+   "label": "Dateline (optional), e.g. Samstag, 10. Juni 2006"
+  }
+ },
+ "sample": {
+  "headline": "Der schwarze Fleck",
+  "more": [
+   "Friedrich patzt beim 4:2",
+   "Kritik nach dem WM-Auftakt"
+  ],
+  "mark": "schwarze",
+  "paper": "SPORT",
+  "date": "Samstag, 10. Juni 2006"
+ },
+ "credit": {
+  "inspiration": [
+   "techhalla-498547"
+  ],
+  "notes": "Adapted from HyperFrames block headline-slam (Apache-2.0, HeyGen): 1.6x expo-out scale-down slam, deterministic three-frame impact shake, quiet drift, fast upward exit. Impact-frame-only shake idea from techhalla-498547."
+ },
+ "status": "review",
+ "moment": {
+  "short": "RMXlkkEzb5s",
+  "start": 6.1,
+  "end": 13.8,
+  "title": "Arne Friedrich on the 2006 World Cup",
+  "quote": "Das ist halt nicht schön, was du dann da so liest, dass du eigentlich der einzige schwarze Fleck in der Truppe bist.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:37:11.977Z",
+ "buildSeconds": 337
+}

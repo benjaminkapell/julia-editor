@@ -1,0 +1,66 @@
+{
+ "slug": "breaking-ticker",
+ "name": "Breaking news ticker",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "news",
+  "transfer",
+  "rumour",
+  "breaking",
+  "headline",
+  "ticker",
+  "official",
+  "signing"
+ ],
+ "use": "Transfer news as it breaks: a rumour or announcement, \"offiziell bestätigt hat es niemand\", a signing, a sacking, a headline the guest remembers reading.",
+ "min": 2.6,
+ "max": 4,
+ "fields": {
+  "label": {
+   "type": "text",
+   "label": "Label, e.g. GERÜCHT"
+  },
+  "headline": {
+   "type": "text",
+   "label": "Headline (≤ 40 chars)"
+  },
+  "crawl": {
+   "type": "lines",
+   "label": "Crawl lines (1-3, short facts)",
+   "max": 3
+  },
+  "confirm": {
+   "type": "text",
+   "label": "Label it flips to (optional), e.g. OFFIZIELL"
+  }
+ },
+ "sample": {
+  "label": "GERÜCHT",
+  "headline": "Buffon wechselt nach Paris",
+  "crawl": [
+   "Ablösefrei von Juventus",
+   "Konkurrenz für Trapp und Areola",
+   "Weltmeister 2006, mit 40 zu PSG"
+  ],
+  "confirm": "OFFIZIELL"
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-551116",
+   "techhalla-498547"
+  ],
+  "notes": "Adapted from HyperFrames block news-ticker (Apache-2.0, HeyGen): label/headline/crawl structure, staged entrance (shell, label, headline wipe, crawl), sheen sweep and continuous crawl. Rebuilt for 9:16 and half size in BTA looks; German +++ crawl separators; colour-leads-ink ribbon wipe; GERÜCHT to OFFIZIELL stamp flip with impact shake (from the prompt library's 'impact frame' and 'letters rise through a mask' ideas)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "tFiQeJbkP5c",
+  "start": 2.7,
+  "end": 11.3,
+  "title": "When TUCHEL brought Gigi BUFFON to PARIS",
+  "quote": "Wir hatten Buffon, der auch noch geholt wurde. Ich habe es vorher schon halb mitbekommen. Offiziell bestätigt hat es niemand.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:49:08.510Z",
+ "buildSeconds": 420
+}

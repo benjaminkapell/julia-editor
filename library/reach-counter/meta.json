@@ -1,0 +1,70 @@
+{
+ "slug": "reach-counter",
+ "name": "Reach counter",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "reach",
+  "followers",
+  "fans",
+  "number",
+  "audience",
+  "count-up",
+  "media value"
+ ],
+ "use": "Reach and audience growing by orders of magnitude: followers, viewers, fans, people inspired (\"Tausende, Hunderttausende, Millionen Menschen\"), an athlete's media value.",
+ "min": 2.2,
+ "max": 3.8,
+ "fields": {
+  "steps": {
+   "type": "lines",
+   "label": "Steps (1-3), e.g. 1.000 | 100.000 | 1.000.000+",
+   "max": 3
+  },
+  "words": {
+   "type": "lines",
+   "label": "Magnitude word per step (optional, auto from the number), e.g. Tausende | Hunderttausende | Millionen",
+   "max": 3
+  },
+  "unit": {
+   "type": "text",
+   "label": "Unit word, e.g. Menschen"
+  },
+  "label": {
+   "type": "text",
+   "label": "Label (optional)"
+  }
+ },
+ "sample": {
+  "steps": [
+   "1.000",
+   "100.000",
+   "1.000.000+"
+  ],
+  "words": [
+   "Tausende",
+   "Hunderttausende",
+   "Millionen"
+  ],
+  "unit": "Menschen",
+  "label": "auf seine Reise mitgenommen"
+ },
+ "credit": {
+  "inspiration": [
+   "gdgtify-393073",
+   "twoclipping-551116"
+  ],
+  "notes": "Adapted from HyperFrames block number-wheel (and count-up) (Apache-2.0, HeyGen): one reel per digit, rolling up from 0 with extra revolutions and a left-to-right stagger, power-out settle and a restrained landing pulse. Rebuilt on canvas as 3D cylinder reels with motion smear. From the prompt library: engraved number wheels as the mechanism (gdgtify), and a camera that never stops / text rising through a mask line (twoclipping)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "hajV_X-7DN4",
+  "start": 14.9,
+  "end": 18.1,
+  "title": "Jan Frodeno on Arda Saatçi",
+  "quote": "Tausende, Hunderttausende, hat Millionen Menschen auf seine Reise mitgenommen.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:53:22.456Z",
+ "buildSeconds": 460
+}

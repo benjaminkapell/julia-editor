@@ -1,0 +1,56 @@
+{
+ "slug": "freeze-frame",
+ "name": "Freeze frame",
+ "type": "cutaway",
+ "kind": "text",
+ "tags": [
+  "memory",
+  "childhood",
+  "photo",
+  "scrapbook",
+  "personal",
+  "freeze",
+  "still"
+ ],
+ "use": "Stopping on a personal moment from the guest's past: \"how old were you then? 12 or 13\", a childhood dream, the moment it all started, a memory. Freezes the clip itself into a taped photo print with a big label.",
+ "min": 2,
+ "max": 3.6,
+ "fields": {
+  "shot": {
+   "type": "times",
+   "label": "Frame to freeze (second in the clip)"
+  },
+  "label": {
+   "type": "text",
+   "label": "Big label (≤ 12 chars), e.g. MIT 12"
+  },
+  "caption": {
+   "type": "text",
+   "label": "Caption (optional, a few words)"
+  }
+ },
+ "sample": {
+  "shot": [
+   14
+  ],
+  "label": "MIT 12",
+  "caption": "Der Traum vom Betzenberg"
+ },
+ "credit": {
+  "inspiration": [
+   "everestchris6-399895"
+  ],
+  "notes": "Adapted from HyperFrames block freeze-frame-dressing (Apache-2.0, HeyGen): flash beat on the freeze, then paper and two tape strips landing staggered. Rebuilt for BTA: the frozen frame shrinks into a tilted print on a paper card, green washi tape, a stamped label with an impact jolt."
+ },
+ "status": "review",
+ "moment": {
+  "short": "6dZTVam7qZA",
+  "start": 12.2,
+  "end": 16,
+  "title": "How Kevin TRAPP made it to Kaiserslautern",
+  "quote": "Ich möchte irgendwann da unten auf dem Platz stehen. Wie alt warst du da? 12 oder 13.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:50:21.905Z",
+ "buildSeconds": 338
+}

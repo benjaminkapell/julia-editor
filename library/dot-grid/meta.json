@@ -1,0 +1,61 @@
+{
+ "slug": "dot-grid",
+ "name": "Dot grid (X von Y)",
+ "type": "cutaway",
+ "kind": "business",
+ "tags": [
+  "unit chart",
+  "share",
+  "rarity",
+  "money",
+  "salary",
+  "odds",
+  "data",
+  "people"
+ ],
+ "use": "How many out of how many people: a few of many earn/make it/win (\"von 1.200 Profis verdienen 20 über 2 Mio.\"), rarity, odds, the share of a group. One dot per person (or per N for big totals).",
+ "min": 2.4,
+ "max": 4.2,
+ "fields": {
+  "title": {
+   "type": "text",
+   "label": "Title (≤ 30 chars)"
+  },
+  "total": {
+   "type": "text",
+   "label": "Total + who, e.g. 1.200 Radprofis"
+  },
+  "part": {
+   "type": "text",
+   "label": "Highlighted group (green), e.g. 60–70 über 1 Mio. €"
+  },
+  "part2": {
+   "type": "text",
+   "label": "Smaller group inside it (optional), e.g. 20 über 2 Mio. €"
+  }
+ },
+ "sample": {
+  "title": "Millionäre im Radsport",
+  "total": "1.200 Radprofis",
+  "part": "60–70 über 1 Mio. €",
+  "part2": "20 über 2 Mio. €"
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "gdgtify-929495"
+  ],
+  "notes": "Restrained editorial pacing (one idea per beat, quiet hold) and layout that physically rearranges to carry the meaning: the few glide out of the crowd into one corner block."
+ },
+ "status": "review",
+ "moment": {
+  "short": "YXjac3oXIfQ",
+  "start": 4,
+  "end": 11.2,
+  "title": "€500,000!?!?",
+  "quote": "Von diesen 1200 Profis verdienen ca. 60 bis 70 über eine Mille und 20 verdienen über 2 Millionen.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:35:14.167Z",
+ "buildSeconds": 457
+}

@@ -91,6 +91,13 @@ async function api(req, res, url) {
     return send(res, 404, { error: 'unknown library route' });
   }
 
+  // a frame from a test clip (testclips/<id>.mp4), for review clips of graphics that freeze the footage
+  if (parts[1] === 'clipstill') {
+    const clip = String(url.searchParams.get('clip') || '').replace(/[^\w-]/g, ''), t = Math.max(0, Number(url.searchParams.get('t')) || 0);
+    const f = join(tmpdir(), `bta-clipstill-${clip}-${t.toFixed(2)}.jpg`);
+    try { await stat(f); } catch { await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(ROOT, 'testclips', clip + '.mp4'), '-frames:v', '1', '-q:v', '2', f]).catch(() => {}); }
+    return serveFile(req, res, f);
+  }
   if (parts[1] === 'open' && method === 'POST') {
     // source links open in the default browser (the app window can't open new windows)
     const u = String((await body(req)).url || '');

@@ -1,0 +1,98 @@
+{
+ "slug": "depth-chart",
+ "name": "Depth chart (Who is No. 1?)",
+ "type": "cutaway",
+ "kind": "sport",
+ "tags": [
+  "competition",
+  "position",
+  "ranking",
+  "order",
+  "goalkeeper",
+  "squad",
+  "rivalry",
+  "coach"
+ ],
+ "use": "Fighting for one spot: several players for the same position, a new star signed for your place, the coach listing his options (\"ich habe Areola, Buffon und dich\"). The speaker's plate starts on top, gets pushed down in springy swaps, then the ring and the big question land.",
+ "min": 2.2,
+ "max": 4,
+ "fields": {
+  "position": {
+   "type": "text",
+   "label": "Position (≤ 16), e.g. TOR · PARIS SG"
+  },
+  "names": {
+   "type": "lines",
+   "label": "Names in the final order, No. 1 first (2-4)",
+   "max": 4
+  },
+  "highlight": {
+   "type": "text",
+   "label": "Name to highlight (the speaker)"
+  },
+  "question": {
+   "type": "text",
+   "label": "Big line (optional), e.g. Wer ist die Nummer 1?"
+  },
+  "photo1": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo of name 1 (optional)"
+  },
+  "photo2": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo of name 2 (optional)"
+  },
+  "photo3": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo of name 3 (optional)"
+  },
+  "photo4": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo of name 4 (optional)"
+  }
+ },
+ "sample": {
+  "position": "TOR · PARIS SG",
+  "names": [
+   "AREOLA",
+   "BUFFON",
+   "TRAPP"
+  ],
+  "highlight": "TRAPP",
+  "question": "Wer ist die Nummer 1?",
+  "photo1": {
+   "q": "Alphonse Areola",
+   "kind": "person"
+  },
+  "photo2": {
+   "q": "Gianluigi Buffon",
+   "kind": "person"
+  },
+  "photo3": {
+   "q": "Kevin Trapp",
+   "kind": "person"
+  }
+ },
+ "credit": {
+  "inspiration": [
+   "thegrootdev-966114",
+   "heyiamnick-119558"
+  ],
+  "notes": "Tightly damped springs with only a tiny overshoot and separated enter/exit timing (Pokédex film); a locked, front-on drafting-table grid where objects move and the camera never does (pencil-line showreel)."
+ },
+ "status": "review",
+ "moment": {
+  "short": "tFiQeJbkP5c",
+  "start": 36.8,
+  "end": 43.2,
+  "title": "When TUCHEL brought Gigi BUFFON to PARIS",
+  "quote": "Thomas Tuchel hat gesagt: Kev, ich habe Areola hier, ich habe Gigi Buffon und ich habe dich.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:35:15.861Z",
+ "buildSeconds": 459
+}

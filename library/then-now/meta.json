@@ -1,0 +1,83 @@
+{
+ "slug": "then-now",
+ "name": "Then and now",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "then-now",
+  "before-after",
+  "years-later",
+  "comeback",
+  "wipe",
+  "payoff",
+  "olympics"
+ ],
+ "use": "Then vs now, years apart: a low point and the payoff (\"8 Jahre später Olympiagold\"), proving the critics wrong, before and after a change.",
+ "min": 2.8,
+ "max": 4,
+ "fields": {
+  "thenYear": {
+   "type": "text",
+   "label": "Then: year"
+  },
+  "thenText": {
+   "type": "text",
+   "label": "Then: place: low point (≤ 36, text before \":\" is muted)"
+  },
+  "nowYear": {
+   "type": "text",
+   "label": "Now: year"
+  },
+  "nowText": {
+   "type": "text",
+   "label": "Now: place: result (≤ 28)"
+  },
+  "gap": {
+   "type": "text",
+   "label": "Gap label, e.g. 8 Jahre später (empty = counted from the years)"
+  },
+  "thenImg": {
+   "type": "image",
+   "label": "Then: photo (optional)",
+   "kind": "photo"
+  },
+  "nowImg": {
+   "type": "image",
+   "label": "Now: photo (optional)",
+   "kind": "photo"
+  }
+ },
+ "sample": {
+  "thenYear": "2016",
+  "thenText": "Rio: „Verschwendung von Steuergeld“",
+  "nowYear": "2024",
+  "nowText": "Paris: Olympiagold",
+  "gap": "8 Jahre später",
+  "thenImg": {
+   "q": "Olympische Spiele Rio 2016 Segeln",
+   "kind": "photo"
+  },
+  "nowImg": {
+   "q": "Olympische Spiele Paris 2024 Segeln Marseille",
+   "kind": "photo"
+  }
+ },
+ "credit": {
+  "inspiration": [
+   "twoclipping-747965",
+   "iamtanzil-120030"
+  ],
+  "notes": "Adapted from HyperFrames block before-after-wipe (and comparison-split) (Apache-2.0, HeyGen): one divider pass that fades in as it leaves the edge and rests, base layer stays put while the after layer is clipped over it. Rebuilt for BTA: year odometer ratchets through every year during the wipe, gap rides on the divider as a flag, grayscale THEN photo vs colour NOW photo. Single eased glide and no crossfades between states from twoclipping; wipe-to-reveal idea from iamtanzil."
+ },
+ "status": "review",
+ "moment": {
+  "short": "x0xaQO835S4",
+  "start": 13.2,
+  "end": 18.1,
+  "title": "8 years later: Olympic gold",
+  "quote": "Den habe ich mir aufgehängt und habe mir dann ein paar Jahre später gedacht: dir habe ich es gezeigt.",
+  "place": "bottom"
+ },
+ "built": "2026-10-14T14:41:39.282Z",
+ "buildSeconds": 363
+}
