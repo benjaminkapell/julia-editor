@@ -74,12 +74,20 @@ python3 -m venv .venv && .venv/bin/pip install mlx-whisper pyobjc-framework-Visi
 
 Needs ffmpeg (Homebrew) and the `claude` CLI, logged in. Apple Vision's cut-out needs macOS 14+.
 
-Rebuild the Mac app:
+Rebuild the Mac app (it finds `~/bta-studio` and Node by itself, so one build works on every Mac):
 
 ```sh
-cd mac && BROLL_ROOT=$HOME/bta-studio BROLL_NODE=$(which node) npx tauri build --bundles app
+cd mac && npx tauri build --bundles app
 ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA Studio.app"
 ```
+
+## Sharing with the team
+
+- Teammates follow **[ANLEITUNG.md](ANLEITUNG.md)**: download the repo as ZIP, right-click → Öffnen on **„BTA Studio installieren.command“**. It sets up everything (Homebrew, Node, ffmpeg, Python 3.12 + Whisper, Chromium, Claude Code with their own account) and installs the Mac app from the latest GitHub release.
+- **Updates:** push to `main`. Teammates see **⬆ Update** in the app (`lib/system.mjs`: git pull with autostash, npm/pip when needed, then the server exits 75 and the Mac app starts it again).
+- **A new Mac app** (only when `mac/` changes): build it as above, then
+  `ditto -c -k --keepParent "BTA Studio.app" BTA-Studio-mac.zip && gh release create app-vX.Y BTA-Studio-mac.zip` (the installer always takes the latest release).
+- New installs start with **“New graphics for every clip” off** (`settings.json` per Mac), so nobody burns Claude usage by accident.
 
 ## Files
 
