@@ -1,5 +1,7 @@
 # BTA Studio
 
+> **Fürs Team:** Installation und Bedienung auf Deutsch, ohne Terminal-Wissen: **[ANLEITUNG.md](ANLEITUNG.md)**
+
 Motion-graphics B-roll for **Behind The Athletes** TikTok clips. Drop a finished podcast clip (9:16, captions burned in). BTA Studio transcribes and studies it on your Mac. Claude plans sports and business graphics, looks up and sources any extra facts, and finds pictures of the athletes, clubs and brands. You review and edit the plan, then it renders:
 
 - **the finished clip** with every graphic cut in, and
