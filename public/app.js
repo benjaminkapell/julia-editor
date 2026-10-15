@@ -1,5 +1,6 @@
 import { TEMPLATES, defaultsFor, registerLibrary, KINDS, BUILTIN, IMAGE_KINDS, imageFile, pickOf } from '/shared/templates.mjs';
 import { STYLES, DEFAULT_STYLE } from '/shared/styles.mjs';
+import { CAPTION_PRESETS, CAPTION_FONTS, VARIABLE_FONTS, CAPTION_ANIMS, CAPTION_EFFECTS, KEY_LOOKS, captionStyle, captionGroups } from '/shared/captions.mjs';
 
 const app = document.getElementById('app'), crumbs = document.getElementById('crumbs');
 const api = async (path, opts = {}) => {
@@ -66,18 +67,21 @@ async function homeView() {
   app.innerHTML = '';
   const page = h(`<div>
     <h1>Motion graphics for Behind The Athletes clips.</h1>
-    <p class="sub">Drop a finished podcast clip. It's transcribed and studied on this Mac, Claude plans sports and business graphics (and checks the facts), you review, then it renders.</p>
+    <p class="sub">Drop a podcast clip (finished with captions, or raw). It's transcribed and studied on this Mac, Claude plans sports and business graphics (and checks the facts), you review, then it renders.</p>
     <div class="home">
       <label class="drop" id="drop">
         <input type="file" accept="video/*" hidden>
         <div>
           <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="44" height="36" rx="10"/><path d="M28 36V20M21 27l7-7 7 7"/></svg>
           <div class="big">Drop a BTA clip here</div>
-          <div class="sub" style="margin:0 0 18px">The finished 9:16 clip with captions, MP4 or MOV</div>
+          <div class="sub" style="margin:0 0 18px">The 9:16 clip, MP4 or MOV</div>
           <span class="btn primary">Choose a file</span>
         </div>
       </label>
       <div><h2>Who and what</h2><div class="fields2" style="margin:0 0 22px"><label>Guest<input class="field" id="guest" placeholder="e.g. Sebastian Vollmer"></label><label>Topic (optional)<input class="field" id="topic" placeholder="e.g. Pünktlichkeit in der NFL"></label></div>
+      <h2>Captions</h2><div class="capmode" id="capmode" style="margin:0 0 22px">
+        <button data-m="burned"><b>Clip already has captions</b><span>Burned in, like the finished BTA clips. BTA Studio finds them and keeps graphics clear of them.</span></button>
+        <button data-m="add"><b>Raw clip: add captions</b><span>BTA Studio makes the captions from the transcript. You can change the look, the keywords and the text.</span></button></div>
         <h2>Pick a look</h2><div class="styles" id="styles"></div></div>
     </div>
     <div class="recent"><h2>Recent</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
@@ -89,12 +93,17 @@ async function homeView() {
     b.onclick = () => { chosenStyle = k; localStorage.setItem('bta-style', k); sl.querySelectorAll('.style').forEach(x => x.classList.toggle('sel', x === b)); };
     sl.appendChild(b);
   }
+  let capMode = localStorage.getItem('bta-capmode') === 'add' ? 'add' : 'burned';
+  const cm = page.querySelector('#capmode');
+  const drawCm = () => cm.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.m === capMode));
+  cm.querySelectorAll('button').forEach(b => b.onclick = () => { capMode = b.dataset.m; localStorage.setItem('bta-capmode', capMode); drawCm(); });
+  drawCm();
   const drop = page.querySelector('#drop'), input = drop.querySelector('input');
   const go = async file => {
     if (!file) return;
     drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading…</div><div class="sub">${esc(file.name)}</div></div>`;
     const guest = page.querySelector('#guest').value.trim(), topic = page.querySelector('#topic').value.trim();
-    const { id } = await api(`/upload?name=${encodeURIComponent(file.name)}&style=${chosenStyle}&guest=${encodeURIComponent(guest)}&topic=${encodeURIComponent(topic)}`, { method: 'POST', body: file, headers: {} });
+    const { id } = await api(`/upload?name=${encodeURIComponent(file.name)}&style=${chosenStyle}&guest=${encodeURIComponent(guest)}&topic=${encodeURIComponent(topic)}&captions=${capMode}`, { method: 'POST', body: file, headers: {} });
     location.hash = `#/p/${id}`;
   };
   input.onchange = () => go(input.files[0]);
@@ -317,6 +326,7 @@ function review(P) {
         <div class="fields2" style="margin:0 0 12px"><label>Guest<input class="field" id="pguest" value="${esc(P.guest || '')}"></label><label>Topic<input class="field" id="ptopic" value="${esc(P.topic || '')}"></label></div>
         <div class="row"><input class="field grow" id="note" placeholder="Note for Claude, e.g. “more stats, show his clubs”"><button class="btn" id="replan">Re-plan everything</button></div>
       </div>
+      <div class="card panel" id="capcard"></div>
       <div class="card panel"><h2>Transcript</h2><div class="transcript"></div></div>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="mcount"></h2>
         <div class="row"><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
@@ -340,6 +350,113 @@ function review(P) {
     b.onclick = () => { style = k; sp.querySelectorAll('button').forEach(x => x.classList.toggle('primary', x === b)); loaded = null; save(); };
     sp.appendChild(b);
   }
+
+  // ---- captions (raw clips): look, keywords, text and timing; the scene draws them under the graphics ----
+  let cap = null, capSaveT = null, capEdit = -1, capPosted = null;
+  const capcard = page.querySelector('#capcard');
+  const capPost = () => frame.contentWindow?.postMessage({ type: 'captions', captions: cap }, '*');
+  const capSave = (redraw = true) => {
+    capPost(); if (redraw) drawCaptions();
+    clearTimeout(capSaveT);
+    capSaveT = setTimeout(() => api(`/projects/${id}/captions`, { method: 'PUT', body: { on: cap.on, preset: cap.preset, style: cap.style, words: cap.words } }).catch(e => toast(e.message)), 500);
+  };
+  async function loadCaptions() { cap = await api(`/projects/${id}/captions`).catch(() => null); drawCaptions(); if (cap?.mode === 'add' && cap.keywords === 'todo') setTimeout(waitKeywords, 3000); }
+  async function waitKeywords() {
+    const c = await api(`/projects/${id}/captions`).catch(() => null);
+    if (!c || !alive()) return;
+    if (c.keywords === 'todo') return setTimeout(waitKeywords, 3000);
+    cap.words.forEach((w, i) => { if (c.words[i]?.w === w.w) { if (c.words[i].k) w.k = 1; else delete w.k; } });
+    cap.keywords = c.keywords; capPost(); drawCaptions();
+  }
+  function drawCaptions() {
+    if (!cap) { capcard.hidden = true; return; }
+    capcard.hidden = false;
+    if (cap.mode !== 'add') {
+      capcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Captions</h2><button class="btn small" data-c="toadd">Raw clip? Add captions</button></div><p class="sub" style="margin:8px 0 0">This clip has its own captions burned in. BTA Studio keeps the graphics clear of them.</p>`;
+      capcard.querySelector('[data-c=toadd]').onclick = () => switchMode('add');
+      return;
+    }
+    const st = captionStyle(cap), groups = captionGroups(cap.words, st);
+    const opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    capcard.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Captions</h2>
+        <div class="row"><button class="btn small ghost" data-c="toburned" title="Use this if the clip already has captions burned in">Clip has its own captions</button>
+        <label class="madetoggle" style="margin:0"><input type="checkbox" data-c="on" ${cap.on ? 'checked' : ''}><span class="sw"></span>${cap.on ? 'On' : 'Off'}</label></div></div>
+      <div class="cappresets">${Object.entries(CAPTION_PRESETS).map(([k, p]) => `<button data-preset="${k}" class="${cap.preset === k ? 'sel' : ''}"><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></button>`).join('')}</div>
+      <div class="capctl">
+        <label>Font<select class="field" data-s="font">${CAPTION_FONTS.map(f => `<option ${f === st.font ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
+        <label>Weight<select class="field" data-s="weight" ${VARIABLE_FONTS.has(st.font) ? '' : 'disabled'}>${[500, 600, 700, 800, 900].map(w => `<option value="${w}" ${w === +st.weight ? 'selected' : ''}>${{ 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extra bold', 900: 'Black' }[w]}</option>`).join('')}</select></label>
+        <label>Size <em>${st.size}px</em><input type="range" min="28" max="110" step="1" value="${st.size}" data-s="size"></label>
+        <label>Animation<select class="field" data-s="anim">${opt(CAPTION_ANIMS, st.anim)}</select></label>
+        <label>Text<input type="color" value="${st.color}" data-s="color"></label>
+        <label>${st.mode === 'fill' ? 'Fill' : 'Spoken word'}<input type="color" value="${st.hi}" data-s="hi" ${st.mode === 'none' ? 'disabled title="This style doesn’t highlight the spoken word"' : ''}></label>
+        <label>Keywords<input type="color" value="${st.key}" data-s="key"></label>
+        <label>Keyword look<select class="field" data-s="keyLook">${opt(KEY_LOOKS, st.keyLook)}</select></label>
+        <label>Edge<select class="field" data-s="effect">${opt(CAPTION_EFFECTS, st.effect)}</select></label>
+        <label class="chk"><input type="checkbox" data-s="upper" ${st.upper ? 'checked' : ''}> ALL CAPS</label>
+        <button class="btn small ghost" data-c="reset">Reset to ${esc(CAPTION_PRESETS[cap.preset].name)}</button>
+      </div>
+      <div class="row capkw">${cap.keywords === 'todo' ? '<span class="spin"></span><span class="sub" style="margin:0">Claude is marking the keywords…</span>' : `<span class="sub" style="margin:0"><b>${cap.words.filter(w => w.k).length}</b> keywords highlighted. Click a word to change it.</span>`}
+        <button class="btn small" data-c="kw" ${cap.keywords === 'todo' ? 'disabled' : ''}>✦ Let Claude mark them again</button></div>
+      <div class="caplist">${groups.map((g, gi) => `<div class="cg" data-g="${gi}"><span class="ct">${fmt(g.s)}</span><span class="cw">${cap.words.slice(g.i0, g.i1 + 1).map((w, j) => `<span class="${w.k ? 'k' : ''} ${g.i0 + j === capEdit ? 'ed' : ''}" data-w="${g.i0 + j}">${esc(w.w)}</span>`).join(' ')}</span></div>${capEdit >= g.i0 && capEdit <= g.i1 ? editorHTML(capEdit) : ''}`).join('') || '<p class="sub">No words found in this clip.</p>'}</div>`;
+    capcard.querySelector('[data-c=on]').onchange = e => { cap.on = e.target.checked; capSave(); };
+    capcard.querySelector('[data-c=toburned]').onclick = () => switchMode('burned');
+    capcard.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { cap.preset = b.dataset.preset; cap.style = {}; capSave(); });
+    capcard.querySelectorAll('[data-s]').forEach(el => {
+      const k = el.dataset.s;
+      el[el.type === 'range' || el.type === 'color' ? 'oninput' : 'onchange'] = () => {
+        cap.style = { ...cap.style, [k]: el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : k === 'weight' ? +el.value : el.value };
+        if (k === 'font' && !VARIABLE_FONTS.has(el.value)) delete cap.style.weight;
+        if (el.type === 'range') { el.previousElementSibling.textContent = el.value + 'px'; capSave(false); } else capSave(el.type !== 'color');
+      };
+      if (el.type === 'color') el.onchange = () => capSave();
+    });
+    capcard.querySelector('[data-c=reset]').onclick = () => { cap.style = {}; capSave(); };
+    capcard.querySelector('[data-c=kw]').onclick = async e => {
+      e.target.innerHTML = '<span class="spin"></span> Marking…'; e.target.disabled = true;
+      try { const c = await api(`/projects/${id}/captions/keywords`, { method: 'POST' }); cap.words = c.words; cap.keywords = c.keywords; capPost(); drawCaptions(); toast('Keywords marked'); }
+      catch (err) { toast(err.message); drawCaptions(); }
+    };
+    capcard.querySelectorAll('[data-w]').forEach(el => el.onclick = () => { const i = +el.dataset.w; capEdit = capEdit === i ? -1 : i; seekTo(cap.words[i].s + 0.01); drawCaptions(); });
+    const ed = capcard.querySelector('.capedit');
+    if (ed) wireEditor(ed, capEdit);
+  }
+  // one word: its text, keyword, a new caption from here, timing, merge, delete
+  function editorHTML(i) {
+    const w = cap.words[i];
+    return `<div class="capedit"><input class="field" value="${esc(w.w)}" data-e="text">
+      <label class="chk"><input type="checkbox" data-e="k" ${w.k ? 'checked' : ''}> Keyword</label>
+      <label class="chk"><input type="checkbox" data-e="br" ${w.br ? 'checked' : ''}> New caption starts here</label>
+      <span class="nudge">Start <button data-e="s-">−</button><em>${w.s.toFixed(2)}s</em><button data-e="s+">+</button></span>
+      <span class="nudge">End <button data-e="e-">−</button><em>${w.e.toFixed(2)}s</em><button data-e="e+">+</button></span>
+      <button class="btn small" data-e="merge" ${i < cap.words.length - 1 ? '' : 'disabled'}>Merge with next</button>
+      <button class="btn small" data-e="del">Delete word</button>
+      <button class="btn small ghost" data-e="play">▶ Play</button><button class="btn small ghost" data-e="close">Done</button></div>`;
+  }
+  function wireEditor(ed, i) {
+    const w = cap.words[i], step = 0.05;
+    const text = ed.querySelector('[data-e=text]');
+    text.oninput = () => { w.w = text.value; capSave(false); ed.closest('.caplist').querySelector(`[data-w="${i}"]`).textContent = text.value; };
+    text.onkeydown = e => { if (e.key === 'Enter') { capEdit = -1; capSave(); } };
+    ed.querySelector('[data-e=k]').onchange = e => { if (e.target.checked) w.k = 1; else delete w.k; capSave(); };
+    ed.querySelector('[data-e=br]').onchange = e => { if (e.target.checked) w.br = 1; else delete w.br; capSave(); };
+    const prev = cap.words[i - 1], next = cap.words[i + 1];
+    const nudge = (k, d) => {
+      if (k === 's') w.s = Math.max(prev ? prev.s + 0.02 : 0, Math.min(w.e - 0.05, +(w.s + d).toFixed(3)));
+      else w.e = Math.min(next ? next.e - 0.02 : P.duration, Math.max(w.s + 0.05, +(w.e + d).toFixed(3)));
+      seekTo((k === 's' ? w.s : w.e) + 0.01); capSave();
+    };
+    ed.querySelector('[data-e="s-"]').onclick = () => nudge('s', -step); ed.querySelector('[data-e="s+"]').onclick = () => nudge('s', step);
+    ed.querySelector('[data-e="e-"]').onclick = () => nudge('e', -step); ed.querySelector('[data-e="e+"]').onclick = () => nudge('e', step);
+    ed.querySelector('[data-e=merge]').onclick = () => { if (!next) return; w.w = `${w.w} ${next.w}`; w.e = next.e; if (next.k) w.k = 1; cap.words.splice(i + 1, 1); capSave(); };
+    ed.querySelector('[data-e=del]').onclick = () => { cap.words.splice(i, 1); capEdit = -1; capSave(); };
+    ed.querySelector('[data-e=play]').onclick = () => { seekTo(Math.max(0, w.s - 1)); video.play(); };
+    ed.querySelector('[data-e=close]').onclick = () => { capEdit = -1; drawCaptions(); };
+  }
+  async function switchMode(mode) {
+    try { await api(`/projects/${id}/captions`, { method: 'PUT', body: { mode } }); toast(mode === 'add' ? 'Captions on. The half-screen areas now leave room for them' : 'Captions off'); route(); }
+    catch (e) { toast(e.message); }
+  }
+  loadCaptions();
 
   // transcript
   words.forEach((w, i) => { const s = h(`<span>${esc(w.w)}</span>`); s.onclick = () => seekTo(w.s + 0.01); s.dataset.i = i; tr.appendChild(s); tr.append(' '); });
@@ -766,6 +883,12 @@ function review(P) {
     if (active !== lastActive) {
       lastActive = active;
       list.querySelectorAll('.moment').forEach(c => c.classList.toggle('active', c.dataset.id === active));
+    }
+    if (sceneReady && cap?.on && cap.mode === 'add') {
+      const ct = t.toFixed(3);
+      if (ct !== capPosted) { capPosted = ct; frame.contentWindow.postMessage({ type: 'captime', t }, '*'); }
+      const ci = cap.words.findIndex(w => t >= w.s && t < w.e);
+      if (ci !== capcard._now) { capcard._now = ci; capcard.querySelectorAll('.caplist .now').forEach(s => s.classList.remove('now')); if (ci >= 0) capcard.querySelector(`[data-w="${ci}"]`)?.classList.add('now'); }
     }
     const wi = words.findIndex(w => t >= w.s && t < w.e);
     if (wi !== lastWord) {

@@ -1,0 +1,83 @@
+// Captions from the transcript (for raw clips; clips with burned-in captions keep theirs).
+// Shared by the review page (editor, list), the scene engine (preview + render) and the server.
+// projects/<id>/captions.json: { on, preset, style: {overrides}, words: [{ w, s, e, k?: 1 keyword, br?: 1 new caption starts here }] }
+
+export const CAPTION_PRESETS = {
+  bta: {
+    name: 'BTA style', blurb: 'White, bold, the spoken word lights up green, a few words at a time',
+    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#51A051', key: '#51A051', keyLook: 'box', effect: 'shadow', upper: false, anim: 'pop',
+    mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
+  },
+  karaoke: {
+    name: 'Karaoke line', blurb: 'A whole line stays, each word fills green as it is spoken',
+    font: 'Inter', weight: 800, size: 54, color: '#FFFFFF', hi: '#51A051', key: '#51A051', keyLook: 'bigger', effect: 'shadow', upper: false, anim: 'fade',
+    mode: 'fill', maxWords: 7, maxChars: 30, lines: 1,
+  },
+  subtle: {
+    name: 'Subtle subtitles', blurb: 'Calm, one or two lines on a soft box',
+    font: 'Inter', weight: 600, size: 42, color: '#FFFFFF', hi: '#FFFFFF', key: '#7CC47C', keyLook: 'color', effect: 'box', upper: false, anim: 'fade',
+    mode: 'none', maxWords: 14, maxChars: 64, lines: 2,
+  },
+};
+export const CAPTION_FONTS = ['Inter', 'Inter Tight', 'Bebas Neue', 'Anton', 'Oswald', 'Archivo Black'];
+export const VARIABLE_FONTS = new Set(['Inter', 'Inter Tight', 'Oswald']);
+export const CAPTION_ANIMS = { pop: 'Pop', slide: 'Slide up', fade: 'Fade', typewriter: 'Word by word', none: 'None (cut)' };
+export const CAPTION_EFFECTS = { shadow: 'Shadow', outline: 'Outline', box: 'Box', none: 'None' };
+export const KEY_LOOKS = { box: 'Box', color: 'Colour', bigger: 'Colour + bigger', italic: 'Colour + italic' };
+
+export const captionStyle = c => ({ ...CAPTION_PRESETS[c?.preset] || CAPTION_PRESETS.bta, ...(c?.style || {}) });
+
+// what the user may override (and how to clean it)
+export function cleanStyle(s = {}) {
+  const o = {};
+  if (CAPTION_FONTS.includes(s.font)) o.font = s.font;
+  if ([400, 500, 600, 700, 800, 900].includes(+s.weight)) o.weight = +s.weight;
+  if (+s.size >= 24 && +s.size <= 120) o.size = Math.round(+s.size);
+  for (const k of ['color', 'hi', 'key']) if (/^#[0-9a-f]{6}$/i.test(s[k] || '')) o[k] = s[k].toUpperCase();
+  if (KEY_LOOKS[s.keyLook]) o.keyLook = s.keyLook;
+  if (CAPTION_EFFECTS[s.effect]) o.effect = s.effect;
+  if (typeof s.upper === 'boolean') o.upper = s.upper;
+  if (CAPTION_ANIMS[s.anim]) o.anim = s.anim;
+  return o;
+}
+
+export function cleanWords(words = []) {
+  return words.map(w => ({ w: String(w.w ?? '').trim().slice(0, 60), s: +(+w.s || 0).toFixed(3), e: +(+w.e || 0).toFixed(3), ...(w.k ? { k: 1 } : {}), ...(w.br ? { br: 1 } : {}) }))
+    .filter(w => w.w && w.e >= w.s).sort((a, b) => a.s - b.s);
+}
+
+// Whisper splits compounds and numbers into pieces ("Arbeiter" "-Mentalität", "500" ".000", "1" ",6"):
+// glue a piece that starts with - , . or ' onto the word before it
+export function joinPieces(words = []) {
+  const out = [];
+  for (const w of words) {
+    const t = String(w.w ?? '').trim();
+    const prev = out[out.length - 1];
+    if (prev && /^[-,.'’][\p{L}\p{N}]/u.test(t) && w.s - prev.e < 0.4) { prev.w += t; prev.e = w.e; continue; }
+    out.push({ ...w, w: t });
+  }
+  return out;
+}
+
+// words -> captions on screen: [{ i0, i1 (inclusive), s, e }]. A new caption starts on a manual break,
+// after a sentence ends, after a pause, or when the style's word / character budget is full.
+export function captionGroups(words, style) {
+  const groups = [];
+  let cur = null;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i], prev = words[i - 1];
+    const chars = cur ? words.slice(cur.i0, i).reduce((a, x) => a + x.w.length + 1, 0) : 0;
+    const split = !cur || w.br || (prev && w.s - prev.e > 0.6) || (prev && /[.!?…]["“”»]?$/.test(prev.w))
+      || i - cur.i0 >= style.maxWords || chars + w.w.length > style.maxChars;
+    if (split) { cur = { i0: i, i1: i }; groups.push(cur); } else cur.i1 = i;
+  }
+  for (let g = 0; g < groups.length; g++) {
+    const G = groups[g], next = groups[g + 1];
+    G.s = words[G.i0].s;
+    const end = words[G.i1].e + 0.5;
+    G.e = next ? Math.min(end, words[next.i0].s) : end; // hold briefly after the last word, never over the next caption
+    if (next && words[next.i0].s - words[G.i1].e < 0.6) G.e = words[next.i0].s; // short pause: no flicker
+    G.e = Math.max(G.e, G.s + 0.3);
+  }
+  return groups;
+}

@@ -8,6 +8,7 @@ import { TEMPLATES, imageFile } from '/shared/templates.mjs';
 import * as cut from '../templates/cutaways.js';
 import * as ov from '../templates/overlays.js';
 import * as sp from '../templates/split.js';
+import { captionLayer } from './captions.js';
 
 const T = { ...cut, ...ov, ...sp };
 delete T.wrap;
@@ -27,6 +28,18 @@ const info = project ? await (await fetch(`/api/projects/${project}/info`)).json
 const FULL_H = Math.round(1080 * info.height / info.width);
 S.W = 1080; S.H = FULL_H;
 Object.assign(stageEl.style, { width: S.W + 'px', height: S.H + 'px' });
+// captions (raw clips): a layer under the stage. Graphics renders (?render&moment) never draw it; the
+// captions pass renders it alone (?render&captions); the review page's preview shows both.
+const capEl = document.getElementById('captions');
+Object.assign(capEl.style, { width: S.W + 'px', height: S.H + 'px' });
+const CAPTIONS_ONLY = RENDER && q.has('captions');
+const caps = captionLayer(capEl, FULL_H);
+if (project && (!RENDER || CAPTIONS_ONLY)) {
+  const c = await (await fetch(`/api/projects/${project}/captions`)).json().catch(() => null);
+  if (c) await caps.set(c, info.layout);
+}
+if (CAPTIONS_ONLY) stageEl.style.display = 'none';
+window.captionsAt = t => caps.frame(t);
 // sample images for library checks (no project)
 const SAMPLE_IMG = { person: '/library/_assets/person-cut.png', logo: '/library/_assets/logo.png', photo: '/library/_assets/photo.jpg' };
 
@@ -130,12 +143,12 @@ if (RENDER) {
   window.READY = true;
 } else {
   // preview: fit the stage into the iframe and follow the parent's clock
-  const fit = () => { const s = innerWidth / S.W; stageEl.style.transform = `scale(${s})`; };
+  const fit = () => { const s = innerWidth / S.W; stageEl.style.transform = capEl.style.transform = `scale(${s})`; };
   addEventListener('resize', fit); fit();
   // the last time the parent sent, for which moment; drawn whenever it or the graphic changes.
   // A time for another moment than the one on stage hides the stage instead of drawing the wrong graphic.
   // (The library page's hover previews send no id: they always mean the graphic on stage.)
-  let last = null;
+  let last = null, lastCap = 0;
   const show = () => {
     if (!current || !last || last.t < 0 || (last.id && last.id !== current.moment.id)) { stageEl.style.display = 'none'; return; }
     const t = last.t, inside = t >= 0 && t <= current.d;
@@ -149,6 +162,8 @@ if (RENDER) {
   addEventListener('message', async (e) => {
     const m = e.data || {};
     if (m.type === 'reload-library') { libVersion = Date.now(); return; }
+    if (m.type === 'captions') { await caps.set(m.captions, info.layout); caps.frame(lastCap); return; }
+    if (m.type === 'captime') { lastCap = m.t; caps.frame(m.t); return; }
     if (m.type === 'moment') {
       if (await build(m.moment, m.style)) { show(); parent.postMessage({ type: 'ready', id: m.moment.id }, '*'); }
     } else if (m.type === 'time') {

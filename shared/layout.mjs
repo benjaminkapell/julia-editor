@@ -8,7 +8,8 @@ const PROMO = /thebtapod|subscribe|abonnieren|jetzt live|youtube|spotify/i;
 
 const pct = (arr, p) => { if (!arr.length) return null; const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.round(p * (a.length - 1))))]; };
 
-export function analyzeLayout(faces, text) {
+// own = BTA Studio adds the captions (raw clip): their band is reserved where our captions go
+export function analyzeLayout(faces, text, own = false) {
   // stacked: a face in each half for a good share of the clip
   let both = 0, n = 0;
   for (const f of faces) {
@@ -42,7 +43,8 @@ export function analyzeLayout(faces, text) {
     prevTexts = now;
   }
   let caption = null;
-  if (ys.length >= 3) {
+  if (own) caption = stacked ? { top: 0.452, bottom: 0.548 } : { top: 0.675, bottom: 0.775 }; // on the seam / under the speaker, above TikTok's overlay
+  else if (ys.length >= 3) {
     const bins = new Map();
     for (const b of ys) { const k = Math.round((b.y + b.h / 2) * 50); bins.set(k, (bins.get(k) || 0) + 1); }
     const mode = [...bins.entries()].sort((a, b) => b[1] - a[1])[0][0] / 50;

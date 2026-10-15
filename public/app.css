@@ -221,3 +221,36 @@ body.made-on .madetoggle { color: var(--ink); }
 .pg.compact .pghead b { font-size: 22px; }
 .pg { text-align: left; }
 .pg .phases li span { text-align: left; }
+
+/* captions: upload choice */
+.capmode { display: grid; gap: 10px; }
+.capmode button { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; }
+.capmode button.sel { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(18,18,20,.07); }
+.capmode b { font: 700 15px 'UI'; } .capmode span { color: var(--muted); font-size: 13px; }
+/* captions: project panel */
+.cappresets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.cappresets button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; }
+.cappresets button.sel { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(18,18,20,.07); }
+.cappresets b { font: 700 14px 'UI'; } .cappresets span { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.capctl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+.capctl label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.capctl label em { font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
+.capctl input[type=color] { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: #fff; cursor: pointer; }
+.capctl input[type=range] { width: 100%; accent-color: var(--accent); }
+.capctl .chk, .capedit .chk { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.capkw { justify-content: space-between; margin: 16px 0 10px; gap: 10px; flex-wrap: wrap; }
+.caplist { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.caplist .cg { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 6px 8px; border-radius: 8px; align-items: baseline; }
+.caplist .cg:hover { background: var(--soft); }
+.caplist .ct { font: 600 12px 'UI'; color: var(--muted); font-variant-numeric: tabular-nums; }
+.caplist .cw span { cursor: pointer; border-radius: 5px; padding: 1px 3px; font-size: 15px; }
+.caplist .cw span:hover { background: #E9E9E4; }
+.caplist .cw span.k { color: #2F7A2F; font-weight: 700; background: #EAF5EA; }
+.caplist .cw span.now { outline: 2px solid var(--green); }
+.caplist .cw span.ed { background: var(--ink); color: #fff; }
+.capedit { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 8px 10px 72px; padding: 12px; border-radius: 12px; background: var(--soft); }
+.capedit .field { width: 200px; height: 34px; }
+.capedit .nudge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.capedit .nudge button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; }
+.capedit .nudge em { font-style: normal; font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; color: var(--muted); }
+@media (max-width: 1100px) { .capctl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cappresets { grid-template-columns: 1fr; } }

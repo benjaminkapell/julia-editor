@@ -11,6 +11,8 @@ import { kickPreviews, previewStatus } from './lib/previews.mjs';
 import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
 import { getSettings, setSettings } from './lib/settings.mjs';
 import { tracker, rates, computeProgress } from './lib/progress.mjs';
+import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
+import { analyzeLayout } from './shared/layout.mjs';
 import { renderProject } from './lib/render.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -139,11 +141,12 @@ async function api(req, res, url) {
     const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\w. -]/g, '_');
     const style = STYLES[url.searchParams.get('style')] ? url.searchParams.get('style') : DEFAULT_STYLE;
     const guest = (url.searchParams.get('guest') || '').trim().slice(0, 80), topic = (url.searchParams.get('topic') || '').trim().slice(0, 200);
+    const captionsMode = url.searchParams.get('captions') === 'add' ? 'add' : 'burned'; // raw clip: BTA Studio adds the captions
     const id = new Date().toISOString().replace(/\D/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6);
     const dir = projDir(id); await mkdir(dir, { recursive: true });
     const upload = 'upload' + (extname(name).toLowerCase() || '.mp4');
     await pipeline(req, createWriteStream(join(dir, upload)));
-    await writeJSON(join(dir, 'project.json'), { id, name, style, guest, topic, upload, created: new Date().toISOString(), status: 'uploaded', step: 'Uploaded', progress: 0 });
+    await writeJSON(join(dir, 'project.json'), { id, name, style, guest, topic, captionsMode, upload, created: new Date().toISOString(), status: 'uploaded', step: 'Uploaded', progress: 0 });
     await refreshLibrary(); // plan with every graphic that's ready now
     job(id, 'analyze', async (d, update) => { await analyze(d, update); kickPreviews(d, id, PORT); made(d, id); });
     return send(res, 200, { id });
@@ -219,6 +222,23 @@ async function api(req, res, url) {
     const b = await body(req);
     job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, b.note || '', tr); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
     return send(res, 200, { ok: true });
+  }
+  if (sub === 'captions') {
+    // captions for raw clips (lib/captions.mjs): the words, keywords, look, and whether the clip needs them
+    if (parts[4] === 'keywords' && method === 'POST') return send(res, 200, await markKeywords(dir));
+    if (method === 'PUT') {
+      const b = await body(req);
+      if (['add', 'burned'].includes(b.mode) && b.mode !== (P.captionsMode || 'burned')) {
+        // switching the clip's kind: the reserved caption band (and with it the half regions) follows
+        const faces = await readJSON(join(dir, 'faces.json'), []), text = await readJSON(join(dir, 'text.json'), []);
+        await patch(dir, { captionsMode: b.mode, layout: { ...analyzeLayout(faces, text, b.mode === 'add') } });
+        b.on = b.mode === 'add';
+      }
+      const c = await saveCaptions(dir, b);
+      if (b.mode === 'add' && c.keywords === 'todo') markKeywords(dir).catch(() => {});
+      return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned' });
+    }
+    return send(res, 200, { ...(await getCaptions(dir)), mode: P.captionsMode || 'burned' });
   }
   if (sub === 'progress') {
     // the bar: from upload to the last made-for-this graphic (lib/progress.mjs)
