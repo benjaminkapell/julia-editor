@@ -13,6 +13,7 @@ import { getSettings, setSettings } from './lib/settings.mjs';
 import { tracker, rates, computeProgress } from './lib/progress.mjs';
 import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
+import { doctor, updateStatus, applyUpdate } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -35,6 +36,16 @@ const made = async (dir, id, opts = {}) => {
   if (!opts.manual && !(await getSettings()).madeForClip) return [];
   return kickBespoke(dir, { ...opts, onDone: async () => { await refreshLibrary(); } }).catch(e => { console.error('[made]', e); return []; });
 };
+
+// something that an update (server restart) would interrupt: a project being analysed or rendered, a graphic being built
+async function runningWork() {
+  for (const pid of await readdir(PROJECTS).catch(() => [])) {
+    const p = await readJSON(join(PROJECTS, pid, 'project.json'));
+    if (p && ['uploaded', 'analyzing', 'planning', 'rendering'].includes(p.status)) return `“${p.guest || p.name}” (${p.status})`;
+  }
+  if ([...jobs.values()].some(j => j.status === 'queued' || j.status === 'building')) return 'the graphics being built';
+  return null;
+}
 
 // one job at a time per project; status lives in project.json so the page can poll it
 const busy = new Map();
@@ -75,6 +86,19 @@ async function api(req, res, url) {
   const method = req.method;
   if (parts[1] === 'styles') return send(res, 200, STYLES);
   if (parts[1] === 'settings') return send(res, 200, method === 'PUT' ? await setSettings(await body(req)) : await getSettings());
+  // setup check and updates (lib/system.mjs): teammates never need the Terminal
+  if (parts[1] === 'doctor') return send(res, 200, await doctor(url.searchParams.has('fresh')));
+  if (parts[1] === 'update' && method === 'GET') return send(res, 200, await updateStatus(url.searchParams.has('fresh')));
+  if (parts[1] === 'update' && method === 'POST') {
+    const work = await runningWork();
+    if (work) return send(res, 409, { error: `Wait until ${work} is finished, then update.` });
+    try {
+      const r = await applyUpdate();
+      send(res, 200, r);
+      if (r.updated) setTimeout(() => process.exit(75), 400); // the Mac app starts the new version
+    } catch (e) { send(res, 500, { error: 'The update didn’t work: ' + e.message.slice(-300) }); }
+    return;
+  }
   if (parts[1] === 'templates') { await refreshLibrary(); return send(res, 200, TEMPLATES); }
   if (parts[1] === 'library') {
     const slug = parts[2]?.replace(/[^\w-]/g, '');

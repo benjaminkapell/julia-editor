@@ -26,6 +26,45 @@ madeToggle.onchange = async () => {
   toast(settings.madeForClip ? '✦ On: every new clip gets graphics made just for it (uses more Claude)' : 'Off: Claude picks graphics from the library, like before');
 };
 
+// ---------------- updates and setup check (no Terminal for teammates) ----------------
+const updBtn = document.getElementById('updBtn');
+async function checkUpdate(fresh = false) {
+  const u = await api(`/update${fresh ? '?fresh' : ''}`).catch(() => null);
+  updBtn.hidden = !(u?.behind > 0);
+  if (u?.behind) updBtn.title = `New in this version:\n• ${u.changes.join('\n• ')}`;
+  return u;
+}
+checkUpdate(); setInterval(() => checkUpdate(), 30 * 60 * 1000);
+updBtn.onclick = async () => {
+  const u = await checkUpdate(true);
+  if (!u?.behind) return toast('BTA Studio is up to date');
+  const pop = h(`<div class="updpop card"><h2>New version</h2><ul>${u.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+    <p class="sub" style="margin:8px 0 14px">BTA Studio restarts by itself after the update (about a minute). Your clips stay as they are.</p>
+    <div class="row"><button class="btn accent" data-u="go">Update now</button><button class="btn ghost" data-u="no">Later</button></div></div>`);
+  document.body.appendChild(pop);
+  pop.querySelector('[data-u=no]').onclick = () => pop.remove();
+  pop.querySelector('[data-u=go]').onclick = async e => {
+    e.target.innerHTML = '<span class="spin"></span> Updating…'; e.target.disabled = true;
+    try {
+      const r = await api('/update', { method: 'POST' });
+      pop.querySelector('.sub').textContent = r.appChanged ? 'Updated. This update also changes the Mac app itself: please run “BTA Studio installieren” again when you have a minute.' : 'Updated. Restarting…';
+      // the server restarts; reload as soon as it answers again
+      await new Promise(r => setTimeout(r, 1500));
+      for (let i = 0; i < 120; i++) { if (await fetch('/api/settings').then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 1000)); }
+      location.reload();
+    } catch (err) { toast(err.message); pop.remove(); }
+  };
+};
+// shown on the home page when something BTA Studio needs is missing on this Mac
+async function setupBanner(into) {
+  const d = await api('/doctor').catch(() => null);
+  if (!d || d.ok) return;
+  const el = h(`<div class="card panel setupwarn"><h2>BTA Studio isn’t fully set up on this Mac</h2><ul>${d.checks.filter(c => !c.ok).map(c => `<li><b>${esc(c.label)}</b><span>${esc(c.fix)}</span></li>`).join('')}</ul>
+    <button class="btn small">Check again</button></div>`);
+  el.querySelector('button').onclick = async () => { const d2 = await api('/doctor?fresh').catch(() => null); if (d2?.ok) { el.remove(); toast('All set'); } else { el.remove(); setupBanner(into); } };
+  into.prepend(el);
+}
+
 // ---------------- progress: one bar from upload to the last made-for-this graphic ----------------
 const leftText = s => s < 45 ? 'less than a minute left' : s < 90 ? 'about 1 min left' : `about ${Math.round(s / 60)} min left`;
 function progressHTML(g, compact = false, hideDone = false) {
@@ -87,6 +126,7 @@ async function homeView() {
     <div class="recent"><h2>Recent</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
   </div>`);
   app.appendChild(page);
+  setupBanner(page);
   const sl = page.querySelector('#styles');
   for (const [k, s] of Object.entries(STYLES)) {
     const b = h(`<button class="style ${k === chosenStyle ? 'sel' : ''}"><div class="sw" style="background:${s.bg};color:${s.ink}">Aa<i style="background:${s.accent}"></i></div><div><b>${esc(s.name)}</b><span>${esc(s.blurb)}</span></div></button>`);
