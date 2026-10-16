@@ -5,7 +5,7 @@ import { stat, mkdir, readdir, rm, cp } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { ROOT, PROJECTS, run, readJSON, writeJSON, projDir } from './lib/util.mjs';
-import { analyze } from './lib/analyze.mjs';
+import { analyze, makeReview } from './lib/analyze.mjs';
 import { planVideo, redoMoment, suggestAlternatives, fillContent } from './lib/plan.mjs';
 import { kickPreviews, previewStatus } from './lib/previews.mjs';
 import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
@@ -48,7 +48,7 @@ async function runningWork() {
 }
 
 // one job at a time per project; status lives in project.json so the page can poll it
-const busy = new Map();
+const busy = new Map(), reviewing = new Set();
 const suggesting = new Set();
 async function patch(dir, v) { const p = await readJSON(join(dir, 'project.json')); Object.assign(p, v); await writeJSON(join(dir, 'project.json'), p); return p; }
 function job(id, kind, fn) {
@@ -186,7 +186,10 @@ async function api(req, res, url) {
     const [plan, transcript] = await Promise.all([readJSON(join(dir, 'plan.json'), { moments: [] }), readJSON(join(dir, 'transcript.json'), null)]);
     const clips = (await readdir(join(dir, 'clips')).catch(() => [])).filter(f => /\.(mp4|mov)$/.test(f)).sort();
     const final = await stat(join(dir, 'final.mp4')).then(s => s.mtimeMs).catch(() => null);
-    return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final });
+    // projects from before the scrub-friendly review copy get one in the background
+    const review = await stat(join(dir, 'review.mp4')).then(() => true).catch(() => false);
+    if (!review && P.duration && !reviewing.has(id)) { reviewing.add(id); makeReview(dir).catch(e => console.log('[review]', e.message)).finally(() => reviewing.delete(id)); }
+    return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final, review });
   }
   if (!sub && method === 'DELETE') { if (busy.get(id)) return send(res, 409, { error: 'busy' }); await rm(dir, { recursive: true, force: true }); return send(res, 200, { ok: true }); }
   if (sub === 'info') {

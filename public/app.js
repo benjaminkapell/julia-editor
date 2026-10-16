@@ -354,7 +354,7 @@ function review(P) {
   app.innerHTML = '';
   const page = h(`<div class="review">
     <div class="player">
-      <div class="screen"><video playsinline preload="auto" src="/projects/${id}/source.mp4"></video><iframe src="/engine/scene.html?project=${id}"></iframe></div>
+      <div class="screen"><video playsinline preload="auto" src="/projects/${id}/${P.review ? 'review' : 'source'}.mp4"></video><iframe src="/engine/scene.html?project=${id}"></iframe></div>
       <div class="controls"><button class="play" title="Play / pause (space)"></button><span class="time"></span><div class="scrub"><div class="track"></div></div></div>
       <div class="legend"><span class="half">Half screen</span><span class="cutaway">Full screen</span><span class="overlay">Overlay</span><span class="split">Split</span></div>
     </div>
@@ -676,6 +676,8 @@ function review(P) {
     m.alternatives = m.alternatives.slice(); m.alternatives[i] = pickOf(m);
     Object.assign(m, { template: a.template, type: a.type, place: a.place, content: structuredClone(a.content), facts: a.facts || [], factsOk: a.facts?.length ? a.factsOk === true : true, reason: a.reason });
     loaded = null; drawMoments(); save();
+    // show it where it goes: jump to just before the moment and play
+    seekTo(Math.max(0, m.start - 0.5)); video.play().catch(() => {});
     toast(`Switched to ${TEMPLATES[a.template]?.label || a.template}${m.facts.length && !m.factsOk ? ': check its facts before rendering' : ''}`);
   }
 
@@ -789,7 +791,12 @@ function review(P) {
     el.querySelector('[data-v=use]').onclick = () => { const i = viewer.idx - 1; closeViewer(); if (i >= 0) useAlt(m, i); };
     showViewer();
   }
-  function closeViewer() { viewer?.el.remove(); viewer = null; }
+  // stop its sound for sure before it goes (a detached video can keep playing in WebKit)
+  function closeViewer() {
+    const v = viewer?.el.querySelector('video');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    viewer?.el.remove(); viewer = null;
+  }
   function showViewer() {
     if (!viewer) return;
     const { el, m, idx } = viewer, st = pv.moments?.[m.id] || { main: null, alts: [] };
@@ -799,12 +806,24 @@ function review(P) {
     if (viewer.shown !== key) {
       viewer.shown = key;
       const media = el.querySelector('.media');
-      media.innerHTML = url ? `<video src="${url.mp4}" autoplay loop playsinline style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>`
+      media.innerHTML = url ? `<video src="${url.mp4}" poster="${url.jpg}" autoplay playsinline style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video><button class="replay" hidden>↻ Play again</button>`
         : `<div class="wait"><div><span class="spin" style="display:inline-block"></span><br><br>Rendering this preview…<br>${pv.pending || ''} left in the queue</div></div>`;
+    }
+    // plays once with sound; click the clip (or Space) to pause, play again from the start when it ended
+    const cv = el.querySelector('.media video'), rb = el.querySelector('.media .replay');
+    if (cv && !cv.dataset.wired) {
+      cv.dataset.wired = 1;
+      cv.onended = () => { rb.hidden = false; };
+      cv.onplay = () => { rb.hidden = true; };
+      cv.onclick = rb.onclick = () => viewerToggle();
     }
     const T = TEMPLATES[item.template] || { label: item.template };
     el.querySelector('.t').innerHTML = `<b>${esc(T.label)} · ${placeLabel(item)}</b><span>${idx === 0 ? 'Current pick' : `Suggestion ${idx} of ${m.alternatives.length}`}${item.facts?.length ? ' · ⚠️ adds facts (with sources) you check before rendering' : ''}${item.reason ? ' · ' + esc(item.reason) : ''}</span>`;
     el.querySelector('[data-v=use]').disabled = idx === 0;
+  }
+  function viewerToggle() {
+    const cv = viewer?.el.querySelector('.media video'); if (!cv) return;
+    if (cv.paused || cv.ended) { if (cv.ended) cv.currentTime = 0; cv.play().catch(() => {}); } else cv.pause();
   }
   const onEsc = e => { if (e.key === 'Escape') closeViewer(); };
   addEventListener('keydown', onEsc);
@@ -857,11 +876,18 @@ function review(P) {
   }
   const head = h('<div class="head"></div>'); scrub.appendChild(head);
   const seek = e => { const r = scrub.getBoundingClientRect(); seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * P.duration); };
-  scrub.onpointerdown = e => { seek(e); scrub.setPointerCapture(e.pointerId); scrub.onpointermove = seek; };
-  scrub.onpointerup = () => { scrub.onpointermove = null; };
+  // while dragging, graphics that aren't loaded yet wait until the finger rests (see tick)
+  let dragging = false, movedAt = 0;
+  const drag = e => { movedAt = performance.now(); seek(e); };
+  scrub.onpointerdown = e => { dragging = true; drag(e); scrub.setPointerCapture(e.pointerId); scrub.onpointermove = drag; };
+  scrub.onpointerup = scrub.onpointercancel = () => { dragging = false; scrub.onpointermove = null; };
   playBtn.onclick = () => (video.paused ? video.play() : video.pause());
   video.onclick = playBtn.onclick;
-  const onKey = e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); playBtn.onclick(); } };
+  const onKey = e => {
+    if (e.code !== 'Space' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    e.preventDefault();
+    viewer ? viewerToggle() : playBtn.onclick();
+  };
   addEventListener('keydown', onKey);
 
   // live preview: the scene iframe follows the video clock
@@ -892,6 +918,7 @@ function review(P) {
     video.requestVideoFrameCallback(onFrame);
   }
   for (const ev of ['play', 'playing', 'pause']) video.addEventListener(ev, () => { anchor(video.currentTime); posted = null; });
+  video.addEventListener('play', () => closeViewer()); // only ever one sound: the main video playing closes the comparison
   function clockNow() {
     if (seekTarget !== null) return seekTarget;              // dragging: follow the finger
     if (video.paused || video.seeking) return video.currentTime;
@@ -914,7 +941,10 @@ function review(P) {
     const m = moments.find(m => m.approved && t >= m.start - 0.4 && t <= m.end + 0.05);
     if (sceneReady && m) {
       const key = m.id + JSON.stringify(m) + style;
-      if (loaded !== key) { loaded = key; posted = null; frame.contentWindow.postMessage({ type: 'moment', moment: m, style }, '*'); }
+      // dragging across the timeline: a graphic still has to be built (3D ones freeze the page for
+      // 0.1-1 s), so that waits until the finger rests for a moment or lets go
+      const resting = !dragging || performance.now() - movedAt > 180;
+      if (loaded !== key && resting) { loaded = key; posted = null; frame.contentWindow.postMessage({ type: 'moment', moment: m, style }, '*'); }
       // only when something changed: a paused 3D graphic no longer re-renders 60 times a second
       const msg = m.id + '|' + (t - m.start).toFixed(4);
       if (msg !== posted) { posted = msg; frame.contentWindow.postMessage({ type: 'time', id: m.id, t: t - m.start, playing: !video.paused }, '*'); }
@@ -969,11 +999,21 @@ function review(P) {
     }
   }
   const alive = () => document.body.contains(page);
+  // the render's own proof that the export kept Ben's quality (see composite in lib/render.mjs)
+  function qualityLine(Q) {
+    if (!Q) return '';
+    const ok = Q.size && Q.fps && Q.colour && Q.length && Q.psnr >= 45;
+    const pic = Q.psnr == null ? 'every frame has a graphic, nothing to compare' : Q.psnr >= 50 ? `visually identical to your original (${Q.psnr} dB)` : Q.psnr >= 45 ? `no visible difference (${Q.psnr} dB)` : `⚠️ lower than your original (${Q.psnr} dB)`;
+    const snd = Q.audio === 'copied' ? 'sound copied 1:1' : Q.audio === 'encoded' ? 'sound re-encoded at 320 kbps' : 'no sound';
+    const fmt = [Q.size ? '' : 'size', Q.fps ? '' : 'frame rate', Q.colour ? '' : 'colours', Q.length ? '' : 'length'].filter(Boolean);
+    return `<div class="quality ${ok ? 'ok' : 'warn'}"><b>${ok ? '✓ Quality check passed' : '⚠️ Quality check'}</b> Parts without graphics: ${pic} · ${snd} · ${esc(Q.spec)}${fmt.length ? ` · ⚠️ differs from the original: ${fmt.join(', ')}` : ', same as the original'}</div>`;
+  }
   function showResults(q) {
     const box = page.querySelector('#results');
     if (!q.final) { box.innerHTML = ''; return; }
     box.innerHTML = '';
     const r = h(`<div class="card panel results"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Rendered</h2><button class="btn small primary" data-p="final.mp4">Show final video in Finder</button></div>
+      ${qualityLine(q.quality)}
       <div class="resgrid"><video controls playsinline src="/projects/${id}/final.mp4?v=${q.final}"></video>
       <div><b>Clips for CapCut</b><p class="sub" style="margin:2px 0 0;font-size:13px">.mov is transparent (ProRes 4444) · Watch shows the moment over the clip</p>
       <div class="clips">${q.clips.filter(c => c.endsWith('.mov')).map(c => `<div><b>${esc(c.replace('.mov', ''))}</b><button class="btn small" data-w="/projects/${id}/clips/${c.replace('.mov', '.mp4')}">Watch</button><button class="btn small" data-p="clips/${c}">Show</button></div>`).join('')}</div></div></div></div>`);
