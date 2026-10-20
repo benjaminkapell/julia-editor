@@ -1,35 +1,45 @@
-"""reframe.py — a 16:9 BTA episode section -> a 9:16 TikTok clip.
+"""reframe.py — a 16:9 BTA episode section -> a 9:16 TikTok clip, shot like a camera operator would.
 
-    reframe.py locate <transcript.json> <hook line> <length>      -> {"start", "end"} in the file's time
-    reframe.py plan   <raw.mp4> <transcript.json> <start> <end> <plan.json>
-    reframe.py render <raw.mp4> <plan.json> <out.mp4> [--no-zoom]
+    reframe.py locate <transcript.json> <hook line> <length>        -> {"start", "end"} in the file's time
+    reframe.py plan   <raw.mp4> <transcript.json> <start> <end> <edit.json> [emphasis.json]
+    reframe.py render <raw.mp4> <edit.json> <out.mp4> [--base <base.mp4>]
 
 The YouTube episodes cut between three cameras: guest close-up, Mark close-up and a wide shot of the
-table. Each shot gets its own framing:
-  close  one face fills the frame; a 9:16 window follows it (static per shot, like a camera operator)
-  wide   two faces: stacked split, guest on top and Mark below (the BTA TikTok format)
-Who is the guest: the two people are told apart by the colour under their face (shirts differ across
-cameras, faces at different angles don't); the guest is the one with the most close-up time in the clip.
-Zooms: hard punch-ins (1.0 <-> 1.14) at sentence starts on close-ups, never closer than 2.5 s apart.
-The plan's times are clip times (0 = <start>); the same plan drives the CapCut export.
-The burned-in "Behind The Athletes" logo (top right of the episode) is blanked out before cropping.
+table. Everything is counted in frames of the same decode (trim by frame number), so a new framing starts
+on exactly the first frame of the new shot: cut detection and rendering can't drift apart.
+  close  a virtual camera on the face: it holds still while the face moves a little (dead zone) and eases
+         along a smoothed path when it moves more, so it never jitters
+  wide   stacked split, guest on top and Mark below (the BTA TikTok format); each half is a still frame
+Who is the guest: the two people are told apart by the colour of their shirt (both shoulders; the mic sits
+in the middle); the guest is the one with the most close-up time in the clip.
+Zooms: slow pushes (ease in-out) that land on the words that carry the clip (emphasis.json from
+tools/emphasis.py: the punchline, a number, a name), hold, then ease back out. Close-ups only; a cut
+ends a zoom. The face stays tracked during the zoom.
+Rendering is frame by frame with sub-pixel crop boxes (Pillow), because ffmpeg's crop/zoompan snap to whole
+pixels and make slow moves shimmer. --base also writes the same framing without zooms (for CapCut, which
+gets the zooms as keyframes). The burned-in "Behind The Athletes" logo is blanked before cropping.
 """
 import json
 import re
 import subprocess
-from difflib import SequenceMatcher
 import sys
 import tempfile
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import Quartz
 import Vision
 from Foundation import NSURL
+from PIL import Image
 
 OUT_W, OUT_H = 1080, 1920
-ZOOM = 1.14
-ZOOM_GAP = 2.5          # s between zoom changes
-MIN_SHOT = 0.5          # shorter shots merge into the previous one
+MIN_SHOT = 0.5            # s; shorter shots merge into the previous one
+SAMPLE_EVERY = 0.2        # s between face samples
+DEAD_ZONE = 0.022         # of the frame width/height: the camera ignores face moves smaller than this
+SMOOTH = 0.6              # s; Gaussian smoothing of the face path
+FACE_Y = 0.38             # where the face sits in a close-up (from the top)
+PUSH_IN, HOLD, EASE_OUT = 1.2, 1.4, 1.1   # s
+PEAK = {1: 1.12, 2: 1.2}  # zoom by strength
 LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame
 
 
@@ -44,17 +54,19 @@ def probe(path):
     return {"w": v["width"], "h": v["height"], "fps": n / d if d else 25, "duration": float(j["format"]["duration"])}
 
 
-def cuts(path, start, end):
-    """Hard cuts between start and end, as clip times."""
-    out = subprocess.run(["ffmpeg", "-v", "info", "-ss", str(start), "-to", str(end), "-i", path,
-                          "-vf", "scale=320:-2,select='gt(scene,0.35)',showinfo", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
-    return [float(t) for t in re.findall(r"pts_time:([0-9.]+)", out)]
+def trim(f0, f1):
+    return f"trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS"
 
 
-def grab(path, t, dest):
-    sh("ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", path, "-frames:v", "1", "-q:v", "3", dest)
-    src = Quartz.CGImageSourceCreateWithURL(NSURL.fileURLWithPath_(dest), None)
+def cut_frames(path, f0, f1, fps):
+    """Hard cuts as clip frame numbers, from the same trimmed decode the renderer uses."""
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", path, "-an", "-vf", f"{trim(f0, f1)},scale=320:-2,select='gt(scene,0.35)',showinfo",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr
+    return [round(float(t) * fps) for t in re.findall(r"pts_time:([0-9.]+)", out)]
+
+
+def load(path):
+    src = Quartz.CGImageSourceCreateWithURL(NSURL.fileURLWithPath_(str(path)), None)
     return Quartz.CGImageSourceCreateImageAtIndex(src, 0, None)
 
 
@@ -64,7 +76,9 @@ def faces(img):
     out = []
     for r in req.results() or []:
         b = r.boundingBox()
-        out.append({"x": b.origin.x + b.size.width / 2, "y": 1 - b.origin.y - b.size.height / 2, "h": b.size.height, "w": b.size.width})
+        f = {"x": b.origin.x + b.size.width / 2, "y": 1 - b.origin.y - b.size.height / 2, "h": b.size.height, "w": b.size.width}
+        if f["h"] > 0.05 and not (0.8 < f["x"] < 0.95 and f["y"] < 0.2):  # not the logo, not tiny
+            out.append(f)
     return out
 
 
@@ -90,15 +104,6 @@ def torso_colour(img, f):
 
 def dist(a, b):
     return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
-
-
-def sentence_starts(words):
-    starts, prev_end = [], True
-    for w in words:
-        if prev_end:
-            starts.append(w["s"])
-        prev_end = bool(re.search(r"[.!?…]$", w["w"]))
-    return starts
 
 
 def norm(text):
@@ -130,131 +135,276 @@ def locate(transcript, hook, length):
     return {"start": round(max(0.0, start - 0.15), 3), "end": round(end + 0.35, 3), "match": round(best, 2)}
 
 
-def plan(raw, transcript, start, end, dest):
-    info = probe(raw)
-    dur = end - start
-    bounds = [0.0] + [t for t in cuts(raw, start, end) if MIN_SHOT < t < dur - MIN_SHOT] + [dur]
-    shots = []
-    with tempfile.TemporaryDirectory() as tmp:
-        for i, (s, e) in enumerate(zip(bounds, bounds[1:])):
-            if shots and e - s < MIN_SHOT:
-                shots[-1]["e"] = e
-                continue
-            seen = []
-            for k, frac in enumerate((0.25, 0.5, 0.75)):
-                img = grab(raw, start + s + (e - s) * frac, f"{tmp}/f{i}_{k}.jpg")
-                fs = [f for f in faces(img) if f["h"] > 0.05 and not (0.8 < f["x"] < 0.95 and f["y"] < 0.2)]
-                for f in fs:
-                    f["colour"] = torso_colour(img, f)
-                seen.append(fs)
-            mid = max(seen, key=len)
-            big = [f for f in mid if f["h"] > 0.17]
-            if len(big) == 1 or (mid and len(mid) == 1):
-                f = (big or mid)[0]
-                xs = sorted(ff["x"] for fs in seen for ff in fs if abs(ff["x"] - f["x"]) < 0.15) or [f["x"]]
-                shots.append({"s": s, "e": e, "kind": "close", "faces": [{**f, "x": xs[len(xs) // 2]}]})
-            elif len(mid) >= 2:
-                two = sorted(sorted(mid, key=lambda f: -f["h"])[:2], key=lambda f: f["x"])
-                shots.append({"s": s, "e": e, "kind": "wide", "faces": two})
+# ---------------------------------------------------------------- the camera path
+
+def gaussian(values, sigma):
+    """Smooths a list of floats (sigma in samples), edges held."""
+    if sigma <= 0 or len(values) < 3:
+        return list(values)
+    r = int(sigma * 3)
+    ws = [pow(2.718281828, -(k * k) / (2 * sigma * sigma)) for k in range(-r, r + 1)]
+    out = []
+    for i in range(len(values)):
+        acc = tot = 0.0
+        for k, w in zip(range(-r, r + 1), ws):
+            j = min(max(i + k, 0), len(values) - 1)
+            acc += values[j] * w
+            tot += w
+        out.append(acc / tot)
+    return out
+
+
+def median(values, k=2):
+    return [sorted(values[max(0, i - k):i + k + 1])[len(values[max(0, i - k):i + k + 1]) // 2] for i in range(len(values))]
+
+
+def camera_path(samples, n_frames, every):
+    """Per-frame camera centre from face samples [(frame, x, y)]: outliers out (median), smoothed
+    (Gaussian), then a dead zone: the camera only moves by what goes beyond it, so it holds still while
+    someone talks and follows smoothly when they lean."""
+    xs = gaussian(median([s[1] for s in samples]), SMOOTH / SAMPLE_EVERY)
+    ys = gaussian(median([s[2] for s in samples]), SMOOTH / SAMPLE_EVERY)
+    frames = [s[0] for s in samples]
+
+    def at(vals, f):
+        if f <= frames[0]:
+            return vals[0]
+        for i in range(1, len(frames)):
+            if f <= frames[i]:
+                a = (f - frames[i - 1]) / max(1, frames[i] - frames[i - 1])
+                return vals[i - 1] + (vals[i] - vals[i - 1]) * a
+        return vals[-1]
+
+    path, cx, cy = [], at(xs, 0), at(ys, 0)
+    for f in range(n_frames):
+        tx, ty = at(xs, f), at(ys, f)
+        if abs(tx - cx) > DEAD_ZONE:
+            cx = tx - DEAD_ZONE if tx > cx else tx + DEAD_ZONE
+        if abs(ty - cy) > DEAD_ZONE:
+            cy = ty - DEAD_ZONE if ty > cy else ty + DEAD_ZONE
+        path.append([round(cx, 4), round(cy, 4)])
+    return path
+
+
+def ease(x):  # easeInOutSine
+    x = min(max(x, 0.0), 1.0)
+    return 0.5 - 0.5 * __import__("math").cos(x * 3.141592653589793)
+
+
+def zoom_events(emphasis, shots, fps):
+    """A push for each emphasis that falls in a close-up with room: in over PUSH_IN s, landing at the
+    end of the word, HOLD s, out over EASE_OUT s; a cut ends it."""
+    events = []
+    for e in sorted(emphasis, key=lambda e: e["s"]):
+        land = e["e"]
+        shot = next((s for s in shots if s["kind"] == "close" and s["s"] / fps + 0.3 < land <= s["e"] / fps), None)
+        if not shot:
+            continue
+        t0 = max(shot["s"] / fps + 0.1, land - PUSH_IN)
+        if land - t0 < 0.45 or (events and t0 < events[-1]["t3"]):
+            continue
+        t2 = land + HOLD
+        t3 = min(t2 + EASE_OUT, shot["e"] / fps)
+        events.append({"t0": round(t0, 3), "t1": round(land, 3), "t2": round(min(t2, t3), 3), "t3": round(t3, 3),
+                       "scale": PEAK.get(e.get("strength", 1), PEAK[1]), "word": e.get("word", "")})
+    return events
+
+
+def zoom_at(events, t):
+    z = 1.0
+    for e in events:
+        if e["t0"] <= t < e["t3"]:
+            if t < e["t1"]:
+                k = ease((t - e["t0"]) / (e["t1"] - e["t0"]))
+            elif t < e["t2"]:
+                k = 1.0
             else:
-                shots.append({"s": s, "e": e, "kind": "none", "faces": []})
+                k = 1.0 - ease((t - e["t2"]) / max(0.01, e["t3"] - e["t2"]))
+            z = max(z, 1 + (e["scale"] - 1) * k)
+    return z
+
+
+def fallback_emphasis(words, start, end):
+    """Without Claude's picks: numbers and names (capitalised mid-sentence), at least 5 s apart, max 4."""
+    out, prev_end, last = [], True, -99.0
+    for w in words:
+        if not (start <= w["s"] < end):
+            prev_end = bool(re.search(r"[.!?…]$", w["w"]))
+            continue
+        bare = re.sub(r"[^\w]", "", w["w"])
+        strong = bool(re.search(r"\d", bare)) or (bare[:1].isupper() and not prev_end and len(bare) > 3)
+        if strong and w["s"] - start - last >= 5:
+            out.append({"s": w["s"] - start, "e": w["e"] - start, "word": w["w"], "strength": 1})
+            last = w["s"] - start
+        prev_end = bool(re.search(r"[.!?…]$", w["w"]))
+    return out[:4]
+
+
+def plan(raw, transcript, start, end, dest, emphasis_path=None):
+    info = probe(raw)
+    fps, W, H = info["fps"], info["w"], info["h"]
+    f0, f1 = round(start * fps), round(end * fps)
+    n = f1 - f0
+    min_shot = round(MIN_SHOT * fps)
+    bounds = [0] + [c for c in cut_frames(raw, f0, f1, fps) if min_shot < c < n - min_shot] + [n]
+    every = max(1, round(SAMPLE_EVERY * fps))
+
+    # face samples: one decode of the clip, every few frames
+    with tempfile.TemporaryDirectory() as tmp:
+        sh("ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},select='not(mod(n\\,{every}))',scale=960:-2",
+           "-vsync", "vfr", "-q:v", "3", f"{tmp}/s_%05d.jpg")
+        samples = {}
+        for i, p in enumerate(sorted(Path(tmp).glob("s_*.jpg"))):
+            img = load(p)
+            fs = faces(img)
+            for f in fs:
+                f["colour"] = torso_colour(img, f)
+            samples[i * every] = fs
+
+    shots = []
+    for s, e in zip(bounds, bounds[1:]):
+        if shots and e - s < min_shot:
+            shots[-1]["e"] = e
+            continue
+        shots.append({"s": s, "e": e})
+    for shot in shots:
+        mine = [(f, fs) for f, fs in samples.items() if shot["s"] <= f < shot["e"]]
+        counts = sorted(len(fs) for _, fs in mine) or [0]
+        typical = counts[len(counts) // 2]
+        big = [ff for _, fs in mine for ff in fs if ff["h"] > 0.17]
+        if typical >= 2 and len(big) < len(mine) / 2:
+            # wide: the two biggest faces, median positions
+            pairs = [sorted(sorted(fs, key=lambda f: -f["h"])[:2], key=lambda f: f["x"]) for _, fs in mine if len(fs) >= 2]
+            two = []
+            for k in range(2):
+                col = [p[k] for p in pairs]
+                pick = sorted(col, key=lambda f: f["x"])[len(col) // 2]
+                cols = [c["colour"] for c in col if c.get("colour")]
+                two.append({**pick, "colour": [sum(c[i] for c in cols) / len(cols) for i in range(3)] if cols else None})
+            shot.update(kind="wide", faces=two)
+        elif typical >= 1:
+            # close: follow one face (the biggest at the start, then the nearest each sample)
+            track, prev = [], None
+            for f, fs in sorted(mine):
+                if not fs:
+                    continue
+                pick = max(fs, key=lambda x: x["h"]) if prev is None else min(fs, key=lambda x: abs(x["x"] - prev["x"]) + abs(x["y"] - prev["y"]))
+                track.append((f - shot["s"], pick["x"], pick["y"], pick))
+                prev = pick
+            cols = [t[3]["colour"] for t in track if t[3].get("colour")]
+            hs = sorted(t[3]["h"] for t in track)
+            shot.update(kind="close", face_h=hs[len(hs) // 2],
+                        colour=[sum(c[i] for c in cols) / len(cols) for i in range(3)] if cols else None,
+                        path=camera_path([(t[0], t[1], t[2]) for t in track], shot["e"] - shot["s"], every))
+        else:
+            shot.update(kind="none")
 
     # who is who: two shirt colours; the guest has the most close-up time
-    closes = [s for s in shots if s["kind"] == "close" and s["faces"][0].get("colour")]
-    guest_colour = None
+    closes = [s for s in shots if s["kind"] == "close" and s.get("colour")]
     if closes:
-        a = closes[0]["faces"][0]["colour"]
-        b = max((s["faces"][0]["colour"] for s in closes), key=lambda c: dist(c, a))
-        time = {0: 0.0, 1: 0.0}
+        a = closes[0]["colour"]
+        b = max((s["colour"] for s in closes), key=lambda c: dist(c, a))
+        time = {0: 0, 1: 0}
         for s in closes:
-            c = s["faces"][0]["colour"]
-            time[0 if dist(c, a) <= dist(c, b) else 1] += s["e"] - s["s"]
-        guest_colour, host_colour = (a, b) if time[0] >= time[1] else (b, a)
+            time[0 if dist(s["colour"], a) <= dist(s["colour"], b) else 1] += s["e"] - s["s"]
+        guest, host = (a, b) if time[0] >= time[1] else (b, a)
+        for s in shots:
+            if s["kind"] == "close" and s.get("colour"):
+                s["who"] = "guest" if dist(s["colour"], guest) <= dist(s["colour"], host) else "host"
+            elif s["kind"] == "wide":
+                if all(f.get("colour") for f in s["faces"]):
+                    s["faces"].sort(key=lambda f: dist(f["colour"], guest))  # guest first = top
+                s["who"] = "both"
     for s in shots:
-        if s["kind"] == "wide" and guest_colour and all(f.get("colour") for f in s["faces"]):
-            s["faces"].sort(key=lambda f: dist(f["colour"], guest_colour))  # guest first = top
-        if s["kind"] == "close" and guest_colour and s["faces"][0].get("colour"):
-            c = s["faces"][0]["colour"]
-            s["who"] = "guest" if dist(c, guest_colour) <= dist(c, host_colour) else "host"
-        elif s["kind"] == "wide":
-            s["who"] = "both"
-        for f in s["faces"]:
+        s.pop("colour", None)
+        for f in s.get("faces", []):
             f.pop("colour", None)
 
-    # zooms: alternate at sentence starts on close-ups
-    words = [w for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
-    starts = [t - start for t in sentence_starts(words)]
-    zooms = []
-    for s in shots:
-        level, last = 1.0, s["s"]
-        pieces = []
-        if s["kind"] == "close":
-            for t in starts:
-                if s["s"] + 1.5 < t < s["e"] - 1.0 and t - last >= ZOOM_GAP:
-                    pieces.append({"s": last, "e": t, "scale": level})
-                    level = ZOOM if level == 1.0 else 1.0
-                    last = t
-        pieces.append({"s": last, "e": s["e"], "scale": level})
-        s["zooms"] = pieces
-        zooms += [{"t": round(p["s"], 3), "scale": p["scale"]} for p in pieces]
-
-    json.dump({"source": {"w": info["w"], "h": info["h"], "fps": info["fps"]}, "start": start, "end": end,
-               "duration": round(dur, 3), "out": {"w": OUT_W, "h": OUT_H}, "shots": shots, "zooms": zooms},
-              open(dest, "w"), indent=1)
+    words = json.load(open(transcript)).get("words", [])
+    emphasis = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else fallback_emphasis(words, start, end)
+    zooms = zoom_events(emphasis, shots, fps)
+    # the rest of the app works in seconds; fs/fe keep the exact frames for rendering
+    for shot in shots:
+        shot["fs"], shot["fe"] = shot["s"], shot["e"]
+        shot["s"], shot["e"] = round(shot["fs"] / fps, 3), round(shot["fe"] / fps, 3)
+    json.dump({"source": {"w": W, "h": H, "fps": fps}, "start": start, "end": end, "f0": f0, "f1": f1,
+               "duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H}, "emphasis": emphasis,
+               "zooms": zooms, "shots": shots}, open(dest, "w"), indent=1)
 
 
-def crop_close(f, W, H, scale):
+# ---------------------------------------------------------------- rendering
+
+def box_close(cx, cy, W, H, scale):
     ch = H / scale
     cw = ch * OUT_W / OUT_H
-    x = min(max(f["x"] * W - cw / 2, 0), W - cw)
-    y = min(max(f["y"] * H - ch * 0.38, 0), H - ch)  # face a bit above the middle
-    return cw, ch, x, y
+    x = min(max(cx * W - cw / 2, 0), W - cw)
+    y = min(max(cy * H - ch * FACE_Y, 0), H - ch)
+    return (x, y, x + cw, y + ch)
 
 
-def crop_half(f, W, H):
+def box_half(f, W, H):
     ch = min(max(f["h"] * H * 3.6, 400), H)
     cw = ch * OUT_W / (OUT_H / 2)
     if cw > W:
         cw, ch = W, W * (OUT_H / 2) / OUT_W
     x = min(max(f["x"] * W - cw / 2, 0), W - cw)
     y = min(max(f["y"] * H - ch * 0.47, 0), H - ch)  # room above the head
-    return cw, ch, x, y
+    return (x, y, x + cw, y + ch)
 
 
-def render(raw, plan_path, dest, zoom=True):
-    p = json.load(open(plan_path))
-    W, H = p["source"]["w"], p["source"]["h"]
+def encoder(dest, fps, raw, a0, a1):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", str(fps),
+                             "-i", "-", "-i", raw, "-map", "0:v", "-map", "1:a", "-af", f"atrim=start={a0:.4f}:end={a1:.4f},asetpts=PTS-STARTPTS",
+                             "-c:v", "h264_videotoolbox", "-b:v", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                             "-movflags", "+faststart", dest], stdin=subprocess.PIPE)
+
+
+def render(raw, edit_path, dest, base=None):
+    p = json.load(open(edit_path))
+    W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
+    f0, f1 = p["f0"], p["f1"]
     lx, ly, lw, lh = [round(v * W / 1920) for v in LOGO]
-    pieces = []
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},delogo=x={lx}:y={ly}:w={lw}:h={lh}",
+                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    outs = [(encoder(dest, fps, raw, f0 / fps, f1 / fps), True)] + ([(encoder(base, fps, raw, f0 / fps, f1 / fps), False)] if base else [])
+    size = W * H * 3
+    shot_at = [None] * (f1 - f0)
     for s in p["shots"]:
-        for z in (s["zooms"] if zoom else [{"s": s["s"], "e": s["e"], "scale": 1.0}]):
-            pieces.append((s, z))
-    parts, labels = [f"[0:v]trim=start={p['start']}:end={p['end']},setpts=PTS-STARTPTS,delogo=x={lx}:y={ly}:w={lw}:h={lh},split={len(pieces)}" + "".join(f"[i{k}]" for k in range(len(pieces)))], []
-    for k, (s, z) in enumerate(pieces):
-        seg = f"[i{k}]trim=start={z['s']:.3f}:end={z['e']:.3f},setpts=PTS-STARTPTS"
-        if s["kind"] == "wide":
-            (a, b) = s["faces"][:2]
-            c1, c2 = crop_half(a, W, H), crop_half(b, W, H)
-            parts.append(f"{seg},split=2[w{k}a][w{k}b]")
-            parts.append(f"[w{k}a]crop={c1[0]:.0f}:{c1[1]:.0f}:{c1[2]:.0f}:{c1[3]:.0f},scale={OUT_W}:{OUT_H // 2}:flags=lanczos,setsar=1[t{k}]")
-            parts.append(f"[w{k}b]crop={c2[0]:.0f}:{c2[1]:.0f}:{c2[2]:.0f}:{c2[3]:.0f},scale={OUT_W}:{OUT_H // 2}:flags=lanczos,setsar=1[u{k}]")
-            parts.append(f"[t{k}][u{k}]vstack[p{k}]")
-        else:
-            f = s["faces"][0] if s["faces"] else {"x": 0.5, "y": 0.4}
-            cw, ch, x, y = crop_close(f, W, H, z["scale"])
-            parts.append(f"{seg},crop={cw:.0f}:{ch:.0f}:{x:.0f}:{y:.0f},scale={OUT_W}:{OUT_H}:flags=lanczos,setsar=1[p{k}]")
-        labels.append(f"[p{k}]")
-    parts.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0,format=yuv420p[v]")
-    parts.append(f"[0:a]atrim=start={p['start']}:end={p['end']},asetpts=PTS-STARTPTS[a]")
-    sh("ffmpeg", "-v", "error", "-y", "-i", raw, "-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]",
-       "-r", str(round(p["source"]["fps"])), "-c:v", "h264_videotoolbox", "-b:v", "14M", "-c:a", "aac", "-b:a", "192k",
-       "-movflags", "+faststart", dest)
+        for f in range(s["fs"], min(s["fe"], len(shot_at))):
+            shot_at[f] = s
+    for k in range(f1 - f0):
+        buf = dec.stdout.read(size)
+        if len(buf) < size:
+            break
+        img = Image.frombuffer("RGB", (W, H), buf, "raw", "RGB", 0, 1)
+        s = shot_at[k] or {"kind": "none"}
+        z = zoom_at(p["zooms"], k / fps) if s["kind"] == "close" else 1.0
+        frames = {}
+        for proc, zoomed in outs:
+            scale = z if zoomed else 1.0
+            if scale not in frames:
+                if s["kind"] == "wide":
+                    a, b = s["faces"][:2]
+                    out = Image.new("RGB", (OUT_W, OUT_H))
+                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(a, W, H)), (0, 0))
+                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(b, W, H)), (0, OUT_H // 2))
+                else:
+                    cx, cy = s["path"][min(k - s["fs"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
+                    out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale))
+                frames[scale] = out.tobytes()
+            proc.stdin.write(frames[scale])
+    dec.stdout.close()
+    dec.wait()
+    for proc, _ in outs:
+        proc.stdin.close()
+        if proc.wait() != 0:
+            raise RuntimeError(f"ffmpeg encode failed for {dest}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "locate":
         print(json.dumps(locate(sys.argv[2], sys.argv[3], float(sys.argv[4]))))
     elif sys.argv[1] == "plan":
-        plan(sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), sys.argv[6])
+        plan(sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), sys.argv[6], sys.argv[7] if len(sys.argv) > 7 else None)
     elif sys.argv[1] == "render":
-        render(sys.argv[2], sys.argv[3], sys.argv[4], zoom="--no-zoom" not in sys.argv)
+        render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)

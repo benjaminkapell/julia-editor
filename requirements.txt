@@ -3,3 +3,4 @@ pyobjc-framework-Vision==12.2.2
 pyobjc-framework-Quartz==12.2.2
 yt-dlp==2026.8.19
 youtube-transcript-api==1.2.4
+pillow==11.3.0

@@ -372,6 +372,12 @@ async function api(req, res, url) {
     catch (e) { return send(res, 500, { error: e.message }); }
     finally { busy.delete(id); }
   }
+  // engine clips: prepare again with the current framing and zooms (the plan goes back to the starter plan)
+  if (sub === 'reprepare' && method === 'POST') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be prepared again' });
+    job(id, 'prepare', (d, update) => prepareClip(d, update));
+    return send(res, 200, { ok: true });
+  }
   // "Open in CapCut" (lib/capcut.mjs): needs the graphics rendered from the current plan, and CapCut closed
   if (sub === 'capcut' && method === 'POST') {
     const b = await body(req);
