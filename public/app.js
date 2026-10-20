@@ -370,11 +370,11 @@ function review(P) {
   const capcard = page.querySelector('#capcard');
   const capPost = () => frame.contentWindow?.postMessage({ type: 'captions', captions: cap }, '*');
   const capSave = (redraw = true) => {
-    capPost(); if (redraw) drawCaptions();
+    capPost(); if (redraw) drawCaptions(); updateBar();
     clearTimeout(capSaveT);
     capSaveT = setTimeout(() => api(`/projects/${id}/captions`, { method: 'PUT', body: { on: cap.on, preset: cap.preset, style: cap.style, words: cap.words } }).catch(e => toast(e.message)), 500);
   };
-  async function loadCaptions() { cap = await api(`/projects/${id}/captions`).catch(() => null); drawCaptions(); if (cap?.mode === 'add' && cap.keywords === 'todo') setTimeout(waitKeywords, 3000); }
+  async function loadCaptions() { cap = await api(`/projects/${id}/captions`).catch(() => null); drawCaptions(); updateBar(); if (cap?.mode === 'add' && cap.keywords === 'todo') setTimeout(waitKeywords, 3000); }
   async function waitKeywords() {
     const c = await api(`/projects/${id}/captions`).catch(() => null);
     if (!c || !alive()) return;
@@ -948,8 +948,9 @@ function review(P) {
   const rtext = bar.querySelector('#rtext'), rbtn = bar.querySelector('#render'), rbar = bar.querySelector('.bar');
   function updateBar() {
     const n = moments.filter(m => m.approved).length, open = moments.filter(m => m.approved && m.facts?.length && !m.factsOk).length;
-    if (P.status !== 'rendering') rtext.textContent = open ? `⚠️ Check the facts in ${open} moment${open === 1 ? '' : 's'} first` : `${n} moment${n === 1 ? '' : 's'} approved`;
-    rbtn.disabled = !n || !!open || P.status === 'rendering';
+    // no graphics is fine when the clip has captions: then Render makes the captions over the footage
+    if (P.status !== 'rendering') rtext.textContent = open ? `⚠️ Check the facts in ${open} moment${open === 1 ? '' : 's'} first` : n ? `${n} moment${n === 1 ? '' : 's'} approved` : cap?.on ? 'No graphics yet: renders the captions' : 'No graphics approved';
+    rbtn.disabled = (!n && !cap?.on) || !!open || P.status === 'rendering';
   }
   rbtn.onclick = async () => {
     clearTimeout(saveT);
@@ -1086,7 +1087,7 @@ async function alertsView(host) {
     const a = e.target.closest('[data-open]');
     if (a) { e.preventDefault(); openLink(a.dataset.open); }
     const mk = e.target.closest('[data-make]');
-    if (mk) makeClipFrom(mk.dataset.make, mk);
+    if (mk) makeClipFrom(mk.dataset.make, mk, shownRun);
   });
 
   const draw = r => {
@@ -1145,9 +1146,9 @@ async function alertsView(host) {
 }
 
 // ---------------- Today: the engine says which clip to make (lib/engine.mjs) ----------------
-async function makeClipFrom(key, btn) {
+async function makeClipFrom(key, btn, run = null) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting…'; }
-  try { const r = await api('/engine/make', { method: 'POST', body: { key } }); location.hash = `#/p/${r.id}`; }
+  try { const r = await api('/engine/make', { method: 'POST', body: { key, run } }); location.hash = `#/p/${r.id}`; }
   catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Make clip'; } }
 }
 const PHASE_LABEL = { episodes: 'Checking for new episodes', whisper: 'Transcribing episodes without captions', index: 'Building the search index', mine: 'Claude reads new episodes for clip moments' };

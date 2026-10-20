@@ -126,20 +126,28 @@ def locate(transcript, hook, length):
     """Where the hook sentence starts in this file, and the sentence end closest to start + length
     (26-50 s of source, so about 25-45 s once pauses are cut). The section download's own start is only roughly right."""
     words = json.load(open(transcript)).get("words", [])
-    target = norm(hook)[:80]
-    best, best_i = 0.0, 0
-    for i in range(len(words)):
-        window = norm(" ".join(w["w"] for w in words[i:i + 25]))[:len(target)]
-        r = SequenceMatcher(None, target, window).ratio()
-        if r > best:
-            best, best_i = r, i
+    # word by word: the first place where 2+ words of the hook's opening follow each other in the transcript.
+    # (Whisper often drops the hook's fillers, "Ja, ähm …", and character matching then grabbed "pro Jahr.")
+    hw, tw = norm(hook).split()[:15], [norm(w["w"]) for w in words]
+    sm = SequenceMatcher(None, hw, tw, autojunk=False)
+    blocks = [b for b in sm.get_matching_blocks() if b.size >= 2 and b.a <= 4]
+    if blocks:
+        best_i, best = blocks[0].b, round(sum(b.size for b in sm.get_matching_blocks()) / max(1, len(hw)), 2)
+    else:  # fall back to characters
+        target = norm(hook)[:80]
+        best, best_i = 0.0, 0
+        for i in range(len(words)):
+            window = norm(" ".join(w["w"] for w in words[i:i + 25]))[:len(target)]
+            r = SequenceMatcher(None, target, window).ratio() - (0.1 if re.search(r"[.!?…]$", words[i]["w"]) else 0)
+            if r > best:
+                best, best_i = r, i
     # start at the beginning of that sentence: Claude words the hook from YouTube's captions, the
     # speaker often begins a few words earlier ("Ich saß …, bin ich in die Sauna gegangen")
     j = best_i
     while j > 0 and not re.search(r"[.!?…]$", words[j - 1]["w"]) and words[best_i]["s"] - words[j - 1]["s"] <= 6:
         j -= 1
-    if j > 0 and not re.search(r"[.!?…]$", words[j - 1]["w"]):
-        j = best_i  # no sentence start within 6 s: keep the matched word
+    if j != best_i and not (j > 0 and re.search(r"[.!?…]$", words[j - 1]["w"])):
+        j = best_i  # no real sentence start within 6 s (the file's first word isn't one): keep the matched word
     best_i = j
     start = words[best_i]["s"] if words else 0.0
     length = min(max(length * 1.1, 28), 46)  # cutting pauses takes ~10-15 % out
@@ -400,9 +408,11 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         for s in closes:
             time[0 if dist(s["colour"], a) <= dist(s["colour"], b) else 1] += s["e"] - s["s"]
         guest, host = (a, b) if time[0] >= time[1] else (b, a)
+        if dist(a, b) < 40:  # every close-up shows the same person (Mark only in the wide shot): no split by noise
+            guest, host = a, None
         for s in shots:
             if s["kind"] == "close" and s.get("colour"):
-                s["who"] = "guest" if dist(s["colour"], guest) <= dist(s["colour"], host) else "host"
+                s["who"] = "guest" if host is None or dist(s["colour"], guest) <= dist(s["colour"], host) else "host"
             elif s["kind"] == "wide":
                 if all(f.get("colour") for f in s["faces"]):
                     s["faces"].sort(key=lambda f: dist(f["colour"], guest))  # guest first = top
@@ -419,17 +429,29 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         em = {"picks": em}
     emphasis = em.get("picks") or fallback_emphasis(words)
     cold = em.get("cold_open")
-    pieces, n_out = build_timeline(keep_spans(words, n / fps), cold, shots, fps, n)
+    spans = keep_spans(words, n / fps) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    pieces, n_out = build_timeline(spans, cold, shots, fps, n)
+    if not pieces:
+        raise SystemExit("reframe: nothing left to show in this section (no speech found)")
     zooms = zoom_events(emphasis, pieces, shots, fps)
 
-    # the clip's transcript on the new timeline (cold-open words appear twice: once up front, once in place)
-    out_words = []
+    # the clip's transcript on the new timeline (cold-open words appear twice: once up front, once in place).
+    # Each word belongs to the run (pieces that follow each other in the source) its START falls in, so a word
+    # spoken across a camera cut or a piece edge stays in the captions; its end is clamped to that run.
+    runs = []
     for p in pieces:
+        if runs and runs[-1]["b"] == p["a"] and runs[-1]["cold"] == p["cold"]:
+            runs[-1]["b"] = p["b"]
+        else:
+            runs.append({"a": p["a"], "b": p["b"], "o": p["o"], "cold": p["cold"]})
+    out_words = []
+    for r in runs:
+        r_end = (r["o"] + r["b"] - r["a"]) / fps
         for w in words:
-            if p["a"] / fps - 0.02 <= w["s"] and w["e"] <= p["b"] / fps + 0.12 and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS:
-                s0 = (p["o"] + w["s"] * fps - p["a"]) / fps
-                if not any(abs(x["s"] - s0) < 0.01 for x in out_words):
-                    out_words.append({"w": w["w"], "s": round(max(s0, p["o"] / fps), 3), "e": round(min((p["o"] + w["e"] * fps - p["a"]) / fps, (p["o"] + p["b"] - p["a"]) / fps), 3)})
+            if r["a"] / fps <= w["s"] + 0.02 < r["b"] / fps and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS:
+                s0 = max(r["o"] / fps, (r["o"] + w["s"] * fps - r["a"]) / fps)
+                e0 = min(r_end, (r["o"] + w["e"] * fps - r["a"]) / fps)
+                out_words.append({"w": w["w"], "s": round(s0, 3), "e": round(max(e0, s0 + 0.04), 3)})
     out_words.sort(key=lambda w: w["s"])
     if transcript_out:
         segs, cur = [], []

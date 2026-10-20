@@ -17,7 +17,7 @@ import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
-import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus } from './lib/engine.mjs';
+import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter, frameForPlan, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
@@ -100,6 +100,8 @@ let mornings = null;
 async function morning() {
   if (mornings) return mornings;
   mornings = (async () => {
+    // a search-term run rebuilds the same index: wait for it (at most 30 min)
+    for (let i = 0; i < 360 && clipStatus().running; i++) await new Promise(r => setTimeout(r, 5000));
     await refreshArchive(6);
     const picks = (await todaysPicks(await candidates())).filter(m => !m.used);
     await markMorning(picks.map(m => m.key));
@@ -204,14 +206,25 @@ async function api(req, res, url) {
         });
       }
       if (parts[2] === 'make' && method === 'POST') {
-        const { key } = await body(req);
-        const m = (await candidates()).find(c => c.key === key);
+        const { key, run } = await body(req);
+        let m = (await candidates()).find(c => c.key === key);
+        // a moment from an older search run (the run picker): take it from that run
+        if (!m && run) {
+          for (const t of (await getRun(run))?.terms || []) {
+            const x = (t.moments || []).find(x => keyOf(x) === key);
+            if (x) { m = { ...x, source: 'search', term: t.term, key }; break; }
+          }
+        }
         if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
         if (m.used) return send(res, 200, { id: m.used.project });
         return send(res, 200, { id: await makeClip(m) });
       }
       if (parts[2] === 'skip' && method === 'POST') { const b = await body(req); await markSkipped(String(b.key || ''), b.undo !== true); return send(res, 200, { ok: true }); }
-      if (parts[2] === 'refresh' && method === 'POST') { refreshArchive(Number((await body(req)).mine) || 6); return send(res, 200, refreshStatus()); }
+      if (parts[2] === 'refresh' && method === 'POST') {
+        // the search run and the archive refresh rebuild the same index (clips.db, episodes.json): one at a time
+        if (clipStatus().running) return send(res, 409, { error: 'A search-term run is going on. Update the archive when it’s done.' });
+        refreshArchive(Number((await body(req)).mine) || 6); return send(res, 200, refreshStatus());
+      }
       if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
     return send(res, 404, { error: 'not found' });
@@ -221,7 +234,10 @@ async function api(req, res, url) {
     try {
       if (!parts[2] && method === 'GET') return send(res, 200, { ...clipStatus(), terms: await getTerms(), runs: await listRuns(), costPerTerm: COST_PER_TERM });
       if (parts[2] === 'terms' && method === 'PUT') return send(res, 200, { terms: await setTerms((await body(req)).terms) });
-      if (parts[2] === 'run' && method === 'POST') return send(res, 200, await startClipRun());
+      if (parts[2] === 'run' && method === 'POST') {
+        if (refreshStatus().running) return send(res, 409, { error: 'The archive is being updated (new episodes). Run the search terms in a few minutes.' });
+        return send(res, 200, await startClipRun());
+      }
       if (parts[2] === 'runs' && parts[3] && !parts[4] && method === 'GET') { const r = await getRun(parts[3]); return r ? send(res, 200, r) : send(res, 404, { error: 'Run not found' }); }
       if (parts[2] === 'runs' && parts[4] === 'save' && method === 'POST') return send(res, 200, await saveRun(parts[3]));
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
@@ -259,7 +275,7 @@ async function api(req, res, url) {
     const final = await stat(join(dir, 'final.mp4')).then(s => s.mtimeMs).catch(() => null);
     // projects from before the scrub-friendly review copy get one in the background
     const review = await stat(join(dir, 'review.mp4')).then(() => true).catch(() => false);
-    if (!review && P.duration && !reviewing.has(id)) { reviewing.add(id); makeReview(dir).catch(e => console.log('[review]', e.message)).finally(() => reviewing.delete(id)); }
+    if (!review && P.duration && !busy.get(id) && !reviewing.has(id)) { reviewing.add(id); makeReview(dir).catch(e => console.log('[review]', e.message)).finally(() => reviewing.delete(id)); }
     return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final, review });
   }
   if (!sub && method === 'DELETE') { if (busy.get(id)) return send(res, 409, { error: 'busy' }); await rm(dir, { recursive: true, force: true }); return send(res, 200, { ok: true }); }

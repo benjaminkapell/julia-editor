@@ -6,6 +6,7 @@ Claude reads the clip's words with their times and picks
 Times in out.json are clip-relative. Without Claude, tools/reframe.py falls back to numbers and names.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,8 +43,18 @@ def main(transcript, start, end, dest):
                               "strength": 2 if p["strength"] >= 2 else 1, "why": p["why"]})
         c = data.get("cold_open") or {}
         a, b = c.get("start_index", -1), c.get("end_index", -1)
-        if 0 <= a <= b < len(words) and 1.2 <= words[b]["e"] - words[a]["s"] <= 4.5 and words[a]["s"] - start >= 4:
-            cold = {"s": round(words[a]["s"] - start - 0.05, 3), "e": round(words[b]["e"] - start + 0.12, 3),
+        # too short to land ("eine große Diskrepanz", 1.1 s): grow it back to the start of its clause ("Es gibt eine
+        # große Diskrepanz"), then, if still short, on to the end of the clause; never past 4.5 s
+        clause_end = lambda i: re.search(r"[,.!?…]$", words[i]["w"])
+        if 0 <= a <= b < len(words):
+            while words[b]["e"] - words[a]["s"] < 1.5 and a > 0 and not clause_end(a - 1) and words[b]["e"] - words[a - 1]["s"] <= 4.5:
+                a -= 1
+            while words[b]["e"] - words[a]["s"] < 1.1 and b + 1 < len(words) and not clause_end(b) and words[b + 1]["e"] - words[a]["s"] <= 4.5:
+                b += 1
+        if 0 <= a <= b < len(words) and 1.1 <= words[b]["e"] - words[a]["s"] <= 4.5 and words[a]["s"] - start >= 4:
+            # a little air after the last word, but never into the next one ("…zwischen dem, was")
+            end = words[b]["e"] + 0.12 if b + 1 >= len(words) else min(words[b]["e"] + 0.12, words[b + 1]["s"] - 0.03)
+            cold = {"s": round(words[a]["s"] - start - 0.05, 3), "e": round(end - start, 3),
                     "text": " ".join(w["w"] for w in words[a:b + 1]), "why": c.get("why", "")}
     except Exception as exc:
         print(f"emphasis: Claude unavailable ({exc}); using numbers and names", file=sys.stderr)
