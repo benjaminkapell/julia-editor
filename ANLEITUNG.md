@@ -33,6 +33,15 @@ BTA Studio findest du ab jetzt im **Programme-Ordner** oder über Spotlight (⌘
 
 **Der Schalter „✦ New graphics for every clip“** (oben rechts) ist bei dir zu Beginn **aus**. Aus heißt: Claude sucht für jeden Moment die passende Grafik aus der Bibliothek. Eingeschaltet baut Claude für jeden Moment eine neue Grafik nur für diesen Clip. Das sieht besser aus, braucht aber **viel mehr Claude-Nutzung** (5–8 Minuten pro Grafik). Schalte ihn nur ein, wenn dein Claude-Konto das hergibt.
 
+## Clip Alert
+
+Im Tab **„Clip Alert“** (oben rechts) trägst du ein, wonach Leute gerade auf TikTok suchen, eins pro Zeile, zum Beispiel „Gehalt Fußballprofi“. Dann klickst du **Run**. BTA Studio sucht in den 20 neuesten Folgen den stärksten Moment zu jedem Begriff und schreibt eine fertige Nachricht an Lucas: Folge, Zeitstempel, Link direkt zur Stelle, Hook und Caption-Entwurf. Das dauert bei 4 Begriffen etwa eine Minute.
+
+- **„Copy for WhatsApp“** kopiert die Nachricht, du fügst sie einfach in WhatsApp ein.
+- **„Save to Downloads“** legt alle Nachrichten eines Durchlaufs als Datei in deinen Downloads-Ordner.
+- Findet BTA Studio zu einem Begriff nichts wirklich Passendes, steht dort **„No message“**. Das ist Absicht: lieber kein Clip als ein schwacher.
+- Ältere Durchläufe findest du im Auswahlfeld über den Ergebnissen.
+
 ## Updates
 
 Wenn Ben etwas Neues gebaut hat, erscheint oben rechts der Knopf **„⬆ Update“**. Draufklicken → **„Update now“**. BTA Studio startet von selbst neu, deine Clips bleiben, wie sie sind. Während ein Clip gerade analysiert oder gerendert wird, wartet das Update.

@@ -61,6 +61,16 @@ After planning, **every moment gets a brand-new graphic of its own** (`lib/bespo
 
 **BTA Black** (default: black, white, BTA green), **Court Green** (the cover's tennis-court green), **BTA White**. Type: Inter ExtraBold (like the wordmark), Bebas Neue for scoreboards and numbers. Fonts are SIL Open Font License.
 
+## Clip Alert
+
+The **Clip Alert** tab: enter what people search for on TikTok, press **Run**, and BTA Studio finds the strongest moment for each term in the 20 newest YouTube episodes. It then writes Lucas a ready-to-send German message with the episode, timestamps, a link that jumps to the start, the hook line and a caption draft. One run takes about 30–90 s for 4 terms.
+
+- **Captions:** German YouTube captions via `youtube-transcript-api`, because yt-dlp's subtitle download gets HTTP 429. yt-dlp only lists the episodes and their German titles. Each run checks for new episodes and downloads only missing captions. Episodes without German captions are skipped for 3 days.
+- **Search:** captions become ~75 s passages with 15 s overlap in SQLite FTS5, rebuilt every run. Claude (`claude-sonnet-5-5` via `claude -p` on the user's plan) turns the term into German keywords; BM25 returns the top 30 passages; Claude picks up to 3 moments as strict JSON (retried once).
+- **Checks:** a moment is kept only if its hook line is found in the transcript. The clip start is moved to that line (Claude's own times were off by up to a minute), and the score must be 7 or higher. "Nothing relevant" is a valid result.
+- **Output:** every run is saved in `clip-alerts/runs/`, each message in `clip-alerts/alerts/`. **Save to Downloads** writes one Markdown file. `send()` in `tools/clipalert/alert.py` is the place to plug in WhatsApp, Slack or email later.
+- Started as the standalone demo `bta-clip-alert` (2026-10-20).
+
 ## Use it
 
 Open **BTA Studio** from Applications. It starts the local server itself and stops it when you quit. In a browser: `node server.mjs` → http://localhost:4858
@@ -69,7 +79,7 @@ Open **BTA Studio** from Applications. It starts the local server itself and sto
 
 ```sh
 npm install && npx playwright install chromium
-python3 -m venv .venv && .venv/bin/pip install mlx-whisper pyobjc-framework-Vision pyobjc-framework-Quartz
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Needs ffmpeg (Homebrew) and the `claude` CLI, logged in. Apple Vision's cut-out needs macOS 14+.
@@ -101,10 +111,12 @@ ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA 
 | `lib/bespoke.mjs` | made-for-this-clip graphics per moment |
 | `lib/reviewclips.mjs` | review clips of new library graphics over their real BTA Short |
 | `lib/render.mjs` | frame capture, ProRes/MP4 encode, final composite |
+| `lib/clipalert.mjs` | Clip Alert tab: starts `tools/clipalert/run.py`, progress, past runs, Save to Downloads |
 | `shared/layout.mjs` | stacked/single, caption band, wordmark, half-screen regions |
 | `shared/templates.mjs` | template list, placements, image and facts fields |
 | `shared/styles.mjs` | the BTA looks and fonts |
 | `engine/` | scene engine and basic templates |
 | `tools/` | `transcribe.py` (MLX Whisper), `faces.py`, `text.py`, `cutout.py` (Apple Vision) |
+| `tools/clipalert/` | Clip Alert pipeline: `fetch.py` (captions), `ingest.py` (FTS5), `match.py` (Claude + hook check), `alert.py` (message), `run.py` |
 | `scripts/` | library build, half adaptation, checks (`libshot.mjs`), wordmark and icon renders |
-| `projects/`, `testclips/` | uploads, renders and test clips (not in git) |
+| `projects/`, `testclips/`, `clip-alerts/` | uploads, renders, test clips and Clip Alert data (not in git) |

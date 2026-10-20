@@ -113,7 +113,7 @@ select.field { padding-right: 30px; }
 @media (max-width: 900px) { .home, .review { grid-template-columns: 1fr; } .player { position: static; width: 100%; max-width: 420px; margin: 0 auto; } }
 
 .nav { margin-left: auto; display: flex; gap: 6px; }
-.nav a { text-decoration: none; font-weight: 600; padding: 8px 14px; border-radius: 10px; color: var(--muted); }
+.nav a { text-decoration: none; font-weight: 600; white-space: nowrap; padding: 8px 14px; border-radius: 10px; color: var(--muted); }
 .nav a:hover, .nav a.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .libhead { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -276,3 +276,33 @@ body.made-on .madetoggle { color: var(--ink); }
 .quality b { color: var(--ink); margin-right: 6px; }
 .quality.ok b { color: var(--ok); }
 .quality.warn b { color: var(--err); }
+
+/* Clip Alert */
+.cagrid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.caterms { display: grid; gap: 12px; position: sticky; top: 84px; }
+.caterms h2 { margin: 0; }
+.caterms textarea { font-size: 15px; line-height: 1.6; }
+.cahint { margin: 0; font-size: 13px; color: var(--muted); }
+.cacost { font-size: 13px; color: var(--muted); flex: 1 1 160px; }
+.caprog { border-top: 1px solid var(--line); padding-top: 12px; }
+.caprog .pg .pghead b { font-size: 26px; }
+.calog { margin: 10px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.caerr { color: var(--err); font-size: 14px; }
+.caresults { display: grid; gap: 16px; min-width: 0; }
+.cabar select { flex: 1 1 240px; width: auto; }
+.caterm { display: grid; gap: 14px; }
+.caterm h2 { margin: 0; }
+.caterm-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.caphone { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--soft); min-width: 0; }
+.cabar2 { justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--card); font-size: 13px; color: var(--muted); }
+.cabubble { margin: 12px; padding: 10px 12px; background: #E3F4E1; border-radius: 12px 12px 12px 4px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.cabubble a, .catc { color: var(--accent); font-weight: 600; }
+.catc { font-variant-numeric: tabular-nums; text-decoration: none; } .catc:hover { text-decoration: underline; }
+.capicks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.capick { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.capick:first-child { border-color: var(--green); background: #F6FBF6; }
+.capick blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--line); font-style: italic; }
+.cascore { font: 800 20px/1 'UI'; font-variant-numeric: tabular-nums; } .cascore small { font-size: 12px; color: var(--muted); }
+.caterm details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.canone { gap: 8px; }
+@media (max-width: 1000px) { .cagrid, .caterm-grid { grid-template-columns: minmax(0, 1fr); } .caterms { position: static; } }

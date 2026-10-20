@@ -18,3 +18,4 @@ library/*/.review-*/
 library/made-*/
 settings.json
 stats.json
+clip-alerts/

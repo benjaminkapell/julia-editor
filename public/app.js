@@ -80,6 +80,7 @@ async function route() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
+  if (location.hash.startsWith('#/alerts')) return alertsView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
   return homeView();
@@ -1029,6 +1030,109 @@ function review(P) {
   if (moments.length && moments.every(m => !m.alternatives?.length)) askAlts(null);
   const prevStop = stopView;
   stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('keydown', onEsc); clearTimeout(pvTimer); bar.remove(); video.pause(); };
+}
+
+// ---------------- Clip Alert: TikTok search terms -> best BTA moments -> message to Lucas ----------------
+const clock = t => { t = Math.floor(t); const hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`; };
+const ytLink = m => `https://www.youtube.com/watch?v=${m.video_id}&t=${Math.floor(m.start_seconds)}s`;
+const runLabel = r => { const d = new Date(r.started); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${r.alerts} of ${r.terms} with a message`; };
+// the message as Lucas reads it: **bold** and links, like WhatsApp
+const bubbleHTML = msg => esc(msg).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https:\/\/\S+)/g, '<a href="#" data-open="$1">$1</a>').replace(/\n/g, '<br>');
+
+async function alertsView() {
+  crumbs.innerHTML = '<b>Clip Alert</b>';
+  app.innerHTML = '';
+  const page = h(`<div class="capage">
+    <div class="libhead"><div><h1>Clip Alert</h1><p class="sub" style="margin:0">Enter what people search for on TikTok. BTA Studio finds the strongest moment for each term in the 20 newest episodes and writes Lucas a ready-to-send message with episode, timestamps, link, hook and caption.</p></div></div>
+    <div class="cagrid">
+      <div class="card panel caterms">
+        <h2>Search terms</h2>
+        <textarea class="field" id="caTerms" rows="7" spellcheck="false" placeholder="One search term per line"></textarea>
+        <p class="cahint">One per line, up to 20. For now these are placeholders; later they come from TikTok Creator Search Insights.</p>
+        <div class="row"><button class="btn accent" id="caRun">Run</button><span class="cacost" id="caCost"></span></div>
+        <div id="caProg"></div>
+      </div>
+      <div class="caresults">
+        <div class="row cabar"><select class="field" id="caRuns"></select><button class="btn small" id="caSave" title="All messages of this run as one file in Downloads">Save to Downloads</button></div>
+        <div id="caOut"></div>
+      </div>
+    </div></div>`);
+  app.appendChild(page);
+  const $ = sel => page.querySelector(sel);
+  const ta = $('#caTerms'), runBtn = $('#caRun'), runsSel = $('#caRuns'), out = $('#caOut'), prog = $('#caProg');
+  let alive = true, timer = null, armed = false, costPerTerm = 0.1, shownRun = null;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const terms = () => ta.value.split('\n').map(t => t.trim()).filter(Boolean);
+  const cost = () => terms().length * costPerTerm;
+  const showCost = () => { armed = false; runBtn.textContent = 'Run'; $('#caCost').textContent = terms().length ? `${terms().length} term${terms().length > 1 ? 's' : ''} · about ${Math.ceil(terms().length / 4) * 75 + 20} s · ≈ $${cost().toFixed(2)} at API prices, runs on your Claude plan` : ''; };
+  const saveTerms = () => api('/clipalert/terms', { method: 'PUT', body: { terms: terms() } }).catch(e => toast(e.message));
+  ta.oninput = showCost; ta.onblur = saveTerms;
+
+  // links open in the browser (the app window can't open new ones)
+  page.addEventListener('click', async e => {
+    const a = e.target.closest('[data-open]');
+    if (a) { e.preventDefault(); return openLink(a.dataset.open); }
+    const c = e.target.closest('[data-copy]');
+    if (c) {
+      const text = c.closest('.caterm').querySelector('.cabubble').dataset.msg.replace(/\*\*/g, '*');
+      try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into WhatsApp'); }
+      catch { toast('Copying didn’t work here. Select the message and press ⌘C'); }
+    }
+  });
+
+  const draw = r => {
+    shownRun = r?.id || null;
+    if (!r) { out.innerHTML = `<div class="card panel empty">No runs yet. Add search terms and press Run.</div>`; return; }
+    out.innerHTML = '';
+    for (const t of r.terms) {
+      if (!t.moments?.length) {
+        out.appendChild(h(`<div class="card panel caterm canone"><div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ${t.error ? 'error' : ''}">${t.error ? 'Didn’t work' : 'No message'}</span></div>
+          <p class="sub" style="margin:0">${t.error ? esc(t.error) : `No moment that clearly answers this search (score 7 or higher) in ${r.episodes} episodes, so nothing goes to Lucas. ${t.chunks_found || 0} passages matched the keywords.`}</p></div>`));
+        continue;
+      }
+      const picks = t.moments.map((m, i) => `<li class="capick">
+          <div class="row" style="justify-content:space-between"><span class="tag" style="--c:${i ? 'var(--muted)' : 'var(--accent)'}">${i ? 'Alternative' : 'Best pick'}</span><span class="cascore">${m.score}<small>/10</small></span></div>
+          <b>${esc(m.episode_title)}</b>
+          <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
+          <blockquote>„${esc(m.hook_line)}“</blockquote>
+          <p class="sub" style="margin:0">${esc(m.why)}</p></li>`).join('');
+      out.appendChild(h(`<div class="card panel caterm">
+        <div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ready">Message ready</span></div>
+        <div class="caterm-grid">
+          <div class="caphone"><div class="row cabar2"><span>To: Lucas</span><button class="btn small" data-copy>Copy for WhatsApp</button></div><div class="cabubble" data-msg="${esc(t.message)}">${bubbleHTML(t.message)}</div></div>
+          <ol class="capicks">${picks}</ol>
+        </div>
+        <details><summary>Keywords Claude searched for</summary><p class="sub" style="margin:8px 0 0">${t.keywords.map(esc).join(' · ')}</p></details></div>`));
+    }
+  };
+  const loadRun = async id => draw(id ? await api(`/clipalert/runs/${id}`).catch(e => (toast(e.message), null)) : null);
+
+  const poll = async (first = false) => {
+    if (!alive) return;
+    const s = await api('/clipalert').catch(() => null);
+    if (!s || !alive) return;
+    if (first) { ta.value = s.terms.join('\n'); costPerTerm = s.costPerTerm; showCost(); }
+    runsSel.innerHTML = s.runs.length ? s.runs.map(r => `<option value="${r.id}">${esc(runLabel(r))}</option>`).join('') : '<option value="">No runs yet</option>';
+    $('#caSave').disabled = !s.runs.length;
+    runBtn.disabled = s.running; ta.disabled = s.running;
+    prog.innerHTML = s.running && s.progress ? `<div class="caprog">${progressHTML(s.progress)}${s.log?.length ? `<p class="calog">${esc(s.log[s.log.length - 1])}</p>` : ''}</div>`
+      : s.error ? `<div class="caprog caerr"><b>The run stopped.</b> ${esc(s.error)}</div>` : '';
+    const latest = s.runs[0]?.id || null;
+    if (first || (!s.running && latest && latest !== shownRun && s.run === latest)) { runsSel.value = latest || ''; await loadRun(latest); }
+    else if (shownRun) runsSel.value = shownRun;
+    if (s.running) timer = setTimeout(poll, 1500);
+  };
+  runsSel.onchange = () => loadRun(runsSel.value);
+  $('#caSave').onclick = async () => { if (!shownRun) return; const r = await api(`/clipalert/runs/${shownRun}/save`, { method: 'POST' }).catch(e => (toast(e.message), null)); if (r) toast('Saved to Downloads'); };
+  runBtn.onclick = async () => {
+    if (!terms().length) return toast('Add at least one search term');
+    // no confirm() in the Mac app's window: a second click confirms a big run
+    if (cost() > 2 && !armed) { armed = true; runBtn.textContent = `Run anyway (≈ $${cost().toFixed(2)})`; return; }
+    await saveTerms();
+    try { await api('/clipalert/run', { method: 'POST' }); } catch (e) { return toast(e.message); }
+    showCost(); clearTimeout(timer); poll();
+  };
+  poll(true);
 }
 
 await refreshLib();

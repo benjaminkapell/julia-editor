@@ -15,6 +15,7 @@ import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
 import { doctor, updateStatus, applyUpdate } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
+import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
@@ -44,6 +45,7 @@ async function runningWork() {
     if (p && ['uploaded', 'analyzing', 'planning', 'rendering'].includes(p.status)) return `“${p.guest || p.name}” (${p.status})`;
   }
   if ([...jobs.values()].some(j => j.status === 'queued' || j.status === 'building')) return 'the graphics being built';
+  if (clipStatus().running) return 'the Clip Alert run';
   return null;
 }
 
@@ -155,6 +157,17 @@ async function api(req, res, url) {
     const u = String((await body(req)).url || '');
     if (!/^https?:\/\//.test(u)) return send(res, 400, { error: 'not a web link' });
     await run('open', [u]); return send(res, 200, { ok: true });
+  }
+  // Clip Alert tab (lib/clipalert.mjs): search terms -> BTA moments -> message to Lucas
+  if (parts[1] === 'clipalert') {
+    try {
+      if (!parts[2] && method === 'GET') return send(res, 200, { ...clipStatus(), terms: await getTerms(), runs: await listRuns(), costPerTerm: COST_PER_TERM });
+      if (parts[2] === 'terms' && method === 'PUT') return send(res, 200, { terms: await setTerms((await body(req)).terms) });
+      if (parts[2] === 'run' && method === 'POST') return send(res, 200, await startClipRun());
+      if (parts[2] === 'runs' && parts[3] && !parts[4] && method === 'GET') { const r = await getRun(parts[3]); return r ? send(res, 200, r) : send(res, 404, { error: 'Run not found' }); }
+      if (parts[2] === 'runs' && parts[4] === 'save' && method === 'POST') return send(res, 200, await saveRun(parts[3]));
+    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
+    return send(res, 404, { error: 'not found' });
   }
   if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
     const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
