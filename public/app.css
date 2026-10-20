@@ -191,6 +191,7 @@ select.field { padding-right: 30px; }
 .revlink span { color: var(--accent); font-weight: 600; }
 @media (max-width: 900px) { .revcard { grid-template-columns: 1fr; } }
 .revinfo .redo[hidden] { display: none; }
+#updBtn[hidden] { display: none; }
 
 /* made-for-every-clip toggle in the header */
 .madetoggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
