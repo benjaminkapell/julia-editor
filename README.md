@@ -6,9 +6,9 @@ Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-st
 
 ## The day
 
-1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips**: download, 9:16, zooms, captions, hook title, name tag. No Claude-heavy graphics yet.
+1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, 9:16, zooms, captions, hook title, name tag, and Claude's motion-graphics plan (mostly half-screen, 1–2 full-screen; ~10 min per clip). The made-for-this-clip graphics stay on click.
 2. **Today tab:** today's clips (trending search terms first, then the archive), recently made clips, the search terms (Clip Alert), and every other mined moment with **Make clip** / **Skip**.
-3. **On a clip:** check it, fix captions, **✦ Add motion graphics** (Claude plans graphics; the hook title and name tag stay), **Render**, **Open in CapCut**, copy the TikTok caption.
+3. **On a clip:** check it, tick the facts Claude added, fix captions, **✦ Make graphics for this clip** if you want new ones made just for it, **Render**, **Open in CapCut**, copy the TikTok caption. Clips made by hand (**Make clip**) start with the hook title and name tag; **✦ Add motion graphics** plans the rest.
 
 ## The engine
 

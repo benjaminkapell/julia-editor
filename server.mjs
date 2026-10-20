@@ -59,20 +59,41 @@ function job(id, kind, fn) {
   })();
 }
 
-// a clip from a moment: its own project, prepared in the background (lib/clipmaker.mjs)
+// an engine clip from scratch (also "Try again" after a failed download): prepare, then the graphics plan if asked
+async function prepareEngine(d, update, id, plan) {
+  await prepareClip(d, update);
+  if (!plan) return;
+  await refreshLibrary();
+  await update({ status: 'planning', step: 'Claude is planning the motion graphics', progress: 0.7 });
+  const tr = tracker(update, () => readJSON(join(d, 'project.json')));
+  await tr.reset(['plan', 'images']);
+  try {
+    await planVideo(d, update, ENGINE_NOTE, tr);
+    await keepStarter(d);
+    await update({ status: 'ready', step: 'Ready to edit', progress: 1 });
+    kickPreviews(d, id, PORT);
+  } catch (e) {
+    // the clip itself is fine: it keeps the hook title and name tag, and the button can plan again
+    console.error('[engine plan]', e.message);
+    await update({ status: 'ready', step: 'Ready to edit (the graphics plan didn’t work: click ✦ Add motion graphics)', progress: 1 });
+  }
+}
+// a clip from a moment: its own project, prepared in the background (lib/clipmaker.mjs).
+// plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
+// The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
 let prepChain = Promise.resolve();
-async function makeClip(m, { queue = false } = {}) {
+async function makeClip(m, { queue = false, plan = false } = {}) {
   const { id, P } = newClipProject(m);
   const dir = projDir(id);
   await mkdir(dir, { recursive: true });
-  await writeJSON(join(dir, 'project.json'), P);
+  await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan });
   await markUsed(m.key, id);
-  const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareClip(d, update); } finally { done(); } }));
+  const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan); } finally { done(); } }));
   // the morning job prepares its clips one after another; a click starts right away
   if (queue) prepChain = prepChain.then(go, go); else go();
   return id;
 }
-// every morning (scripts/morning.mjs): new episodes in, then today's picks prepared
+// every morning (scripts/morning.mjs): new episodes in, then today's picks prepared and their graphics planned
 let mornings = null;
 async function morning() {
   if (mornings) return mornings;
@@ -80,7 +101,7 @@ async function morning() {
     await refreshArchive(6);
     const picks = (await todaysPicks(await candidates())).filter(m => !m.used);
     await markMorning(picks.map(m => m.key));
-    for (const m of picks) await makeClip(m, { queue: true });
+    for (const m of picks) await makeClip(m, { queue: true, plan: true });
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
   return mornings;
 }
@@ -289,6 +310,7 @@ async function api(req, res, url) {
   }
   if (sub === 'analyze' && method === 'POST') {
     await refreshLibrary();
+    if (P.engine) { job(id, 'prepare', (d, update) => prepareEngine(d, update, id, !!P.autoPlan)); return send(res, 200, { ok: true }); }
     job(id, 'analyze', async (d, update) => { await update({ error: null }); await analyze(d, update); kickPreviews(d, id, PORT); made(d, id); });
     return send(res, 200, { ok: true });
   }
