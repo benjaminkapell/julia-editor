@@ -18,7 +18,7 @@ import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus } from './lib/engine.mjs';
-import { newClipProject, prepareClip, keepStarter } from './lib/clipmaker.mjs';
+import { newClipProject, prepareClip, keepStarter, frameForPlan, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -295,7 +295,7 @@ async function api(req, res, url) {
   if (sub === 'replan' && method === 'POST') {
     await refreshLibrary();
     const b = await body(req);
-    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, b.note || '', tr); if (P.engine) await keepStarter(d); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, P.engine ? `${ENGINE_NOTE}${b.note ? `\n${b.note}` : ''}` : b.note || '', tr); if (P.engine) await keepStarter(d); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
     return send(res, 200, { ok: true });
   }
   if (sub === 'captions') {
@@ -407,6 +407,7 @@ async function api(req, res, url) {
       if (!b.only) { await rm(join(d, 'clips'), { recursive: true, force: true }); await rm(join(d, 'final.mp4'), { force: true }); }
       // fingerprint of the plan this render is made from (Open in CapCut checks it, lib/capcut.mjs)
       const renderedHash = planHash(await readJSON(join(d, 'plan.json'), { moments: [] }), (await readJSON(join(d, 'project.json')))?.style);
+      if (P.engine) await frameForPlan(d, update); // close-ups make room for half-screen graphics
       await renderProject(d, PORT, update, b.only || null);
       await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString(), renderedHash });
       kickPreviews(d, id, PORT); // previews pause while a full render runs

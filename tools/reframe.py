@@ -15,6 +15,9 @@ in the middle); the guest is the one with the most close-up time in the clip.
 Zooms: slow pushes (ease in-out) that land on the words that carry the clip (emphasis.json from
 tools/emphasis.py: the punchline, a number, a name), hold, then ease back out. Close-ups only; a cut
 ends a zoom. The face stays tracked during the zoom.
+Half-screen graphics (edit.json "halves", set from the plan before each render): while one covers a half,
+a close-up is reframed into the other half (a medium shot of the speaker, like the stacked split), so the
+graphic takes a true half of the screen and never covers the face. Zooms pause there.
 Rendering is frame by frame with sub-pixel crop boxes (Pillow), because ffmpeg's crop/zoompan snap to whole
 pixels and make slow moves shimmer. --base also writes the same framing without zooms (for CapCut, which
 gets the zooms as keyframes). The burned-in "Behind The Athletes" logo is blanked before cropping.
@@ -368,6 +371,7 @@ def render(raw, edit_path, dest, base=None):
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     outs = [(encoder(dest, fps, raw, f0 / fps, f1 / fps), True)] + ([(encoder(base, fps, raw, f0 / fps, f1 / fps), False)] if base else [])
     size = W * H * 3
+    halves = p.get("halves", [])
     shot_at = [None] * (f1 - f0)
     for s in p["shots"]:
         for f in range(s["fs"], min(s["fe"], len(shot_at))):
@@ -378,12 +382,21 @@ def render(raw, edit_path, dest, base=None):
             break
         img = Image.frombuffer("RGB", (W, H), buf, "raw", "RGB", 0, 1)
         s = shot_at[k] or {"kind": "none"}
-        z = zoom_at(p["zooms"], k / fps) if s["kind"] == "close" else 1.0
+        t = k / fps
+        half = next((h for h in halves if h["s"] <= t < h["e"]), None)
+        z = zoom_at(p["zooms"], t) if s["kind"] == "close" and not half else 1.0
         frames = {}
         for proc, zoomed in outs:
             scale = z if zoomed else 1.0
             if scale not in frames:
-                if s["kind"] == "wide":
+                if half and s["kind"] != "wide":
+                    # the speaker moves into the free half; the graphic covers the other one
+                    cx, cy = s["path"][min(k - s["fs"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
+                    f = {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}
+                    out = Image.new("RGB", (OUT_W, OUT_H))
+                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(f, W, H)),
+                              (0, OUT_H // 2 if half["place"] == "top" else 0))
+                elif s["kind"] == "wide":
                     a, b = s["faces"][:2]
                     out = Image.new("RGB", (OUT_W, OUT_H))
                     out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(a, W, H)), (0, 0))
