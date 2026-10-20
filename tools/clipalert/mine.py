@@ -36,6 +36,7 @@ Rules:
 - hook_title: on-screen title for the first seconds, German, ≤ 28 characters.
 - score 1 to 10: 9-10 = would stop the scroll with a name or number; 7-8 = clearly clip-worthy; lower = skip it.
 - No gossip about private life (breakups, family drama): BTA isn't a tabloid.
+- Names: the transcript is automatic speech recognition, so names are often misspelled ("Matthias Gitzel" is Mathias Gidsel, "Gelland" is Hermann Gerland). In hook_title, caption, hashtags, speaker and speaker_role always spell people, clubs and places correctly (episode title + your knowledge of sport). hook_line stays as spoken.
 - video_id must be the id shown."""
 
 

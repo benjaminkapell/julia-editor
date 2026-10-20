@@ -2,11 +2,13 @@
 
     daily.py [mine_limit]
 Lists the channel (new episodes), downloads missing YouTube captions, falls back to Whisper for up to
-3 episodes YouTube won't give captions for, rebuilds the search index and mines up to <mine_limit>
-episodes that have no moments yet. Progress as JSON lines (config.emit); started by lib/engine.mjs.
+3 episodes YouTube won't give captions for, rebuilds the search index, mines up to <mine_limit>
+episodes that have no moments yet and corrects misspelled names in them (fixnames.py).
+Progress as JSON lines (config.emit); started by lib/engine.mjs.
 """
 import sys
 
+import fixnames
 import mine
 import whisper_fill
 from config import emit, log
@@ -24,6 +26,7 @@ def main(mine_limit: int) -> None:
     log(f"{db.execute('SELECT COUNT(*) FROM episodes').fetchone()[0]} episodes searchable")
     emit("phase", phase="mine")
     mine.main(mine_limit)
+    fixnames.main(False)  # safety net: names the speech recognition got wrong, in newly mined episodes
     emit("done")
 
 

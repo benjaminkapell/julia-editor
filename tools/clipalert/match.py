@@ -42,6 +42,7 @@ Rules:
 - speaker: full name of the person speaking in the clip (usually the guest; Mark Hartmann is the host). speaker_role: who they are in ≤ 36 characters, German (e.g. "Ex-Nationalspieler, Hertha BSC").
 - hook_title: the on-screen title for the first seconds, German, ≤ 28 characters, a curiosity gap with a name or number (e.g. "Gehalt verdoppelt mit 9 Spielen?").
 - score 1 to 10: 9-10 = direct, specific answer with a known name or concrete number; 7-8 = clearly relevant and clip-worthy; below 7 = loose or generic.
+- Names: the transcript is automatic speech recognition, so names are often misspelled ("Matthias Gitzel" is Mathias Gidsel, "Gelland" is Hermann Gerland). In hook_title, caption, hashtags, speaker and speaker_role always spell people, clubs and places correctly (episode title + your knowledge of sport). hook_line stays as spoken.
 - video_id must be one of the ids shown."""
 
 SELECT_SCHEMA = {
@@ -163,6 +164,16 @@ def context(db: sqlite3.Connection, hits: list[sqlite3.Row]) -> tuple[str, dict]
     return "\n\n".join(blocks), spans
 
 
+def clean_tag(h: str) -> str:
+    """#tag form; the show's own hashtag always spelled right (Claude wrote #behindertheathletes once)."""
+    h = h if h.startswith("#") else f"#{h}"
+    bare = h[1:]
+    # almost "behindtheathletes" (a typo) gets fixed; a different tag like #behindtheathletespodcast stays
+    if bare.lower() != "behindtheathletes" and SequenceMatcher(None, bare.lower(), "behindtheathletes").ratio() >= 0.88:
+        return "#BehindTheAthletes" if any(c.isupper() for c in bare) else "#behindtheathletes"
+    return h
+
+
 def validate(moments: list[dict], spans: dict) -> list[dict]:
     """Drops moments that point at an episode we didn't show or are far too short."""
     kept = []
@@ -170,7 +181,7 @@ def validate(moments: list[dict], spans: dict) -> list[dict]:
         if m["video_id"] not in spans or m["end_seconds"] - m["start_seconds"] < MIN_CLIP - 5:
             continue
         m["end_seconds"] = min(m["end_seconds"], m["start_seconds"] + MAX_CLIP)
-        m["hashtags"] = [h if h.startswith("#") else f"#{h}" for h in m["hashtags"]][:5]
+        m["hashtags"] = [clean_tag(h) for h in m["hashtags"]][:5]
         kept.append(m)
     return kept
 
