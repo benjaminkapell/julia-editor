@@ -6,26 +6,32 @@ Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-st
 
 ## The day
 
-1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, 9:16, zooms, captions, hook title, name tag, and Claude's motion-graphics plan (mostly half-screen, 1–2 full-screen; ~10 min per clip). The made-for-this-clip graphics stay on click.
+1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, pauses cut, cold open, 9:16 camera with zooms, captions, hook title, name tag, and Claude's motion-graphics plan at TikTok density (~10 min per clip). The top clip also gets graphics made just for it; for the other two they're a click.
 2. **Today tab:** today's clips (trending search terms first, then the archive), recently made clips, the search terms (Clip Alert), and every other mined moment with **Make clip** / **Skip**.
 3. **On a clip:** check it, tick the facts Claude added, fix captions, **✦ Make graphics for this clip** if you want new ones made just for it, **Render**, **Open in CapCut**, copy the TikTok caption. Clips made by hand (**Make clip**) start with the hook title and name tag; **✦ Add motion graphics** plans the rest.
 
 ## The engine
 
 - **Archive:** every full episode on YouTube (@thebtapod, 43 so far; older episodes are audio-only and can't become video clips). Captions come from YouTube (youtube-transcript-api); where YouTube has none or blocks the IP, Whisper transcribes the episode audio on this Mac (`whisper_fill.py`, audio deleted afterwards).
-- **Mining:** Claude (`claude-sonnet-5-5` via `claude -p` on Ben's plan) reads each episode once and keeps its 4–6 strongest standalone clips with hook, why, caption, hashtags, speaker, role, an on-screen hook title (≤ 28 chars) and a score. No gossip about private lives. About 20 s per episode.
+- **Mining:** Claude (`claude-sonnet-5-5` via `claude -p` on Ben's plan) reads each episode once and keeps its 4–6 strongest standalone 25–45 s clips with hook, why, caption, hashtags, speaker, role, an on-screen hook title (≤ 28 chars) and a score. No gossip about private lives. About 20 s per episode.
 - **Search terms:** the Clip Alert run (FTS5 search + Claude) adds moments for what people search on TikTok today; those rank first (+1.5). Later the terms come from TikTok Creator Search Insights (Apify is being tested).
 - **Ranking:** score, trending bonus, a small bonus for the 5 newest episodes; one pick per episode; moments made or skipped never come back (`clip-alerts/engine.json`).
 
-## Making a clip (`lib/clipmaker.mjs`, `tools/reframe.py`)
+## Making a clip (`lib/clipmaker.mjs`, `tools/reframe.py`, `tools/emphasis.py`)
 
-- Only the moment's section is downloaded from YouTube (±6 s, x264 CRF 17).
-- Whisper gives word timestamps; the hook sentence fixes the exact start (moved back to the start of its sentence, ≤ 6 s), and the clip ends on the sentence end closest to the planned length (30–90 s).
-- The episodes cut between three cameras. Each shot is framed on its own: **close-ups** get a 9:16 window on the face; the **wide shot** becomes the stacked split, guest on top, Mark below. Guest and host are told apart by shirt colour (both shoulders, the mic sits in the middle); the guest is whoever has the most close-up time. The burned-in "Behind The Athletes" logo is blanked.
-- **Zooms:** hard punch-ins (1.0 ↔ 1.14) at sentence starts on close-ups, at least 2.5 s apart.
-- `upload.mp4` has the zooms baked in (for the app); `base.mp4` has none (CapCut gets them as cuts with scale).
-- Then the normal BTA Studio analysis with captions on. Captions sit on the seam in the split and under the face in close-ups (`layout.captionBands`).
-- **Starter plan:** hook title (0.15–3.3 s) and the guest's name tag in the guest's first close-up, ending before the next cut.
+TikTok lives off pace (Ben, 2026-10-20): 25–45 s clips, something changes every 2–3 s, never cheap.
+
+- Only the moment's section is downloaded from YouTube (±6 s, x264 CRF 17); preparing again reuses it.
+- Whisper gives word timestamps; the hook sentence fixes the start (moved back to its sentence start, ≤ 6 s); the clip ends on a sentence end, preferring the shorter one (26–50 s of source).
+- **Claude picks** (`emphasis.py`) 4–6 words the camera lands on (the single biggest gets a snap zoom) and a **cold open**: the strongest 1.5–3.5 s line, which opens the clip before the story starts.
+- **Pauses and fillers are cut** ("äh", "ähm", pauses over 0.28 s): jump cuts with 8 ms audio fades. Everything after this (captions, shots, graphics) runs on the new timeline; `edit.json` "timeline" maps every output frame to its source frame.
+- **Framing per shot:** close-ups get a virtual camera on the face (smoothed path with a dead zone, never jitters); the wide shot becomes the stacked split, guest on top, Mark below (told apart by shirt colour). Cuts are found on the same decode the renderer counts, so a new framing starts on the shot's first frame. The burned-in logo is blanked.
+- **Camera rhythm:** every piece creeps in slowly (+3 %), jump cuts inside a shot alternate the zoom level (1.0 ↔ 1.07, hides the jump), the cold open runs tight (1.1), and the picked words get a slow push (1.12) or a snap zoom (1.2, 0.28 s) that lands on the word.
+- Rendering is frame by frame with sub-pixel crops (Pillow): `upload.mp4` with all zooms (for the app) and `base.mp4` without (CapCut gets the zoom curves as keyframes), ~40 s per clip.
+- Then the normal analysis with captions on, on the BTA stacked layout: half-screen graphics get a true half (0–45 % / 55–100 %), captions sit on the seam in the split and under the face in close-ups.
+- **Before each render** the footage follows the plan: while a half-screen graphic runs, close-ups move into the free half (a medium shot), so the graphic never covers the speaker.
+- **Starter plan:** hook title (0.15–3.3 s, over the cold open) and the guest's name tag in the guest's first close-up run.
+- **Graphics plan** (morning clips automatically, others with ✦ Add motion graphics): TikTok density, about one graphic every 4–5 s: 3–4 half-screen, 1–2 full-screen, 2–3 small accents. The morning's top clip also gets graphics made just for it.
 
 ## Open in CapCut (`lib/capcut.mjs`, `tools/capcut/draft.py`)
 

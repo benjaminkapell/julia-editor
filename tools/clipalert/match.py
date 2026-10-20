@@ -8,7 +8,7 @@ from llm import ask_json
 
 TOP_CHUNKS = 30
 MIN_SCORE = 7
-MIN_CLIP, MAX_CLIP = 30, 90
+MIN_CLIP, MAX_CLIP = 25, 45  # TikTok length (Ben, 2026-10-20); the editor also cuts pauses out
 
 BTA_CONTEXT = """Behind The Athletes (BTA) is a German-language sports-business podcast: long interviews with athletes, coaches, managers and founders.
 A benchmark of comparable TikTok accounts showed that BTA's breakout clips use known names, curiosity gaps and anecdotes that start mid-story.

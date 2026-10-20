@@ -12,3 +12,5 @@ From the TikTok kickoff with Lucas (2026-10-20) and Ben's answers the same day.
 - Footage comes from YouTube (raw files are ~130 GB per camera; Lucas pulls old episodes from YouTube too).
 - Search terms: conservative. Big topics (e.g. "NFL comes to Berlin") yes; gossip about private lives never.
 - Claude runs on Ben's plan through `claude -p` (no API key).
+- **TikTok pace** (Ben, 2026-10-20 evening, after re-reading the kickoff): "TikTok lives off quickness": motion graphics, fast cuts, zoom-ins and -outs, without looking cheap. Built: 25–45 s clips, pauses and fillers cut, a cold open with the strongest line, a camera that never stands still (creep, jump-cut zoom levels, pushes and snap zooms on the key words), about one graphic every 4–5 s (3–4 half, 1–2 full, 2–3 accents), graphics made just for the clip for the morning's top clip. Not cheap: BTA look, no emoji stickers or meme sounds, every graphic has to add something.
+- Start: one clip a day from Thursday 2026-10-22; Wednesday's 07:00 run is the dry run.

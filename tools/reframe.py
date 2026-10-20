@@ -1,7 +1,7 @@
 """reframe.py — a 16:9 BTA episode section -> a 9:16 TikTok clip, shot like a camera operator would.
 
     reframe.py locate <transcript.json> <hook line> <length>        -> {"start", "end"} in the file's time
-    reframe.py plan   <raw.mp4> <transcript.json> <start> <end> <edit.json> [emphasis.json]
+    reframe.py plan   <raw.mp4> <transcript.json> <start> <end> <edit.json> [--emphasis e.json] [--transcript-out t.json]
     reframe.py render <raw.mp4> <edit.json> <out.mp4> [--base <base.mp4>]
 
 The YouTube episodes cut between three cameras: guest close-up, Mark close-up and a wide shot of the
@@ -12,9 +12,12 @@ on exactly the first frame of the new shot: cut detection and rendering can't dr
   wide   stacked split, guest on top and Mark below (the BTA TikTok format); each half is a still frame
 Who is the guest: the two people are told apart by the colour of their shirt (both shoulders; the mic sits
 in the middle); the guest is the one with the most close-up time in the clip.
-Zooms: slow pushes (ease in-out) that land on the words that carry the clip (emphasis.json from
-tools/emphasis.py: the punchline, a number, a name), hold, then ease back out. Close-ups only; a cut
-ends a zoom. The face stays tracked during the zoom.
+TikTok pacing (Ben, 2026-10-20): fillers ("äh", "ähm") and pauses longer than GAP_KEEP are cut out (jump
+cuts with a short audio crossfade); the clip opens cold with its strongest line (emphasis.json "cold_open")
+and then starts the story. The camera never stands still: every piece creeps in slowly, jump cuts inside a
+shot alternate the zoom level, the words Claude picked get a slow push (or a snap zoom for the punchline)
+that lands on the word. Close-ups only; the face stays tracked. All output times are on the new
+timeline; edit.json "timeline" maps every output frame back to its source frame.
 Half-screen graphics (edit.json "halves", set from the plan before each render): while one covers a half,
 a close-up is reframed into the other half (a medium shot of the speaker, like the stacked split), so the
 graphic takes a true half of the screen and never covers the face. Zooms pause there.
@@ -41,8 +44,14 @@ SAMPLE_EVERY = 0.2        # s between face samples
 DEAD_ZONE = 0.022         # of the frame width/height: the camera ignores face moves smaller than this
 SMOOTH = 0.6              # s; Gaussian smoothing of the face path
 FACE_Y = 0.38             # where the face sits in a close-up (from the top)
-PUSH_IN, HOLD, EASE_OUT = 1.2, 1.4, 1.1   # s
-PEAK = {1: 1.12, 2: 1.2}  # zoom by strength
+# zooms on the words Claude picked: strength 1 = slow push, 2 = snap zoom (the punchline)
+ZOOM = {1: {"push": 0.9, "hold": 1.0, "out": 0.8, "scale": 1.12}, 2: {"push": 0.28, "hold": 1.2, "out": 0.55, "scale": 1.2}}
+FILLERS = {"äh", "ähm", "öh", "öhm", "ehm", "hm", "hmm", "mhm", "ähh", "ähmm"}
+GAP_KEEP = 0.28           # s; pauses up to this stay (natural rhythm), longer ones are cut out
+PAD_IN, PAD_OUT = 0.05, 0.10
+JUMP_LEVEL = 1.07         # zoom level that alternates at every jump cut inside a shot (hides the jump)
+CREEP = 0.03              # slow push across every piece, so the picture is never still
+COLD_LEVEL = 1.1          # the cold open runs a bit tighter
 LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame
 
 
@@ -115,7 +124,7 @@ def norm(text):
 
 def locate(transcript, hook, length):
     """Where the hook sentence starts in this file, and the sentence end closest to start + length
-    (clip length kept within 30-90 s). The section download's own start is only roughly right."""
+    (26-50 s of source, so about 25-45 s once pauses are cut). The section download's own start is only roughly right."""
     words = json.load(open(transcript)).get("words", [])
     target = norm(hook)[:80]
     best, best_i = 0.0, 0
@@ -133,8 +142,11 @@ def locate(transcript, hook, length):
         j = best_i  # no sentence start within 6 s: keep the matched word
     best_i = j
     start = words[best_i]["s"] if words else 0.0
-    ends = [w["e"] for w in words[best_i:] if re.search(r"[.!?…]$", w["w"]) and 30 <= w["e"] - start <= 90]
-    end = min(ends, key=lambda e: abs(e - start - length)) if ends else start + min(max(length, 30), 90)
+    length = min(max(length * 1.1, 28), 46)  # cutting pauses takes ~10-15 % out
+    ends = [w["e"] for w in words[best_i:] if re.search(r"[.!?…]$", w["w"]) and 26 <= w["e"] - start <= 50]
+    # the sentence end closest to the target, preferring one that doesn't run long (TikTok: shorter wins)
+    short = [e for e in ends if e - start <= length + 3]
+    end = min(short or ends, key=lambda e: abs(e - start - length)) if ends else start + length
     return {"start": round(max(0.0, start - 0.15), 3), "end": round(end + 0.35, 3), "match": round(best, 2)}
 
 
@@ -194,22 +206,107 @@ def ease(x):  # easeInOutSine
     return 0.5 - 0.5 * __import__("math").cos(x * 3.141592653589793)
 
 
-def zoom_events(emphasis, shots, fps):
-    """A push for each emphasis that falls in a close-up with room: in over PUSH_IN s, landing at the
-    end of the word, HOLD s, out over EASE_OUT s; a cut ends it."""
+def ease(x):  # easeInOutSine
+    x = min(max(x, 0.0), 1.0)
+    return 0.5 - 0.5 * __import__("math").cos(x * 3.141592653589793)
+
+
+def ease_out(x):  # easeOutCubic, for snap zooms
+    x = min(max(x, 0.0), 1.0)
+    return 1 - (1 - x) ** 3
+
+
+def fallback_emphasis(words):
+    """Without Claude's picks: numbers and names (capitalised mid-sentence), at least 5 s apart, max 4."""
+    out, prev_end, last = [], True, -99.0
+    for w in words:
+        bare = re.sub(r"[^\w]", "", w["w"])
+        strong = bool(re.search(r"\d", bare)) or (bare[:1].isupper() and not prev_end and len(bare) > 3)
+        if strong and w["s"] - last >= 5:
+            out.append({"s": w["s"], "e": w["e"], "word": w["w"], "strength": 1})
+            last = w["s"]
+        prev_end = bool(re.search(r"[.!?…]$", w["w"]))
+    return out[:4]
+
+
+def keep_spans(words, dur):
+    """Speech spans (clip seconds) without fillers and long pauses."""
+    spans = []
+    for w in words:
+        if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS:
+            continue
+        a, b = max(0.0, w["s"] - PAD_IN), min(dur, w["e"] + PAD_OUT)
+        if spans and a - spans[-1][1] <= GAP_KEEP:
+            spans[-1][1] = max(spans[-1][1], b)
+        else:
+            spans.append([a, b])
+    return spans
+
+
+def build_timeline(spans, cold, shots, fps, n):
+    """Output pieces in order: each is a run of source frames inside one shot.
+    [{a, b (source frames, clip-relative), shot, cold, o (first output frame)}]"""
+    f = lambda t: min(n, max(0, round(t * fps)))
+    main = [(f(a), f(b)) for a, b in spans if f(b) - f(a) >= 3]
+    segs = []
+    if cold:
+        cs, ce = f(cold["s"]), f(cold["e"])
+        segs += [(max(a, cs), min(b, ce), True) for a, b in main if min(b, ce) - max(a, cs) >= 3]
+    segs += [(a, b, False) for a, b in main]
+    pieces, o = [], 0
+    for a, b, is_cold in segs:
+        for i, s in enumerate(shots):
+            x, y = max(a, s["s"]), min(b, s["e"])
+            if y - x >= 2:
+                pieces.append({"a": x, "b": y, "shot": i, "cold": is_cold, "o": o})
+                o += y - x
+    # zoom levels: jump cuts inside a shot alternate, a camera cut resets, the cold open runs tight
+    prev = None
+    for p in pieces:
+        if p["cold"]:
+            p["level"] = COLD_LEVEL
+        elif prev and not prev["cold"] and prev["shot"] == p["shot"]:
+            p["level"] = JUMP_LEVEL if prev["level"] == 1.0 else 1.0
+        else:
+            p["level"] = 1.0
+        prev = p
+    return pieces, o
+
+
+def to_out(pieces, fps, t, cold=False):
+    """A clip-relative source time on the output timeline (the main body unless cold=True), or None if cut."""
+    fr = t * fps
+    for p in pieces:
+        if p["cold"] == cold and p["a"] <= fr <= p["b"]:
+            return (p["o"] + fr - p["a"]) / fps
+    return None
+
+
+def zoom_events(emphasis, pieces, shots, fps):
+    """A push (or a snap zoom) per picked word that lands in a close-up: it ends exactly on the word,
+    holds, eases out; a camera cut ends it. Output times."""
     events = []
     for e in sorted(emphasis, key=lambda e: e["s"]):
-        land = e["e"]
-        shot = next((s for s in shots if s["kind"] == "close" and s["s"] / fps + 0.3 < land <= s["e"] / fps), None)
-        if not shot:
+        land = to_out(pieces, fps, e["e"])
+        if land is None:
             continue
-        t0 = max(shot["s"] / fps + 0.1, land - PUSH_IN)
-        if land - t0 < 0.45 or (events and t0 < events[-1]["t3"]):
+        k = next((i for i, p in enumerate(pieces) if not p["cold"] and p["o"] <= land * fps <= p["o"] + p["b"] - p["a"]), None)
+        if k is None or shots[pieces[k]["shot"]]["kind"] != "close":
             continue
-        t2 = land + HOLD
-        t3 = min(t2 + EASE_OUT, shot["e"] / fps)
-        events.append({"t0": round(t0, 3), "t1": round(land, 3), "t2": round(min(t2, t3), 3), "t3": round(t3, 3),
-                       "scale": PEAK.get(e.get("strength", 1), PEAK[1]), "word": e.get("word", "")})
+        i = k  # the run of pieces of the same shot (jump cuts don't stop a zoom, a camera cut does)
+        while i > 0 and pieces[i - 1]["shot"] == pieces[k]["shot"] and not pieces[i - 1]["cold"]:
+            i -= 1
+        j = k
+        while j + 1 < len(pieces) and pieces[j + 1]["shot"] == pieces[k]["shot"]:
+            j += 1
+        run_s, run_e = pieces[i]["o"] / fps, (pieces[j]["o"] + pieces[j]["b"] - pieces[j]["a"]) / fps
+        z = ZOOM[2 if e.get("strength", 1) >= 2 else 1]
+        t0 = max(run_s + 0.05, land - z["push"])
+        if land - t0 < 0.2 or (events and t0 < events[-1]["t3"]):
+            continue
+        t3 = min(land + z["hold"] + z["out"], run_e)
+        events.append({"t0": round(t0, 3), "t1": round(land, 3), "t2": round(min(land + z["hold"], t3), 3), "t3": round(t3, 3),
+                       "scale": z["scale"], "snap": z["push"] < 0.5, "word": e.get("word", "")})
     return events
 
 
@@ -218,7 +315,8 @@ def zoom_at(events, t):
     for e in events:
         if e["t0"] <= t < e["t3"]:
             if t < e["t1"]:
-                k = ease((t - e["t0"]) / (e["t1"] - e["t0"]))
+                x = (t - e["t0"]) / (e["t1"] - e["t0"])
+                k = ease_out(x) if e.get("snap") else ease(x)
             elif t < e["t2"]:
                 k = 1.0
             else:
@@ -227,23 +325,14 @@ def zoom_at(events, t):
     return z
 
 
-def fallback_emphasis(words, start, end):
-    """Without Claude's picks: numbers and names (capitalised mid-sentence), at least 5 s apart, max 4."""
-    out, prev_end, last = [], True, -99.0
-    for w in words:
-        if not (start <= w["s"] < end):
-            prev_end = bool(re.search(r"[.!?…]$", w["w"]))
-            continue
-        bare = re.sub(r"[^\w]", "", w["w"])
-        strong = bool(re.search(r"\d", bare)) or (bare[:1].isupper() and not prev_end and len(bare) > 3)
-        if strong and w["s"] - start - last >= 5:
-            out.append({"s": w["s"] - start, "e": w["e"] - start, "word": w["w"], "strength": 1})
-            last = w["s"] - start
-        prev_end = bool(re.search(r"[.!?…]$", w["w"]))
-    return out[:4]
+def scale_at(p, pieces_fps, k, events):
+    """Total zoom of a close-up at output frame k inside piece p: level x creep x word zoom."""
+    fps = pieces_fps
+    frac = (k - p["o"]) / max(1, p["b"] - p["a"])
+    return p["level"] * (1 + CREEP * frac) * zoom_at(events, k / fps)
 
 
-def plan(raw, transcript, start, end, dest, emphasis_path=None):
+def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
     f0, f1 = round(start * fps), round(end * fps)
@@ -323,16 +412,52 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None):
         for f in s.get("faces", []):
             f.pop("colour", None)
 
-    words = json.load(open(transcript)).get("words", [])
-    emphasis = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else fallback_emphasis(words, start, end)
-    zooms = zoom_events(emphasis, shots, fps)
-    # the rest of the app works in seconds; fs/fe keep the exact frames for rendering
-    for shot in shots:
-        shot["fs"], shot["fe"] = shot["s"], shot["e"]
-        shot["s"], shot["e"] = round(shot["fs"] / fps, 3), round(shot["fe"] / fps, 3)
+    # the new timeline: pauses and fillers out, the cold open first
+    words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
+    em = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else {}
+    if isinstance(em, list):
+        em = {"picks": em}
+    emphasis = em.get("picks") or fallback_emphasis(words)
+    cold = em.get("cold_open")
+    pieces, n_out = build_timeline(keep_spans(words, n / fps), cold, shots, fps, n)
+    zooms = zoom_events(emphasis, pieces, shots, fps)
+
+    # the clip's transcript on the new timeline (cold-open words appear twice: once up front, once in place)
+    out_words = []
+    for p in pieces:
+        for w in words:
+            if p["a"] / fps - 0.02 <= w["s"] and w["e"] <= p["b"] / fps + 0.12 and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS:
+                s0 = (p["o"] + w["s"] * fps - p["a"]) / fps
+                if not any(abs(x["s"] - s0) < 0.01 for x in out_words):
+                    out_words.append({"w": w["w"], "s": round(max(s0, p["o"] / fps), 3), "e": round(min((p["o"] + w["e"] * fps - p["a"]) / fps, (p["o"] + p["b"] - p["a"]) / fps), 3)})
+    out_words.sort(key=lambda w: w["s"])
+    if transcript_out:
+        segs, cur = [], []
+        for w in out_words:
+            cur.append(w)
+            if re.search(r"[.!?…]$", w["w"]):
+                segs.append({"s": cur[0]["s"], "e": cur[-1]["e"], "text": " ".join(x["w"] for x in cur)})
+                cur = []
+        if cur:
+            segs.append({"s": cur[0]["s"], "e": cur[-1]["e"], "text": " ".join(x["w"] for x in cur)})
+        t = json.load(open(transcript))
+        json.dump({"language": t.get("language"), "text": " ".join(w["w"] for w in out_words), "segments": segs, "words": out_words},
+                  open(transcript_out, "w"), ensure_ascii=False)
+
+    # pieces for the rest of the app (output seconds): kind / who per piece, the zoom level at its start
+    app_shots = [{"s": round(p["o"] / fps, 3), "e": round((p["o"] + p["b"] - p["a"]) / fps, 3), "kind": shots[p["shot"]]["kind"],
+                  "who": shots[p["shot"]].get("who"), "shot": p["shot"], "cold": p["cold"], "level": p["level"]} for p in pieces]
+    # zoom keyframes per piece for CapCut ([t, scale], output seconds): its ends plus every zoom point inside it
+    for sh_, p in zip(app_shots, pieces):
+        if sh_["kind"] != "close":
+            continue
+        ts = {sh_["s"], round(max(sh_["s"], sh_["e"] - 0.04), 3)}
+        ts |= {z[k] for z in zooms for k in ("t0", "t1", "t2", "t3") if sh_["s"] < z[k] < sh_["e"]}
+        sh_["keys"] = [[t, round(scale_at(p, fps, round(t * fps), zooms), 4)] for t in sorted(ts)]
     json.dump({"source": {"w": W, "h": H, "fps": fps}, "start": start, "end": end, "f0": f0, "f1": f1,
-               "duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H}, "emphasis": emphasis,
-               "zooms": zooms, "shots": shots}, open(dest, "w"), indent=1)
+               "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
+               "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
+               "src_shots": shots}, open(dest, "w"), indent=1)
 
 
 # ---------------------------------------------------------------- rendering
@@ -355,59 +480,91 @@ def box_half(f, W, H):
     return (x, y, x + cw, y + ch)
 
 
-def encoder(dest, fps, raw, a0, a1):
+def audio_filter(pieces, f0, fps):
+    """The audio of every run of pieces that is continuous in the source, with 8 ms fades at each join."""
+    runs = []
+    for p in pieces:
+        if runs and runs[-1][1] == p["a"] and runs[-1][2] == p["cold"]:
+            runs[-1][1] = p["b"]
+        else:
+            runs.append([p["a"], p["b"], p["cold"]])
+    parts = []
+    for i, (a, b, _) in enumerate(runs):
+        s, e = (f0 + a) / fps, (f0 + b) / fps
+        parts.append(f"[1:a]atrim=start={s:.4f}:end={e:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(0, e - s - 0.008):.4f}:d=0.008[a{i}]")
+    parts.append("".join(f"[a{i}]" for i in range(len(runs))) + f"concat=n={len(runs)}:v=0:a=1[aout]")
+    return ";".join(parts)
+
+
+def encoder(dest, fps, raw, afilter):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", str(fps),
-                             "-i", "-", "-i", raw, "-map", "0:v", "-map", "1:a", "-af", f"atrim=start={a0:.4f}:end={a1:.4f},asetpts=PTS-STARTPTS",
+                             "-i", "-", "-i", raw, "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]",
                              "-c:v", "h264_videotoolbox", "-b:v", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                              "-movflags", "+faststart", dest], stdin=subprocess.PIPE)
+
+
+class Frames:
+    """Source frames in any order: reads forward on one decoder and starts a new one when the timeline jumps back."""
+    def __init__(self, raw, f0, f1, W, H):
+        self.raw, self.f0, self.f1, self.size, self.dec, self.pos = raw, f0, f1, W * H * 3, None, None
+        lx, ly, lw, lh = [round(v * W / 1920) for v in LOGO]
+        self.logo = f"delogo=x={lx}:y={ly}:w={lw}:h={lh}"
+        self.W, self.H = W, H
+
+    def get(self, f):
+        if self.dec is None or f < self.pos:
+            self.close()
+            self.dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", self.raw, "-an", "-vf", f"{trim(self.f0 + f, self.f1)},{self.logo}",
+                                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.pos, self.buf = f, None
+        while self.pos <= f:
+            self.buf = self.dec.stdout.read(self.size)
+            self.pos += 1
+        return Image.frombuffer("RGB", (self.W, self.H), self.buf, "raw", "RGB", 0, 1)
+
+    def close(self):
+        if self.dec:
+            self.dec.stdout.close()
+            self.dec.kill()
+            self.dec.wait()
+            self.dec = None
 
 
 def render(raw, edit_path, dest, base=None):
     p = json.load(open(edit_path))
     W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
-    f0, f1 = p["f0"], p["f1"]
-    lx, ly, lw, lh = [round(v * W / 1920) for v in LOGO]
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},delogo=x={lx}:y={ly}:w={lw}:h={lh}",
-                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-    outs = [(encoder(dest, fps, raw, f0 / fps, f1 / fps), True)] + ([(encoder(base, fps, raw, f0 / fps, f1 / fps), False)] if base else [])
-    size = W * H * 3
-    halves = p.get("halves", [])
-    shot_at = [None] * (f1 - f0)
-    for s in p["shots"]:
-        for f in range(s["fs"], min(s["fe"], len(shot_at))):
-            shot_at[f] = s
-    for k in range(f1 - f0):
-        buf = dec.stdout.read(size)
-        if len(buf) < size:
-            break
-        img = Image.frombuffer("RGB", (W, H), buf, "raw", "RGB", 0, 1)
-        s = shot_at[k] or {"kind": "none"}
-        t = k / fps
-        half = next((h for h in halves if h["s"] <= t < h["e"]), None)
-        z = zoom_at(p["zooms"], t) if s["kind"] == "close" and not half else 1.0
-        frames = {}
-        for proc, zoomed in outs:
-            scale = z if zoomed else 1.0
-            if scale not in frames:
-                if half and s["kind"] != "wide":
-                    # the speaker moves into the free half; the graphic covers the other one
-                    cx, cy = s["path"][min(k - s["fs"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
-                    f = {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}
-                    out = Image.new("RGB", (OUT_W, OUT_H))
-                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(f, W, H)),
-                              (0, OUT_H // 2 if half["place"] == "top" else 0))
-                elif s["kind"] == "wide":
-                    a, b = s["faces"][:2]
-                    out = Image.new("RGB", (OUT_W, OUT_H))
-                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(a, W, H)), (0, 0))
-                    out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(b, W, H)), (0, OUT_H // 2))
-                else:
-                    cx, cy = s["path"][min(k - s["fs"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
-                    out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale))
-                frames[scale] = out.tobytes()
-            proc.stdin.write(frames[scale])
-    dec.stdout.close()
-    dec.wait()
+    pieces, shots, halves = p["timeline"], p["src_shots"], p.get("halves", [])
+    afilter = audio_filter(pieces, p["f0"], fps)
+    outs = [(encoder(dest, fps, raw, afilter), True)] + ([(encoder(base, fps, raw, afilter), False)] if base else [])
+    src = Frames(raw, p["f0"], p["f1"], W, H)
+    for pc in pieces:
+        s = shots[pc["shot"]]
+        for f in range(pc["a"], pc["b"]):
+            k = pc["o"] + f - pc["a"]
+            t = k / fps
+            img = src.get(f)
+            half = next((h for h in halves if h["s"] <= t < h["e"]), None)
+            frames = {}
+            for proc, zoomed in outs:
+                scale = scale_at(pc, fps, k, p["zooms"]) if zoomed and s["kind"] == "close" and not half else 1.0
+                if scale not in frames:
+                    if half and s["kind"] != "wide":
+                        # the speaker moves into the free half; the graphic covers the other one
+                        cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
+                        out = Image.new("RGB", (OUT_W, OUT_H))
+                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half({"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H)),
+                                  (0, OUT_H // 2 if half["place"] == "top" else 0))
+                    elif s["kind"] == "wide":
+                        a, b = s["faces"][:2]
+                        out = Image.new("RGB", (OUT_W, OUT_H))
+                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(a, W, H)), (0, 0))
+                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(b, W, H)), (0, OUT_H // 2))
+                    else:
+                        cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
+                        out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale))
+                    frames[scale] = out.tobytes()
+                proc.stdin.write(frames[scale])
+    src.close()
     for proc, _ in outs:
         proc.stdin.close()
         if proc.wait() != 0:
@@ -418,6 +575,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "locate":
         print(json.dumps(locate(sys.argv[2], sys.argv[3], float(sys.argv[4]))))
     elif sys.argv[1] == "plan":
-        plan(sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), sys.argv[6], sys.argv[7] if len(sys.argv) > 7 else None)
+        a = sys.argv
+        opt = lambda k: a[a.index(k) + 1] if k in a else None
+        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"))
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)

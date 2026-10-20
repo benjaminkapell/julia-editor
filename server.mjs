@@ -60,7 +60,7 @@ function job(id, kind, fn) {
 }
 
 // an engine clip from scratch (also "Try again" after a failed download): prepare, then the graphics plan if asked
-async function prepareEngine(d, update, id, plan) {
+async function prepareEngine(d, update, id, plan, bespoke = false) {
   await prepareClip(d, update);
   if (!plan) return;
   await refreshLibrary();
@@ -72,6 +72,8 @@ async function prepareEngine(d, update, id, plan) {
     await keepStarter(d);
     await update({ status: 'ready', step: 'Ready to edit', progress: 1 });
     kickPreviews(d, id, PORT);
+    // the morning's top clip: new graphics made just for it (Ben, 2026-10-20; 5-8 min each, the others on click)
+    if (bespoke) made(d, id, { manual: true });
   } catch (e) {
     // the clip itself is fine: it keeps the hook title and name tag, and the button can plan again
     console.error('[engine plan]', e.message);
@@ -82,13 +84,13 @@ async function prepareEngine(d, update, id, plan) {
 // plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
 // The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
 let prepChain = Promise.resolve();
-async function makeClip(m, { queue = false, plan = false } = {}) {
+async function makeClip(m, { queue = false, plan = false, bespoke = false } = {}) {
   const { id, P } = newClipProject(m);
   const dir = projDir(id);
   await mkdir(dir, { recursive: true });
   await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan });
   await markUsed(m.key, id);
-  const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan); } finally { done(); } }));
+  const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
   // the morning job prepares its clips one after another; a click starts right away
   if (queue) prepChain = prepChain.then(go, go); else go();
   return id;
@@ -101,7 +103,7 @@ async function morning() {
     await refreshArchive(6);
     const picks = (await todaysPicks(await candidates())).filter(m => !m.used);
     await markMorning(picks.map(m => m.key));
-    for (const m of picks) await makeClip(m, { queue: true, plan: true });
+    for (const [i, m] of picks.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
   return mornings;
 }
