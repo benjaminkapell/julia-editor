@@ -19,7 +19,7 @@ import { renderProject } from './lib/render.mjs';
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter } from './lib/clipmaker.mjs';
-import { capcutReady, capcutRunning, quitCapcut, exportToCapcut } from './lib/capcut.mjs';
+import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
@@ -399,8 +399,10 @@ async function api(req, res, url) {
     job(id, 'render', async (d, update) => {
       await update({ status: 'rendering', step: 'Starting the renderer', progress: 0, error: null });
       if (!b.only) { await rm(join(d, 'clips'), { recursive: true, force: true }); await rm(join(d, 'final.mp4'), { force: true }); }
+      // fingerprint of the plan this render is made from (Open in CapCut checks it, lib/capcut.mjs)
+      const renderedHash = planHash(await readJSON(join(d, 'plan.json'), { moments: [] }), (await readJSON(join(d, 'project.json')))?.style);
       await renderProject(d, PORT, update, b.only || null);
-      await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString() });
+      await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString(), renderedHash });
       kickPreviews(d, id, PORT); // previews pause while a full render runs
     });
     return send(res, 200, { ok: true });

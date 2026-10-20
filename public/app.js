@@ -998,7 +998,7 @@ function review(P) {
     });
   }
   let capArmed = false;
-  async function openCapcut() {
+  async function openCapcut(justRendered = false) {
     capBtn.disabled = true; const label = capBtn.textContent; capBtn.innerHTML = '<span class="spin"></span> Writing the CapCut project…';
     clearTimeout(saveT);
     try {
@@ -1006,14 +1006,15 @@ function review(P) {
       const r = await fetch(`/api/projects/${id}/capcut`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quit: capArmed }) });
       const j = await r.json().catch(() => ({}));
       capArmed = false;
-      if (j.needRender) { toast('Rendering the graphics first, then CapCut opens'); afterRender = openCapcut; capBtn.textContent = 'Open in CapCut'; capBtn.disabled = false; return rbtn.click(); }
+      if (j.needRender && justRendered === true) throw new Error('The render finished, but the graphics still don’t match the plan. Please tell Claude.');
+      if (j.needRender) { toast('Rendering the graphics first, then CapCut opens'); afterRender = () => openCapcut(true); capBtn.textContent = 'Open in CapCut'; capBtn.disabled = false; return rbtn.click(); }
       if (j.capcutOpen) { capArmed = true; capBtn.disabled = false; capBtn.textContent = 'CapCut is open: quit it and continue'; return toast('CapCut has to close for a moment. Click again (it keeps your other projects).'); }
       if (!r.ok) throw new Error(j.error || r.statusText);
       toast(`In CapCut now: “${j.name}”`); capBtn.textContent = 'Open in CapCut';
     } catch (e) { toast(e.message); capBtn.textContent = label; }
     capBtn.disabled = false;
   }
-  capBtn.onclick = openCapcut;
+  capBtn.onclick = () => openCapcut();
   // the render's own proof that the export kept Ben's quality (see composite in lib/render.mjs)
   function qualityLine(Q) {
     if (!Q) return '';
