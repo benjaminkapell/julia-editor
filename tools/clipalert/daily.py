@@ -10,6 +10,7 @@ import sys
 
 import fixnames
 import mine
+import shorts
 import whisper_fill
 from config import emit, log
 from fetch import fetch
@@ -27,6 +28,8 @@ def main(mine_limit: int) -> None:
     emit("phase", phase="mine")
     mine.main(mine_limit)
     fixnames.main(False)  # safety net: names the speech recognition got wrong, in newly mined episodes
+    emit("phase", phase="shorts")
+    shorts.update(20)  # BTA's published Shorts, for the "already used?" check (20 a day: YouTube blocks bulk downloads)
     emit("done")
 
 

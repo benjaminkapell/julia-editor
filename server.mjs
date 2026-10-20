@@ -17,7 +17,7 @@ import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
-import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf } from './lib/engine.mjs';
+import { candidates, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter, frameForPlan, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
@@ -103,7 +103,7 @@ async function morning() {
     // a search-term run rebuilds the same index: wait for it (at most 30 min)
     for (let i = 0; i < 360 && clipStatus().running; i++) await new Promise(r => setTimeout(r, 5000));
     await refreshArchive(6);
-    const picks = (await todaysPicks(await candidates())).filter(m => !m.used);
+    const picks = (await postedAwarePicks(await candidates())).filter(m => !m.used);
     await markMorning(picks.map(m => m.key));
     for (const [i, m] of picks.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
@@ -198,11 +198,12 @@ async function api(req, res, url) {
         const list = await candidates();
         const status = async m => m.used ? { ...m, project: await readJSON(join(projDir(m.used.project), 'project.json'), null).then(p => p && { id: p.id, status: p.status, step: p.step, progress: p.progress, rendered: !!p.rendered }) } : m;
         return send(res, 200, {
-          picks: await Promise.all((await todaysPicks(list)).map(status)),
+          picks: await Promise.all((await postedAwarePicks(list)).map(status)),
           made: await Promise.all(list.filter(m => m.used).sort((a, b) => b.used.at.localeCompare(a.used.at)).slice(0, 12).map(status)),
           moments: list.filter(m => !m.used && !m.skipped).slice(0, 80),
           skipped: list.filter(m => m.skipped).length,
           archive: await archiveStatus(), refresh: refreshStatus(),
+          suggestion: await currentSuggestion(), suggesting: suggestBusy(),
         });
       }
       if (parts[2] === 'make' && method === 'POST') {
@@ -218,6 +219,20 @@ async function api(req, res, url) {
         if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
         if (m.used) return send(res, 200, { id: m.used.project });
         return send(res, 200, { id: await makeClip(m) });
+      }
+      // "New clip now": a suggestion, then Approve (build it, graphics plan from the library) or Reject (never again, next one)
+      if (parts[2] === 'suggest' && method === 'POST') return send(res, 200, { suggestion: await suggestNow() });
+      if (parts[2] === 'approve' && method === 'POST') {
+        const { key } = await body(req);
+        const m = (await candidates()).find(c => c.key === key);
+        if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
+        await clearSuggestion();
+        return send(res, 200, { id: m.used ? m.used.project : await makeClip(m, { plan: true }) });
+      }
+      if (parts[2] === 'reject' && method === 'POST') {
+        await markSkipped(String((await body(req)).key || ''));
+        await clearSuggestion();
+        return send(res, 200, { suggestion: await suggestNow().catch(e => (console.log('[suggest]', e.message), null)) });
       }
       if (parts[2] === 'skip' && method === 'POST') { const b = await body(req); await markSkipped(String(b.key || ''), b.undo !== true); return send(res, 200, { ok: true }); }
       if (parts[2] === 'refresh' && method === 'POST') {

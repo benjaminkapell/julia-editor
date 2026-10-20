@@ -325,3 +325,10 @@ body.made-on .madetoggle { color: var(--ink); }
 .engcard { display: grid; gap: 4px; }
 .engcard .cacap .row { margin-top: 8px; }
 .renderbar .btn:not(.accent) { color: var(--ink); }
+/* New clip now */
+.tdnow { display: grid; gap: 8px; border-color: var(--green); }
+.tdnow h3 { font: 750 24px/1.15 'UI'; letter-spacing: -0.02em; margin: 2px 0 0; }
+.tdnow blockquote { margin: 2px 0; padding-left: 10px; border-left: 2px solid var(--line); font-style: italic; }
+.tdcheck { font-size: 14px; padding: 8px 12px; border-radius: 10px; }
+.tdcheck.ok { background: #EAF6EF; color: var(--ok); } .tdcheck.ok span { color: var(--muted); }
+.tdcheck.warn { background: #FFF6E5; color: var(--warn); } .tdcheck.warn a { color: inherit; font-weight: 600; }

@@ -1151,7 +1151,7 @@ async function makeClipFrom(key, btn, run = null) {
   try { const r = await api('/engine/make', { method: 'POST', body: { key, run } }); location.hash = `#/p/${r.id}`; }
   catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Make clip'; } }
 }
-const PHASE_LABEL = { episodes: 'Checking for new episodes', whisper: 'Transcribing episodes without captions', index: 'Building the search index', mine: 'Claude reads new episodes for clip moments' };
+const PHASE_LABEL = { episodes: 'Checking for new episodes', whisper: 'Transcribing episodes without captions', index: 'Building the search index', mine: 'Claude reads new episodes for clip moments', shorts: 'Checking BTA’s published Shorts' };
 const sourceChip = m => m.source === 'search' ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>';
 const projChip = p => !p ? '' : p.status === 'done' ? '<span class="pill ready">Rendered</span>' : p.status === 'ready' ? '<span class="pill ready">Ready to edit</span>' : p.status === 'error' ? '<span class="pill error">Didn’t work</span>' : `<span class="pill work"><i class="dot"></i>${esc(p.step || 'Preparing')}</span>`;
 
@@ -1161,6 +1161,7 @@ async function todayView() {
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const page = h(`<div class="tdpage">
     <div class="libhead"><div><h1>Today</h1><p class="sub" style="margin:0">${today}. One clip a day: the engine picks the strongest moments from every BTA episode; trending search terms come first.</p></div><div id="tdArch" class="tdarch"></div></div>
+    <section class="card panel tdnow" id="tdNow"></section>
     <section><h2>Today’s clips</h2><div id="tdPicks" class="tdpicks"></div></section>
     <section id="tdMadeBox" hidden><h2>Made recently</h2><div id="tdMade" class="tdmade"></div></section>
     <section><h2>Search terms</h2><p class="sub" style="margin:-6px 0 14px">What people search on TikTok right now. Moments found here rank first in today’s clips.</p><div id="tdSearch"></div></section>
@@ -1182,7 +1183,29 @@ async function todayView() {
       <div class="row tdbtns">${m.used ? `${projChip(m.project)}<a class="btn small primary" href="#/p/${esc(m.used.project)}">Open</a>`
         : `<button class="btn small accent" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}">Skip</button>`}</div></div>`;
 
+  // "New clip now": one suggestion; Approve builds it (graphics plan from the library), Reject never shows it again
+  let nowBusy = false;
+  const nowCard = (sg, busy) => {
+    if (busy) return `<div class="row"><span class="spin"></span><b>Claude is choosing the moment most likely to go viral…</b></div><p class="sub" style="margin:6px 0 0">Moments Lucas already posted as a YouTube Short are left out. About half a minute.</p>`;
+    if (!sg) return `<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">New clip now</h2><p class="sub" style="margin:4px 0 0">Want to post within the next hours? Claude picks the one moment most likely to go viral, and the app checks BTA’s YouTube Shorts.</p></div><button class="btn accent" data-now="suggest">✦ Find a clip now</button></div>`;
+    const sh = sg.shorts || { hits: [], checked: 0, total: 0 };
+    const check = sh.hits?.length
+      ? `<div class="tdcheck warn">⚠️ ${sh.hits.some(x => x.verdict === 'used') ? 'Lucas already posted this as a Short' : 'Partly overlaps a Short Lucas posted (another cut of the same story?)'}: ${sh.hits.map(x => `<a href="#" data-open="${esc(x.url)}">${esc(x.title)}</a> (${Math.round(x.share * 100)} % of its words)`).join(', ')}</div>`
+      : `<div class="tdcheck ok">✓ Not among BTA’s YouTube Shorts <span>(${sh.checked} of ${sh.total} checked so far)</span></div>`;
+    return `<div class="row" style="justify-content:space-between"><span class="tag" style="--c:var(--accent)">New clip now</span><span class="cascore">${sg.score}<small>/10</small></span></div>
+      <h3>${esc(sg.hook_title || short(sg.hook_line, 60))}</h3>
+      <p class="tdep">${esc(sg.speaker || '')} · ${esc(sg.episode_title)}</p>
+      <div><a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(sg.video_id)}&t=${Math.floor(sg.start_seconds)}s">▶ ${clock(sg.start_seconds)}–${clock(sg.end_seconds)} on YouTube</a></div>
+      <blockquote>„${esc(sg.hook_line)}“</blockquote>
+      <p style="margin:0"><b>Why it can go viral:</b> ${esc(sg.why_viral || sg.why)}</p>
+      ${check}
+      <p class="sub" style="margin:0">Check Instagram and TikTok yourself before you approve.</p>
+      <div class="row tdbtns"><button class="btn accent" data-now="approve" data-key="${esc(sg.key)}">Approve: build this clip</button><button class="btn" data-now="reject" data-key="${esc(sg.key)}">Reject, show another</button></div>`;
+  };
+  const drawNow = (sg, busy) => { $('#tdNow').innerHTML = nowCard(sg, busy); };
+
   const draw = d => {
+    if (!nowBusy) drawNow(d.suggestion, d.suggesting);
     const a = d.archive, r = d.refresh;
     $('#tdArch').innerHTML = `<span>${a.episodes} episodes · ${a.transcribed} transcribed · ${a.mined} read for moments</span>
       ${r.running ? `<span class="pill work"><i class="dot"></i>${esc(PHASE_LABEL[r.phase] || 'Updating')}${r.phase === 'mine' && r.mine.total ? ` ${r.mine.done}/${r.mine.total}` : ''}${r.phase === 'whisper' && r.whisper.total ? ` ${r.whisper.done}/${r.whisper.total}` : ''}</span>`
@@ -1216,6 +1239,20 @@ async function todayView() {
     if (e.target.closest('#tdSearch')) return; // the search section handles its own clicks
     const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
     const mk = e.target.closest('[data-make]'); if (mk) return makeClipFrom(mk.dataset.make, mk);
+    const nw = e.target.closest('[data-now]');
+    if (nw && !nowBusy) {
+      const act = nw.dataset.now, key = nw.dataset.key;
+      if (act === 'approve') {
+        nw.disabled = true; nw.innerHTML = '<span class="spin"></span> Starting…';
+        try { const r = await api('/engine/approve', { method: 'POST', body: { key } }); location.hash = `#/p/${r.id}`; }
+        catch (err) { toast(err.message); load(); }
+        return;
+      }
+      nowBusy = true; drawNow(null, true);
+      try { const r = await api(`/engine/${act === 'reject' ? 'reject' : 'suggest'}`, { method: 'POST', body: { key } }); nowBusy = false; drawNow(r.suggestion, false); if (act === 'reject' && !r.suggestion) toast('No more open moments right now'); }
+      catch (err) { nowBusy = false; toast(err.message); load(); }
+      return;
+    }
     const sk = e.target.closest('[data-skip]'); if (sk) { await api('/engine/skip', { method: 'POST', body: { key: sk.dataset.skip } }).catch(err => toast(err.message)); toast('Skipped. It won’t come back'); load(); }
   });
   load();
