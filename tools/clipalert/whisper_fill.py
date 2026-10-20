@@ -25,9 +25,10 @@ def missing() -> list[dict]:
 
 def transcribe(ep: dict) -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        audio = Path(tmp) / "audio.m4a"
-        subprocess.run([sys.executable, "-m", "yt_dlp", "--js-runtimes", "node", "-q", "--no-warnings", "-f", "bestaudio[ext=m4a]/bestaudio",
-                        "-o", str(audio), ep["url"]], check=True)
+        # any audio format: YouTube sometimes refuses the m4a stream (403) but serves webm/opus
+        subprocess.run([sys.executable, "-m", "yt_dlp", "--js-runtimes", "node", "-q", "--no-warnings", "-f", "bestaudio",
+                        "-o", str(Path(tmp) / "audio.%(ext)s"), ep["url"]], check=True)
+        audio = next(Path(tmp).glob("audio.*"))
         hint = f"Behind The Athletes Podcast mit Mark Hartmann. {ep['title']}"
         r = mlx_whisper.transcribe(str(audio), path_or_hf_repo=MODEL, language="de", condition_on_previous_text=False,
                                    initial_prompt=hint, verbose=None)
