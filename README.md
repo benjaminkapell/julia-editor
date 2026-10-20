@@ -1,13 +1,37 @@
-# BTA Studio
+# Ben's BTA Editor
 
-> **Fürs Team:** Installation und Bedienung auf Deutsch, ohne Terminal-Wissen: **[ANLEITUNG.md](ANLEITUNG.md)**
+Ben's own TikTok engine for **Behind The Athletes** (@behindtheathletes), local on his Mac only. It decides which moment of which episode to post today, cuts it into a 9:16 clip with captions, zooms, hook title and name tag, adds motion graphics on request, and opens the result as an editable **CapCut** project.
 
-Motion-graphics B-roll for **Behind The Athletes** TikTok clips. Drop a finished podcast clip (9:16, captions burned in). BTA Studio transcribes and studies it on your Mac. Claude plans sports and business graphics, looks up and sources any extra facts, and finds pictures of the athletes, clubs and brands. You review and edit the plan, then it renders:
+Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-studio`, port 4858) after the TikTok kickoff with Lucas: Ben owns TikTok, one clip a day from Thursday 2026-10-22. The team app stays as it is; everything automated lives here. Port **4898** (library builds 4979).
 
-- **the finished clip** with every graphic cut in, and
-- **each moment as its own clip**: a transparent `.mov` (ProRes 4444) for CapCut, plus an `.mp4` of the moment over the clip.
+## The day
 
-Forked from B-roll Studio (`~/broll-studio`, Ben's own TikTok). Both run side by side: BTA Studio on port 4858, B-roll Studio on 4848.
+1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips**: download, 9:16, zooms, captions, hook title, name tag. No Claude-heavy graphics yet.
+2. **Today tab:** today's clips (trending search terms first, then the archive), recently made clips, the search terms (Clip Alert), and every other mined moment with **Make clip** / **Skip**.
+3. **On a clip:** check it, fix captions, **✦ Add motion graphics** (Claude plans graphics; the hook title and name tag stay), **Render**, **Open in CapCut**, copy the TikTok caption.
+
+## The engine
+
+- **Archive:** every full episode on YouTube (@thebtapod, 43 so far; older episodes are audio-only and can't become video clips). Captions come from YouTube (youtube-transcript-api); where YouTube has none or blocks the IP, Whisper transcribes the episode audio on this Mac (`whisper_fill.py`, audio deleted afterwards).
+- **Mining:** Claude (`claude-sonnet-5-5` via `claude -p` on Ben's plan) reads each episode once and keeps its 4–6 strongest standalone clips with hook, why, caption, hashtags, speaker, role, an on-screen hook title (≤ 28 chars) and a score. No gossip about private lives. About 20 s per episode.
+- **Search terms:** the Clip Alert run (FTS5 search + Claude) adds moments for what people search on TikTok today; those rank first (+1.5). Later the terms come from TikTok Creator Search Insights (Apify is being tested).
+- **Ranking:** score, trending bonus, a small bonus for the 5 newest episodes; one pick per episode; moments made or skipped never come back (`clip-alerts/engine.json`).
+
+## Making a clip (`lib/clipmaker.mjs`, `tools/reframe.py`)
+
+- Only the moment's section is downloaded from YouTube (±6 s, x264 CRF 17).
+- Whisper gives word timestamps; the hook sentence fixes the exact start (moved back to the start of its sentence, ≤ 6 s), and the clip ends on the sentence end closest to the planned length (30–90 s).
+- The episodes cut between three cameras. Each shot is framed on its own: **close-ups** get a 9:16 window on the face; the **wide shot** becomes the stacked split, guest on top, Mark below. Guest and host are told apart by shirt colour (both shoulders, the mic sits in the middle); the guest is whoever has the most close-up time. The burned-in "Behind The Athletes" logo is blanked.
+- **Zooms:** hard punch-ins (1.0 ↔ 1.14) at sentence starts on close-ups, at least 2.5 s apart.
+- `upload.mp4` has the zooms baked in (for the app); `base.mp4` has none (CapCut gets them as cuts with scale).
+- Then the normal BTA Studio analysis with captions on. Captions sit on the seam in the split and under the face in close-ups (`layout.captionBands`).
+- **Starter plan:** hook title (0.15–3.3 s) and the guest's name tag in the guest's first close-up, ending before the next cut.
+
+## Open in CapCut (`lib/capcut.mjs`, `tools/capcut/draft.py`)
+
+An editable CapCut 9.4 project: the main track cut at every zoom change (each piece has its zoom as scale), the captions as CapCut text, every rendered graphic (ProRes 4444 with alpha) on its own track, and `assets/outro.mp4` at the end once Lucas sends the outro. Media goes to `~/Movies/BTA Editor/<clip>/` (CapCut is sandboxed). CapCut must be closed while a project is added: the button asks, then quits and reopens CapCut. `CAPCUT_DRY=1` builds without installing. ⚠️ Whether CapCut 9.4 opens these projects is not confirmed yet.
+
+## Inherited from BTA Studio
 
 ## Built for the BTA format
 
@@ -61,49 +85,28 @@ After planning, **every moment gets a brand-new graphic of its own** (`lib/bespo
 
 **BTA Black** (default: black, white, BTA green), **Court Green** (the cover's tennis-court green), **BTA White**. Type: Inter ExtraBold (like the wordmark), Bebas Neue for scoreboards and numbers. Fonts are SIL Open Font License.
 
-## Clip Alert
-
-The **Clip Alert** tab: enter what people search for on TikTok, press **Run**, and BTA Studio finds the strongest moments for each term in the 20 newest YouTube episodes: episode, timestamps, a link that jumps to the start, the hook line and a German caption draft with hashtags. One run takes about 30–90 s for 4 terms.
-
-- **Captions:** German YouTube captions via `youtube-transcript-api`, because yt-dlp's subtitle download gets HTTP 429. yt-dlp only lists the episodes and their German titles. Each run checks for new episodes and downloads only missing captions. Episodes without German captions are skipped for 3 days.
-- **Search:** captions become ~75 s passages with 15 s overlap in SQLite FTS5, rebuilt every run. Claude (`claude-sonnet-5-5` via `claude -p` on the user's plan) turns the term into German keywords; BM25 returns the top 30 passages; Claude picks up to 3 moments as strict JSON (retried once).
-- **Checks:** a moment is kept only if its hook line is found in the transcript. The clip start is moved to that line (Claude's own times were off by up to a minute), and the score must be 7 or higher. "Nothing relevant" is a valid result.
-- **Output:** every run is saved in `clip-alerts/runs/`. **Save to Downloads** writes all moments of a run as one Markdown file. (The ready-to-send message to Lucas from the demo was removed on 2026-10-20; Ben found it unnecessary.)
-- Started as the standalone demo `bta-clip-alert` (2026-10-20).
-
 ## Use it
 
-Open **BTA Studio** from Applications. It starts the local server itself and stops it when you quit. In a browser: `node server.mjs` → http://localhost:4858
+Open **Ben's BTA Editor** from Applications (it starts the server and stops it on quit), or `node server.mjs` → http://localhost:4898. The morning job starts the server itself when it isn't running.
 
-## Setup (already done on Ben's Mac)
-
-```sh
-npm install && npx playwright install chromium
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-```
-
-Needs ffmpeg (Homebrew) and the `claude` CLI, logged in. Apple Vision's cut-out needs macOS 14+.
-
-Rebuild the Mac app (it finds `~/bta-studio` and Node by itself, so one build works on every Mac):
+## Setup
 
 ```sh
-cd mac && npx tauri build --bundles app
-ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA Studio.app"
+npm ci && npx playwright install chromium
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+scripts/install-morning.sh
 ```
 
-## Sharing with the team
-
-- Teammates follow **[ANLEITUNG.md](ANLEITUNG.md)**: download the repo as ZIP, right-click → Öffnen on **„BTA Studio installieren.command“**. It sets up everything (Homebrew, Node, ffmpeg, Python 3.12 + Whisper, Chromium, Claude Code with their own account) and installs the Mac app from the latest GitHub release.
-- **Updates:** push to `main`. Teammates see **⬆ Update** in the app (`lib/system.mjs`: git pull with autostash, npm/pip when needed, then the server exits 75 and the Mac app starts it again).
-- **A new Mac app** (only when `mac/` changes): build it as above, then
-  `ditto -c -k --keepParent "BTA Studio.app" BTA-Studio-mac.zip && gh release create app-vX.Y BTA-Studio-mac.zip` (the installer always takes the latest release).
-- New installs start with **“New graphics for every clip” off** (`settings.json` per Mac), so nobody burns Claude usage by accident.
+Needs ffmpeg, Node (also as the JS runtime for yt-dlp) and the `claude` CLI logged in with Ben's account. Mac app: `cd mac && npx tauri build --bundles app`, then copy `src-tauri/target/release/bundle/macos/Ben's BTA Editor.app` to /Applications.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `server.mjs` | local server + job runner |
+| `server.mjs` | local server + job runner, engine routes, morning job |
+| `lib/engine.mjs` | candidates, ranking, today's picks, made/skipped state, archive refresh |
+| `lib/clipmaker.mjs` | moment → section download → Whisper → hook-exact cut → 9:16 → starter plan |
+| `lib/capcut.mjs` | Open in CapCut: spec for `tools/capcut/draft.py`, quit/relaunch CapCut |
 | `lib/analyze.mjs` | upload → source.mp4, transcript (Whisper primed with host and guest names), faces, on-screen text, layout, contact sheets, then planning |
 | `lib/plan.mjs` | the Claude prompts (whole plan, redo one moment), with web search for facts |
 | `lib/images.mjs` | image search, download, person cut-out |
@@ -117,6 +120,9 @@ ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA 
 | `shared/styles.mjs` | the BTA looks and fonts |
 | `engine/` | scene engine and basic templates |
 | `tools/` | `transcribe.py` (MLX Whisper), `faces.py`, `text.py`, `cutout.py` (Apple Vision) |
-| `tools/clipalert/` | Clip Alert pipeline: `fetch.py` (captions), `ingest.py` (FTS5), `match.py` (Claude + hook check), `run.py` |
+| `tools/clipalert/` | `fetch.py` (captions), `whisper_fill.py` (Whisper where YouTube gives none), `ingest.py` (FTS5), `match.py` (search terms), `mine.py` (best moments per episode), `daily.py` (archive refresh), `run.py` (search-term run) |
+| `tools/reframe.py` | 16:9 episode section → 9:16: shots, faces, guest/host by shirt colour, close-up crop or stacked split, punch-in zooms, logo blanked |
+| `tools/capcut/` | CapCut 9.4 project writer (`draft.py`), cloned from Ben's real projects (`extract_template.py` → `template.json`) |
+| `scripts/morning.mjs`, `scripts/install-morning.sh` | the 07:00 launchd job |
 | `scripts/` | library build, half adaptation, checks (`libshot.mjs`), wordmark and icon renders |
-| `projects/`, `testclips/`, `clip-alerts/` | uploads, renders, test clips and Clip Alert data (not in git) |
+| `projects/`, `testclips/`, `clip-alerts/` | clips, renders, test clips, the episode archive and engine state (not in git) |

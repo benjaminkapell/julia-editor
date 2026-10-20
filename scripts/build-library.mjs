@@ -10,7 +10,7 @@ import { ROOT, readJSON } from '../lib/util.mjs';
 
 const log = async s => { const line = `[${new Date().toISOString().slice(11, 19)}] ${s}`; console.log(line); await appendFile(join(LIB, 'build.log'), line + '\n'); };
 // its own server on :4949, so the build keeps going when the app (and its :4848 server) is closed
-const PORT = 4959;
+const PORT = 4979;
 process.env.BROLL_PORT = String(PORT); // libshot (run by Claude) inherits this
 const up = () => new Promise(r => { const s = net.connect(PORT, '127.0.0.1', () => { s.end(); r(true); }); s.on('error', () => r(false)); });
 if (!(await up())) {

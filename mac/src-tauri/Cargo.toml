@@ -1,5 +1,5 @@
 [package]
-name = "bta-studio"
+name = "bens-bta-editor"
 version = "1.0.0"
 description = "Motion-graphics B-roll for Behind The Athletes clips, made on your Mac"
 edition = "2021"

@@ -26,40 +26,12 @@ madeToggle.onchange = async () => {
   toast(settings.madeForClip ? '✦ On: every new clip gets graphics made just for it (uses more Claude)' : 'Off: Claude picks graphics from the library, like before');
 };
 
-// ---------------- updates and setup check (no Terminal for teammates) ----------------
-const updBtn = document.getElementById('updBtn');
-async function checkUpdate(fresh = false) {
-  const u = await api(`/update${fresh ? '?fresh' : ''}`).catch(() => null);
-  updBtn.hidden = !(u?.behind > 0);
-  if (u?.behind) updBtn.title = `New in this version:\n• ${u.changes.join('\n• ')}`;
-  return u;
-}
-checkUpdate(); setInterval(() => checkUpdate(), 30 * 60 * 1000);
-updBtn.onclick = async () => {
-  const u = await checkUpdate(true);
-  if (!u?.behind) return toast('BTA Studio is up to date');
-  const pop = h(`<div class="updpop card"><h2>New version</h2><ul>${u.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-    <p class="sub" style="margin:8px 0 14px">BTA Studio restarts by itself after the update (about a minute). Your clips stay as they are.</p>
-    <div class="row"><button class="btn accent" data-u="go">Update now</button><button class="btn ghost" data-u="no">Later</button></div></div>`);
-  document.body.appendChild(pop);
-  pop.querySelector('[data-u=no]').onclick = () => pop.remove();
-  pop.querySelector('[data-u=go]').onclick = async e => {
-    e.target.innerHTML = '<span class="spin"></span> Updating…'; e.target.disabled = true;
-    try {
-      const r = await api('/update', { method: 'POST' });
-      pop.querySelector('.sub').textContent = r.appChanged ? 'Updated. This update also changes the Mac app itself: please run “BTA Studio installieren” again when you have a minute.' : 'Updated. Restarting…';
-      // the server restarts; reload as soon as it answers again
-      await new Promise(r => setTimeout(r, 1500));
-      for (let i = 0; i < 120; i++) { if (await fetch('/api/settings').then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 1000)); }
-      location.reload();
-    } catch (err) { toast(err.message); pop.remove(); }
-  };
-};
-// shown on the home page when something BTA Studio needs is missing on this Mac
+// ---------------- setup check ----------------
+// shown on the home page when something the editor needs is missing on this Mac
 async function setupBanner(into) {
   const d = await api('/doctor').catch(() => null);
   if (!d || d.ok) return;
-  const el = h(`<div class="card panel setupwarn"><h2>BTA Studio isn’t fully set up on this Mac</h2><ul>${d.checks.filter(c => !c.ok).map(c => `<li><b>${esc(c.label)}</b><span>${esc(c.fix)}</span></li>`).join('')}</ul>
+  const el = h(`<div class="card panel setupwarn"><h2>The editor isn’t fully set up on this Mac</h2><ul>${d.checks.filter(c => !c.ok).map(c => `<li><b>${esc(c.label)}</b><span>${esc(c.fix)}</span></li>`).join('')}</ul>
     <button class="btn small">Check again</button></div>`);
   el.querySelector('button').onclick = async () => { const d2 = await api('/doctor?fresh').catch(() => null); if (d2?.ok) { el.remove(); toast('All set'); } else { el.remove(); setupBanner(into); } };
   into.prepend(el);
@@ -80,7 +52,7 @@ async function route() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
-  if (location.hash.startsWith('#/alerts')) return alertsView();
+  if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
   return homeView();
@@ -361,6 +333,7 @@ function review(P) {
     </div>
     <div class="right">
       <div id="pgcard" class="card panel" hidden></div>
+      <div id="engcard" class="card panel engcard" hidden></div>
       <div id="results"></div>
       <div class="card panel">
         <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Look</h2><div class="row" id="stylepick"></div></div>
@@ -375,7 +348,7 @@ function review(P) {
     </div>
   </div>`);
   app.appendChild(page);
-  const bar = h(`<div class="renderbar"><span id="rtext"></span><div class="bar" hidden><i></i></div><button class="btn accent" id="render">Render</button></div>`);
+  const bar = h(`<div class="renderbar"><span id="rtext"></span><div class="bar" hidden><i></i></div><button class="btn" id="capcut" hidden title="An editable CapCut project: cuts and zooms on the timeline, captions as CapCut text, every graphic on its own track">Open in CapCut</button><button class="btn accent" id="render">Render</button></div>`);
   app.appendChild(bar);
 
   const video = page.querySelector('video'), frame = page.querySelector('iframe');
@@ -994,12 +967,53 @@ function review(P) {
         P.status = q.status;
         rtext.textContent = q.step || 'Rendering';
         rbar.querySelector('i').style.width = (q.progress || 0) * 100 + '%';
-        if (q.status !== 'rendering') { rbar.hidden = true; showResults(q); updateBar(); if (q.status === 'error') toast(q.error || 'Render failed'); else toast('Rendered'); return; }
+        if (q.status !== 'rendering') { rbar.hidden = true; showResults(q); updateBar(); if (q.status === 'error') toast(q.error || 'Render failed'); else toast('Rendered'); if (q.status !== 'error') afterRender?.(); afterRender = null; return; }
       }
       await new Promise(r => setTimeout(r, 1000));
     }
   }
   const alive = () => document.body.contains(page);
+  let afterRender = null;
+
+  // ---- engine clips: what to post, Claude's graphics on click, Open in CapCut ----
+  const engcard = page.querySelector('#engcard'), capBtn = bar.querySelector('#capcut');
+  if (P.engine) {
+    const m = P.engine;
+    const starterOnly = moments.every(x => x.starter || x.id === 'hooktitle' || x.id === 'nametag');
+    engcard.hidden = false; capBtn.hidden = false;
+    engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">From the engine</h2>${m.term ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>'}</div>
+      <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)} · <a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${hms(m.start_seconds)} on YouTube</a></p>
+      <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
+      <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
+    engcard.addEventListener('click', async e => {
+      const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
+      const b = e.target.closest('[data-e]'); if (!b) return;
+      if (b.dataset.e === 'copy') {
+        try { await navigator.clipboard.writeText(`${m.caption}\n\n${(m.hashtags || []).join(' ')}`); toast('Caption copied'); } catch { toast('Copying didn’t work here'); }
+      }
+      if (b.dataset.e === 'graphics') {
+        b.disabled = true; b.innerHTML = '<span class="spin"></span> Starting…';
+        try { await api(`/projects/${id}/replan`, { method: 'POST', body: { note: '' } }); route(); } catch (err) { toast(err.message); b.disabled = false; b.textContent = '✦ Add motion graphics'; }
+      }
+    });
+  }
+  let capArmed = false;
+  async function openCapcut() {
+    capBtn.disabled = true; const label = capBtn.textContent; capBtn.innerHTML = '<span class="spin"></span> Writing the CapCut project…';
+    clearTimeout(saveT);
+    try {
+      await api(`/projects/${id}/plan`, { method: 'PUT', body: { moments, style } });
+      const r = await fetch(`/api/projects/${id}/capcut`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quit: capArmed }) });
+      const j = await r.json().catch(() => ({}));
+      capArmed = false;
+      if (j.needRender) { toast('Rendering the graphics first, then CapCut opens'); afterRender = openCapcut; capBtn.textContent = 'Open in CapCut'; capBtn.disabled = false; return rbtn.click(); }
+      if (j.capcutOpen) { capArmed = true; capBtn.disabled = false; capBtn.textContent = 'CapCut is open: quit it and continue'; return toast('CapCut has to close for a moment. Click again (it keeps your other projects).'); }
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      toast(`In CapCut now: “${j.name}”`); capBtn.textContent = 'Open in CapCut';
+    } catch (e) { toast(e.message); capBtn.textContent = label; }
+    capBtn.disabled = false;
+  }
+  capBtn.onclick = openCapcut;
   // the render's own proof that the export kept Ben's quality (see composite in lib/render.mjs)
   function qualityLine(Q) {
     if (!Q) return '';
@@ -1034,14 +1048,14 @@ function review(P) {
 
 // ---------------- Clip Alert: TikTok search terms -> the best BTA moments to cut as clips ----------------
 const clock = t => { t = Math.floor(t); const hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`; };
+// a hook sentence as a title: cut at a word, with …
+const short = (t, n = 60) => { t = String(t || ''); if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, c.lastIndexOf(' ') > 30 ? c.lastIndexOf(' ') : n).replace(/[,;:–-]$/, '') + ' …'; };
+const hms = t => clock(t); // for views that have their own `clock` (the project page's player clock)
 const ytLink = m => `https://www.youtube.com/watch?v=${m.video_id}&t=${Math.floor(m.start_seconds)}s`;
 const runLabel = r => { const d = new Date(r.started); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${r.alerts} of ${r.terms} with a clip`; };
 
-async function alertsView() {
-  crumbs.innerHTML = '<b>Clip Alert</b>';
-  app.innerHTML = '';
+async function alertsView(host) {
   const page = h(`<div class="capage">
-    <div class="libhead"><div><h1>Clip Alert</h1><p class="sub" style="margin:0">Enter what people search for on TikTok. BTA Studio finds the strongest moments for each term in the 20 newest episodes, with episode, timestamps, a link to the spot, the hook and a caption draft.</p></div></div>
     <div class="cagrid">
       <div class="card panel caterms">
         <h2>Search terms</h2>
@@ -1055,11 +1069,11 @@ async function alertsView() {
         <div id="caOut"></div>
       </div>
     </div></div>`);
-  app.appendChild(page);
+  host.appendChild(page);
   const $ = sel => page.querySelector(sel);
   const ta = $('#caTerms'), runBtn = $('#caRun'), runsSel = $('#caRuns'), out = $('#caOut'), prog = $('#caProg');
   let alive = true, timer = null, armed = false, costPerTerm = 0.1, shownRun = null;
-  stopView = () => { alive = false; clearTimeout(timer); };
+  const stop = () => { alive = false; clearTimeout(timer); };
   const terms = () => ta.value.split('\n').map(t => t.trim()).filter(Boolean);
   const cost = () => terms().length * costPerTerm;
   const showCost = () => { armed = false; runBtn.textContent = 'Run'; $('#caCost').textContent = terms().length ? `${terms().length} term${terms().length > 1 ? 's' : ''} · about ${Math.ceil(terms().length / 4) * 75 + 20} s · ≈ $${cost().toFixed(2)} at API prices, runs on your Claude plan` : ''; };
@@ -1070,6 +1084,8 @@ async function alertsView() {
   page.addEventListener('click', async e => {
     const a = e.target.closest('[data-open]');
     if (a) { e.preventDefault(); openLink(a.dataset.open); }
+    const mk = e.target.closest('[data-make]');
+    if (mk) makeClipFrom(mk.dataset.make, mk);
   });
 
   const draw = r => {
@@ -1088,7 +1104,8 @@ async function alertsView() {
           <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
           <blockquote>„${esc(m.hook_line)}“</blockquote>
           <p class="sub" style="margin:0">${esc(m.why)}</p>
-          <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption draft</span><p>${esc(m.caption)}</p><p class="cahash">${m.hashtags.map(esc).join(' ')}</p></div></li>`).join('');
+          <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption draft</span><p>${esc(m.caption)}</p><p class="cahash">${m.hashtags.map(esc).join(' ')}</p></div>
+          <button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button></li>`).join('');
       out.appendChild(h(`<div class="card panel caterm">
         <div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ready">${t.moments.length} moment${t.moments.length > 1 ? 's' : ''}</span></div>
         <ol class="capicks">${picks}</ol>
@@ -1123,6 +1140,83 @@ async function alertsView() {
     showCost(); clearTimeout(timer); poll();
   };
   poll(true);
+  return stop;
+}
+
+// ---------------- Today: the engine says which clip to make (lib/engine.mjs) ----------------
+async function makeClipFrom(key, btn) {
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting…'; }
+  try { const r = await api('/engine/make', { method: 'POST', body: { key } }); location.hash = `#/p/${r.id}`; }
+  catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Make clip'; } }
+}
+const PHASE_LABEL = { episodes: 'Checking for new episodes', whisper: 'Transcribing episodes without captions', index: 'Building the search index', mine: 'Claude reads new episodes for clip moments' };
+const sourceChip = m => m.source === 'search' ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>';
+const projChip = p => !p ? '' : p.status === 'done' ? '<span class="pill ready">Rendered</span>' : p.status === 'ready' ? '<span class="pill ready">Ready to edit</span>' : p.status === 'error' ? '<span class="pill error">Didn’t work</span>' : `<span class="pill work"><i class="dot"></i>${esc(p.step || 'Preparing')}</span>`;
+
+async function todayView() {
+  crumbs.innerHTML = '<b>Today</b>';
+  app.innerHTML = '';
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const page = h(`<div class="tdpage">
+    <div class="libhead"><div><h1>Today</h1><p class="sub" style="margin:0">${today}. One clip a day: the engine picks the strongest moments from every BTA episode; trending search terms come first.</p></div><div id="tdArch" class="tdarch"></div></div>
+    <section><h2>Today’s clips</h2><div id="tdPicks" class="tdpicks"></div></section>
+    <section id="tdMadeBox" hidden><h2>Made recently</h2><div id="tdMade" class="tdmade"></div></section>
+    <section><h2>Search terms</h2><p class="sub" style="margin:-6px 0 14px">What people search on TikTok right now. Moments found here rank first in today’s clips.</p><div id="tdSearch"></div></section>
+    <section><div class="row" style="justify-content:space-between"><h2 style="margin:0">More moments</h2><span class="sub" style="margin:0" id="tdMoreN"></span></div><div id="tdMore" class="tdmore"></div></section>
+  </div>`);
+  app.appendChild(page);
+  const $ = s => page.querySelector(s);
+  let alive = true, timer = null, showAll = false;
+  const stopSearch = await alertsView($('#tdSearch'));
+  stopView = () => { alive = false; clearTimeout(timer); stopSearch(); };
+
+  const pickCard = m => `<div class="card panel tdpick">
+      <div class="row" style="justify-content:space-between">${sourceChip(m)}<span class="cascore">${m.score}<small>/10</small></span></div>
+      <h3>${esc(m.hook_title || short(m.hook_line, 60))}</h3>
+      <p class="tdep">${esc(m.episode_title)}</p>
+      <div><a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
+      <blockquote>„${esc(m.hook_line)}“</blockquote>
+      <p class="sub" style="margin:0">${esc(m.why)}</p>
+      <div class="row tdbtns">${m.used ? `${projChip(m.project)}<a class="btn small primary" href="#/p/${esc(m.used.project)}">Open</a>`
+        : `<button class="btn small accent" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}">Skip</button>`}</div></div>`;
+
+  const draw = d => {
+    const a = d.archive, r = d.refresh;
+    $('#tdArch').innerHTML = `<span>${a.episodes} episodes · ${a.transcribed} transcribed · ${a.mined} read for moments</span>
+      ${r.running ? `<span class="pill work"><i class="dot"></i>${esc(PHASE_LABEL[r.phase] || 'Updating')}${r.phase === 'mine' && r.mine.total ? ` ${r.mine.done}/${r.mine.total}` : ''}${r.phase === 'whisper' && r.whisper.total ? ` ${r.whisper.done}/${r.whisper.total}` : ''}</span>`
+        : `<button class="btn small" id="tdRefresh" title="New episodes, missing transcripts, and up to 6 episodes Claude hasn’t read yet">Update archive</button>`}
+      ${r.error ? `<span class="pill error" title="${esc(r.error)}">Last update didn’t finish</span>` : ''}`;
+    const rb = $('#tdRefresh');
+    if (rb) rb.onclick = async () => { await api('/engine/refresh', { method: 'POST', body: {} }).catch(e => toast(e.message)); load(); };
+    $('#tdPicks').innerHTML = d.picks.length ? d.picks.map(pickCard).join('') : `<div class="card panel empty">No open moments. Click “Update archive” or add search terms.</div>`;
+    $('#tdMadeBox').hidden = !d.made.length;
+    $('#tdMade').innerHTML = d.made.map(m => `<a class="card tdrow" href="#/p/${esc(m.used.project)}"><b>${esc(m.hook_title || short(m.hook_line, 50))}</b><span class="sub" style="margin:0">${esc(m.episode_title.slice(0, 60))}</span>${projChip(m.project)}</a>`).join('');
+    const pickKeys = new Set(d.picks.map(m => m.key));
+    const more = d.moments.filter(m => !pickKeys.has(m.key));
+    $('#tdMoreN').textContent = `${more.length} open${d.skipped ? ` · ${d.skipped} skipped` : ''}`;
+    $('#tdMore').innerHTML = more.slice(0, showAll ? 80 : 12).map(m => `<div class="card tdrow">
+        <span class="cascore">${m.score}</span>
+        <div class="tdrowtxt"><b>${esc(m.hook_title || short(m.hook_line, 50))}</b><span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(m.episode_title.slice(0, 70))}</span></div>
+        <a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${clock(m.start_seconds)}</a>
+        ${m.source === 'search' ? `<span class="pill work">„${esc(m.term)}“</span>` : ''}
+        <button class="btn small" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}" title="Don’t suggest this again">Skip</button></div>`).join('')
+      + (!showAll && more.length > 12 ? `<button class="btn small ghost" id="tdAll">Show ${Math.min(80, more.length) - 12} more</button>` : '');
+    const all = $('#tdAll'); if (all) all.onclick = () => { showAll = true; draw(d); };
+    return r.running || d.picks.some(m => m.project && !['ready', 'done', 'error'].includes(m.project.status)) || d.made.some(m => m.project && !['ready', 'done', 'error'].includes(m.project.status));
+  };
+  const load = async () => {
+    clearTimeout(timer);
+    const d = await api('/engine').catch(e => (toast(e.message), null));
+    if (!alive || !d) return;
+    if (draw(d)) timer = setTimeout(load, 2500);
+  };
+  page.addEventListener('click', async e => {
+    if (e.target.closest('#tdSearch')) return; // the search section handles its own clicks
+    const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
+    const mk = e.target.closest('[data-make]'); if (mk) return makeClipFrom(mk.dataset.make, mk);
+    const sk = e.target.closest('[data-skip]'); if (sk) { await api('/engine/skip', { method: 'POST', body: { key: sk.dataset.skip } }).catch(err => toast(err.message)); toast('Skipped. It won’t come back'); load(); }
+  });
+  load();
 }
 
 await refreshLib();

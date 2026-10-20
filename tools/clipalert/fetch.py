@@ -2,6 +2,7 @@
 import json
 import random
 import time
+from pathlib import Path
 
 import yt_dlp
 from youtube_transcript_api import YouTubeTranscriptApi

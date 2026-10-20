@@ -39,6 +39,8 @@ Rules:
 - why: one sentence on why this answers the search.
 - caption: German TikTok caption, 1 to 2 short sentences with the known names, building a curiosity gap; no hashtags inside.
 - hashtags: 3 to 5, each starting with #.
+- speaker: full name of the person speaking in the clip (usually the guest; Mark Hartmann is the host). speaker_role: who they are in ≤ 36 characters, German (e.g. "Ex-Nationalspieler, Hertha BSC").
+- hook_title: the on-screen title for the first seconds, German, ≤ 28 characters, a curiosity gap with a name or number (e.g. "Gehalt verdoppelt mit 9 Spielen?").
 - score 1 to 10: 9-10 = direct, specific answer with a known name or concrete number; 7-8 = clearly relevant and clip-worthy; below 7 = loose or generic.
 - video_id must be one of the ids shown."""
 
@@ -58,10 +60,13 @@ SELECT_SCHEMA = {
                     "why": {"type": "string"},
                     "caption": {"type": "string"},
                     "hashtags": {"type": "array", "items": {"type": "string"}},
+                    "speaker": {"type": "string"},
+                    "speaker_role": {"type": "string"},
+                    "hook_title": {"type": "string"},
                     "score": {"type": "integer"},
                 },
                 "required": ["video_id", "episode_title", "start_seconds", "end_seconds", "hook_line",
-                             "why", "caption", "hashtags", "score"],
+                             "why", "caption", "hashtags", "speaker", "speaker_role", "hook_title", "score"],
                 "additionalProperties": False,
             },
         }
@@ -114,6 +119,23 @@ def search(db: sqlite3.Connection, words: list[str]) -> list[sqlite3.Row]:
         (fts_query(words), TOP_CHUNKS)).fetchall()
 
 
+def timed_lines(db: sqlite3.Connection, vid: str, s: float = 0, e: float = 1e9) -> str:
+    """The transcript between s and e as ~10 s lines with [mm:ss] timestamps."""
+    rows = db.execute("SELECT start, text FROM segments WHERE video_id = ? AND start >= ? AND start < ? ORDER BY start",
+                      (vid, s, e)).fetchall()
+    lines, buf, buf_start = [], [], None
+    for start, text in rows:
+        if buf_start is None:
+            buf_start = start
+        buf.append(text)
+        if start - buf_start >= 10:
+            lines.append(f"[{mmss(buf_start)}] {' '.join(buf)}")
+            buf, buf_start = [], None
+    if buf:
+        lines.append(f"[{mmss(buf_start)}] {' '.join(buf)}")
+    return "\n".join(lines)
+
+
 def context(db: sqlite3.Connection, hits: list[sqlite3.Row]) -> tuple[str, dict]:
     """Each hit plus its neighbouring chunks, merged into time spans per episode, rendered as
     ~10 s transcript lines with timestamps. Returns the text and {video_id: [(start, end)]}."""
@@ -136,19 +158,7 @@ def context(db: sqlite3.Connection, hits: list[sqlite3.Row]) -> tuple[str, dict]
         spans[vid] = merged
         parts = [f"## Episode: {titles[vid]} (video_id: {vid})"]
         for s, e in merged:
-            rows = db.execute("SELECT start, text FROM segments WHERE video_id = ? AND start >= ? AND start < ? ORDER BY start",
-                              (vid, s, e)).fetchall()
-            lines, buf, buf_start = [], [], None
-            for start, text in rows:
-                if buf_start is None:
-                    buf_start = start
-                buf.append(text)
-                if start - buf_start >= 10:
-                    lines.append(f"[{mmss(buf_start)}] {' '.join(buf)}")
-                    buf, buf_start = [], None
-            if buf:
-                lines.append(f"[{mmss(buf_start)}] {' '.join(buf)}")
-            parts.append("…\n" + "\n".join(lines))
+            parts.append("…\n" + timed_lines(db, vid, s, e))
         blocks.append("\n".join(parts))
     return "\n\n".join(blocks), spans
 

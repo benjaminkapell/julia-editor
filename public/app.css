@@ -305,3 +305,23 @@ body.made-on .madetoggle { color: var(--ink); }
 .caterm details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .canone { gap: 8px; }
 @media (max-width: 1000px) { .cagrid { grid-template-columns: minmax(0, 1fr); } .caterms { position: static; } }
+
+/* Today (the engine) */
+.tdpage { display: grid; gap: 30px; }
+.tdpage section > h2 { margin-bottom: 12px; }
+.tdarch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.tdpicks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.tdpick { display: grid; gap: 8px; align-content: start; }
+.tdpick h3 { font: 750 20px/1.15 'UI'; letter-spacing: -0.02em; margin: 4px 0 0; }
+.tdpick blockquote { margin: 2px 0; padding-left: 10px; border-left: 2px solid var(--line); font-style: italic; }
+.tdep { margin: 0; font-size: 13px; color: var(--muted); }
+.tdbtns { margin-top: 6px; }
+.tdmade, .tdmore { display: grid; gap: 8px; }
+.tdrow { display: flex; align-items: center; gap: 14px; padding: 10px 14px; text-decoration: none; color: inherit; flex-wrap: wrap; }
+.tdrow .cascore { min-width: 26px; }
+.tdrowtxt, .tdmade .tdrow b { display: grid; flex: 1 1 260px; min-width: 0; }
+.tdmade .tdrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; }
+#tdSearch .cagrid { margin-top: 0; }
+.engcard { display: grid; gap: 4px; }
+.engcard .cacap .row { margin-top: 8px; }
+.renderbar .btn:not(.accent) { color: var(--ink); }

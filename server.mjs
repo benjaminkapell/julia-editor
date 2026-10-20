@@ -1,4 +1,5 @@
-// BTA Studio: local server. `node server.mjs` -> http://localhost:4858
+// Ben's BTA Editor: local server. `node server.mjs` -> http://localhost:4898
+// Started as a copy of BTA Studio (benjaminkapell/bta-studio) on 2026-10-20; runs only on Ben's Mac.
 import { createServer } from 'node:http';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { stat, mkdir, readdir, rm, cp } from 'node:fs/promises';
@@ -13,16 +14,19 @@ import { getSettings, setSettings } from './lib/settings.mjs';
 import { tracker, rates, computeProgress } from './lib/progress.mjs';
 import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
-import { doctor, updateStatus, applyUpdate } from './lib/system.mjs';
+import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
+import { candidates, todaysPicks, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus } from './lib/engine.mjs';
+import { newClipProject, prepareClip, keepStarter } from './lib/clipmaker.mjs';
+import { capcutReady, capcutRunning, quitCapcut, exportToCapcut } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
 
-const PORT = Number(process.env.PORT || 4858);
+const PORT = Number(process.env.PORT || 4898);
 // library graphics are templates too (drafts included, so a moment can use one before it's kept)
 const refreshLibrary = async () => registerLibrary(await listLibrary({ includeDrafts: true }));
 await refreshLibrary();
@@ -37,17 +41,6 @@ const made = async (dir, id, opts = {}) => {
   if (!opts.manual && !(await getSettings()).madeForClip) return [];
   return kickBespoke(dir, { ...opts, onDone: async () => { await refreshLibrary(); } }).catch(e => { console.error('[made]', e); return []; });
 };
-
-// something that an update (server restart) would interrupt: a project being analysed or rendered, a graphic being built
-async function runningWork() {
-  for (const pid of await readdir(PROJECTS).catch(() => [])) {
-    const p = await readJSON(join(PROJECTS, pid, 'project.json'));
-    if (p && ['uploaded', 'analyzing', 'planning', 'rendering'].includes(p.status)) return `“${p.guest || p.name}” (${p.status})`;
-  }
-  if ([...jobs.values()].some(j => j.status === 'queued' || j.status === 'building')) return 'the graphics being built';
-  if (clipStatus().running) return 'the Clip Alert run';
-  return null;
-}
 
 // one job at a time per project; status lives in project.json so the page can poll it
 const busy = new Map(), reviewing = new Set();
@@ -64,6 +57,32 @@ function job(id, kind, fn) {
     catch (e) { console.error(e); await chain; await patch(dir, { status: 'error', error: e.message.slice(0, 600) }); }
     finally { await chain; busy.delete(id); }
   })();
+}
+
+// a clip from a moment: its own project, prepared in the background (lib/clipmaker.mjs)
+let prepChain = Promise.resolve();
+async function makeClip(m, { queue = false } = {}) {
+  const { id, P } = newClipProject(m);
+  const dir = projDir(id);
+  await mkdir(dir, { recursive: true });
+  await writeJSON(join(dir, 'project.json'), P);
+  await markUsed(m.key, id);
+  const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareClip(d, update); } finally { done(); } }));
+  // the morning job prepares its clips one after another; a click starts right away
+  if (queue) prepChain = prepChain.then(go, go); else go();
+  return id;
+}
+// every morning (scripts/morning.mjs): new episodes in, then today's picks prepared
+let mornings = null;
+async function morning() {
+  if (mornings) return mornings;
+  mornings = (async () => {
+    await refreshArchive(6);
+    const picks = (await todaysPicks(await candidates())).filter(m => !m.used);
+    await markMorning(picks.map(m => m.key));
+    for (const m of picks) await makeClip(m, { queue: true });
+  })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
+  return mornings;
 }
 
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
@@ -90,17 +109,6 @@ async function api(req, res, url) {
   if (parts[1] === 'settings') return send(res, 200, method === 'PUT' ? await setSettings(await body(req)) : await getSettings());
   // setup check and updates (lib/system.mjs): teammates never need the Terminal
   if (parts[1] === 'doctor') return send(res, 200, await doctor(url.searchParams.has('fresh')));
-  if (parts[1] === 'update' && method === 'GET') return send(res, 200, await updateStatus(url.searchParams.has('fresh')));
-  if (parts[1] === 'update' && method === 'POST') {
-    const work = await runningWork();
-    if (work) return send(res, 409, { error: `Wait until ${work} is finished, then update.` });
-    try {
-      const r = await applyUpdate();
-      send(res, 200, r);
-      if (r.updated) setTimeout(() => process.exit(75), 400); // the Mac app starts the new version
-    } catch (e) { send(res, 500, { error: 'The update didn’t work: ' + e.message.slice(-300) }); }
-    return;
-  }
   if (parts[1] === 'templates') { await refreshLibrary(); return send(res, 200, TEMPLATES); }
   if (parts[1] === 'library') {
     const slug = parts[2]?.replace(/[^\w-]/g, '');
@@ -157,6 +165,33 @@ async function api(req, res, url) {
     const u = String((await body(req)).url || '');
     if (!/^https?:\/\//.test(u)) return send(res, 400, { error: 'not a web link' });
     await run('open', [u]); return send(res, 200, { ok: true });
+  }
+  // the engine (lib/engine.mjs): today's picks, the moment backlog, making a clip from a moment
+  if (parts[1] === 'engine') {
+    try {
+      if (!parts[2] && method === 'GET') {
+        const list = await candidates();
+        const status = async m => m.used ? { ...m, project: await readJSON(join(projDir(m.used.project), 'project.json'), null).then(p => p && { id: p.id, status: p.status, step: p.step, progress: p.progress, rendered: !!p.rendered }) } : m;
+        return send(res, 200, {
+          picks: await Promise.all((await todaysPicks(list)).map(status)),
+          made: await Promise.all(list.filter(m => m.used).sort((a, b) => b.used.at.localeCompare(a.used.at)).slice(0, 12).map(status)),
+          moments: list.filter(m => !m.used && !m.skipped).slice(0, 80),
+          skipped: list.filter(m => m.skipped).length,
+          archive: await archiveStatus(), refresh: refreshStatus(),
+        });
+      }
+      if (parts[2] === 'make' && method === 'POST') {
+        const { key } = await body(req);
+        const m = (await candidates()).find(c => c.key === key);
+        if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
+        if (m.used) return send(res, 200, { id: m.used.project });
+        return send(res, 200, { id: await makeClip(m) });
+      }
+      if (parts[2] === 'skip' && method === 'POST') { const b = await body(req); await markSkipped(String(b.key || ''), b.undo !== true); return send(res, 200, { ok: true }); }
+      if (parts[2] === 'refresh' && method === 'POST') { refreshArchive(Number((await body(req)).mine) || 6); return send(res, 200, refreshStatus()); }
+      if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
+    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
+    return send(res, 404, { error: 'not found' });
   }
   // Clip Alert tab (lib/clipalert.mjs): search terms -> BTA moments -> message to Lucas
   if (parts[1] === 'clipalert') {
@@ -260,7 +295,7 @@ async function api(req, res, url) {
   if (sub === 'replan' && method === 'POST') {
     await refreshLibrary();
     const b = await body(req);
-    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, b.note || '', tr); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, b.note || '', tr); if (P.engine) await keepStarter(d); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
     return send(res, 200, { ok: true });
   }
   if (sub === 'captions') {
@@ -337,6 +372,23 @@ async function api(req, res, url) {
     catch (e) { return send(res, 500, { error: e.message }); }
     finally { busy.delete(id); }
   }
+  // "Open in CapCut" (lib/capcut.mjs): needs the graphics rendered from the current plan, and CapCut closed
+  if (sub === 'capcut' && method === 'POST') {
+    const b = await body(req);
+    const why = await capcutReady(dir);
+    if (why === 'render') return send(res, 409, { needRender: true, error: 'The graphics need rendering first' });
+    if (why) return send(res, 400, { error: why });
+    if (await capcutRunning()) {
+      if (!b.quit) return send(res, 409, { capcutOpen: true, error: 'CapCut is open' });
+      if (!(await quitCapcut())) return send(res, 409, { capcutOpen: true, error: 'CapCut didn’t close. Quit it with ⌘Q, then try again.' });
+    }
+    try {
+      const r = await exportToCapcut(dir);
+      await patch(dir, { capcut: { name: r.name, at: new Date().toISOString() } });
+      await run('open', ['-a', 'CapCut']).catch(() => {});
+      return send(res, 200, r);
+    } catch (e) { return send(res, 500, { error: 'The CapCut project couldn’t be written: ' + e.message.slice(-300) }); }
+  }
   if (sub === 'render' && method === 'POST') {
     const b = await body(req);
     await refreshLibrary();
@@ -375,10 +427,10 @@ createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); send(res, e.code === 409 ? 409 : 500, { error: e.message }); }
-}).listen(PORT, '127.0.0.1', () => console.log(`BTA Studio on http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Ben's BTA Editor on http://localhost:${PORT}`));
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
-if (PORT === 4858) for (const id of await readdir(PROJECTS)) {
+if (PORT === 4898) for (const id of await readdir(PROJECTS)) {
   const p = await readJSON(join(PROJECTS, id, 'project.json'));
   if (p && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(p.status)) await patch(join(PROJECTS, id), { status: 'error', error: 'The app was closed while this was running. Click "Try again".' });
   // made-for-this graphics that were still being built: start them again

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BTA Studio",
+  "productName": "Ben's BTA Editor",
   "version": "1.0.0",
-  "identifier": "app.btastudio.mac",
+  "identifier": "app.bensbtaeditor.mac",
   "build": { "frontendDist": "../dist" },
   "app": { "windows": [], "security": { "csp": null } },
   "bundle": {

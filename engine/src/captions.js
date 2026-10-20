@@ -11,7 +11,7 @@ const easeOutBack = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3
 const ANIM = { pop: 0.2, slide: 0.22, fade: 0.14, typewriter: 0, none: 0 };
 
 export function captionLayer(el, FULL_H) {
-  let data = null, style = null, groups = [], words = [], y = FULL_H * 0.5, built = -1, spans = [], box = null, fitScale = 1;
+  let data = null, style = null, groups = [], words = [], y = FULL_H * 0.5, bands = null, built = -1, spans = [], box = null, fitScale = 1;
   const wrap = document.createElement('div');
   Object.assign(wrap.style, { position: 'absolute', left: '540px', top: '0', width: MAXW + 'px', marginLeft: -MAXW / 2 + 'px', textAlign: 'center', pointerEvents: 'none', willChange: 'transform, opacity' });
   el.appendChild(wrap);
@@ -21,6 +21,8 @@ export function captionLayer(el, FULL_H) {
     groups = d?.on ? captionGroups(words, style) : [];
     const c = layout?.caption;
     y = FULL_H * (c ? (c.top + c.bottom) / 2 : layout?.stacked ? 0.5 : 0.72);
+    // engine clips switch between a stacked split and close-ups: the height follows the shot ([{s, e, y}], 0..1)
+    bands = Array.isArray(layout?.captionBands) && layout.captionBands.length ? layout.captionBands : null;
     built = -1;
     await document.fonts.load(`${style.weight} ${style.size}px "${style.font}"`).catch(() => {});
   }
@@ -82,7 +84,9 @@ export function captionLayer(el, FULL_H) {
     else if (st.anim === 'fade') op = p;
     wrap.style.opacity = op;
     const h = box.offsetHeight;
-    wrap.style.transform = `translateY(${(y - h / 2 + ty).toFixed(2)}px)`;
+    const band = bands && (bands.find(b => G.s + 0.05 >= b.s && G.s + 0.05 < b.e) || bands[bands.length - 1]);
+    const cy = band ? FULL_H * band.y : y;
+    wrap.style.transform = `translateY(${(cy - h / 2 + ty).toFixed(2)}px)`;
     box.style.transform = `scale(${sc.toFixed(4)})`;
     // words: spoken highlight, karaoke fill, word-by-word reveal
     let spoken = -1;

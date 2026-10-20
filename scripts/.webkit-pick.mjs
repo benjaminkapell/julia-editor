@@ -3,8 +3,8 @@ const [pid, out] = process.argv.slice(2);
 const b = await webkit.launch();
 const p = await b.newPage({ viewport: { width: 1380, height: 1000 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
-await p.goto(`http://localhost:4858/#/p/${pid}`); await p.waitForTimeout(4000);
-const get = async () => (await (await fetch(`http://localhost:4858/api/projects/${pid}`)).json()).plan.moments[0];
+await p.goto(`http://localhost:4898/#/p/${pid}`); await p.waitForTimeout(4000);
+const get = async () => (await (await fetch(`http://localhost:4898/api/projects/${pid}`)).json()).plan.moments[0];
 for (const k of ['versus', 'fine-ticket', 'stat-ring']) {
   const sel = p.locator('.moment').first().locator('.head select');
   await sel.selectOption(k);

@@ -4,7 +4,7 @@ const [pid, out] = process.argv.slice(2);
 const b = await webkit.launch();
 const p = await b.newPage({ viewport: { width: 1380, height: 900 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
-await p.goto(`http://localhost:4858/#/p/${pid}`); await p.waitForTimeout(3000);
+await p.goto(`http://localhost:4898/#/p/${pid}`); await p.waitForTimeout(3000);
 // clock test: record every time message while playing across moments
 const r = await p.evaluate(async () => {
   const v = document.querySelector('.screen video'), f = document.querySelector('.screen iframe');

@@ -1,0 +1,62 @@
+{
+ "slug": "fragezeichen-wird-punkt",
+ "name": "Fragezeichen wird Punkt",
+ "type": "cutaway",
+ "kind": "mindset",
+ "tags": [
+  "quote",
+  "zitat",
+  "mindset",
+  "belief",
+  "contrast",
+  "typography"
+ ],
+ "use": "A guest states a firm conviction that turns from doubt to certainty (\"I question X, but never Y\"): the question mark unravels and lands as the full stop of the verdict.",
+ "min": 2.84,
+ "max": 4.44,
+ "fields": {
+  "quote": {
+   "type": "text",
+   "label": "Quote (≤ 90 characters, no quotation marks)"
+  },
+  "name": {
+   "type": "text",
+   "label": "Name"
+  },
+  "role": {
+   "type": "text",
+   "label": "Role (optional)"
+  },
+  "image": {
+   "type": "image",
+   "kind": "person",
+   "label": "Photo (optional)"
+  }
+ },
+ "sample": {
+  "quote": "Ich hinterfrage mich jeden Tag, aber ich stelle mich nicht in Frage.",
+  "name": "Bob Hanning",
+  "role": "Füchse Berlin",
+  "image": {
+   "q": "Bob Hanning",
+   "kind": "person",
+   "file": "17848b11f7c3.jpg",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/20200106_OEHB_Friendly_Austria_-_Germany_Bob_Hanning_850_2921.jpg/1920px-20200106_OEHB_Friendly_Austria_-_Germany_Bob_Hanning_850_2921.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "page": "https://de.wikipedia.org/wiki/Bob_Hanning",
+   "credit": "Wikipedia: Bob Hanning",
+   "title": "Bob Hanning",
+   "cut": "17848b11f7c3-cut.png",
+   "pick": 0
+  }
+ },
+ "credit": {
+  "inspiration": [
+   "daniel-haida-636937",
+   "everestchris6-399895"
+  ],
+  "notes": "Restrained editorial pacing and one green accent (Taxtello film prompt); every beat on one timeline, timed to the spoken words (gsap/three.js video prompt). Line-mask word reveals and the least-ragged line breaker from bta-quote / lesson-card; condensed verdict type from poster-stack. Made for one BTA clip (20261015122938-ecod), kept by Ben."
+ },
+ "status": "ready",
+ "built": "2026-10-15T12:44:24.677Z",
+ "buildSeconds": 377
+}

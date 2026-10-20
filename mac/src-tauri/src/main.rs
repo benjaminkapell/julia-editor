@@ -1,25 +1,25 @@
-// BTA Studio: starts the local server (node server.mjs) if it isn't running,
+// Ben's BTA Editor: starts the local server (node server.mjs) if it isn't running,
 // shows it in a native window, and stops it again when the app quits.
-// Works on any teammate's Mac: BTA Studio lives in ~/bta-studio (or $BTA_STUDIO_ROOT), Node is found
-// in Homebrew's usual places. When the server exits with code 75 (after "Update"), it starts it again.
+// Lives in ~/bens-bta-editor (or $BTA_EDITOR_ROOT); Node is found in Homebrew's usual places.
+// When the server exits with code 75, it starts it again.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use std::{net::TcpStream, path::Path, process::{Child, Command}, sync::{Arc, Mutex}, thread, time::Duration};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
-const URL: &str = "http://localhost:4858";
+const URL: &str = "http://localhost:4898";
 const RESTART: i32 = 75;
 
 struct Server(Arc<Mutex<Option<Child>>>);
 
 fn up() -> bool {
-    TcpStream::connect_timeout(&"127.0.0.1:4858".parse().unwrap(), Duration::from_millis(200)).is_ok()
+    TcpStream::connect_timeout(&"127.0.0.1:4898".parse().unwrap(), Duration::from_millis(200)).is_ok()
 }
 
 fn home() -> String { std::env::var("HOME").unwrap_or_default() }
 
 fn root() -> String {
-    if let Ok(r) = std::env::var("BTA_STUDIO_ROOT") { return r; }
-    let r = format!("{}/bta-studio", home());
+    if let Ok(r) = std::env::var("BTA_EDITOR_ROOT") { return r; }
+    let r = format!("{}/bens-bta-editor", home());
     if Path::new(&r).join("server.mjs").exists() { return r; }
     option_env!("BROLL_ROOT").map(String::from).unwrap_or(r)
 }
@@ -66,7 +66,7 @@ fn main() {
             // not installed (or the server can't start): a page that says what to do
             let url = if up() { WebviewUrl::External(URL.parse().unwrap()) } else { WebviewUrl::App("missing.html".into()) };
             WebviewWindowBuilder::new(app, "main", url)
-                .title("BTA Studio")
+                .title("Ben's BTA Editor")
                 .inner_size(1380.0, 900.0)
                 .min_inner_size(900.0, 640.0)
                 .disable_drag_drop_handler() // let the page receive dropped files
@@ -74,7 +74,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to start BTA Studio")
+        .expect("failed to start Ben's BTA Editor")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 if let Some(s) = app.try_state::<Server>() {
