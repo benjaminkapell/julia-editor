@@ -35,11 +35,11 @@ BTA Studio findest du ab jetzt im **Programme-Ordner** oder über Spotlight (⌘
 
 ## Clip Alert
 
-Im Tab **„Clip Alert“** (oben rechts) trägst du ein, wonach Leute gerade auf TikTok suchen, eins pro Zeile, zum Beispiel „Gehalt Fußballprofi“. Dann klickst du **Run**. BTA Studio sucht in den 20 neuesten Folgen den stärksten Moment zu jedem Begriff und schreibt eine fertige Nachricht an Lucas: Folge, Zeitstempel, Link direkt zur Stelle, Hook und Caption-Entwurf. Das dauert bei 4 Begriffen etwa eine Minute.
+Im Tab **„Clip Alert“** (oben rechts) trägst du ein, wonach Leute gerade auf TikTok suchen, eins pro Zeile, zum Beispiel „Gehalt Fußballprofi“. Dann klickst du **Run**. BTA Studio sucht in den 20 neuesten Folgen die stärksten Momente zu jedem Begriff: Folge, Zeitstempel, Link direkt zur Stelle, Hook und Caption-Entwurf mit Hashtags. Das dauert bei 4 Begriffen etwa eine Minute.
 
-- **„Copy for WhatsApp“** kopiert die Nachricht, du fügst sie einfach in WhatsApp ein.
-- **„Save to Downloads“** legt alle Nachrichten eines Durchlaufs als Datei in deinen Downloads-Ordner.
-- Findet BTA Studio zu einem Begriff nichts wirklich Passendes, steht dort **„No message“**. Das ist Absicht: lieber kein Clip als ein schwacher.
+- Ein Klick auf **▶ und die Zeit** öffnet das YouTube-Video genau an der Stelle.
+- **„Save to Downloads“** legt alle Momente eines Durchlaufs als Datei in deinen Downloads-Ordner.
+- Findet BTA Studio zu einem Begriff nichts wirklich Passendes, steht dort **„No clip“**. Das ist Absicht: lieber kein Clip als ein schwacher.
 - Ältere Durchläufe findest du im Auswahlfeld über den Ergebnissen.
 
 ## Updates

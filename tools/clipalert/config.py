@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(os.environ.get("CLIPALERT_DATA") or ROOT / "clip-alerts")
 TRANSCRIPTS = DATA / "transcripts"
 DB_PATH = DATA / "clips.db"
-ALERTS = DATA / "alerts"
 RUNS = DATA / "runs"
 
 

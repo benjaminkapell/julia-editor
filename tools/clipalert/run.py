@@ -1,4 +1,4 @@
-"""Clip Alert: TikTok search terms -> best BTA podcast moments -> message to Lucas.
+"""Clip Alert: TikTok search terms -> the best BTA podcast moments to cut as clips.
 
 Started by lib/clipalert.mjs (Clip Alert tab):
     .venv/bin/python tools/clipalert/run.py --episodes 20 < terms.json
@@ -13,7 +13,6 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import llm
-from alert import compose, save, send
 from config import DB_PATH, RUNS, emit, log
 from fetch import fetch
 from ingest import ingest
@@ -46,9 +45,7 @@ def main() -> None:
         except Exception as exc:
             r = {"term": term, "error": str(exc)[:400], "moments": []}
         if r["moments"]:
-            r["message"] = compose(term, r["moments"])
-            save(term, r["message"])
-            send(term, r["message"])
+            log(f"{len(r['moments'])} moment{'s' if len(r['moments']) > 1 else ''} for „{term}“")
         else:
             log(f"Nothing strong enough for „{term}“")
         emit("term_done", term=term, ok=bool(r["moments"]))

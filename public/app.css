@@ -292,17 +292,15 @@ body.made-on .madetoggle { color: var(--ink); }
 .cabar select { flex: 1 1 240px; width: auto; }
 .caterm { display: grid; gap: 14px; }
 .caterm h2 { margin: 0; }
-.caterm-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
-.caphone { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--soft); min-width: 0; }
-.cabar2 { justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--card); font-size: 13px; color: var(--muted); }
-.cabubble { margin: 12px; padding: 10px 12px; background: #E3F4E1; border-radius: 12px 12px 12px 4px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.cabubble a, .catc { color: var(--accent); font-weight: 600; }
-.catc { font-variant-numeric: tabular-nums; text-decoration: none; } .catc:hover { text-decoration: underline; }
-.capicks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
-.capick { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.catc { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; } .catc:hover { text-decoration: underline; }
+.capicks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; min-width: 0; }
+.cacap { display: grid; gap: 4px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.cacap p { margin: 0; }
+.cahash { color: var(--accent); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.capick { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
 .capick:first-child { border-color: var(--green); background: #F6FBF6; }
 .capick blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--line); font-style: italic; }
 .cascore { font: 800 20px/1 'UI'; font-variant-numeric: tabular-nums; } .cascore small { font-size: 12px; color: var(--muted); }
 .caterm details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .canone { gap: 8px; }
-@media (max-width: 1000px) { .cagrid, .caterm-grid { grid-template-columns: minmax(0, 1fr); } .caterms { position: static; } }
+@media (max-width: 1000px) { .cagrid { grid-template-columns: minmax(0, 1fr); } .caterms { position: static; } }

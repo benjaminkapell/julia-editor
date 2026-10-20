@@ -1032,18 +1032,16 @@ function review(P) {
   stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('keydown', onEsc); clearTimeout(pvTimer); bar.remove(); video.pause(); };
 }
 
-// ---------------- Clip Alert: TikTok search terms -> best BTA moments -> message to Lucas ----------------
+// ---------------- Clip Alert: TikTok search terms -> the best BTA moments to cut as clips ----------------
 const clock = t => { t = Math.floor(t); const hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`; };
 const ytLink = m => `https://www.youtube.com/watch?v=${m.video_id}&t=${Math.floor(m.start_seconds)}s`;
-const runLabel = r => { const d = new Date(r.started); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${r.alerts} of ${r.terms} with a message`; };
-// the message as Lucas reads it: **bold** and links, like WhatsApp
-const bubbleHTML = msg => esc(msg).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https:\/\/\S+)/g, '<a href="#" data-open="$1">$1</a>').replace(/\n/g, '<br>');
+const runLabel = r => { const d = new Date(r.started); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${r.alerts} of ${r.terms} with a clip`; };
 
 async function alertsView() {
   crumbs.innerHTML = '<b>Clip Alert</b>';
   app.innerHTML = '';
   const page = h(`<div class="capage">
-    <div class="libhead"><div><h1>Clip Alert</h1><p class="sub" style="margin:0">Enter what people search for on TikTok. BTA Studio finds the strongest moment for each term in the 20 newest episodes and writes Lucas a ready-to-send message with episode, timestamps, link, hook and caption.</p></div></div>
+    <div class="libhead"><div><h1>Clip Alert</h1><p class="sub" style="margin:0">Enter what people search for on TikTok. BTA Studio finds the strongest moments for each term in the 20 newest episodes, with episode, timestamps, a link to the spot, the hook and a caption draft.</p></div></div>
     <div class="cagrid">
       <div class="card panel caterms">
         <h2>Search terms</h2>
@@ -1053,7 +1051,7 @@ async function alertsView() {
         <div id="caProg"></div>
       </div>
       <div class="caresults">
-        <div class="row cabar"><select class="field" id="caRuns"></select><button class="btn small" id="caSave" title="All messages of this run as one file in Downloads">Save to Downloads</button></div>
+        <div class="row cabar"><select class="field" id="caRuns"></select><button class="btn small" id="caSave" title="All moments of this run as one file in Downloads">Save to Downloads</button></div>
         <div id="caOut"></div>
       </div>
     </div></div>`);
@@ -1071,13 +1069,7 @@ async function alertsView() {
   // links open in the browser (the app window can't open new ones)
   page.addEventListener('click', async e => {
     const a = e.target.closest('[data-open]');
-    if (a) { e.preventDefault(); return openLink(a.dataset.open); }
-    const c = e.target.closest('[data-copy]');
-    if (c) {
-      const text = c.closest('.caterm').querySelector('.cabubble').dataset.msg.replace(/\*\*/g, '*');
-      try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into WhatsApp'); }
-      catch { toast('Copying didn’t work here. Select the message and press ⌘C'); }
-    }
+    if (a) { e.preventDefault(); openLink(a.dataset.open); }
   });
 
   const draw = r => {
@@ -1086,8 +1078,8 @@ async function alertsView() {
     out.innerHTML = '';
     for (const t of r.terms) {
       if (!t.moments?.length) {
-        out.appendChild(h(`<div class="card panel caterm canone"><div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ${t.error ? 'error' : ''}">${t.error ? 'Didn’t work' : 'No message'}</span></div>
-          <p class="sub" style="margin:0">${t.error ? esc(t.error) : `No moment that clearly answers this search (score 7 or higher) in ${r.episodes} episodes, so nothing goes to Lucas. ${t.chunks_found || 0} passages matched the keywords.`}</p></div>`));
+        out.appendChild(h(`<div class="card panel caterm canone"><div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ${t.error ? 'error' : ''}">${t.error ? 'Didn’t work' : 'No clip'}</span></div>
+          <p class="sub" style="margin:0">${t.error ? esc(t.error) : `No moment that clearly answers this search (score 7 or higher) in ${r.episodes} episodes. ${t.chunks_found || 0} passages matched the keywords.`}</p></div>`));
         continue;
       }
       const picks = t.moments.map((m, i) => `<li class="capick">
@@ -1095,13 +1087,11 @@ async function alertsView() {
           <b>${esc(m.episode_title)}</b>
           <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
           <blockquote>„${esc(m.hook_line)}“</blockquote>
-          <p class="sub" style="margin:0">${esc(m.why)}</p></li>`).join('');
+          <p class="sub" style="margin:0">${esc(m.why)}</p>
+          <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption draft</span><p>${esc(m.caption)}</p><p class="cahash">${m.hashtags.map(esc).join(' ')}</p></div></li>`).join('');
       out.appendChild(h(`<div class="card panel caterm">
-        <div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ready">Message ready</span></div>
-        <div class="caterm-grid">
-          <div class="caphone"><div class="row cabar2"><span>To: Lucas</span><button class="btn small" data-copy>Copy for WhatsApp</button></div><div class="cabubble" data-msg="${esc(t.message)}">${bubbleHTML(t.message)}</div></div>
-          <ol class="capicks">${picks}</ol>
-        </div>
+        <div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ready">${t.moments.length} moment${t.moments.length > 1 ? 's' : ''}</span></div>
+        <ol class="capicks">${picks}</ol>
         <details><summary>Keywords Claude searched for</summary><p class="sub" style="margin:8px 0 0">${t.keywords.map(esc).join(' · ')}</p></details></div>`));
     }
   };

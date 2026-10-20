@@ -63,12 +63,12 @@ After planning, **every moment gets a brand-new graphic of its own** (`lib/bespo
 
 ## Clip Alert
 
-The **Clip Alert** tab: enter what people search for on TikTok, press **Run**, and BTA Studio finds the strongest moment for each term in the 20 newest YouTube episodes. It then writes Lucas a ready-to-send German message with the episode, timestamps, a link that jumps to the start, the hook line and a caption draft. One run takes about 30–90 s for 4 terms.
+The **Clip Alert** tab: enter what people search for on TikTok, press **Run**, and BTA Studio finds the strongest moments for each term in the 20 newest YouTube episodes: episode, timestamps, a link that jumps to the start, the hook line and a German caption draft with hashtags. One run takes about 30–90 s for 4 terms.
 
 - **Captions:** German YouTube captions via `youtube-transcript-api`, because yt-dlp's subtitle download gets HTTP 429. yt-dlp only lists the episodes and their German titles. Each run checks for new episodes and downloads only missing captions. Episodes without German captions are skipped for 3 days.
 - **Search:** captions become ~75 s passages with 15 s overlap in SQLite FTS5, rebuilt every run. Claude (`claude-sonnet-5-5` via `claude -p` on the user's plan) turns the term into German keywords; BM25 returns the top 30 passages; Claude picks up to 3 moments as strict JSON (retried once).
 - **Checks:** a moment is kept only if its hook line is found in the transcript. The clip start is moved to that line (Claude's own times were off by up to a minute), and the score must be 7 or higher. "Nothing relevant" is a valid result.
-- **Output:** every run is saved in `clip-alerts/runs/`, each message in `clip-alerts/alerts/`. **Save to Downloads** writes one Markdown file. `send()` in `tools/clipalert/alert.py` is the place to plug in WhatsApp, Slack or email later.
+- **Output:** every run is saved in `clip-alerts/runs/`. **Save to Downloads** writes all moments of a run as one Markdown file. (The ready-to-send message to Lucas from the demo was removed on 2026-10-20; Ben found it unnecessary.)
 - Started as the standalone demo `bta-clip-alert` (2026-10-20).
 
 ## Use it
@@ -117,6 +117,6 @@ ditto "src-tauri/target/release/bundle/macos/BTA Studio.app" "/Applications/BTA 
 | `shared/styles.mjs` | the BTA looks and fonts |
 | `engine/` | scene engine and basic templates |
 | `tools/` | `transcribe.py` (MLX Whisper), `faces.py`, `text.py`, `cutout.py` (Apple Vision) |
-| `tools/clipalert/` | Clip Alert pipeline: `fetch.py` (captions), `ingest.py` (FTS5), `match.py` (Claude + hook check), `alert.py` (message), `run.py` |
+| `tools/clipalert/` | Clip Alert pipeline: `fetch.py` (captions), `ingest.py` (FTS5), `match.py` (Claude + hook check), `run.py` |
 | `scripts/` | library build, half adaptation, checks (`libshot.mjs`), wordmark and icon renders |
 | `projects/`, `testclips/`, `clip-alerts/` | uploads, renders, test clips and Clip Alert data (not in git) |
