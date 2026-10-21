@@ -62,6 +62,8 @@ async function build(moment, styleKey) {
   // every font of the look (display, body and the condensed one) before the first frame, so nothing is
   // ever drawn in a fallback face and then re-laid out
   await Promise.all([style.display, style.body, style.cond].filter(Boolean).map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
+  // the hook title's own faces (heavier Inter, Anton for the headline look)
+  await Promise.all(['850 100px "Inter"', '400 100px "Anton"'].map(f => document.fonts.load(f).catch(() => {})));
   // preload stills and the logo so templates can use them synchronously
   const stills = new Map();
   // every `times` field (any list of seconds), not just "stills"; review clips (?clip=<Short id>) use that Short's frames

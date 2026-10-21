@@ -2,7 +2,7 @@
 import { el, stage } from '../src/util.js';
 import { KineticText, fitSize } from '../src/text.js';
 import { Stroke, loop, wave, sparkle } from '../src/paint.js';
-import { Odometer, band, faceTools, shadow, ease, seg, lerp, clamp, spring } from '../src/kit.js';
+import { Odometer, band, faceTools, shadow, ease, seg, lerp, clamp, spring, textWidth } from '../src/kit.js';
 
 const disp = S => ({ family: S.display.font, weight: S.display.weight, ls: S.display.ls, k: S.display.scale || 1 });
 function layer(ctx) {
@@ -89,7 +89,110 @@ export function counter(ctx) {
   };
 }
 
+// Hook title looks (research 2026-10-21: DOAC, Front Office Sports, Tom Junkersdorf, Kicken & Kohle):
+// boxes = each line in a white box, black type; green = each line in a BTA-green box, white type;
+// headline = big condensed caps on a dark fade. In all three the key word gets its own box.
+const HOOK_LOOKS = {
+  boxes: { family: 'Inter', weight: 850, ls: -0.035, padW: 0.7, caps: false, box: '#FFFFFF', ink: '#0B0B0B', keyBox: S => S.accent, keyInk: '#FFFFFF' },
+  green: { family: 'Inter', weight: 850, ls: -0.035, padW: 0.7, caps: false, box: S => S.accent, ink: '#FFFFFF', keyBox: '#0B0B0B', keyInk: '#FFFFFF' },
+  headline: { family: 'Anton', weight: 400, ls: 0.005, padW: 0.3, caps: true, box: null, ink: '#FFFFFF', keyBox: S => S.accent, keyInk: '#FFFFFF' },
+};
+
+// the words split into 1-3 lines and sized so the widest line fills maxW (capped at maxSize):
+// big type stops the scroll; a third line only when it buys clearly bigger type
+function hookLines(words, L, maxW, maxSize) {
+  const ref = 100, w = t => textWidth(t, ref, L.family, L.weight) + ref * L.ls * t.length + ref * L.padW;
+  let best = null;
+  for (let n = 1; n <= Math.min(3, words.length); n++) {
+    const tries = n === 1 ? [[]] : n === 2 ? words.slice(1).map((_, i) => [i + 1]) : words.slice(1).flatMap((_, i) => words.slice(i + 2).map((_, j) => [i + 1, i + 2 + j]));
+    for (const cuts of tries) {
+      const at = [0, ...cuts, words.length], lines = at.slice(1).map((e, i) => words.slice(at[i], e).join(' '));
+      const widths = lines.map(w), max = Math.max(...widths);
+      const size = Math.min(maxSize, ref * maxW / max);
+      const score = size * [1, 1, 0.97, 0.72][n] - (max - Math.min(...widths)) * 0.01; // fewer lines, then even lines
+      if (!best || score > best.score) best = { lines, size: Math.floor(size), score };
+    }
+  }
+  return best;
+}
+
 export function title(ctx) {
+  const { style: S, content: C, d } = ctx;
+  const look = HOOK_LOOKS[C.look];
+  return look ? hookTitle(ctx, look) : classicTitle(ctx);
+}
+
+function hookTitle(ctx, look) {
+  const { style: S, content: C, d } = ctx, W = stage.W, H = stage.H;
+  const L = layer(ctx);
+  const val = v => typeof v === 'function' ? v(S) : v;
+  const text = (C.text || 'Title').trim();
+  const words = (look.caps ? text.toUpperCase() : text).split(/\s+/);
+  // the key word(s): a run of whole words inside the title
+  const keyWords = (C.key || '').trim().split(/\s+/).filter(Boolean).map(k => (look.caps ? k.toUpperCase() : k));
+  let k0 = -1;
+  for (let i = 0; keyWords.length && i + keyWords.length <= words.length; i++) if (keyWords.every((k, j) => words[i + j].replace(/[„“"'.,:!?]/g, '') === k.replace(/[„“"'.,:!?]/g, ''))) { k0 = i; break; }
+  const isKey = i => k0 >= 0 && i >= k0 && i < k0 + keyWords.length;
+  const maxW = W * 0.84;
+  const fit = hookLines(words, look, maxW, look.caps ? 150 : 124);
+  const size = fit.size, lines = fit.lines;
+  const padX = size * 0.34, padY = size * (look.caps ? 0.1 : 0.17), lh = size * (look.caps ? 1.12 : 1.22) + (look.box ? padY * 2 - size * 0.2 : 0);
+  const wm = ctx.layout?.wordmark;
+  // no wordmark box measured (older clips): the BTA logo layer still sits top right, so start below it
+  const top = (wm ? wm.y + wm.h : 0.161) * H + H * 0.03;
+  // headline: a dark fade behind the top of the frame keeps white caps readable on any footage
+  let scrim = null;
+  if (!look.box) scrim = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: top + lines.length * lh + H * 0.08 + 'px', background: 'linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.45) 70%, rgba(0,0,0,0))' });
+  // all lines in one group, so a title that came out too wide can shrink as a whole (around its top centre)
+  const group = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `${W / 2}px ${top}px`, zIndex: 10 });
+  let wi = 0;
+  const rows = lines.map((line, r) => {
+    const row = el('div', group, { position: 'absolute', left: '0', width: W + 'px', top: top + r * lh + 'px', display: 'flex', justifyContent: 'center', zIndex: 10 });
+    const box = el('div', row, { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: size * 0.24 + 'px', padding: look.box ? `${padY}px ${padX}px` : '0', background: val(look.box) || 'transparent', borderRadius: size * 0.2 + 'px',
+      fontFamily: `"${look.family}"`, fontWeight: look.weight, fontSize: size + 'px', letterSpacing: look.ls + 'em', lineHeight: '1', color: look.ink, whiteSpace: 'nowrap',
+      textShadow: look.box ? 'none' : '0 4px 18px rgba(0,0,0,.55)', boxShadow: look.box ? '0 6px 24px rgba(0,0,0,.18)' : 'none', transformOrigin: '50% 60%' });
+    const keys = [];
+    for (const w of line.split(' ')) {
+      const key = isKey(wi++);
+      const span = el('span', box, { position: 'relative', display: 'inline-block', color: key ? look.keyInk : look.ink, zIndex: 1 });
+      span.textContent = w;
+      if (key) keys.push(span);
+    }
+    // one green (or black) box behind the key word(s) of this line, wiped in left to right
+    let kb = null;
+    if (keys.length) kb = el('div', box, { position: 'absolute', background: val(look.keyBox), borderRadius: size * 0.14 + 'px', zIndex: 0, transformOrigin: '0 50%' });
+    return { row, box, keys, kb };
+  });
+  const placeKeys = () => rows.forEach(({ box, keys, kb }) => {
+    if (!kb) return;
+    const a = keys[0], b = keys[keys.length - 1];
+    const x0 = a.offsetLeft - size * 0.14, x1 = b.offsetLeft + b.offsetWidth + size * 0.14;
+    Object.assign(kb.style, { left: x0 + 'px', width: x1 - x0 + 'px', top: a.offsetTop - size * 0.1 + 'px', height: a.offsetHeight + size * 0.2 + 'px' });
+  });
+  return {
+    frame(t) {
+      L.root.style.display = t < 0 || t > d ? 'none' : '';
+      placeKeys(); // every frame: the first frames can still be laid out in the fallback font
+      const widest = Math.max(...rows.map(r => r.box.offsetWidth));
+      group.style.transform = widest > maxW ? `scale(${maxW / widest})` : 'none';
+      const out = ease.inCubic(seg(t, d - 0.18, d));
+      if (scrim) scrim.style.opacity = clamp(seg(t, 0, 0.2)) * (1 - out);
+      rows.forEach(({ box, kb, keys }, r) => {
+        const sp = spring(t - 0.04 - r * 0.08, 2.8, 0.55);
+        box.style.transform = `translateY(${(1 - Math.min(1, sp)) * size * 0.35}px) scale(${(0.9 + 0.1 * sp) * (1 - out * 0.12)})`;
+        box.style.opacity = clamp(seg(t, 0.04 + r * 0.08, 0.14 + r * 0.08)) * (1 - out);
+        if (kb) {
+          const k = ease.outCubic(seg(t, 0.3 + r * 0.08, 0.48 + r * 0.08));
+          kb.style.transform = `scaleX(${k})`;
+          // the key word keeps the line's colour until its box is under it (white on a white box would vanish)
+          keys.forEach((sp, i) => { sp.style.color = k > (i + 0.6) / keys.length ? look.keyInk : look.ink; });
+        }
+      });
+    },
+  };
+}
+
+function classicTitle(ctx) {
   const { style: S, content: C, d } = ctx, W = stage.W, H = stage.H, D = disp(S);
   const L = layer(ctx);
   const text = C.text || 'Title';

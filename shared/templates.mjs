@@ -60,7 +60,7 @@ export const TEMPLATES = {
   title: {
     type: 'overlay', label: 'Top title', min: 1.2, max: 3.5,
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
-    fields: { text: { type: 'text', label: 'Title (≤ 28 characters)' } },
+    fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] } },
   },
   pip: {
     type: 'split', label: 'Split screen', min: 1.6, max: 4,
