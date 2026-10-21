@@ -74,10 +74,32 @@ export function captionGroups(words, style) {
   for (let g = 0; g < groups.length; g++) {
     const G = groups[g], next = groups[g + 1];
     G.s = words[G.i0].s;
-    const end = words[G.i1].e + 0.5;
-    G.e = next ? Math.min(end, words[next.i0].s) : end; // hold briefly after the last word, never over the next caption
-    if (next && words[next.i0].s - words[G.i1].e < 0.6) G.e = words[next.i0].s; // short pause: no flicker
+    // hold briefly after the last word, never over the next caption. TikTok pace (Ben, 2026-10-21): a caption that
+    // stays while the speaker is silent looks wrong, so 0.25 s, and only pauses under 0.3 s are bridged (no flicker)
+    const end = words[G.i1].e + 0.25;
+    G.e = next ? Math.min(end, words[next.i0].s) : end;
+    if (next && words[next.i0].s - words[G.i1].e < 0.3) G.e = words[next.i0].s;
     G.e = Math.max(G.e, G.s + 0.3);
   }
   return groups;
+}
+
+// the caption band at time t (engine clips: on the seam while a half-screen graphic runs or in the split, under the
+// face in close-ups). Half-screen bands come first in the list, so they win. The band follows the picture: a caption
+// that starts during a half-screen graphic and runs on into the close-up moves down with it, instead of sitting on the
+// speaker's face (or, in CapCut, on the graphic).
+export function bandAt(bands, t) {
+  return bands.find(b => t >= b.s && t < b.e) || bands[bands.length - 1];
+}
+
+// a caption [s, e] cut where its band changes: [{s, e, y}]; slivers under 0.15 s join their neighbour
+export function bandPieces(bands, s, e) {
+  const cuts = [...new Set(bands.flatMap(b => [b.s, b.e]).filter(t => t > s + 0.15 && t < e - 0.15))].sort((x, y) => x - y);
+  const edges = [s, ...cuts, e], out = [];
+  for (let i = 0; i < edges.length - 1; i++) {
+    const y = bandAt(bands, (edges[i] + edges[i + 1]) / 2).y;
+    if (out.length && out[out.length - 1].y === y) out[out.length - 1].e = edges[i + 1];
+    else out.push({ s: edges[i], e: edges[i + 1], y });
+  }
+  return out;
 }

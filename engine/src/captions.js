@@ -2,7 +2,7 @@
 // the graphics. Sits under the graphics stage, so full-screen graphics cover it and half-screen ones
 // leave its band free. frame(t) returns a signature of what it drew (null while something moves), so the
 // renderer can reuse the previous frame when nothing changed.
-import { captionStyle, captionGroups } from '/shared/captions.mjs';
+import { captionStyle, captionGroups, bandAt } from '/shared/captions.mjs';
 
 const MAXW = 880; // centred, clear of TikTok's button strip on the right
 const LEAD = 0.08; // captions lead the voice a touch, like an editor would cut them (Whisper's times run slightly late)
@@ -84,7 +84,7 @@ export function captionLayer(el, FULL_H) {
     else if (st.anim === 'fade') op = p;
     wrap.style.opacity = op;
     const h = box.offsetHeight;
-    const band = bands && (bands.find(b => G.s + 0.05 >= b.s && G.s + 0.05 < b.e) || bands[bands.length - 1]);
+    const band = bands && bandAt(bands, t);
     const cy = band ? FULL_H * band.y : y;
     wrap.style.transform = `translateY(${(cy - h / 2 + ty).toFixed(2)}px)`;
     box.style.transform = `scale(${sc.toFixed(4)})`;

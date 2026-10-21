@@ -177,7 +177,9 @@ def locate(transcript, hook, length):
     # the sentence end closest to the target, preferring one that doesn't run long (TikTok: shorter wins)
     short = [e for e in ends if e - start <= length + 3]
     end = min(short or ends, key=lambda e: abs(e - start - length)) if ends else start + length
-    return {"start": round(max(0.0, start - 0.15), 3), "end": round(end + 0.35, 3), "match": round(best, 2)}
+    nxt = next((w["s"] for w in words if w["s"] >= end - 0.01), None)
+    end = min(end + 0.35, nxt - 0.03) if nxt is not None else end + 0.35
+    return {"start": round(max(0.0, start - 0.15), 3), "end": round(end, 3), "match": round(best, 2)}
 
 
 # ---------------------------------------------------------------- the camera path
@@ -257,6 +259,40 @@ def fallback_emphasis(words):
             last = w["s"]
         prev_end = bool(re.search(r"[.!?…]$", w["w"]))
     return out[:4]
+
+
+def silences(path, a, b):
+    """Silent stretches (clip seconds) in the source between a and b: -32 dB for at least 0.18 s."""
+    out = subprocess.run(["ffmpeg", "-v", "info", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", path, "-vn", "-af",
+                          "silencedetect=noise=-32dB:d=0.18", "-f", "null", "-"], capture_output=True, text=True).stderr
+    st = [float(x) for x in re.findall(r"silence_start: (-?[0-9.]+)", out)]
+    en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", out)]
+    return [(max(0.0, s0), e0) for s0, e0 in zip(st, en + [b - a] * (len(st) - len(en)))]
+
+
+def tighten(words, quiet):
+    """Whisper stretches words over the pause after them ("15" for a second, a "–" for 0.6 s), so captions hang on
+    while the speaker is silent and the pause can't be cut. A word ends where silence starts and starts where it
+    ends; tokens without letters or digits ("–") are no words. Clip seconds in, clip seconds out."""
+    joined = []
+    for w in words:  # Whisper splits numbers: "2" + ".600" -> "2.600", "1" + ",5" -> "1,5"
+        if joined and re.match(r"^[.,]\d", w["w"]) and re.search(r"\d$", joined[-1]["w"]):
+            joined[-1] = {**joined[-1], "w": joined[-1]["w"] + w["w"], "e": w["e"]}
+        else:
+            joined.append(dict(w))
+    out = []
+    for w in joined:
+        if not re.search(r"\w", w["w"]):
+            continue
+        s0, e0 = w["s"], w["e"]
+        for a, b in quiet:
+            if s0 + 0.08 < a < e0:
+                e0 = a + 0.04
+            if a <= s0 < b < e0:
+                s0 = b - 0.03
+        e0 = min(e0, s0 + 0.12 + 0.09 * len(w["w"]))  # nobody says one word for two seconds
+        out.append({**w, "s": round(s0, 3), "e": round(max(e0, s0 + 0.06), 3)})
+    return out
 
 
 def keep_spans(words, dur):
@@ -451,6 +487,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
 
     # the new timeline: pauses and fillers out, the cold open first
     words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
+    words = tighten(words, silences(raw, start, end))
     em = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else {}
     if isinstance(em, list):
         em = {"picks": em}
