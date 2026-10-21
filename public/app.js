@@ -1019,8 +1019,9 @@ function review(P) {
   // the render's own proof that the export kept Ben's quality (see composite in lib/render.mjs)
   function qualityLine(Q) {
     if (!Q) return '';
-    const ok = Q.size && Q.fps && Q.colour && Q.length && Q.psnr >= 45;
-    const pic = Q.psnr == null ? 'every frame has a graphic, nothing to compare' : Q.psnr >= 50 ? `visually identical to your original (${Q.psnr} dB)` : Q.psnr >= 45 ? `no visible difference (${Q.psnr} dB)` : `⚠️ lower than your original (${Q.psnr} dB)`;
+    const okAt = Q.okAt ?? 45;
+    const ok = Q.size && Q.fps && Q.colour && Q.length && Q.psnr >= okAt;
+    const pic = Q.psnr == null ? 'every frame has a graphic, nothing to compare' : Q.psnr >= 50 ? `visually identical to your original (${Q.psnr} dB)` : Q.psnr >= okAt ? `no visible difference (${Q.psnr} dB)` : `⚠️ lower than your original (${Q.psnr} dB)`;
     const snd = Q.audio === 'copied' ? 'sound copied 1:1' : Q.audio === 'encoded' ? 'sound re-encoded at 320 kbps' : 'no sound';
     const fmt = [Q.size ? '' : 'size', Q.fps ? '' : 'frame rate', Q.colour ? '' : 'colours', Q.length ? '' : 'length'].filter(Boolean);
     return `<div class="quality ${ok ? 'ok' : 'warn'}"><b>${ok ? '✓ Quality check passed' : '⚠️ Quality check'}</b> Parts without graphics: ${pic} · ${snd} · ${esc(Q.spec)}${fmt.length ? ` · ⚠️ differs from the original: ${fmt.join(', ')}` : ', same as the original'}</div>`;

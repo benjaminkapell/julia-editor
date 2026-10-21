@@ -20,3 +20,5 @@ settings.json
 stats.json
 clip-alerts/
 morning.log
+# Lucas's outro (228 MB ProRes 4444): too big for git, copied from the TikTok Drive folder
+assets/outro.mov

@@ -33,9 +33,16 @@ TikTok lives off pace (Ben, 2026-10-20): 25–45 s clips, something changes ever
 - **Starter plan:** hook title (0.15–3.3 s, over the cold open) and the guest's name tag in the guest's first close-up run.
 - **Graphics plan** (morning clips automatically, others with ✦ Add motion graphics): TikTok density, about one graphic every 4–5 s: 3–4 half-screen, 1–2 full-screen, 2–3 small accents. The morning's top clip also gets graphics made just for it.
 
+## Brand: logo and outro (from Lucas's "TikTok" Drive folder, 2026-10-21)
+
+- **Logo:** the white "Behind The Athletes" wordmark, top right like on BTA's own Shorts (`assets/brand/logo-overlay.png`, a 1080×1920 layer with a soft shadow for bright backgrounds). It replaces the logo blanked out of the episode footage, and it's hidden during full-screen graphics and the outro.
+- **Outro:** `assets/outro.mov` (Lucas's ProRes 4444 with alpha, 4.5 s, not in git: 228 MB). It slides in over the last 0.5 s of the clip and runs on, so every clip is 4 s longer.
+- Both are in the final render and on their own tracks in CapCut. Also in `assets/brand/`: the wordmark in white, black and dark green, the 2026 cover and the YouTube logo (not used yet).
+- The quality check of engine clips compares the band between the logo and the captions, expects the longer length, and counts 42 dB as invisible (the footage is encoded twice on purpose).
+
 ## Open in CapCut (`lib/capcut.mjs`, `tools/capcut/draft.py`)
 
-An editable CapCut 9.4 project: the main track cut at every zoom change (each piece has its zoom as scale), the captions as CapCut text, every rendered graphic (ProRes 4444 with alpha) on its own track, and `assets/outro.mp4` at the end once Lucas sends the outro. Media goes to `~/Movies/BTA Editor/<clip>/` (CapCut is sandboxed). CapCut must be closed while a project is added: the button asks, then quits and reopens CapCut. `CAPCUT_DRY=1` builds without installing. ⚠️ Whether CapCut 9.4 opens these projects is not confirmed yet.
+An editable CapCut 9.4 project: the main track cut at every zoom change (each piece has its zoom as scale), the captions as CapCut text, every rendered graphic (ProRes 4444 with alpha) on its own track, plus the BTA logo and Lucas's outro on their own tracks. Media goes to `~/Movies/BTA Editor/<clip>/` (CapCut is sandboxed). CapCut must be closed while a project is added: the button asks, then quits and reopens CapCut. `CAPCUT_DRY=1` builds without installing. ⚠️ Whether CapCut 9.4 opens these projects is not confirmed yet.
 
 ## Inherited from BTA Studio
 

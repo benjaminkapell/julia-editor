@@ -521,7 +521,10 @@ def audio_filter(pieces, f0, fps):
 def encoder(dest, fps, raw, afilter):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", str(fps),
                              "-i", "-", "-i", raw, "-filter_complex", afilter, "-map", "0:v", "-map", "[aout]",
-                             "-c:v", "h264_videotoolbox", "-b:v", "14M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                             "-c:v", "h264_videotoolbox", "-b:v", "14M", "-pix_fmt", "yuv420p",
+                             # YouTube's footage is BT.709 TV range; say so, or every later step guesses (and the final differs)
+                             "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
+                             "-c:a", "aac", "-b:a", "192k",
                              "-movflags", "+faststart", dest], stdin=subprocess.PIPE)
 
 

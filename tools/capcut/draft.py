@@ -7,7 +7,8 @@ Spec (times in seconds; CapCut stores microseconds):
   "video":    [{"path": abs, "source_start": s, "duration": s, "start": s}],        main track; several items = cuts
   "zooms":    [{"video_index": i, "keyframes": [{"t": s, "scale": 1.0, "x": 0, "y": 0}]}],   t = timeline time
   "texts":    [{"text": "...", "start": s, "duration": s, "y": -0.35, "size": 12, "color": "#FFFFFF", "bold": true}],
-  "overlays": [{"path": abs .mov/.png, "start": s, "duration": s}],                   each on its own track above the video
+  "overlays": [{"path": abs .mov/.png, "start": s, "duration": s, "track": optional name}],  each on its own track above the video
+                                                                                    (overlays with the same "track" name share one)
   "audio": [] }
 x/y use CapCut's own units: 0 = centre, ±1 = half the canvas (y up is positive).
 
@@ -152,9 +153,15 @@ class Draft:
             s["clip"]["transform"] = {"x": float(last.get("x", 0.0)), "y": float(last.get("y", 0.0))}
 
     def build_overlays(self) -> None:
+        shared = {}  # overlays with the same "track" name share one track (e.g. the logo, split around full-screen graphics)
         for n, o in enumerate(self.spec.get("overlays", [])):
-            t = self.track("video", "overlay_track")
-            idx = len(self.info["tracks"]) - 1
+            if o.get("track") and o["track"] in shared:
+                t, idx = shared[o["track"]]
+            else:
+                t = self.track("video", "overlay_track")
+                idx = len(self.info["tracks"]) - 1
+                if o.get("track"):
+                    shared[o["track"]] = (t, idx)
             m = self.media_material(o["path"])
             src = 0 if m["type"] == "photo" else o.get("source_start", 0)
             s = self.segment(m["id"], self.add_refs(), o["start"], o["duration"], src, n + 1, idx)
