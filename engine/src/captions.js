@@ -45,9 +45,11 @@ export function captionLayer(el, FULL_H) {
       s.textContent = w.w;
       Object.assign(s.style, { position: 'relative', display: 'inline-block', margin: '0 .13em', transition: 'none' });
       if (st.effect === 'shadow') s.style.textShadow = '0 3px 12px rgba(0,0,0,.55), 0 0 3px rgba(0,0,0,.65)';
-      if (st.effect === 'outline') Object.assign(s.style, { WebkitTextStroke: `${Math.max(3, st.size * 0.1)}px #000`, paintOrder: 'stroke fill' });
+      // outline: a black contour (the stroke is centred on the letter edge, paint-order keeps the fill on top, so half of
+      // it shows) plus a soft drop shadow, readable on any footage: yellow hoodies, white shirts, bright walls
+      if (st.effect === 'outline') Object.assign(s.style, { WebkitTextStroke: `${Math.max(4, st.size * 0.17).toFixed(1)}px #000`, paintOrder: 'stroke fill', strokeLinejoin: 'round', textShadow: '0 4px 14px rgba(0,0,0,.45)' });
       if (w.k) {
-        if (st.keyLook === 'box') Object.assign(s.style, { background: st.key, borderRadius: '.14em', padding: '0 .14em', textShadow: 'none' });
+        if (st.keyLook === 'box') Object.assign(s.style, { background: st.key, borderRadius: '.14em', padding: '0 .14em', textShadow: 'none', WebkitTextStroke: '0' });
         else { s.style.color = st.key; if (st.keyLook === 'bigger') s.style.fontSize = '1.14em'; if (st.keyLook === 'italic') { s.style.fontStyle = 'italic'; } }
       }
       let fill = null;

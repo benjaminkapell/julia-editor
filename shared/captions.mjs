@@ -4,8 +4,10 @@
 
 export const CAPTION_PRESETS = {
   bta: {
-    name: 'BTA style', blurb: 'White, bold, the spoken word lights up green, a few words at a time',
-    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#51A051', key: '#51A051', keyLook: 'box', effect: 'shadow', upper: false, anim: 'pop',
+    // readable on any footage (Ben, 2026-10-21, after a yellow hoodie swallowed the green word): a black contour, and the
+    // spoken word in the bright green of BTA's YouTube banner; keywords keep the brand-green box
+    name: 'BTA style', blurb: 'White, bold, black contour, the spoken word lights up green, a few words at a time',
+    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#02E576', key: '#51A051', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
     mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
   },
   karaoke: {
