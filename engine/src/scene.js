@@ -72,13 +72,15 @@ async function build(moment, styleKey) {
   }
   const logo = style.logo ? await loadImg(style.logo) : null;
   // image fields: the downloaded (and for people cut-out) file, or a sample in library checks
-  const images = new Map();
+  const images = new Map(), photos = new Map();
   const fields = TEMPLATES[moment.template]?.fields || {};
   for (const [k, v] of Object.entries(moment.content || {})) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || !('q' in v || 'file' in v)) continue;
     const f = imageFile(v);
     const src = project && f ? `/projects/${project}/images/${f}` : !project ? SAMPLE_IMG[v.kind || fields[k]?.kind || 'photo'] : null;
     images.set(k, src ? await loadImg(src) : null);
+    // the photo itself (not the cut-out) with its face box, for round portraits
+    photos.set(k, project && v.file ? { img: await loadImg(`/projects/${project}/images/${v.file}`), face: v.face || null } : null);
   }
   let fn = T[moment.template];
   if (!fn) {
@@ -115,6 +117,7 @@ async function build(moment, styleKey) {
     assets: {
       still: t => stills.get(t) || null,
       image: key => images.get(key) || null,
+      photo: key => photos.get(key) || null, // { img, face: {x, y, w, h} 0..1 } or null
       logo,
       footage: () => (RENDER ? footageImg : footageVid),
     },

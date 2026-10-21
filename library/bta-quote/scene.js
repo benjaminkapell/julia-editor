@@ -118,14 +118,29 @@ export default function create(ctx) {
   const accentRule = el('div', layer, { position: 'absolute', left: M + 'px', top: ruleY - 1.5 + 'px', width: (wide ? 70 : 96) + 'px', height: '6px', background: S.accent, transformOrigin: '0 50%' });
 
   let ax = M;
-  let disc = null, face = null, ring = null;
+  let disc = null, face = null, ring = null, framed = false;
   if (img) {
     disc = el('div', layer, { position: 'absolute', left: M + 'px', top: attrY + (attrH - avatar) / 2 + 'px', width: avatar + 'px', height: avatar + 'px', borderRadius: '50%', overflow: 'hidden', transformOrigin: '50% 50%' });
     el('div', disc, { position: 'absolute', inset: '0', background: S.ink, opacity: 0.1 });
-    const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
-    const fw = avatar * 1.5, fh = fw * ih / iw;
-    face = img.cloneNode();
-    Object.assign(face.style, { position: 'absolute', left: avatar / 2 - fw * 0.47 + 'px', top: avatar * 0.07 + 'px', width: fw + 'px', height: fh + 'px', display: 'block', willChange: 'transform' });
+    // a photo with a known face: the face fills the disc's middle (headroom above, chin and collar below);
+    // else the cut-out at the old fixed framing (head assumed top-centre)
+    const photo = ctx.assets.photo?.('image');
+    let src = img, fw, fh, left, top;
+    if (photo?.img && photo.face) {
+      src = photo.img; framed = true;
+      const iw = src.naturalWidth || src.width || 1, ih = src.naturalHeight || src.height || 1, f = photo.face;
+      fh = Math.max(avatar * 0.46 / f.h, avatar * ih / iw, avatar); // face ≈ 46 % of the disc, never smaller than the disc
+      fw = fh * iw / ih;
+      if (fw < avatar) { fw = avatar; fh = fw * ih / iw; }
+      left = clamp(avatar / 2 - (f.x + f.w / 2) * fw, avatar - fw, 0);
+      top = clamp(avatar * 0.5 - (f.y + f.h * 0.5) * fh, avatar - fh, 0);
+    } else {
+      const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+      fw = avatar * 1.5; fh = fw * ih / iw; left = avatar / 2 - fw * 0.47; top = avatar * 0.07;
+    }
+    face = src.cloneNode();
+    Object.assign(face.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: fw + 'px', height: fh + 'px', display: 'block', willChange: 'transform',
+      transformOrigin: `${avatar / 2 - left}px ${avatar / 2 - top}px` });
     disc.appendChild(face);
     ring = el('svg', layer, { position: 'absolute', left: M - 6 + 'px', top: attrY + (attrH - avatar) / 2 - 6 + 'px', width: avatar + 12 + 'px', height: avatar + 12 + 'px', overflow: 'visible' }, { viewBox: `0 0 ${avatar + 12} ${avatar + 12}` });
     ring = el('circle', ring, {}, { cx: avatar / 2 + 6, cy: avatar / 2 + 6, r: avatar / 2 + 3, fill: 'none', stroke: S.accent, 'stroke-width': 3, 'stroke-linecap': 'round', transform: `rotate(-90 ${avatar / 2 + 6} ${avatar / 2 + 6})`, pathLength: 1, 'stroke-dasharray': '1 1' });
@@ -209,7 +224,8 @@ export default function create(ctx) {
       if (disc) {
         const sp = spring(t - tAttr, 2.2, 0.62);
         disc.style.transform = `scale(${Math.max(0, sp) * (1 - ro)})`;
-        face.style.transform = `translateY(${(1 - clamp(sp)) * avatar * 0.4}px)`;
+        // a full photo settles in (a slide would open a gap at the disc's edge); the cut-out slides up
+        face.style.transform = framed ? `scale(${1 + (1 - clamp(sp)) * 0.18})` : `translateY(${(1 - clamp(sp)) * avatar * 0.4}px)`;
         ring.setAttribute('stroke-dashoffset', 1 - ease.inOutCubic(seg(t, tAttr + T(0.08), tAttr + T(0.55))) * (1 - ro));
       }
       const np = ease.outExpo(seg(t, tAttr + T(0.08), tAttr + T(0.6)));

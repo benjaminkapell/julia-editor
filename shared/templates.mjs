@@ -130,6 +130,7 @@ function cleanImage(v, f) {
   for (const k of ['file', 'cut', 'src', 'page', 'credit', 'title', 'error']) if (v[k]) o[k] = String(v[k]).slice(0, 600);
   if (Number.isFinite(v.pick)) o.pick = v.pick;
   if (v.noCut) o.noCut = true;
+  if (v.face && ['x', 'y', 'w', 'h'].every(k => Number.isFinite(v.face[k]))) o.face = { x: +v.face.x, y: +v.face.y, w: +v.face.w, h: +v.face.h };
   return o;
 }
 // image to show for a field value: the cut-out when there is one (unless switched off)
