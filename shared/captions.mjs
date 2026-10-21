@@ -61,6 +61,15 @@ export function joinPieces(words = []) {
 
 // words -> captions on screen: [{ i0, i1 (inclusive), s, e }]. A new caption starts on a manual break,
 // after a sentence ends, after a pause, or when the style's word / character budget is full.
+// a hook title under the face (Ben, 2026-10-21) stands where the captions go: they start when it ends,
+// like on the big clip pages. Returns that time (0 = captions from the start).
+export function hookEnd(plan) {
+  const m = (plan?.moments || []).find(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic' && (m.content.pos || 'chest') === 'chest');
+  return m ? +m.end || 0 : 0;
+}
+// caption groups from `from` on: earlier ones dropped, one running across `from` starts there
+export const afterHook = (groups, from) => !from ? groups : groups.filter(G => G.e - Math.max(G.s, from) >= 0.15).map(G => ({ ...G, s: Math.max(G.s, from) }));
+
 export function captionGroups(words, style) {
   const groups = [];
   let cur = null;

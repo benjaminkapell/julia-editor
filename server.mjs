@@ -13,6 +13,7 @@ import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
 import { getSettings, setSettings } from './lib/settings.mjs';
 import { tracker, rates, computeProgress } from './lib/progress.mjs';
 import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
+import { hookEnd } from './shared/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
@@ -366,9 +367,10 @@ async function api(req, res, url) {
       }
       const c = await saveCaptions(dir, b);
       if (b.mode === 'add' && c.keywords === 'todo') markKeywords(dir).catch(() => {});
-      return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned' });
+      return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})) });
     }
-    return send(res, 200, { ...(await getCaptions(dir)), mode: P.captionsMode || 'burned' });
+    // from: captions wait for a hook title under the face (shared/captions.mjs hookEnd)
+    return send(res, 200, { ...(await getCaptions(dir)), mode: P.captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})) });
   }
   if (sub === 'progress') {
     // the bar: from upload to the last made-for-this graphic (lib/progress.mjs)

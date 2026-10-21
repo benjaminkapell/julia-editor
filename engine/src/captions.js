@@ -2,7 +2,7 @@
 // the graphics. Sits under the graphics stage, so full-screen graphics cover it and half-screen ones
 // leave its band free. frame(t) returns a signature of what it drew (null while something moves), so the
 // renderer can reuse the previous frame when nothing changed.
-import { captionStyle, captionGroups, bandAt } from '/shared/captions.mjs';
+import { captionStyle, captionGroups, bandAt, afterHook } from '/shared/captions.mjs';
 
 const MAXW = 880; // centred, clear of TikTok's button strip on the right
 const LEAD = 0.08; // captions lead the voice a touch, like an editor would cut them (Whisper's times run slightly late)
@@ -18,7 +18,7 @@ export function captionLayer(el, FULL_H) {
 
   async function set(d, layout) {
     data = d; style = captionStyle(d); words = d?.words || [];
-    groups = d?.on ? captionGroups(words, style) : [];
+    groups = d?.on ? afterHook(captionGroups(words, style), d.from || 0) : [];
     const c = layout?.caption;
     y = FULL_H * (c ? (c.top + c.bottom) / 2 : layout?.stacked ? 0.5 : 0.72);
     // engine clips switch between a stacked split and close-ups: the height follows the shot ([{s, e, y}], 0..1)

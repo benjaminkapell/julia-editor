@@ -138,11 +138,18 @@ function hookTitle(ctx, look) {
   const size = fit.size, lines = fit.lines;
   const padX = size * 0.34, padY = size * (look.caps ? 0.1 : 0.17), lh = size * (look.caps ? 1.12 : 1.22) + (look.box ? padY * 2 - size * 0.2 : 0);
   const wm = ctx.layout?.wordmark;
-  // no wordmark box measured (older clips): the BTA logo layer still sits top right, so start below it
-  const top = (wm ? wm.y + wm.h : 0.161) * H + H * 0.03;
+  // chest (default, Ben 2026-10-21): just under the face, where the captions go (they wait for the hook);
+  // top: under the BTA logo (no wordmark box measured on older clips: the logo layer still sits top right)
+  const blockH = lines.length * lh;
+  const face = (C.pos || 'chest') === 'chest' ? faceTools(ctx).avg : null;
+  const top = (C.pos || 'chest') === 'chest'
+    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * 0.78 - blockH)
+    : (wm ? wm.y + wm.h : 0.161) * H + H * 0.03;
   // headline: a dark fade behind the top of the frame keeps white caps readable on any footage
   let scrim = null;
-  if (!look.box) scrim = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: top + lines.length * lh + H * 0.08 + 'px', background: 'linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.45) 70%, rgba(0,0,0,0))' });
+  if (!look.box) scrim = (C.pos || 'chest') === 'chest'
+    ? el('div', L.root, { position: 'absolute', left: '0', top: top - H * 0.07 + 'px', width: W + 'px', height: blockH + H * 0.14 + 'px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 30%, rgba(0,0,0,.55) 70%, rgba(0,0,0,0))' })
+    : el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: top + blockH + H * 0.08 + 'px', background: 'linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.45) 70%, rgba(0,0,0,0))' });
   // all lines in one group, so a title that came out too wide can shrink as a whole (around its top centre)
   const group = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `${W / 2}px ${top}px`, zIndex: 10 });
   let wi = 0;
