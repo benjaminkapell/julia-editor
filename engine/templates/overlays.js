@@ -95,7 +95,7 @@ export function title(ctx) {
   const text = C.text || 'Title';
   const size = fitSize([text], D.family, D.weight, 960, 120 * D.k, D.ls);
   // top of the frame unless the face is up there
-  const y = F.avg && F.avg.top < H * 0.24 ? F.zone().y : H * 0.14 + size * 0.5;
+  const y = (ctx.pos && ctx.pos !== 'auto') || (F.avg && F.avg.top < H * 0.24) ? F.zone().y : H * 0.14 + size * 0.5;
   const tx = new KineticText(L.root, [{ at: 0.05, text, dur: 0.38 }, { at: d - 0.2, text: '', dur: 0.2 }], { family: D.family, weight: D.weight, size, ls: D.ls, color: S.overlayInk, accent: S.accent, x: W / 2, y, z: 10, shadow, stagger: 0.014 });
   const b = tx.subBox(0, '');
   const sw = new Stroke(L.paint, wave(b.x0 + 10, y + size * 0.26, b.x1 - 10, y + size * 0.2, { amp: 10, waves: 1.2 }), { width: Math.max(10, size * 0.11), color: S.paint, taperOut: 0.35 });

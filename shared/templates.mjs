@@ -43,7 +43,7 @@ export const TEMPLATES = {
     fields: { title: { type: 'text', label: 'Title' }, subtitle: { type: 'text', label: 'Subtitle' } },
   },
   keyword: {
-    type: 'overlay', label: 'Painted keyword', min: 0.8, max: 2.5,
+    type: 'overlay', label: 'Painted keyword', min: 0.8, max: 2.5, positionable: true,
     use: 'One to three words from the sentence, on a painted marker band, placed away from the face. The default overlay for emphasis.',
     fields: { text: { type: 'text', label: 'Words (1-3)' } },
   },
@@ -53,12 +53,12 @@ export const TEMPLATES = {
     fields: { label: { type: 'text', label: 'Label (1-3 words)' } },
   },
   counter: {
-    type: 'overlay', label: 'Number sticker', min: 1, max: 2.5,
+    type: 'overlay', label: 'Number sticker', min: 1, max: 2.5, positionable: true,
     use: 'A small rotated sticker with a rolling number and a label, in a free corner. For numbers when the speaker should stay visible.',
     fields: { value: { type: 'text', label: 'Number as shown' }, label: { type: 'text', label: 'Label' } },
   },
   title: {
-    type: 'overlay', label: 'Top title', min: 1.2, max: 3.5,
+    type: 'overlay', label: 'Top title', min: 1.2, max: 3.5, positionable: true,
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
     fields: { text: { type: 'text', label: 'Title (≤ 28 characters)' } },
   },
@@ -76,6 +76,7 @@ export const defaultsFor = (template) => {
 };
 
 // clean up whatever the planner or the UI sends
+export const POSITIONS = ['top', 'middle', 'bottom'];
 export function sanitizeMoment(m, duration) {
   const T = TEMPLATES[m.template];
   if (!T) return null;
@@ -101,6 +102,8 @@ export function sanitizeMoment(m, duration) {
     id: m.id || Math.random().toString(36).slice(2, 9),
     start: +start.toFixed(2), end: +end.toFixed(2), type: T.type === 'cutaway' && place !== 'full' ? 'half' : T.type, place, template: m.template, content,
     reason: m.reason ? String(m.reason) : '', approved: m.approved !== false,
+    // where an overlay sits, when Ben chose it (Top / Middle / Bottom third); otherwise it finds a free spot itself
+    ...(T.positionable && POSITIONS.includes(m.pos) ? { pos: m.pos } : {}),
     facts, factsOk: facts.length ? m.factsOk === true : true,
     ...(m.bespokeSeen ? { bespokeSeen: String(m.bespokeSeen).slice(0, 80) } : {}),
   };
@@ -142,6 +145,6 @@ export function registerLibrary(list) {
   for (const k of Object.keys(TEMPLATES)) if (!BUILTIN.has(k)) delete TEMPLATES[k];
   for (const m of list) {
     TEMPLATES[m.slug] = { type: m.type === 'overlay' ? 'overlay' : 'cutaway', label: m.name, min: m.min || 1.2, max: m.max || 3.6, use: m.use || '', fields: m.fields || {},
-      library: true, kind: m.kind, status: m.status, thumb: m.thumb, tags: m.tags || [], sample: m.sample || {}, ...(m.project ? { project: m.project, from: m.from, kept: m.kept } : {}) };
+      library: true, positionable: !!m.positionable, kind: m.kind, status: m.status, thumb: m.thumb, tags: m.tags || [], sample: m.sample || {}, ...(m.project ? { project: m.project, from: m.from, kept: m.kept } : {}) };
   }
 }

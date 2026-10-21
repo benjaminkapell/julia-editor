@@ -597,6 +597,7 @@ function review(P) {
           <span class="tag">${m.type === 'half' ? 'half' : m.type}</span>
           <select class="field" style="width:auto;height:32px;max-width:260px">${templateOptions(m.template, (m.alternatives || []).map(a => a.template))}</select>
           ${T.type === 'cutaway' ? `<span class="place">${[['bottom', 'Bottom half'], ['top', 'Top half'], ['full', 'Full']].map(([k, l]) => `<button data-place="${k}" class="${(m.place || 'full') === k ? 'on' : ''}">${l}</button>`).join('')}</span>` : ''}
+          ${T.type === 'overlay' && T.positionable ? `<span class="place" title="Where this overlay sits. Auto keeps it clear of faces and captions.">${[['', 'Auto'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, l]) => `<button data-pos="${k}" class="${(m.pos || '') === k ? 'on' : ''}">${l}</button>`).join('')}</span>` : ''}
           <span class="times"><input class="field" type="number" step="0.05" min="0" value="${m.start}"> → <input class="field" type="number" step="0.05" min="0" value="${m.end}"></span>
           <span style="flex:1"></span>
           <button class="btn small" data-a="play">▶ Preview</button>
@@ -615,6 +616,7 @@ function review(P) {
       for (const [k, f] of Object.entries(T.fields)) { const l = fieldEditor(m, k, f); if (filling.has(m.id)) l.querySelectorAll('input,textarea,select,button').forEach(x => x.disabled = true); body.appendChild(l); }
       const fb = factsBox(m); if (fb) card.querySelector('.body').after(fb);
       card.querySelectorAll('[data-place]').forEach(b => b.onclick = () => { m.place = b.dataset.place; m.type = m.place === 'full' ? 'cutaway' : 'half'; loaded = null; drawMoments(); save(); });
+      card.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { if (b.dataset.pos) m.pos = b.dataset.pos; else delete m.pos; loaded = null; drawMoments(); save(); });
       card.querySelector('.check').onchange = e => { m.approved = e.target.checked; card.classList.toggle('off', !m.approved); save(); };
       card.querySelector('select').onchange = e => pickTemplate(m, e.target.value);
       const [ts, te] = card.querySelectorAll('.times input');
