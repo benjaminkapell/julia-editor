@@ -281,32 +281,85 @@ def tighten(words, quiet):
         else:
             joined.append(dict(w))
     out = []
-    for w in joined:
-        if not re.search(r"\w", w["w"]):
-            continue
+    real = [w for w in joined if re.search(r"\w", w["w"])]
+    for i, w in enumerate(real):
         s0, e0 = w["s"], w["e"]
+        nxt = real[i + 1]["s"] if i + 1 < len(real) else None
         for a, b in quiet:
-            if s0 + 0.08 < a < e0:
+            # a silence ends the word only if nothing is said after it inside the word: a pause in the middle of a
+            # word is part of it (Ben, 2026-10-21: "Club comm… itted" lost its second half to the pause cut)
+            if s0 + 0.08 < a < e0 and b >= e0 - 0.05:
                 e0 = a + 0.04
             if a <= s0 < b < e0:
                 s0 = b - 0.03
+        # sound running on past Whisper's word end (the tail of the word): the word lasts until the silence after it
+        if not any(a <= e0 < b for a, b in quiet):
+            tail = min((a for a, b in quiet if a >= e0), default=None)
+            if tail is not None and tail - e0 <= 0.35 and (nxt is None or tail <= nxt):
+                e0 = tail + 0.04
         e0 = min(e0, s0 + 0.12 + 0.09 * len(w["w"]))  # nobody says one word for two seconds
         out.append({**w, "s": round(s0, 3), "e": round(max(e0, s0 + 0.06), 3)})
     return out
 
 
-def keep_spans(words, dur):
-    """Speech spans (clip seconds) without fillers and long pauses."""
+def said(path, a, b):
+    """Whisper on a short stretch of the source (source seconds): does it hold a real word, not just a breath or "hm"?"""
+    import mlx_whisper  # loaded on first use
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = str(Path(tmp) / "s.wav")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{max(0.0, a - 0.15):.3f}", "-to", f"{b + 0.15:.3f}", "-i", path,
+                        "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
+        text = mlx_whisper.transcribe(wav, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="de",
+                                      condition_on_previous_text=False, verbose=None).get("text", "")
+    if re.search(r"untertitel|amara|zdf|swr", text, re.I):  # Whisper's stock hallucinations on breaths and noise
+        return False
+    words = [re.sub(r"[^\wäöüß]", "", x.lower()) for x in text.split()]
+    return any(x and x not in FILLERS | {"hm", "mm", "mmh", "ah", "oh"} for x in words)
+
+
+def keep_spans(words, dur, quiet=(), said=None):
+    """Speech spans (clip seconds) without fillers and long pauses. Safety net (Ben, 2026-10-21: never cut anything
+    that is said): only real silence (quiet, from silences()) and fillers are cut; audible sound stays, whatever the
+    word timings say. said(a, b) -> bool decides whether such sound holds a real word (not a breath or "hm")."""
+    is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS
+    fillers = [w for w in words if is_filler(w)]
     spans = []
     for w in words:
-        if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS:
+        if is_filler(w):
             continue
         a, b = max(0.0, w["s"] - PAD_IN), min(dur, w["e"] + PAD_OUT)
         if spans and a - spans[-1][1] <= GAP_KEEP:
             spans[-1][1] = max(spans[-1][1], b)
         else:
             spans.append([a, b])
-    return spans
+
+    # sound the word timings missed (a word Whisper started too late, a short word it didn't hear): every audible
+    # stretch outside the fillers becomes a span too, so only real silence and fillers are cut
+    if quiet:
+        edges, t = [], 0.0
+        for x, y in sorted(quiet):
+            if x - t >= 0.12:
+                edges.append([t, x])
+            t = max(t, y)
+        if dur - t >= 0.12:
+            edges.append([t, dur])
+        for f in sorted(fillers, key=lambda w: w["s"]):  # an "äh" stays cut, also inside a stretch of sound
+            edges = [piece for a, b in edges for piece in ([[a, b]] if f["e"] <= a or f["s"] >= b else [[a, f["s"]], [f["e"], b]])]
+        for a, b in edges:
+            if b - a < 0.12 or any(sa <= a and b <= sb for sa, sb in spans):
+                continue
+            if said and not said(a, b):
+                continue
+            print(f"reframe: kept sound outside the words ({a:.2f}-{b:.2f} s)", file=sys.stderr)
+            spans.append([max(0.0, a - PAD_IN), min(dur, b + PAD_OUT)])
+        spans.sort()
+    kept = []
+    for a, b in spans:
+        if kept and a - kept[-1][1] <= GAP_KEEP:
+            kept[-1][1] = max(kept[-1][1], b)
+        else:
+            kept.append([a, b])
+    return kept
 
 
 def build_timeline(spans, cold, shots, fps, n):
@@ -487,13 +540,14 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
 
     # the new timeline: pauses and fillers out, the cold open first
     words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
-    words = tighten(words, silences(raw, start, end))
+    quiet = silences(raw, start, end)
+    words = tighten(words, quiet)
     em = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else {}
     if isinstance(em, list):
         em = {"picks": em}
     emphasis = em.get("picks") or fallback_emphasis(words)
     cold = em.get("cold_open")
-    spans = keep_spans(words, n / fps) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    spans = keep_spans(words, n / fps, quiet, lambda a, b: said(raw, start + a, start + b)) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
     pieces, n_out = build_timeline(spans, cold, shots, fps, n)
     if not pieces:
         raise SystemExit("reframe: nothing left to show in this section (no speech found)")

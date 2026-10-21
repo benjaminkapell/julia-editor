@@ -984,6 +984,9 @@ function review(P) {
     engcard.hidden = false; capBtn.hidden = false;
     engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">From the engine</h2>${m.term ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>'}</div>
       <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)} · <a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${hms(m.start_seconds)} on YouTube</a></p>
+      ${P.wordcheck?.lost ? (P.wordcheck.lost.length
+        ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
+        : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”: no spoken word was cut out.</div>`) : ''}
       <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
       <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
     engcard.addEventListener('click', async e => {
