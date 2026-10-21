@@ -177,6 +177,7 @@ function hookTitle(ctx, look) {
     Object.assign(kb.style, { left: x0 + 'px', width: x1 - x0 + 'px', top: a.offsetTop - size * 0.1 + 'px', height: a.offsetHeight + size * 0.2 + 'px' });
   });
   return {
+    sounds: [{ t: 0.08, s: 'pop' }], // lib/sfx.mjs: the hook pops in
     frame(t) {
       L.root.style.display = t < 0 || t > d ? 'none' : '';
       placeKeys(); // every frame: the first frames can still be laid out in the fallback font

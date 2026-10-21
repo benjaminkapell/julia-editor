@@ -148,6 +148,7 @@ export default function create(ctx) {
   const tOut = d - 0.42;
 
   return {
+    sounds: stamp ? [{ t: tStamp, s: 'thud' }] : [], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slide up from below at an angle and settle with a little give

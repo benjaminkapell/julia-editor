@@ -184,6 +184,7 @@ export default function create(ctx) {
   const tOut = d - Math.max(0.42, 0.5 * k);
 
   return {
+    sounds: [{ t: tAttr + 0.05, s: 'pop-soft' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // exit: everything lifts up and out of its masks just before the panel leaves

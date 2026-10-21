@@ -139,6 +139,7 @@ export default function create(ctx) {
   const rule = name ? el('div', P, { position: 'absolute', left: (side ? tx : W / 2 - ruleW / 2) + 'px', top: ruleY - 3 + 'px', width: ruleW + 'px', height: '6px', background: S.accent, zIndex: 20, transformOrigin: side ? '0 50%' : '50% 50%' }) : null;
 
   return {
+    sounds: [{ t: T(0.26) + 0.08, s: 'pop-soft' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [cx, cy]);
       const out = ease.inCubic(seg(t, tOut, tOut + 0.3));

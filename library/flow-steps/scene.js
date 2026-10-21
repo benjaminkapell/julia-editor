@@ -103,6 +103,7 @@ export default function create(ctx) {
   });
 
   return {
+    sounds: Array.from({ length: last }, (_, i) => ({ t: pop(i + 1), s: 'click' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // camera: starts close on step 1, pulls back to frame the whole flow as it fills in, then keeps drifting

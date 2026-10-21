@@ -112,6 +112,7 @@ export default function create(ctx) {
   const shadowA = /^#?[0-3]/.test(S.bg.replace('#', '')) ? 0.5 : 0.2; // shadows read on light grounds, deepen on dark
 
   return {
+    sounds: [{ t: tHit, s: 'thud' }, { t: tV, s: 'click' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const dt = t - tHit;

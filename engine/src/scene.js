@@ -139,6 +139,8 @@ window.renderAt = async (t) => {
   return true;
 };
 window.loadMoment = async (moment, style) => { await build(moment, style); return true; };
+// sound effects (lib/sfx.mjs): when the graphic on stage wants a sound, [{t, s}] in seconds of the moment
+window.soundCues = () => current?.tpl.sounds || [];
 
 if (RENDER) {
   if (q.get('moment') && project) {
