@@ -179,6 +179,7 @@ export default function create(ctx) {
   const rise = (o, p, dist = 1.3) => { o.inner.style.visibility = p > 0 ? '' : 'hidden'; o.inner.style.transform = `translateY(${((1 - p) * o.size * dist).toFixed(2)}px)`; };
 
   return {
+    sounds: [{ t: T(1.02), s: 'tick' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // card swings up from the floor and settles

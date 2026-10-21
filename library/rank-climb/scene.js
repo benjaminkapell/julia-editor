@@ -223,6 +223,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [...Array.from({ length: n - 2 }, (_, j) => ({ t: tStep(j + 1) + mv, s: 'click' })), { t: tLand, s: 'ding' }].reduce((a, c) => (a.length && c.t - a[a.length - 1].t < 0.25 ? a : [...a, c]), []), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       stack.style.transform = `scale(${1 + 0.035 * ease.inOutCubic(seg(t, 0, d))})`;

@@ -80,6 +80,7 @@ export default function create(ctx) {
   const rrect = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 
   return {
+    sounds: [{ t: T1, s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(dpr, 0, 0, dpr, PX * dpr, 0);

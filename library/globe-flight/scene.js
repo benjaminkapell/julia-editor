@@ -573,6 +573,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tA, s: 'pop-dry' }, { t: tB, s: 'pop-dry' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const r = pose(Rof(t), yawOf(t));

@@ -209,6 +209,7 @@ export default function create(ctx) {
   const tx = new KineticText(shell.panel, [{ at: tc + 0.08, text: word, dur: 0.42 }], { family: D.font, weight: D.weight, size: wordSize, ls: D.ls, color: S.ink, x: cx, y: baseline, z: 20, stagger: 0.022, roll: 0.5, blur: 8 });
 
   return {
+    sounds: [...arrive.map(a => ({ t: a - 0.02, s: 'click' })), ...(slipSeg && setback ? [{ t: slipSeg.t0 + 0.12, s: 'pop-dry' }] : []), { t: tc + 0.16, s: 'chime' }].sort((a, b) => a.t - b.t).reduce((a, c) => (a.length && c.t - a[a.length - 1].t < 0.25 ? a : [...a, c]), []), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // a slow push towards the peak, a touch more once it's reached

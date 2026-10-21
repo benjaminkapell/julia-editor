@@ -274,6 +274,7 @@ export default function create(ctx) {
   const tSub = tl + 0.16, tSweep = tl + 0.28;
 
   return {
+    sounds: [{ t: tl, s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [mx, my]);
       const u = t - t0;

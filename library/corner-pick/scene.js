@@ -221,6 +221,7 @@ export default function create(ctx) {
   const quad = (p, a, c, b) => (1 - p) * (1 - p) * a + 2 * (1 - p) * p * c + p * p * b;
 
   return {
+    sounds: [{ t: LOCK, s: 'tick' }, { t: LAND, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
 

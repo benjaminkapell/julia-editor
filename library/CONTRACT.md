@@ -124,3 +124,10 @@ Draw it as SVG paths (`geoPath(projection)(f)`), in the style's colours. Fit the
 ## Check your work
 
 `node /Users/ben/bta-studio/scripts/libshot.mjs <slug>` renders 8 moments of the graphic using `meta.json`'s `sample` into `library/<slug>/check.png`: rows 1-3 are the three looks full screen, row 4 (cutaways) is the BTA Black look in the bottom half of a real stacked BTA clip. It prints any page errors. Image fields get sample pictures (a cut-out footballer, a logo, a stadium photo). The magenta dashed line marks where TikTok's own overlay starts: keep text above it. Open check.png with Read, look hard, fix, repeat. It also writes `thumb.jpg`.
+
+## Sound cues (Ben's BTA Editor)
+
+Subtle sound effects are mixed under the voice. The entrance of the graphic gets a sound automatically; if something
+inside the animation deserves one (a stamp hits, a medal snaps in, list items appear), return `sounds` from `create`:
+`return { sounds: [{ t: tHit, s: 'thud' }], frame(t) { … } }` with `t` computed from your own timing variables.
+0–3 cues, never before 0.3 s or in the exit, only sound names from `/assets/sfx/GUIDE.md` (read it for which to use).

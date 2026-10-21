@@ -242,6 +242,7 @@ export default function create(ctx) {
   const aim = new THREE.Vector3(0, tallest * 0.42, 0);
 
   return {
+    sounds: [{ t: (L0 + Lfin) / 2, s: 'coins' }, { t: Lfin, s: 'money-drop' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow orbit + gentle push, a small dip when the last coin hits

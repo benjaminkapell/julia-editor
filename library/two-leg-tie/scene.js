@@ -164,6 +164,7 @@ export default function create(ctx) {
   const set = (h, c) => { if (h.g.textContent !== c) h.g.textContent = c; };
 
   return {
+    sounds: [{ t: legTiles[1][0].start, s: 'tick' }, ...(through >= 0 ? [{ t: tF, s: 'ding' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow broadcast push while it holds

@@ -83,6 +83,7 @@ export default function create(ctx) {
   const out0 = d - 0.2;
 
   return {
+    sounds: [{ t: Math.max(0.3, T.last), s: 'sweep' }], // lib/sfx.mjs
     frame(t) {
       root.style.display = t < 0 || t > d ? 'none' : '';
       const o = ease.inCubic(seg(t, out0, d));                // exit: 0 → 1

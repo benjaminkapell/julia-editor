@@ -114,6 +114,7 @@ export default function create(ctx) {
   const accentAt = land2 + 0.08;
 
   return {
+    sounds: [{ t: land1, s: 'pop-dry' }, { t: land2, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // draw-in: column first, then beam outwards, then the strings fall to the pans

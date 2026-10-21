@@ -46,6 +46,7 @@ export default function create(ctx) {
   const settle = tiles.length ? tiles[tiles.length - 1].start + (tiles[tiles.length - 1].seq.length - 1) * fd : 0.5;
 
   return {
+    sounds: [{ t: Math.max(0.3, tiles[0].start), s: 'tick' }, { t: Math.min(Math.max(settle, 0.6), d - 0.4), s: 'click' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // board pops in slightly larger and settles

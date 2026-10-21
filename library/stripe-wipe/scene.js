@@ -105,6 +105,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [], // lib/sfx.mjs
     frame(t) {
       box.style.display = t < 0 || t > d ? 'none' : '';
       // motion smear from velocity: lean into the move, stretch a touch; a slow push while it holds

@@ -150,6 +150,7 @@ export default function create(ctx) {
     { width: Math.max(8, vs * 0.07), color: S.paint, taperIn: 0.08, taperOut: 0.25, wobble: 0.08, seed: 5 });
 
   return {
+    sounds: [{ t: tLoop + dLoop * 0.4, s: 'pop' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // a slow push once everything has landed

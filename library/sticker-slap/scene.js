@@ -145,6 +145,7 @@ export default function create(ctx) {
   const P = `perspective(${PERSP}px) `;
 
   return {
+    sounds: tag ? [{ t: tTL, s: 'pop' }] : [], // lib/sfx.mjs
     frame(t) {
       const on = t >= 0 && t < d;
       root.style.display = on ? '' : 'none';

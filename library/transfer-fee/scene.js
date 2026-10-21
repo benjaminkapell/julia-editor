@@ -164,6 +164,7 @@ export default function create(ctx) {
   const tA = at(0.12), tB = at(0.2), tArr0 = at(0.48), tArr1 = at(0.8), tFee = at(0.7), tImp = at(1.62);
 
   return {
+    sounds: [{ t: tFee + 0.4 * f, s: 'coins' }, { t: tImp, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // impact shake (decays in ~0.25 s) plus a slow push across the whole moment

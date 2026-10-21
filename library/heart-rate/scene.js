@@ -200,6 +200,7 @@ export default function create(ctx) {
   }
 
   return {
+    sounds: heart ? [{ t: beats[0].t, s: 'heartbeat' }, { t: Tp, s: 'heartbeat' }] : [{ t: Tp, s: 'pop' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       c.setTransform(1, 0, 0, 1, 0, 0);

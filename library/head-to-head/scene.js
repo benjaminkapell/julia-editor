@@ -112,6 +112,7 @@ export default function create(ctx) {
   const T = { line: 0.1, inL: 0.14, inR: 0.2, vs: 0.52, nameL: 0.6, nameR: 0.68, label: 0.86 };
 
   return {
+    sounds: [{ t: T.vs + 0.04, s: 'impact' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // split slashes through first

@@ -479,6 +479,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tI, s: 'impact' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);

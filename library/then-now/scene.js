@@ -174,6 +174,7 @@ export default function create(ctx) {
   });
 
   return {
+    sounds: [{ t: wipeAt + wipeDur * 0.5, s: 'sweep' }, ...(numeric ? [{ t: rollB, s: 'tick' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const pw = ease.inOutCubic(seg(t, wipeAt, wipeEnd));

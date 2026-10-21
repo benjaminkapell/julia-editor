@@ -159,6 +159,7 @@ export default function create(ctx) {
   badge.style.transform = 'scale(0)';
 
   return {
+    sounds: [{ t: tBadge + 0.2, s: 'whistle' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [W / 2, slotY + th * 0.4]);
       cam.style.transform = `scale(${1 + 0.035 * ease.inOutCubic(seg(t, 0.2, d))})`;

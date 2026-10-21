@@ -106,6 +106,7 @@ export default function create(ctx) {
   const show = (e, on) => { e.style.display = on ? '' : 'none'; };
 
   return {
+    sounds: [...tStep.slice(1).filter(x => x >= 0.3 && x <= tp - 0.25).map(x => ({ t: x, s: 'tick' })), { t: tp, s: 'pop' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const popped = t >= tp;

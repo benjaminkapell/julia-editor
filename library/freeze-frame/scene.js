@@ -155,6 +155,7 @@ export default function create(ctx) {
   const labLeft = align === 'center' ? labX - lw / 2 : labX;
 
   return {
+    sounds: [{ t: T.tapeA, s: 'pop-dry' }, { t: T.stamp + 0.13, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // flash: snaps up as the frame freezes, then bleeds off

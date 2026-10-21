@@ -82,6 +82,7 @@ export default function create(ctx) {
   const shell = cutaway(ctx);
   const draw = build(ctx, shell);
   return {
+    sounds: draw.sounds || [], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, ctx.d);
       draw(t);
@@ -263,7 +264,10 @@ function build(ctx, shell) {
   el('span', tot).textContent = totNum;
   if (totUnit) el('span', tot, { color: S.accent, marginLeft: '0.12em' }).textContent = totUnit;
 
-  return t => {
+  // sound cues (lib/sfx.mjs): a click as each leg completes and its pin pops, a thud when the total stamps; kept 0.25 s apart
+  const sounds = [...legs.map(l => ({ t: l.t1 - 0.03, s: 'click' })), { t: stampAt + 0.11, s: 'thud' }]
+    .reduce((k, c) => (k.length && c.t - k[k.length - 1].t < 0.25 ? k : [...k, c]), []);
+  return Object.assign(t => {
     {
       // a slow push in over the whole moment, with a small jolt when the total lands
       const land = t - stampAt - 0.11;
@@ -338,5 +342,5 @@ function build(ctx, shell) {
         tot.style.transform = `scale(${sc.toFixed(4)})`;
       }
     }
-  };
+  }, { sounds });
 }

@@ -211,6 +211,7 @@ export default function create(ctx) {
   }
 
   return {
+    sounds: [{ t: tReach, s: 'thud' }, ...(tReach + 0.45 <= d - 0.5 ? [{ t: tReach + 0.45, s: 'heartbeat' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       c.setTransform(1, 0, 0, 1, 0, 0);

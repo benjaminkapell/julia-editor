@@ -135,6 +135,7 @@ export default function create(ctx) {
   const done = tickAt(n - 1) + 0.24;
 
   return {
+    sounds: Array.from({ length: n }, (_, i) => ({ t: tickAt(i), s: 'click' })).filter(c => c.t <= d - 0.3).reduce((a, c) => (a.length && c.t - a[a.length - 1].t < 0.25 ? a : [...a, c]), []), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // card: springs up from below with a small tilt, pulses once all rows are ticked, lifts away on exit

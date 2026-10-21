@@ -138,6 +138,7 @@ export default function create(ctx) {
     family: S.cond.font, weight: S.cond.weight, size: fs, ls: S.cond.ls, color: S.ink, x: W / 2, y: scoreY, z: 20, roll: 0.5, blur: 8, stagger: 0.012 });
 
   return {
+    sounds: [...shots.slice(0, -1).filter((_, i) => scores[sc0 + i + 1]).map(s => ({ t: s.tb, s: 'tick' })), { t: last.tb, s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);

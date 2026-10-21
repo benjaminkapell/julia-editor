@@ -215,6 +215,7 @@ export default function create(ctx) {
   const tWake = 0.2 + 0.25 * k;
 
   return {
+    sounds: haptics.slice(0, 1).map(h => ({ t: h, s: mode === 'call' ? 'pop-soft' : 'pop' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // rise: a soft spring up from below, tipping upright as it arrives

@@ -167,6 +167,7 @@ export default function create(ctx) {
   }
 
   return {
+    sounds: (() => { const fin = bd ? { t: tStamp + 0.13, s: 'thud' } : { t: tEnd, s: 'tick' }, out = []; for (const R of rows) if (R.ti >= 0.3 && R.ti <= fin.t - 0.25 && (!out.length || R.ti - out[out.length - 1].t >= 0.25)) out.push({ t: R.ti, s: 'click' }); return [...out, fin]; })(), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [cx, cy]);
       const v = val(t), u = v / V || 0;

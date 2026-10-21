@@ -987,8 +987,11 @@ function review(P) {
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”: no spoken word was cut out.</div>`) : ''}
+      <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(in the rendered video)</span></label>
       <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
       <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
+    engcard.querySelector('#sfxon').onchange = e => api(`/projects/${id}/sfx`, { method: 'PUT', body: { on: e.target.checked } })
+      .then(() => toast(e.target.checked ? 'Sound effects on: they’re mixed in at the next render' : 'Sound effects off')).catch(x => toast(x.message));
     engcard.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
       const b = e.target.closest('[data-e]'); if (!b) return;

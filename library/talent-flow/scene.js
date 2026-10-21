@@ -309,6 +309,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: D.filter((o, i) => i === 0 || (i === D.length - 1 && o.t1 - D[0].t1 >= 0.25)).map(o => ({ t: o.t1, s: 'pop-dry' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // camera: hold close on the origin, pull back while the arcs fly, then a slow push-in during the hold

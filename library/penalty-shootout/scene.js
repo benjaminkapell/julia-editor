@@ -172,6 +172,7 @@ export default function create(ctx) {
   const showE = (e, on) => { const v = on ? '' : 'none'; if (e.style.display !== v) e.style.display = v; };
 
   return {
+    sounds: [...(L >= 0 ? [{ t: order[L].t, s: 'thud' }] : []), { t: tLit, s: 'whistle' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       board.style.transform = `scale(${1 + 0.02 * ease.inOutCubic(seg(t, T(0.3), d))})`;

@@ -255,6 +255,7 @@ export default function create(ctx) {
   const st = Math.min(0.05, 0.3 / name.length);
 
   return {
+    sounds: [{ t: tNum, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const letter = i => seg(t, tName + i * st, tName + i * st + 0.16);

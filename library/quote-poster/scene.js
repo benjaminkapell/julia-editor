@@ -103,6 +103,7 @@ export default function create(ctx) {
   const origin = [markX + mh * 0.8, top + mh * 0.5];
 
   return {
+    sounds: author ? [{ t: tAuth + 0.05, s: 'pop-soft' }] : [], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, origin);
       // the poster drifts up a touch over the cut; the marks drift a little further for depth

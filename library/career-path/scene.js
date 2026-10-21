@@ -124,6 +124,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: nodes.slice(1).filter(N => slot >= 0.25 || N.i === hi).map(N => ({ t: arrive(N.i), s: N.i === hi ? 'ding' : 'click' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const cam = camAt(t);

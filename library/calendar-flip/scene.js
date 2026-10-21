@@ -249,6 +249,7 @@ export default function create(ctx) {
   const final = pages[pages.length - 1];
 
   return {
+    sounds: [{ t: Math.max(0.3, flips[0].land), s: 'page' }, { t: LAND, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const out = ease.inCubic(seg(t, d - 0.32, d));

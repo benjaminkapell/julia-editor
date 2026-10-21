@@ -193,6 +193,7 @@ export default function create(ctx) {
   const out0 = d - 0.22;
 
   return {
+    sounds: [...swaps.map((_, j) => ({ t: tSwap(j), s: 'click' })), { t: P.tR + 0.3, s: 'pop-dry' }].reduce((a, c) => (a.length && c.t - a[a.length - 1].t < 0.25 ? a : [...a, c]), []), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // the whole chart settles from a hair larger, like a camera that has already locked off

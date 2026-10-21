@@ -157,6 +157,7 @@ export default function create(ctx) {
   const sEnd = Lt + Lbr - 0.45;
 
   return {
+    sounds: [{ t: Math.min(labIn[0], labIn[1]), s: 'pop-dry' }, { t: T.arrive, s: 'click' }, { t: Math.min(T.w0 + 0.1 * k, d - 0.45), s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const push = lerp(-0.35, 0.45, 0.5 - 0.5 * Math.cos(Math.PI * clamp(t / d)));

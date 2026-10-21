@@ -255,6 +255,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: hit, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // page: tossed in from below with a turn, lands flat-ish, then a slow push-in for the rest of its life

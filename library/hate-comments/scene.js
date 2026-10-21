@@ -116,6 +116,7 @@ export default function create(ctx) {
   const sweep = (t, k) => !A ? 0 : ease.inCubic(seg(t, sweepAt + k * 0.04, sweepAt + k * 0.04 + 0.42));
 
   return {
+    sounds: [{ t: keyAt + 0.12, s: 'thud' }, ...(A ? [{ t: sweepAt, s: 'whoosh' }, { t: ansAt + 0.1, s: 'ding' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // a small decaying shove when the key card hits the pile

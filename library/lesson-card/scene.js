@@ -145,6 +145,7 @@ export default function create(ctx) {
   T.ul = T.text + T.word * 0.8 + (nWords - 1) * T.stag + (lines.length - 1) * T.lineStag;
 
   return {
+    sounds: [], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const out = t => seg(t, T.out, T.out + 0.3);

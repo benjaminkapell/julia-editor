@@ -195,6 +195,7 @@ export default function create(ctx) {
     family: C.font, weight: C.weight, size, ls: C.ls ?? 0, color: S.ink, x: W / 2, y: base, z: 30, stagger: 0.022, roll: 0.5, blur: 8 });
 
   return {
+    sounds: [{ t: T(0.32) + 0.15, s: 'pop-dry' }, { t: T(1.92), s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // camera: settles from a steep tilt, then keeps a slow push

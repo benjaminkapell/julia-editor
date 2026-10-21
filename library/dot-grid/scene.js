@@ -181,6 +181,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tL, s: 'pop-soft' }, ...(k2 ? [{ t: tP, s: 'pop-dry' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // title

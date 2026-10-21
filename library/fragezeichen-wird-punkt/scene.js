@@ -201,6 +201,7 @@ export default function create(ctx) {
   const tOut = d - 0.3;
 
   return {
+    sounds: [{ t: times[iK], s: 'thud' }, { t: tLand, s: 'pop-dry' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       layer.style.transform = `translateY(${-seg(t, 0, d) * 8}px)`;

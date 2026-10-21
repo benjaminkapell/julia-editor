@@ -109,6 +109,7 @@ export default function create(ctx) {
 
   const A = 26 * u, sig = 170 * u, w0 = 2 * Math.PI * 4.2;
   return {
+    sounds: rows.reduce((a, r) => (a.length && r.imp - a[a.length - 1].t < 0.25 ? a : [...a, { t: r.imp, s: 'tick' }]), []), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const cx = camAt(t), vel = (camAt(t + 0.008) - camAt(t - 0.008)) / 0.016;

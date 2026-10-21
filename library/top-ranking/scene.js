@@ -117,6 +117,7 @@ export default function create(ctx) {
   const tOut = d - 0.44;
 
   return {
+    sounds: [{ t: tStar, s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const hp = ease.inOutCubic(seg(t, tH, tH + 0.42));

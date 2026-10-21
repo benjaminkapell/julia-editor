@@ -129,6 +129,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: land, s: up ? 'ding' : 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const into = ease.outCubic(seg(t, 0.05, 0.6)), hold = ease.inOutCubic(seg(t, land, d - 0.2));

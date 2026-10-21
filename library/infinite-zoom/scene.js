@@ -127,6 +127,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: Math.max(0.3, (keys[keys.length - 2].t + tLand) / 2), s: 'swipe-zoom' }], // lib/sfx.mjs
     frame(t) {
       const on = t >= 0 && t < d;
       panel.style.display = on ? '' : 'none';

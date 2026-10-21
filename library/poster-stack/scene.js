@@ -111,6 +111,7 @@ export default function create(ctx) {
   const offs = L.map((_, i) => L.slice(0, i).reduce((a, l) => a + l.h + g, 0));
 
   return {
+    sounds: land.filter((x, i) => x >= 0.3 && (beat >= 0.25 || i === n - 1)).slice(-3).map(x => ({ t: x, s: 'thud' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       let shift = 0, push = 0, jolt = 0;

@@ -144,6 +144,7 @@ export default function create(ctx) {
 
   const now = { x: 0, y: 0, f: 1, s: 0, a: 0, m: 0, rest: false }, prev = { ...now };
   return {
+    sounds: [{ t: gs + 0.5 * spread + fly, s: 'pop-soft' }, { t: bs + 0.5 * sweep, s: 'whoosh' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d + 10);   // circle reveal in; the exit is our own wind-blown wipe
       const P = shell.panel.style;

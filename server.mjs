@@ -300,6 +300,8 @@ async function api(req, res, url) {
     const text = (await readJSON(join(dir, 'text.json'), [])).filter((r, i) => i % (P.faceFps || 4) === 0);
     return send(res, 200, { ...P, faces: await readJSON(join(dir, 'faces.json'), []), text });
   }
+  // sound effects on/off (lib/sfx.mjs): mixed in at the next render
+  if (sub === 'sfx' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { sfx: { on: !!b.on } })); }
   if (sub === 'details' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { guest: String(b.guest ?? P.guest ?? '').slice(0, 80), topic: String(b.topic ?? P.topic ?? '').slice(0, 200) })); }
   if (sub === 'images') {
     // athlete / logo / photo for an image field: search candidates, pick one, paste a link, or upload

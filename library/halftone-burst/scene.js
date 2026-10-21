@@ -161,6 +161,7 @@ export default function create(ctx) {
   const outDur = lerp(0.28, 0.42, f);
 
   return {
+    sounds: [{ t: Math.max(0.3, tI), s: 'impact' }], // lib/sfx.mjs
     frame(t) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);

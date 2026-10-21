@@ -182,6 +182,7 @@ export default function create(ctx) {
   const startY = -80 * s;
 
   return {
+    sounds: [{ t: ti, s: 'money-drop' }, ...(badge ? [{ t: Math.max(tBadge, ti + 0.25), s: 'pop' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const u = t - ti;

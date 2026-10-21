@@ -350,6 +350,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: flow0 + 0.15, s: 'coins' }, { t: lit, s: 'pop' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // title

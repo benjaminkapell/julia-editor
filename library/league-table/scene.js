@@ -147,6 +147,7 @@ export default function create(ctx) {
   for (const R of rows) if (!R.hi && R.i > to && R.i <= from) R.pass = passT(start[R.i]);
 
   return {
+    sounds: [{ t: tLift, s: 'click' }, ...(climbs ? [{ t: tLand + 0.06, s: 'pop' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
 

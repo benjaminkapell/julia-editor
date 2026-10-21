@@ -88,6 +88,7 @@ export default function create(ctx) {
     family: S.body.font, weight: S.body.weight, size: subSize, ls: S.body.ls, color: S.ink, x: W / 2, y: subY, z: 20, stagger: 0.014 }) : null;
 
   return {
+    sounds: [{ t: tA, s: 'swipe-zoom' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const L = logS(t), s = Math.exp(L);

@@ -125,6 +125,7 @@ export default function create(ctx) {
   const landed = rollAt(Math.max(0, nDig - 1)) + rollDur * 0.8;
 
   return {
+    sounds: [{ t: landed, s: 'tick' }], // lib/sfx.mjs
     frame(t) {
       root.style.display = t < 0 || t > d ? 'none' : '';
       // entrance: edge strikes, card springs open out of it

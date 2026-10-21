@@ -144,6 +144,7 @@ export default function create(ctx) {
   const vis = (node, on) => { node.style.display = on ? '' : 'none'; };
 
   return {
+    sounds: [{ t: tR(0), s: 'glitch' }, ...(confirm ? [{ t: tI, s: 'thud' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // the stamp hit shakes the whole package for a beat

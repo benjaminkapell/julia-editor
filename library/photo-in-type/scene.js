@@ -86,6 +86,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tR, s: 'shutter' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // 1. the pull back: constant-speed zoom in log space, drifting from the texture spot to the centre

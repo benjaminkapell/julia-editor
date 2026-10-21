@@ -161,6 +161,7 @@ export default function create(ctx) {
   const fx = x => x.toFixed(1);
 
   return {
+    sounds: [{ t: tB, s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
 

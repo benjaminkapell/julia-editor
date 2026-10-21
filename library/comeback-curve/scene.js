@@ -128,6 +128,7 @@ export default function create(ctx) {
   const pop = (t0, len = 0.28) => clamp(ease.outBack(seg(t, t0, t0 + len), 2.2), 0, 1.3);
   let t = 0;
   return {
+    sounds: [{ t: tImpact, s: 'thud' }, { t: tClimb1, s: 'ding' }], // lib/sfx.mjs
     frame(time) {
       t = time;
       shell.frame(t, d);

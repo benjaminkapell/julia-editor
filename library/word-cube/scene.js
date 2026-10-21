@@ -56,6 +56,7 @@ export default function create(ctx) {
 
   const hold = Math.max(0.3, (d - 0.9) / words.length); // time per word
   return {
+    sounds: Array.from({ length: words.length - 1 }, (_, i) => ({ t: 0.25 + (i + 1) * hold + 0.17, s: 'thud' })).filter(c => c.t <= d - 0.3), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const into = spring(t - 0.12, 1.6, 0.6);

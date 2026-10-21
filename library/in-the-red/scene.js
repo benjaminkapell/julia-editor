@@ -139,6 +139,7 @@ export default function create(ctx) {
   ring.setAttribute('cx', xz); ring.setAttribute('cy', y0);
 
   return {
+    sounds: [{ t: tz, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // figure rises in

@@ -171,6 +171,7 @@ export default function create(ctx) {
   const contentCy = (labelY - L.size + unitBase) / 2;
 
   return {
+    sounds: [{ t: fe, s: missed ? 'pop-dry' : 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // a slow push-in keeps the hold alive

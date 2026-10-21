@@ -128,6 +128,7 @@ export default function create(ctx) {
   const tC = Math.max(flipEnd - 0.12, 1.42 * k), tOut = d - 0.5 * k;
 
   return {
+    sounds: [{ t: tF, s: 'tick' }, { t: Math.min(Math.max(flipEnd, tF + 0.3), d - 0.45), s: 'pop-dry' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const ex = ease.inCubic(seg(t, tOut, d - 0.12));

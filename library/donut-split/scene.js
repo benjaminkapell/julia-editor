@@ -224,6 +224,7 @@ export default function create(ctx) {
   const hm = hero ? hero.mid : 0;
 
   return {
+    sounds: hero ? [{ t: tP + 0.04, s: 'pop' }] : [], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const popE = hero ? clamp(spring(t - tP, 2.3, 0.42), 0, 1.4) : 0, popC = clamp(popE);

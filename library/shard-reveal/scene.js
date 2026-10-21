@@ -153,6 +153,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: SH0 + FL * 0.4, s: 'whoosh' }, { t: tDone, s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

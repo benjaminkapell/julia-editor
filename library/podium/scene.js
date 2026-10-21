@@ -119,6 +119,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tName + 0.12, s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow push-in that keeps drifting through the hold

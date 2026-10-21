@@ -168,6 +168,7 @@ export default function create(ctx) {
   });
 
   return {
+    sounds: [{ t: TT + 0.1, s: 'pop-dry' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [cx, cy]);
       const hNow = hourAt(t), aNow = (hNow / 24) * 360;

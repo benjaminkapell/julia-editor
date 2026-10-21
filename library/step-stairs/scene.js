@@ -157,6 +157,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [...L.slice(0, -1).map(t => ({ t, s: 'click-soft' })), { t: Math.max(F, L[N - 1]), s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
 

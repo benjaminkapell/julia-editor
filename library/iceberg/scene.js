@@ -161,6 +161,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: tA + 0.08, s: 'whoosh' }, { t: Math.min(tPct + 0.05, d - 0.4), s: 'click' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const c = cam(t);

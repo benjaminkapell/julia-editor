@@ -147,6 +147,7 @@ export default function create(ctx) {
   const gauss = (x, m, sd) => Math.exp(-((x - m) ** 2) / (2 * sd * sd));
 
   return {
+    sounds: [{ t: Math.max(0.3, pylons[0].t), s: 'thud' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const P = pylons.map(p => flick(t - p.t, p.seed));

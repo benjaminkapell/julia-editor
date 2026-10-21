@@ -123,6 +123,7 @@ export default function create(ctx) {
   const set = (h, c) => { if (h.g.textContent !== c) h.g.textContent = c; };
 
   return {
+    sounds: [{ t: start[0], s: 'tick' }, ...(winner >= 0 ? [{ t: tF, s: 'ding' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow broadcast push while it holds

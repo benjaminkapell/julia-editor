@@ -283,6 +283,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: [{ t: landT, s: 'pop-dry' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       if (t < 0 || t > d) return;

@@ -144,6 +144,7 @@ export default function create(ctx) {
   const tOut = d - 0.62 * k; // exit choreography starts here; the shell slides away over the last 0.22 s
 
   return {
+    sounds: [{ t: 0.6 * k + 0.05, s: 'pop-soft' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       const hold = seg(t, 1.1 * k, d), ex = ease.inCubic(seg(t, tOut, d - 0.08));

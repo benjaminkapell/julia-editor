@@ -183,6 +183,7 @@ export default function create(ctx) {
   const project = (x, y, z, cx, cy, cz) => { const r = cz - z; return [W / 2 + f * (x - cx) / r, Yh + f * (cy - y) / r, r]; };
 
   return {
+    sounds: [{ t: snapT, s: 'swipe-zoom' }, { t: snapT + 0.35, s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [W / 2, Yh]);
       const s = runS(t), v = speed(t), dt = t - snapT;

@@ -191,6 +191,7 @@ export default function create(ctx) {
   };
 
   return {
+    sounds: Array.from({ length: N }, (_, k) => ({ t: landAt(k), s: 'tick' })), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;

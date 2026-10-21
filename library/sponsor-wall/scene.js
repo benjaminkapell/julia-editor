@@ -188,6 +188,7 @@ export default function create(ctx) {
   const g = canvas.getContext('2d');
 
   return {
+    sounds: [{ t: flashes[0].t, s: 'shutter' }, { t: P0, s: 'pop-soft' }, { t: flashes[6].t, s: 'shutter' }].filter(c => c.t >= 0.3), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);

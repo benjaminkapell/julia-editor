@@ -200,6 +200,7 @@ export default function create(ctx) {
   const tDraw = [0.12, 1.0], tScan = [0.3, 1.05], tLock = 0.98, tLead = [1.08, 1.42], tRule = [1.36, 1.7], tText = 1.5, tStat = 1.78;
 
   return {
+    sounds: [{ t: tLock + 0.08, s: 'pop-dry' }, ...(statEl && tStat + 0.05 <= d - 0.4 ? [{ t: tStat + 0.05, s: 'click' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d, [cx, figTop + figH * 0.45]);
       grid.style.opacity = ease.outCubic(seg(t, 0.05, 0.6));

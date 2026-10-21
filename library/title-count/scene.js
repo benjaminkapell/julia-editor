@@ -97,6 +97,7 @@ export default function create(ctx) {
   lab.textContent = label;
 
   return {
+    sounds: [{ t: land(0), s: 'thud' }, { t: tNum + 0.2, s: 'chime' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow, constant push: the camera never stops

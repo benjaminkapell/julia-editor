@@ -70,6 +70,7 @@ export function statement(ctx) {
   let t0 = 0;
   const sp = new Stroke(cut.paint, star4(Math.min(W - 70, x1 + size * 0.35), yb - size * 1.05, size * 0.2), { width: Math.max(6, size * 0.045), color: mark, smooth: false, taperIn: 0.02, taperOut: 0.05 });
   return {
+    sounds: at.slice(1).filter(t => t >= 0.3 && t <= d - 0.3).map(t => ({ t, s: 'click-soft' })), // lib/sfx.mjs (assets/sfx/GUIDE.md)
     frame(t) {
       t0 = t;
       cut.frame(t, d);
@@ -97,6 +98,7 @@ export function number(ctx) {
     { family: B.family, weight: B.weight, size: 60, ls: B.ls, lh: 1.15, color: S.muted, y: y + size * 0.42 + 40, z: 20, stagger: 0.008 });
   const ring = new Stroke(cut.paint, loop(W / 2, y - size * 0.34, odo.w * 0.6 + 40, size * 0.66, { turns: 1.12, start: -2.5, seed: 4 }), { width: Math.max(12, size * 0.06), color: S.paint });
   return {
+    sounds: [{ t: 0.08 + Math.min(1.1, d * 0.55), s: 'pop-dry' }].filter(c => c.t <= d - 0.3), // lib/sfx.mjs (assets/sfx/GUIDE.md)
     frame(t) {
       cut.frame(t, d);
       const pop = spring(t - 0.06, 2.4, 0.55);
@@ -123,6 +125,7 @@ export function list(ctx) {
     return [];
   });
   return {
+    sounds: at.filter(t => t >= 0.3 && t <= d - 0.3).map(t => ({ t, s: 'click' })), // lib/sfx.mjs (assets/sfx/GUIDE.md)
     frame(t) {
       cut.frame(t, d); tx.frame(t);
       marks.forEach((ms, i) => {
@@ -144,6 +147,7 @@ export function cards(ctx) {
   const cap = capText ? new KineticText(cut.panel, [{ at: d * 0.45, text: capText, dur: 0.36 }], { family: D.family, weight: D.weight, size: fitSize([capText], D.family, D.weight, 920, 130 * D.k, D.ls), ls: D.ls, color: S.ink, accent: S.accent, y: H * 0.9, z: 30 }) : null;
   const tw = new Stroke(cut.paint, star4(W * 0.86, H * 0.17, 60), { width: 12, color: S.paint, smooth: false, taperIn: 0.02, taperOut: 0.05 });
   return {
+    sounds: capText && d * 0.45 >= 0.3 ? [{ t: d * 0.45, s: 'pop-soft' }] : [], // lib/sfx.mjs (assets/sfx/GUIDE.md)
     frame(t) {
       cut.frame(t, d);
       const grow = ease.inOutQuart(seg(t, d * 0.42, d * 0.42 + 0.42));
@@ -180,6 +184,7 @@ export function compare(ctx) {
   ];
   const ok = new Stroke(cut.paint, check(bb.x1 + 90, bb.y - ts * 0.38, 120), { width: 24, color: onAcc, taperIn: 0.1 });
   return {
+    sounds: [{ t: d * 0.42 + 0.1, s: 'impact' }], // lib/sfx.mjs (assets/sfx/GUIDE.md)
     frame(t) {
       cut.frame(t, d);
       const up = ease.inOutQuart(seg(t, d * 0.42 - 0.1, d * 0.42 + 0.22));

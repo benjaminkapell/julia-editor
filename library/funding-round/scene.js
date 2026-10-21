@@ -153,6 +153,7 @@ export default function create(ctx) {
   const chipStep = Math.min(0.11, (d - 0.5 - tChip - 0.45) / Math.max(1, chips.length));
 
   return {
+    sounds: [{ t: tAmt + 0.45 * f, s: 'coins' }, ...(chips.length ? [{ t: Math.max(tChip, tAmt + 0.45 * f + 0.3), s: 'pop-dry' }] : [])], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // card tilts up off the guides and settles; a slow push keeps the hold alive

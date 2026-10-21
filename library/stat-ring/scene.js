@@ -235,6 +235,7 @@ export default function create(ctx) {
   const stars = [twinkle(0.88, rOut - R + 72 * s, 56 * s, 5), twinkle(-1.0, rOut - R + 50 * s, 26 * s, 9)];
 
   return {
+    sounds: [{ t: tLand, s: 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
 

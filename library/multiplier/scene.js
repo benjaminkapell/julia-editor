@@ -161,6 +161,7 @@ export default function create(ctx) {
   const tRule = at(0.12), tFrom = at(0.2), tArc0 = at(0.42), tArc1 = at(0.78), tBadge = at(0.6), tTo = at(0.76), tSt0 = at(0.62), tSt1 = at(1.24), tLab = at(1.08);
 
   return {
+    sounds: [...(fac ? [{ t: tBadge, s: 'pop' }] : []), { t: tTo + 0.62 * f, s: /[€$£]|EUR/.test(toS) ? 'coins' : 'ding' }], // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       group.style.transform = `scale(${1 + 0.028 * ease.inOutCubic(seg(t, at(0.9), d))})`;

@@ -209,6 +209,7 @@ export default function create(ctx) {
   const tLast = hasPts ? tick(states.length - 1) : setsDone;
 
   return {
+    sounds: (() => { const c = hasPts ? Array.from({ length: states.length - 1 }, (_, j) => ({ t: tick(j + 1), s: 'tick' })) : [{ t: setsDone, s: 'click' }], out = []; for (const x of c) if (x.t >= 0.3 && x.t <= d - 0.35 && (!out.length || x.t - out[out.length - 1].t >= 0.25)) out.push(x); return out.slice(-5); })(), // lib/sfx.mjs
     frame(t) {
       shell.frame(t, d);
       // slow broadcast push while it holds
