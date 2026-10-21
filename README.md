@@ -6,7 +6,7 @@ Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-st
 
 ## The day
 
-1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, pauses cut, cold open, 9:16 camera with zooms, captions, hook title, name tag, and Claude's motion-graphics plan at TikTok density (~10 min per clip). The top clip also gets graphics made just for it; for the other two they're a click.
+1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) first waits until YouTube answers (launchd runs it the moment the Mac wakes, before Wi-Fi is back; up to 15 min, `MORNING_DRY=1` for a test run), then checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, pauses cut, cold open, 9:16 camera with zooms, captions, hook title, name tag, and Claude's motion-graphics plan at TikTok density (~10 min per clip). The top clip also gets graphics made just for it; for the other two they're a click.
 2. **Today tab:** today's clips (trending search terms first, then the archive), recently made clips, the search terms (Clip Alert), and every other mined moment with **Make clip** / **Skip**.
 3. **On a clip:** check it, tick the facts Claude added, fix captions, **✦ Make graphics for this clip** if you want new ones made just for it, **Render**, **Open in CapCut**, copy the TikTok caption. Clips made by hand (**Make clip**) start with the hook title and name tag; **✦ Add motion graphics** plans the rest.
 
@@ -21,7 +21,7 @@ Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-st
 
 TikTok lives off pace (Ben, 2026-10-20): 25–45 s clips, something changes every 2–3 s, never cheap.
 
-- Only the moment's section is downloaded from YouTube (±6 s, x264 CRF 17); preparing again reuses it.
+- Only the moment's section is downloaded from YouTube (±6 s, x264 CRF 17); preparing again reuses it. Network errors are retried after 30 s and 90 s; a YouTube block isn't.
 - Whisper gives word timestamps; the hook sentence fixes the start (moved back to its sentence start, ≤ 6 s); the clip ends on a sentence end, preferring the shorter one (26–50 s of source).
 - **Claude picks** (`emphasis.py`) 4–6 words the camera lands on (the single biggest gets a snap zoom) and a **cold open**: the strongest 1.5–3.5 s line, which opens the clip before the story starts.
 - **Pauses and fillers are cut** ("äh", "ähm", pauses over 0.28 s): jump cuts with 8 ms audio fades. Everything after this (captions, shots, graphics) runs on the new timeline; `edit.json` "timeline" maps every output frame to its source frame.
