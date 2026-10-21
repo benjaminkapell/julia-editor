@@ -30,8 +30,9 @@ TikTok lives off pace (Ben, 2026-10-20): 25–45 s clips, something changes ever
 - Rendering is frame by frame with sub-pixel crops (Pillow): `upload.mp4` with all zooms (for the app) and `base.mp4` without (CapCut gets the zoom curves as keyframes), ~40 s per clip.
 - Then the normal analysis with captions on, on the BTA stacked layout: half-screen graphics get a true half (0–45 % / 55–100 %), captions sit on the seam in the split and under the face in close-ups.
 - **Before each render** the footage follows the plan: while a half-screen graphic runs, close-ups move into the free half (a medium shot), so the graphic never covers the speaker.
-- **Starter plan:** hook title (0.15–3.3 s, over the cold open) and the guest's name tag in the guest's first close-up run.
-- **Graphics plan** (morning clips automatically, others with ✦ Add motion graphics): TikTok density, about one graphic every 4–5 s: 3–4 half-screen, 1–2 full-screen, 2–3 small accents. The morning's top clip also gets graphics made just for it.
+- **Starter plan:** hook title (0.15–3.3 s, over the cold open, always at the top under the logo) and the guest's name card ("Athlete intro" with photo, bottom half) in the guest's first close-up run.
+- **Graphics plan** (morning clips automatically, others with ✦ Add motion graphics): TikTok density, about one graphic every 4–5 s. Only the hook title sits on the picture; every other graphic is the bottom half or full screen (Ben, 2026-10-21): overlays and splits Claude plans anyway are dropped, a top half becomes the bottom half. The morning's top clip also gets graphics made just for it.
+- **The episode's own logo** is found per clip with text recognition ("Behind The Athletes" top right; its position differs a little per episode) and blanked before cropping.
 
 ## Brand: logo and outro (from Lucas's "TikTok" Drive folder, 2026-10-21)
 

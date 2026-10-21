@@ -108,14 +108,11 @@ export function faceTools(ctx) {
     }
     for (const r of ctx.text || []) if (r.t >= ctx.start - 0.5 && r.t <= ctx.start + ctx.d + 0.5) for (const b of r.boxes || []) if (b.h > 0.015) soft.push([b.y * H, (b.y + b.h) * H]);
     const clear = (y, list) => list.every(([a, b]) => y + size / 2 + 12 < a || y - size / 2 - 12 > b);
-    // Ben's choice per graphic (Top / Middle / Bottom): the free spot in that third nearest its centre, or its centre
-    const third = { top: [0.08, 0.38, 0.17], middle: [0.36, 0.64, 0.5], bottom: [0.6, 0.85, 0.76] }[ctx.pos];
-    const lo = Math.max(H * 0.08, H * (third ? third[0] : 0)) + size / 2, hi = Math.min(H * 0.85, H * (third ? third[1] : 1)) - size / 2;
-    const want = third ? H * third[2] : pref;
+    const lo = H * 0.08 + size / 2, hi = H * 0.85 - size / 2, want = pref;
     let best = null;
     // nothing free next to the faces (a close-up: face in the middle, captions below, the logo on top): then the
     // forehead / hair, under the logo, rather than over the mouth or eyes; never the captions or the logo
-    const tries = [[[...hard, ...soft], want], [hard, want], [fixed, third ? want : H * 0.2]];
+    const tries = [[[...hard, ...soft], want], [hard, want], [fixed, H * 0.2]];
     for (const [list, aim] of tries) {
       // stay above TikTok's own caption/music overlay at the bottom of the screen
       for (let y = lo; y <= hi; y += H * 0.005) if (clear(y, list) && (best === null || Math.abs(y - aim) < Math.abs(best - aim))) best = y;

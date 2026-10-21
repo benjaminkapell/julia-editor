@@ -111,7 +111,7 @@ async function build(moment, styleKey) {
   const ctx = {
     root, d, id: moment.id, start: moment.start, style, content: moment.content, faces: info.faces || [], faceFps: info.faceFps || 4,
     // safeH: the part of this stage above TikTok's own caption/music overlay (bottom ~14 % of the screen)
-    place, pos: moment.pos || 'auto', region: { top: reg.top, h: reg.h, fullH: FULL_H, safeH: Math.min(reg.h, Math.round(FULL_H * 0.86) - reg.top) }, layout: info.layout || null, text: info.text || [],
+    place, region: { top: reg.top, h: reg.h, fullH: FULL_H, safeH: Math.min(reg.h, Math.round(FULL_H * 0.86) - reg.top) }, layout: info.layout || null, text: info.text || [],
     assets: {
       still: t => stills.get(t) || null,
       image: key => images.get(key) || null,

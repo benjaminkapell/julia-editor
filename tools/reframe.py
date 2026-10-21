@@ -52,7 +52,7 @@ PAD_IN, PAD_OUT = 0.05, 0.10
 JUMP_LEVEL = 1.07         # zoom level that alternates at every jump cut inside a shot (hides the jump)
 CREEP = 0.03              # slow push across every piece, so the picture is never still
 COLD_LEVEL = 1.1          # the cold open runs a bit tighter
-LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame
+LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame: fallback; each clip finds its own (find_logo)
 
 
 def sh(*args) -> str:
@@ -68,6 +68,28 @@ def probe(path):
 
 def trim(f0, f1):
     return f"trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS"
+
+
+def find_logo(images, W, H):
+    """Where this episode's burned-in "Behind The Athletes" sits (it differs a little per episode: 1540..1831 x 73..243 in
+    the Kemme episode, so a fixed box left its edges). Text recognition on a few frames, top-right words only."""
+    boxes = []
+    for img in images:
+        req = Vision.VNRecognizeTextRequest.alloc().init()
+        req.setRecognitionLevel_(1)  # fast is enough for big white words
+        Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(img, {}).performRequests_error_([req], None)
+        for r in req.results() or []:
+            word = r.topCandidates_(1)[0].string().strip().lower()
+            b = r.boundingBox()
+            x, y = b.origin.x, 1 - b.origin.y - b.size.height
+            if word in ("behind", "the", "athletes", "behind the athletes") and x > 0.6 and y < 0.35:
+                boxes.append((x, y, x + b.size.width, y + b.size.height))
+    if not boxes:
+        return None
+    x0, y0 = min(b[0] for b in boxes) * W - 14, min(b[1] for b in boxes) * H - 12
+    x1, y1 = max(b[2] for b in boxes) * W + 14, max(b[3] for b in boxes) * H + 12
+    x0, y0, x1, y1 = max(2, x0), max(2, y0), min(W - 2, x1), min(H - 2, y1)  # delogo needs a pixel of margin
+    return [round(x0), round(y0), round(x1 - x0), round(y1 - y0)]
 
 
 def cut_frames(path, f0, f1, fps):
@@ -353,13 +375,18 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     with tempfile.TemporaryDirectory() as tmp:
         sh("ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},select='not(mod(n\\,{every}))',scale=960:-2",
            "-vsync", "vfr", "-q:v", "3", f"{tmp}/s_%05d.jpg")
-        samples = {}
+        samples, first = {}, []
         for i, p in enumerate(sorted(Path(tmp).glob("s_*.jpg"))):
             img = load(p)
+            if i % 10 == 0 and len(first) < 4:
+                first.append(img)
             fs = faces(img)
             for f in fs:
                 f["colour"] = torso_colour(img, f)
             samples[i * every] = fs
+
+    # the episode's logo, in source pixels (the samples are 960 wide)
+    logo = find_logo(first, W, H)
 
     shots = []
     for s, e in zip(bounds, bounds[1:]):
@@ -478,7 +505,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         sh_["keys"] = [[t, round(scale_at(p, fps, round(t * fps), zooms), 4)] for t in sorted(ts)]
     json.dump({"source": {"w": W, "h": H, "fps": fps}, "start": start, "end": end, "f0": f0, "f1": f1,
                "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
-               "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
+               "logo": logo, "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
                "src_shots": shots}, open(dest, "w"), indent=1)
 
 
@@ -530,9 +557,9 @@ def encoder(dest, fps, raw, afilter):
 
 class Frames:
     """Source frames in any order: reads forward on one decoder and starts a new one when the timeline jumps back."""
-    def __init__(self, raw, f0, f1, W, H):
+    def __init__(self, raw, f0, f1, W, H, logo=None):
         self.raw, self.f0, self.f1, self.size, self.dec, self.pos = raw, f0, f1, W * H * 3, None, None
-        lx, ly, lw, lh = [round(v * W / 1920) for v in LOGO]
+        lx, ly, lw, lh = logo or [round(v * W / 1920) for v in LOGO]
         self.logo = f"delogo=x={lx}:y={ly}:w={lw}:h={lh}"
         self.W, self.H = W, H
 
@@ -561,7 +588,7 @@ def render(raw, edit_path, dest, base=None):
     pieces, shots, halves = p["timeline"], p["src_shots"], p.get("halves", [])
     afilter = audio_filter(pieces, p["f0"], fps)
     outs = [(encoder(dest, fps, raw, afilter), True)] + ([(encoder(base, fps, raw, afilter), False)] if base else [])
-    src = Frames(raw, p["f0"], p["f1"], W, H)
+    src = Frames(raw, p["f0"], p["f1"], W, H, p.get("logo"))
     for pc in pieces:
         s = shots[pc["shot"]]
         for f in range(pc["a"], pc["b"]):
