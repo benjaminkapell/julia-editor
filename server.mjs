@@ -343,8 +343,8 @@ async function api(req, res, url) {
     // athlete / logo / photo for an image field: search candidates, pick one, paste a link, or upload
     const kind = url.searchParams.get('kind') || 'photo';
     try {
-      if (parts[4] === 'search') return send(res, 200, await searchImages(url.searchParams.get('q') || '', kind));
-      if (parts[4] === 'pick' && method === 'POST') { const b = await body(req); return send(res, 200, { ...(await fetchImage(dir, b.cand, { kind: b.kind || kind })), kind: b.kind || kind, q: b.q || '', pick: b.pick ?? null }); }
+      if (parts[4] === 'search') return send(res, 200, await searchImages(url.searchParams.get('q') || '', kind, { web: url.searchParams.has('web') }));
+      if (parts[4] === 'pick' && method === 'POST') { const b = await body(req); return send(res, 200, { ...(await fetchImage(dir, b.cand, { kind: b.kind || kind })), kind: b.kind || kind, q: b.q || '', pick: b.pick ?? null, ...(b.cand?.web ? { web: true } : {}) }); }
       if (parts[4] === 'link' && method === 'POST') { const b = await body(req); return send(res, 200, { ...(await imageFromLink(dir, String(b.url || ''), b.kind || kind)), kind: b.kind || kind, q: b.q || '' }); }
       if (parts[4] === 'upload' && method === 'POST') {
         const name = (url.searchParams.get('name') || 'image.jpg').replace(/[^\w. -]/g, '_');

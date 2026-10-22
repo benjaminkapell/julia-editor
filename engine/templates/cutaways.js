@@ -221,3 +221,30 @@ export function endcard(ctx) {
     },
   };
 }
+
+// A real photo, full screen (Ben, 2026-10-22, after Lucas' Hanning edit): calm instead of a motion graphic. It fades in
+// and out (0.2 s) and pushes in slowly; a face sits where a face sits in a close-up. Captions and the logo stay on top
+// (the render puts photos under the captions, lib/render.mjs; the preview too, engine/src/scene.js).
+export function photo(ctx) {
+  const { d, assets } = ctx, W = stage.W, H = stage.H;
+  const ph = assets.photo?.('image'), img = ph?.img || assets.image('image');
+  const root = el('div', ctx.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', overflow: 'hidden', background: '#000' });
+  let pic = null;
+  if (img) {
+    const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+    const k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;
+    const f = ph?.face, fx = f ? f.x + f.w / 2 : 0.5, fy = f ? f.y + f.h / 2 : 0.42;
+    const left = clamp(W / 2 - fx * w, W - w, 0), top = clamp(H * 0.36 - fy * h, H - h, 0);
+    pic = img.cloneNode();
+    Object.assign(pic.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', display: 'block',
+      transformOrigin: `${fx * w}px ${fy * h}px`, willChange: 'transform' });
+    root.appendChild(pic);
+  }
+  return {
+    sounds: [], // lib/sfx.mjs: a photo comes in quietly
+    frame(t) {
+      root.style.opacity = img ? clamp(t / 0.2) * (1 - clamp((t - (d - 0.2)) / 0.2)) : 0;
+      if (pic) pic.style.transform = `scale(${1 + 0.06 * clamp(t / d)})`;
+    },
+  };
+}

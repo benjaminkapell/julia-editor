@@ -57,6 +57,11 @@ export const TEMPLATES = {
     use: 'A small rotated sticker with a rolling number and a label, in a free corner. For numbers when the speaker should stay visible.',
     fields: { value: { type: 'text', label: 'Number as shown' }, label: { type: 'text', label: 'Label' } },
   },
+  photo: {
+    type: 'cutaway', label: 'Photo', min: 1.4, max: 3, onlyWith: 'broll',
+    use: 'A real photo, full screen, like a TV edit (Lucas\' BTA clips): the person, club, place, event or thing the speaker names right now. Captions and the logo stay on top of it, it fades in and out and pushes in slowly. Use it wherever a motion graphic would only illustrate or be too much. Image query: specific, e.g. "Mathias Gidsel Füchse Berlin Meisterschale"; kind "person" when it shows one person, else "photo".',
+    fields: { image: { type: 'image', label: 'Photo (web search)', kind: 'photo', web: true } },
+  },
   title: {
     type: 'overlay', label: 'Top title', min: 1.2, max: 3.5,
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
@@ -130,6 +135,7 @@ function cleanImage(v, f) {
   for (const k of ['file', 'cut', 'src', 'page', 'credit', 'title', 'error']) if (v[k]) o[k] = String(v[k]).slice(0, 600);
   if (Number.isFinite(v.pick)) o.pick = v.pick;
   if (v.noCut) o.noCut = true;
+  if (v.web) o.web = true; // from the web search: rights unknown, the editor says so
   if (v.face && ['x', 'y', 'w', 'h'].every(k => Number.isFinite(v.face[k]))) o.face = { x: +v.face.x, y: +v.face.y, w: +v.face.w, h: +v.face.h };
   return o;
 }

@@ -547,7 +547,7 @@ function review(P) {
     const wrap = h(`<label>${esc(f.label)}<div class="imgfield"><div class="pic">${file ? `<img src="/projects/${id}/images/${file}">` : v.error ? esc(v.error) : 'No image'}</div>
       <div class="meta">
         <div class="row"><input class="field grow" data-r="q" value="${esc(v.q || '')}" placeholder="Search, e.g. Diego Demme"><select class="field" data-r="kind" style="width:auto">${Object.entries(IMAGE_KINDS).map(([k, l]) => `<option value="${k}" ${k === (v.kind || f.kind) ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="btn small" data-r="search">Search</button></div>
-        ${file ? `<div class="credit">${v.page ? `<a data-r="src">${esc(v.credit || v.page)}</a>` : esc(v.credit || '')}</div>` : ''}
+        ${file ? `<div class="credit">${v.web ? '<b style="color:var(--err)">Web image, check the rights</b> · ' : ''}${v.page ? `<a data-r="src">${esc(v.credit || v.page)}</a>` : esc(v.credit || '')}</div>` : ''}
         <div class="row"><input class="field grow" data-r="link" placeholder="…or paste any image / page link"><button class="btn small" data-r="use">Use link</button><button class="btn small" data-r="up">Upload</button><input type="file" accept="image/*" hidden data-r="file">
           ${v.cut ? `<button class="btn small" data-r="cut">${v.noCut ? 'Cut out' : 'Full photo'}</button>` : ''}${file ? '<button class="btn small ghost" data-r="clear" title="No image">✕</button>' : ''}</div>
         <div class="cands" hidden></div>
@@ -560,7 +560,7 @@ function review(P) {
     $('search').onclick = async e => {
       e.preventDefault(); const b = e.currentTarget; busy(b, true);
       try {
-        const list = await api(`/projects/${id}/images/search?q=${encodeURIComponent($('q').value)}&kind=${$('kind').value}`);
+        const list = await api(`/projects/${id}/images/search?q=${encodeURIComponent($('q').value)}&kind=${$('kind').value}${f.web ? '&web' : ''}`);
         const box = wrap.querySelector('.cands'); box.hidden = false;
         box.innerHTML = list.length ? '' : '<span class="sub" style="margin:0">Nothing found. Paste a link instead.</span>';
         list.forEach((c, i) => { const cb = h(`<button title="${esc(c.title + ' · ' + c.credit)}" style="background-image:url('${esc(c.url)}')"></button>`); cb.onclick = async ev => { ev.preventDefault(); busy(cb, true); try { set(await api(`/projects/${id}/images/pick`, { method: 'POST', body: { cand: c, kind: $('kind').value, q: $('q').value, pick: i } })); } catch (err) { toast(err.message); busy(cb, false); } }; box.appendChild(cb); });

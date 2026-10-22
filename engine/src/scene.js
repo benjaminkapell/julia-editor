@@ -95,6 +95,8 @@ async function build(moment, styleKey) {
   // everything is loaded: swap synchronously from here on
   try { current?.tpl.dispose?.(); } catch {}
   stageEl.innerHTML = '';
+  // a photo sits under the captions (like footage); every other graphic over them
+  stageEl.style.zIndex = moment.template === 'photo' ? '0' : '2'; capEl.style.zIndex = '1';
   // half-screen moments: the graphic gets its own stage (1080 x region height) placed in that half
   const place = moment.type === 'half' || ['top', 'bottom'].includes(moment.place) ? (moment.place === 'top' ? 'top' : 'bottom') : 'full';
   const reg = place === 'full' ? { top: 0, h: FULL_H } : regionPx(info.layout, place, FULL_H);
