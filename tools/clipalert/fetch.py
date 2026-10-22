@@ -93,6 +93,13 @@ def fetch(n: int = 20) -> list[dict]:
             log(f"No German captions: {ep['title'][:80]} ({type(exc).__name__})")
         emit("caption_done")
         time.sleep(random.uniform(1.0, 2.5))
+    # episodes added by hand (addepisode.py, the "+ New episode" button) stay, even if the listing doesn't show them
+    extra = TRANSCRIPTS / "extra.json"
+    if extra.exists():
+        ids = {e["id"] for e in episodes}
+        for e in json.loads(extra.read_text(encoding="utf-8")):
+            if e["id"] not in ids:
+                episodes.append({**e, "rank": len(episodes) + 1, "captions": "cached" if (TRANSCRIPTS / f"{e['id']}.de.vtt").exists() else None})
     cached.write_text(json.dumps(episodes, ensure_ascii=False, indent=2), encoding="utf-8")
     return episodes
 

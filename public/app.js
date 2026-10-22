@@ -1263,6 +1263,7 @@ async function todayView() {
   const page = h(`<div class="tdpage">
     <div class="libhead"><div><h1>Today</h1><p class="sub" style="margin:0">${today}. One clip a day: the engine picks the strongest moments from every BTA episode; trending search terms come first.</p></div><div id="tdArch" class="tdarch"></div></div>
     <section class="card panel tdnow" id="tdNow"></section>
+    <section class="card panel" id="tdEp"></section>
     <section><h2>Today’s clips</h2><div id="tdPicks" class="tdpicks"></div></section>
     <section id="tdMadeBox" hidden><h2>Made recently</h2><div id="tdMade" class="tdmade"></div></section>
     <section><h2>Search terms</h2><p class="sub" style="margin:-6px 0 14px">What people search on TikTok right now. Moments found here rank first in today’s clips.</p><div id="tdSearch"></div></section>
@@ -1283,6 +1284,34 @@ async function todayView() {
       <p class="sub" style="margin:0">${esc(m.why)}</p>
       <div class="row tdbtns">${m.used ? `${projChip(m.project)}<a class="btn small primary" href="#/p/${esc(m.used.project)}">Open</a>`
         : `<button class="btn small accent" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}">Skip</button>`}</div></div>`;
+
+  // "+ New episode": a YouTube link into the archive right away (tools/clipalert/addepisode.py), then its 3 best moments
+  // become today's clips, prepared like the morning's
+  const EP_PHASES = { details: 'Checking the video', captions: 'Getting the captions', whisper: 'No captions on YouTube: Whisper transcribes the episode on this Mac (a few minutes)',
+    index: 'Adding it to the search', mine: 'Claude is finding the best moments', names: 'Checking the names', clips: 'Preparing the clips' };
+  const epCard = st => {
+    if (st?.running) return `<div class="row"><span class="spin"></span><b>${esc(EP_PHASES[st.phase] || 'Working…')}</b></div>${st.log?.length ? `<p class="sub" style="margin:6px 0 0">${st.log.map(esc).join(' · ')}</p>` : ''}`;
+    const last = st?.error ? `<div class="tdcheck warn">⚠️ ${esc(st.error)}</div>`
+      : st?.done ? `<div class="tdcheck ok">✓ „${esc(st.done.title)}“ is in the archive: ${st.done.moments} moments${st.clips?.length ? `; today’s new clips: ${st.clips.map(c => `„${esc(c)}“`).join(', ')}` : ''}.</div>` : '';
+    return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px"><div><h2 style="margin:0">New episode</h2><p class="sub" style="margin:4px 0 0">A brand-new BTA episode, right now instead of tomorrow morning: paste its YouTube link. The engine reads it and three clips from it join today’s clips.</p></div></div>
+      <div class="row" style="margin-top:12px;gap:8px"><input class="field" id="epLink" placeholder="https://youtu.be/…" style="flex:1"><button class="btn accent" id="epAdd">+ Add episode</button></div>${last}`;
+  };
+  let epWasRunning = false;
+  const epPoll = async () => {
+    if (!alive) return;
+    const st = await api('/engine/episode').catch(() => null);
+    $('#tdEp').innerHTML = epCard(st);
+    if (st?.running) { epWasRunning = true; return setTimeout(epPoll, 3000); }
+    if (epWasRunning) { epWasRunning = false; load(); }
+  };
+  $('#tdEp').addEventListener('click', async e => {
+    if (e.target.id !== 'epAdd') return;
+    const link = $('#epLink').value.trim();
+    if (!link) return toast('Paste the YouTube link of the episode');
+    const r = await api('/engine/episode', { method: 'POST', body: { link } }).catch(x => (toast(x.message), null));
+    if (r) epPoll();
+  });
+  epPoll();
 
   // "New clip now": one suggestion; Approve builds it (graphics plan from the library), Reject never shows it again
   let nowBusy = false;

@@ -20,7 +20,7 @@ import { renderProject } from './lib/render.mjs';
 import { soundCues, SFX } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
-import { candidates, markUsed, markSkipped, markMorning, addToToday, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
+import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
@@ -208,6 +208,20 @@ async function api(req, res, url) {
           archive: await archiveStatus(), refresh: refreshStatus(),
           suggestion: await currentSuggestion(), suggesting: suggestBusy(),
         });
+      }
+      // a new episode by link (Today tab "+ New episode"): into the archive, then its 3 best moments become today's clips
+      if (parts[2] === 'episode') {
+        if (method === 'POST') {
+          const { link } = await body(req);
+          if (!String(link || '').match(/youtu\.?be|^[\w-]{11}$/)) return send(res, 400, { error: 'Paste a YouTube link to the episode' });
+          addEpisode(String(link).trim(), async ms => {
+            const top = ms.slice(0, PICKS);
+            await addToToday(top.map(m => m.key));
+            for (const [i, m] of top.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
+            return top.map(m => m.hook_title);
+          });
+        }
+        return send(res, 200, episodeStatus());
       }
       // clips of chosen moments added to today and prepared like the morning's (cut, hook, graphics plan)
       if (parts[2] === 'today' && method === 'POST') {
