@@ -3,8 +3,9 @@
 // leave its band free. frame(t) returns a signature of what it drew (null while something moves), so the
 // renderer can reuse the previous frame when nothing changed.
 import { captionStyle, captionGroups, bandAt, afterHook } from '/shared/captions.mjs';
+import { safeWidth, safeCenterX } from '/shared/safe.mjs';
 
-const MAXW = 880; // centred, clear of TikTok's button strip on the right
+const MAXW = Math.round(safeWidth * 1080); // TikTok's For You buttons: inside the safe zone (shared/safe.mjs)
 const LEAD = 0.08; // captions lead the voice a touch, like an editor would cut them (Whisper's times run slightly late)
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const easeOutBack = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
@@ -13,14 +14,14 @@ const ANIM = { pop: 0.2, slide: 0.22, fade: 0.14, typewriter: 0, none: 0 };
 export function captionLayer(el, FULL_H) {
   let data = null, style = null, groups = [], words = [], y = FULL_H * 0.5, bands = null, built = -1, spans = [], box = null, fitScale = 1;
   const wrap = document.createElement('div');
-  Object.assign(wrap.style, { position: 'absolute', left: '540px', top: '0', width: MAXW + 'px', marginLeft: -MAXW / 2 + 'px', textAlign: 'center', pointerEvents: 'none', willChange: 'transform, opacity' });
+  Object.assign(wrap.style, { position: 'absolute', left: Math.round(safeCenterX * 1080) + 'px', top: '0', width: MAXW + 'px', marginLeft: -MAXW / 2 + 'px', textAlign: 'center', pointerEvents: 'none', willChange: 'transform, opacity' });
   el.appendChild(wrap);
 
   async function set(d, layout) {
     data = d; style = captionStyle(d); words = d?.words || [];
     groups = d?.on ? afterHook(captionGroups(words, style), d.from || 0) : [];
     const c = layout?.caption;
-    y = FULL_H * (c ? (c.top + c.bottom) / 2 : layout?.stacked ? 0.5 : 0.72);
+    y = FULL_H * (c ? (c.top + c.bottom) / 2 : layout?.stacked ? 0.5 : 0.66);
     // engine clips switch between a stacked split and close-ups: the height follows the shot ([{s, e, y}], 0..1)
     bands = Array.isArray(layout?.captionBands) && layout.captionBands.length ? layout.captionBands : null;
     built = -1;

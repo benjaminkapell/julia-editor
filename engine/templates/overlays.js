@@ -1,5 +1,6 @@
 // Transparent overlays: they sit on the footage and keep clear of the face.
 import { el, stage } from '../src/util.js';
+import { SAFE, safeWidth, safeCenterX } from '/shared/safe.mjs';
 import { KineticText, fitSize } from '../src/text.js';
 import { Stroke, loop, wave, sparkle } from '../src/paint.js';
 import { Odometer, band, faceTools, shadow, ease, seg, lerp, clamp, spring, textWidth } from '../src/kit.js';
@@ -133,7 +134,7 @@ function hookTitle(ctx, look) {
   let k0 = -1;
   for (let i = 0; keyWords.length && i + keyWords.length <= words.length; i++) if (keyWords.every((k, j) => words[i + j].replace(/[„“"'.,:!?]/g, '') === k.replace(/[„“"'.,:!?]/g, ''))) { k0 = i; break; }
   const isKey = i => k0 >= 0 && i >= k0 && i < k0 + keyWords.length;
-  const maxW = W * 0.84;
+  const maxW = W * safeWidth; // TikTok's For You buttons (shared/safe.mjs)
   const fit = hookLines(words, look, maxW, look.caps ? 150 : 124);
   const size = fit.size, lines = fit.lines;
   const padX = size * 0.34, padY = size * (look.caps ? 0.1 : 0.17), lh = size * (look.caps ? 1.12 : 1.22) + (look.box ? padY * 2 - size * 0.2 : 0);
@@ -143,7 +144,7 @@ function hookTitle(ctx, look) {
   const blockH = lines.length * lh;
   const face = (C.pos || 'chest') === 'chest' ? faceTools(ctx).avg : null;
   const top = (C.pos || 'chest') === 'chest'
-    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * 0.78 - blockH)
+    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * SAFE.bottom - blockH)
     : (wm ? wm.y + wm.h : 0.161) * H + H * 0.03;
   // headline: a dark fade behind the top of the frame keeps white caps readable on any footage
   let scrim = null;
@@ -151,10 +152,10 @@ function hookTitle(ctx, look) {
     ? el('div', L.root, { position: 'absolute', left: '0', top: top - H * 0.07 + 'px', width: W + 'px', height: blockH + H * 0.14 + 'px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 30%, rgba(0,0,0,.55) 70%, rgba(0,0,0,0))' })
     : el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: top + blockH + H * 0.08 + 'px', background: 'linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.45) 70%, rgba(0,0,0,0))' });
   // all lines in one group, so a title that came out too wide can shrink as a whole (around its top centre)
-  const group = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `${W / 2}px ${top}px`, zIndex: 10 });
+  const group = el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: `${safeCenterX * W}px ${top}px`, zIndex: 10 });
   let wi = 0;
   const rows = lines.map((line, r) => {
-    const row = el('div', group, { position: 'absolute', left: '0', width: W + 'px', top: top + r * lh + 'px', display: 'flex', justifyContent: 'center', zIndex: 10 });
+    const row = el('div', group, { position: 'absolute', left: (safeCenterX - 0.5) * W + 'px', width: W + 'px', top: top + r * lh + 'px', display: 'flex', justifyContent: 'center', zIndex: 10 });
     const box = el('div', row, { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: size * 0.24 + 'px', padding: look.box ? `${padY}px ${padX}px` : '0', background: val(look.box) || 'transparent', borderRadius: size * 0.2 + 'px',
       fontFamily: `"${look.family}"`, fontWeight: look.weight, fontSize: size + 'px', letterSpacing: look.ls + 'em', lineHeight: '1', color: look.ink, whiteSpace: 'nowrap',
       textShadow: look.box ? 'none' : '0 4px 18px rgba(0,0,0,.55)', boxShadow: look.box ? '0 6px 24px rgba(0,0,0,.18)' : 'none', transformOrigin: '50% 60%' });
