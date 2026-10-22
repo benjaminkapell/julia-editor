@@ -21,7 +21,7 @@ import { soundCues, SFX } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { candidates, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
-import { newClipProject, prepareClip, keepStarter, frameForPlan, ENGINE_NOTE } from './lib/clipmaker.mjs';
+import { newClipProject, prepareClip, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -303,6 +303,7 @@ async function api(req, res, url) {
     return send(res, 200, { ...P, faces: await readJSON(join(dir, 'faces.json'), []), text });
   }
   // sound effects on/off (lib/sfx.mjs): mixed in at the next render
+  if (sub === 'framing' && method === 'GET') return send(res, 200, await framingInfo(dir, P.engine && !busy.get(id) ? v => patch(dir, v) : null));
   if (sub === 'sfx' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { sfx: { on: !!b.on } })); }
   // the clip's sound moments for the editor preview (lib/sfx.mjs), worked out once per plan version (sfx-cues.json)
   if (sub === 'sfx' && method === 'GET') {
@@ -354,6 +355,7 @@ async function api(req, res, url) {
     await writeJSON(join(dir, 'plan.json'), { moments: ms, edited: new Date().toISOString() });
     if (b.style && STYLES[b.style]) await patch(dir, { style: b.style });
     kickPreviews(dir, id, PORT);
+    if (P.engine) queueFraming(dir, v => patch(dir, v)); // the preview follows the half-screen graphics (lib/clipmaker.mjs)
     return send(res, 200, { moments: ms });
   }
   if (sub === 'analyze' && method === 'POST') {
@@ -478,7 +480,7 @@ async function api(req, res, url) {
       if (!b.only) { await rm(join(d, 'clips'), { recursive: true, force: true }); await rm(join(d, 'final.mp4'), { force: true }); }
       // fingerprint of the plan this render is made from (Open in CapCut checks it, lib/capcut.mjs)
       const renderedHash = planHash(await readJSON(join(d, 'plan.json'), { moments: [] }), (await readJSON(join(d, 'project.json')))?.style);
-      if (P.engine) await frameForPlan(d, update); // close-ups make room for half-screen graphics
+      if (P.engine) await framed(d, () => frameForPlan(d, update)); // close-ups make room for half-screen graphics
       await renderProject(d, PORT, update, b.only || null);
       await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString(), renderedHash });
       kickPreviews(d, id, PORT); // previews pause while a full render runs

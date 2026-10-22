@@ -332,3 +332,5 @@ body.made-on .madetoggle { color: var(--ink); }
 .tdcheck { font-size: 14px; padding: 8px 12px; border-radius: 10px; }
 .tdcheck.ok { background: #EAF6EF; color: var(--ok); } .tdcheck.ok span { color: var(--muted); }
 .tdcheck.warn { background: #FFF6E5; color: var(--warn); } .tdcheck.warn a { color: inherit; font-weight: 600; }
+
+.framing { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: var(--soft); color: var(--muted); }

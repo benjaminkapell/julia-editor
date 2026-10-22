@@ -512,7 +512,7 @@ function review(P) {
       const r = await api(`/projects/${id}/plan`, { method: 'PUT', body: { moments, style } }).catch(e => (toast(e.message), null));
       // keep the same objects (the cards hold them); only take over what the server clamps or derives
       if (r) { const byId = new Map(r.moments.map(m => [m.id, m])); for (const m of moments) { const sv = byId.get(m.id); if (sv) Object.assign(m, { start: sv.start, end: sv.end, type: sv.type, place: sv.place }); } }
-      paintTranscript(); drawScrub(); updateBar(); pollPreviews(); loadSfx?.();
+      paintTranscript(); drawScrub(); updateBar(); pollPreviews(); loadSfx?.(); if (P.engine) pollFraming();
     }, 450);
     paintTranscript(); drawScrub(); updateBar();
   }
@@ -951,6 +951,36 @@ function review(P) {
   video.addEventListener('pause', stopSfx);
   video.addEventListener('seeking', stopSfx);
   loadSfx();
+
+  // the footage follows the half-screen graphics (the speaker moves into the free half): after a plan change the server
+  // re-frames the clip in the background; the preview says so and reloads the video when it's done
+  let framingKey = null, framingPolling = false;
+  const fbadge = h(`<div class="framing" hidden>Updating the preview: the speaker moves into the free half…</div>`);
+  page.querySelector('.player').appendChild(fbadge);
+  async function pollFraming() {
+    if (framingPolling) return;
+    framingPolling = true;
+    try {
+      for (let i = 0; i < 400; i++) {
+        const f = await api(`/projects/${id}/framing`).catch(() => null);
+        if (!f) break;
+        if (framingKey === null) framingKey = f.key;
+        fbadge.hidden = f.state === 'idle';
+        if (f.state === 'idle') {
+          if (f.key !== framingKey) {
+            framingKey = f.key;
+            const t = video.currentTime, playing = !video.paused;
+            video.src = `/projects/${id}/${P.review ? 'review' : 'source'}.mp4?v=${Date.now()}`;
+            video.addEventListener('loadedmetadata', () => { video.currentTime = t; if (playing) video.play(); }, { once: true });
+            toast('Preview updated');
+          }
+          break;
+        }
+        await new Promise(r => setTimeout(r, 2000));
+      }
+    } finally { framingPolling = false; fbadge.hidden = true; }
+  }
+  if (P.engine) api(`/projects/${id}/framing`).then(f => { framingKey = f.key; if (f.state !== 'idle') pollFraming(); }).catch(() => {});
 
   let raf;
   const tick = () => {
