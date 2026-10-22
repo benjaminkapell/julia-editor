@@ -973,6 +973,7 @@ function review(P) {
             video.src = `/projects/${id}/${P.review ? 'review' : 'source'}.mp4?v=${Date.now()}`;
             video.addEventListener('loadedmetadata', () => { video.currentTime = t; if (playing) video.play(); }, { once: true });
             toast('Preview updated');
+            api(`/projects/${id}`).then(q => { P.facecheck = q.facecheck; const el = page.querySelector('#facecheck'); if (el) el.innerHTML = faceCheckHTML(q.facecheck); }).catch(() => {});
           }
           break;
         }
@@ -1056,6 +1057,9 @@ function review(P) {
 
   // ---- engine clips: what to post, Claude's graphics on click, Open in CapCut ----
   const engcard = page.querySelector('#engcard'), capBtn = bar.querySelector('#capcut');
+  const faceCheckHTML = fc => !fc ? '' : fc.problems.length
+    ? `<div class="quality warn"><b>⚠️ Face check</b> The speaker's face isn't free: ${fc.problems.map(p => `${p.s.toFixed(1)}–${p.e.toFixed(1)} s (${esc(p.what)})`).join(', ')}. Have a look there, and tell Claude.</div>`
+    : `<div class="quality ok"><b>✓ Face check</b> The speaker's face is free everywhere: in the free half under every half-screen graphic, and in the picture the rest of the time.</div>`;
   const hookOpts = () => P.hook?.options?.length ? P.hook.options : P.hook?.text ? [{ text: P.hook.text, key: P.hook.key || '' }, ...(P.hook.alts || []).map(t => ({ text: t, key: '' }))] : [];
   if (P.engine) {
     const m = P.engine;
@@ -1067,6 +1071,7 @@ function review(P) {
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”: no spoken word was cut out.</div>`) : ''}
       ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
+      <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
       <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
       <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;

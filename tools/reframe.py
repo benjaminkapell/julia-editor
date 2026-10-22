@@ -76,13 +76,14 @@ def find_logo(images, W, H):
     boxes = []
     for img in images:
         req = Vision.VNRecognizeTextRequest.alloc().init()
-        req.setRecognitionLevel_(1)  # fast is enough for big white words
+        req.setRecognitionLevel_(0)  # accurate: the fast level missed the logo in the Nils Petersen episode
         Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(img, {}).performRequests_error_([req], None)
         for r in req.results() or []:
             word = r.topCandidates_(1)[0].string().strip().lower()
             b = r.boundingBox()
             x, y = b.origin.x, 1 - b.origin.y - b.size.height
-            if word in ("behind", "the", "athletes", "behind the athletes") and x > 0.6 and y < 0.35:
+            # the first letters are green and often not read ("ehind", "he", "thletes")
+            if (word in ("behind", "the", "he", "athletes", "behind the athletes") or "hind" in word or "hlete" in word) and x > 0.6 and y < 0.35:
                 boxes.append((x, y, x + b.size.width, y + b.size.height))
     if not boxes:
         return None
@@ -553,6 +554,25 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
             shots[-1]["e"] = e
             continue
         shots.append({"s": s, "e": e})
+    # remote interviews switch between one webcam full screen and two side by side, often with no hard cut (Ben,
+    # 2026-10-22: the camera then slid from Nils Petersen to Mark): a change between "one face" and "two faces side by
+    # side" that lasts 3+ samples starts a new shot too
+    def tiled(fs):
+        big = [f for f in fs if f["h"] > 0.12]
+        return any(a["x"] < 0.45 and b["x"] > 0.55 and 0.55 < a["h"] / b["h"] < 1.8 for a in big for b in big)  # x, y: face centres
+    split = []
+    for one in shots:
+        fr = sorted(f for f in samples if one["s"] <= f < one["e"])
+        sig = [tiled(samples[f]) for f in fr]
+        cut, cur = [], sig[0] if sig else None
+        for i in range(1, len(sig)):
+            if sig[i] != cur and len(set(sig[i:i + 3])) == 1 and len(sig[i:i + 3]) == 3:
+                cut.append(fr[i]); cur = sig[i]
+        edges = [one["s"]] + [c for c in cut if one["s"] + min_shot <= c <= one["e"] - min_shot] + [one["e"]]
+        split += [{"s": a, "e": b} for a, b in zip(edges, edges[1:])]
+    if len(split) > len(shots):
+        print(f"reframe: {len(split) - len(shots)} layout changes without a hard cut", file=sys.stderr)
+    shots = split
     # a camera change in the last MIN_SHOT with nothing said after it: the clip ends before it (no split second of a
     # new shot at the very end); the frame where it ends is applied to the speech spans below
     end_at = None
@@ -563,6 +583,22 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         counts = sorted(len(fs) for _, fs in mine) or [0]
         typical = counts[len(counts) // 2]
         big = [ff for _, fs in mine for ff in fs if ff["h"] > 0.17]
+        tiles = [fs for _, fs in mine if tiled(fs)]
+        if mine and len(tiles) >= 0.6 * len(mine):
+            # two webcams side by side: each side is its own close-up; which one to follow is decided once the guest
+            # is known (below), and the crop never leaves that side's tile
+            def side(fs, left):
+                cand = [f for f in fs if f["h"] > 0.12 and ((f["x"] < 0.5) == left)]
+                return max(cand, key=lambda f: f["h"]) if cand else None
+            tracks, cols, hs = {}, {}, {}
+            for key, left in (("L", True), ("R", False)):
+                tr = [(f - shot["s"], c["x"], c["y"], c) for f, fs in sorted(mine) if (c := side(fs, left))]
+                tracks[key] = [(t[0], t[1], t[2]) for t in tr]
+                cc = [t[3]["colour"] for t in tr if t[3].get("colour")]
+                cols[key] = [sum(c[i] for c in cc) / len(cc) for i in range(3)] if cc else None
+                hs[key] = sorted(t[3]["h"] for t in tr)[len(tr) // 2] if tr else 0.25
+            shot.update(kind="close", tiles={"tracks": tracks, "colours": cols, "face_h": hs})
+            continue
         if typical >= 2 and len(big) < len(mine) / 2:
             # wide: the two biggest faces, median positions
             pairs = [sorted(sorted(fs, key=lambda f: -f["h"])[:2], key=lambda f: f["x"]) for _, fs in mine if len(fs) >= 2]
@@ -592,6 +628,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
 
     # who is who: two shirt colours; the guest has the most close-up time
     closes = [s for s in shots if s["kind"] == "close" and s.get("colour")]
+    guest = host = None
     if closes:
         a = closes[0]["colour"]
         b = max((s["colour"] for s in closes), key=lambda c: dist(c, a))
@@ -608,6 +645,18 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
                 if all(f.get("colour") for f in s["faces"]):
                     s["faces"].sort(key=lambda f: dist(f["colour"], guest))  # guest first = top
                 s["who"] = "both"
+    # side-by-side webcams: follow the guest (Ben, 2026-10-22: keep the focus on Nils Petersen), the shirt colour of the
+    # guest's own close-ups decides which side; no close-up to compare with: the side Mark isn't on (he sits left)
+    g = guest if closes else None
+    for s in shots:
+        tl = s.pop("tiles", None)
+        if not tl:
+            continue
+        cols = tl["colours"]
+        key = min(("L", "R"), key=lambda k: dist(cols[k], g) if cols[k] and g else (0 if k == "R" else 1))
+        track = tl["tracks"][key] or tl["tracks"]["L" if key == "R" else "R"]
+        s.update(who="guest", face_h=tl["face_h"][key], tile=[0.0, 0.5] if key == "L" else [0.5, 1.0],
+                 path=camera_path(track, s["e"] - s["s"], every) if track else [[0.25 if key == "L" else 0.75, 0.4]])
     for s in shots:
         s.pop("colour", None)
         for f in s.get("faces", []):
@@ -703,20 +752,24 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
 
 # ---------------------------------------------------------------- rendering
 
-def box_close(cx, cy, W, H, scale):
+def box_close(cx, cy, W, H, scale, tile=None):
     ch = H / scale
     cw = ch * OUT_W / OUT_H
-    x = min(max(cx * W - cw / 2, 0), W - cw)
+    x0, x1 = (tile[0] * W, tile[1] * W) if tile else (0, W)  # side-by-side webcams: never into the other one
+    if cw > x1 - x0:
+        cw = x1 - x0; ch = cw * OUT_H / OUT_W
+    x = min(max(cx * W - cw / 2, x0), x1 - cw)
     y = min(max(cy * H - ch * FACE_Y, 0), H - ch)
     return (x, y, x + cw, y + ch)
 
 
-def box_half(f, W, H):
+def box_half(f, W, H, tile=None):
     ch = min(max(f["h"] * H * 3.6, 400), H)
     cw = ch * OUT_W / (OUT_H / 2)
-    if cw > W:
-        cw, ch = W, W * (OUT_H / 2) / OUT_W
-    x = min(max(f["x"] * W - cw / 2, 0), W - cw)
+    x0, x1 = (tile[0] * W, tile[1] * W) if tile else (0, W)  # side-by-side webcams: never into the other one
+    if cw > x1 - x0:
+        cw, ch = x1 - x0, (x1 - x0) * (OUT_H / 2) / OUT_W
+    x = min(max(f["x"] * W - cw / 2, x0), x1 - cw)
     y = min(max(f["y"] * H - ch * 0.47, 0), H - ch)  # room above the head
     return (x, y, x + cw, y + ch)
 
@@ -796,7 +849,7 @@ def render(raw, edit_path, dest, base=None):
                         # the speaker moves into the free half; the graphic covers the other one
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
                         out = Image.new("RGB", (OUT_W, OUT_H))
-                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half({"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H)),
+                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half({"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile"))),
                                   (0, OUT_H // 2 if half["place"] == "top" else 0))
                     elif s["kind"] == "wide":
                         a, b = s["faces"][:2]
@@ -805,7 +858,7 @@ def render(raw, edit_path, dest, base=None):
                         out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(b, W, H)), (0, OUT_H // 2))
                     else:
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
-                        out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale))
+                        out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale, s.get("tile")))
                     frames[scale] = out.tobytes()
                 proc.stdin.write(frames[scale])
     src.close()
