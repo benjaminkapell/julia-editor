@@ -63,7 +63,11 @@ def probe(path):
     j = json.loads(sh("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", path))
     v = next(s for s in j["streams"] if s["codec_type"] == "video")
     n, d = map(int, (v.get("avg_frame_rate") or "25/1").split("/"))
-    return {"w": v["width"], "h": v["height"], "fps": n / d if d else 25, "duration": float(j["format"]["duration"])}
+    fps = n / d if d else 25
+    # frames of picture: the sound can run a little longer than the picture (Ben, 2026-10-22: a clip ending 0.3 s after
+    # the last frame crashed the renderer), so the picture's own length counts
+    frames = int(v.get("nb_frames") or 0) or int(float(v.get("duration") or j["format"]["duration"]) * fps)
+    return {"w": v["width"], "h": v["height"], "fps": fps, "duration": float(j["format"]["duration"]), "frames": frames}
 
 
 def trim(f0, f1):
@@ -502,7 +506,7 @@ def scale_at(p, pieces_fps, k, events):
 def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
-    f0, f1 = round(start * fps), round(end * fps)
+    f0, f1 = round(start * fps), min(round(end * fps), info["frames"])  # never past the last frame of picture
     n = f1 - f0
     min_shot = round(MIN_SHOT * fps)
     # every camera cut counts, also one right at the start or end of the clip (Ben, 2026-10-22: a cut to the wide shot
@@ -815,8 +819,12 @@ class Frames:
                                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             self.pos, self.buf = f, None
         while self.pos <= f:
-            self.buf = self.dec.stdout.read(self.size)
-            self.pos += 1
+            got = self.dec.stdout.read(self.size)
+            if len(got) == self.size:
+                self.buf = got
+            elif self.buf is None:  # nothing decoded at all: black rather than a crash
+                self.buf = bytes(self.size)
+            self.pos += 1  # past the end of the picture: the last frame holds
         return Image.frombuffer("RGB", (self.W, self.H), self.buf, "raw", "RGB", 0, 1)
 
     def close(self):
