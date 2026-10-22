@@ -53,6 +53,20 @@ PAD_IN, PAD_OUT = 0.05, 0.10
 JUMP_LEVEL = 1.07         # zoom level that alternates at every jump cut inside a shot (hides the jump)
 CREEP = 0.03              # slow push across every piece, so the picture is never still
 COLD_LEVEL = 1.1          # the cold open runs a bit tighter
+# zoom profiles (Ben, 2026-10-22: "the zooms are too weak"): normal = the values above; strong = clearly visible punch-ins
+ZOOM_PROFILES = {
+    "normal": {"zoom": ZOOM, "jump": JUMP_LEVEL, "creep": CREEP, "cold": COLD_LEVEL},
+    "strong": {"zoom": {1: {"push": 0.7, "hold": 1.0, "out": 0.6, "scale": 1.25}, 2: {"push": 0.22, "hold": 1.2, "out": 0.45, "scale": 1.4}},
+               "jump": 1.18, "creep": 0.07, "cold": 1.2},
+}
+
+
+def use_zoom(name):
+    """Switch this run to a zoom profile (plan: from --zoom, render: from edit.json "zoom_profile")."""
+    global ZOOM, JUMP_LEVEL, CREEP, COLD_LEVEL
+    z = ZOOM_PROFILES.get(name or "normal", ZOOM_PROFILES["normal"])
+    ZOOM, JUMP_LEVEL, CREEP, COLD_LEVEL = z["zoom"], z["jump"], z["creep"], z["cold"]
+    return name if name in ZOOM_PROFILES else "normal"
 LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame: fallback; each clip finds its own (find_logo)
 
 
@@ -877,7 +891,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         ts = {sh_["s"], round(max(sh_["s"], sh_["e"] - 0.04), 3)}
         ts |= {z[k] for z in zooms for k in ("t0", "t1", "t2", "t3") if sh_["s"] < z[k] < sh_["e"]}
         sh_["keys"] = [[t, round(scale_at(p, fps, round(t * fps), zooms), 4)] for t in sorted(ts)]
-    json.dump({"source": {"w": W, "h": H, "fps": fps}, "start": start, "end": end, "f0": f0, "f1": f1,
+    json.dump({"source": {"w": W, "h": H, "fps": fps}, "zoom_profile": globals().get("ZOOM_PROFILE", "normal"), "start": start, "end": end, "f0": f0, "f1": f1,
                "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
                "logo": logo, "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
                "src_shots": shots}, open(dest, "w"), indent=1)
@@ -993,6 +1007,7 @@ class Frames:
 
 def render(raw, edit_path, dest, base=None):
     p = json.load(open(edit_path))
+    use_zoom(p.get("zoom_profile"))  # the creep of the profile the plan was made with
     W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
     pieces, shots, halves = p["timeline"], p["src_shots"], p.get("halves", [])
     afilter = audio_filter(pieces, p["f0"], fps)
@@ -1038,6 +1053,7 @@ if __name__ == "__main__":
     elif sys.argv[1] == "plan":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
+        ZOOM_PROFILE = use_zoom(opt("--zoom"))
         plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"))
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)
