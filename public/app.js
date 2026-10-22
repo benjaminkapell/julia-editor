@@ -349,7 +349,8 @@ function review(P) {
   </div>`);
   app.appendChild(page);
   const bar = h(`<div class="renderbar"><span id="rtext"></span><div class="bar" hidden><i></i></div><button class="btn" id="capcut" hidden title="An editable CapCut project: cuts and zooms on the timeline, captions as CapCut text, every graphic on its own track">Open in CapCut</button><button class="btn accent" id="render">Render</button></div>`);
-  app.appendChild(bar);
+  // in the right column, sticky at its bottom: over the whole window it covered the player's timeline (Ben, 2026-10-22)
+  page.querySelector('.right').appendChild(bar);
 
   const video = page.querySelector('video'), frame = page.querySelector('iframe');
   const playBtn = page.querySelector('.play'), timeEl = page.querySelector('.time'), scrub = page.querySelector('.scrub');
