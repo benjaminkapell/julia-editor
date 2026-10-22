@@ -26,6 +26,7 @@ pixels and make slow moves shimmer. --base also writes the same framing without 
 gets the zooms as keyframes). The burned-in "Behind The Athletes" logo is blanked before cropping.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -119,6 +120,73 @@ def faces(img):
         if f["h"] > 0.05 and not (0.8 < f["x"] < 0.95 and f["y"] < 0.2):  # not the logo, not tiny
             out.append(f)
     return out
+
+
+def talker_segments(mouth, gk, hk, n, every, min_len):
+    """Who talks when, in a side-by-side shot of n frames: [(a, b, side)]. Talking = the mouth moving (spread of its
+    openness over about a second); the host gets the picture only while his mouth clearly moves more than the guest's,
+    for at least 3 samples (0.6 s); every segment lasts at least min_len frames (no flicker)."""
+    frames = sorted(set(mouth.get(gk, {})) | set(mouth.get(hk, {})))
+    if not frames:
+        return [(0, n, gk)]
+    def act(side, i):
+        win = [mouth.get(side, {}).get(f) for f in frames[max(0, i - 2):i + 3]]
+        win = [v for v in win if v is not None]
+        return (max(win) - min(win)) if len(win) >= 2 else 0.0
+    # symmetric: whoever's mouth clearly moves more; unclear (both quiet, both moving): no vote, the picture stays
+    raw = [hk if act(hk, i) > 1.5 * act(gk, i) + 0.004 else gk if act(gk, i) > 1.5 * act(hk, i) + 0.004 else None for i in range(len(frames))]
+    if os.environ.get("REFRAME_DEBUG"):
+        print("talkers:", [(f, round(act(gk, i), 3), round(act(hk, i), 3), r) for i, (f, r) in enumerate(zip(frames, raw))], file=sys.stderr)
+    first = next((w for w in raw if w), gk)  # who talks first in the shot, else the guest
+    segs, cur, start = [], first, 0
+    for i, who in enumerate(raw):
+        if who and who != cur and raw[i:i + 3] == [who] * 3:
+            segs.append((start, frames[i], cur))
+            cur, start = who, frames[i]
+    segs.append((start, n, cur))
+    merged = []
+    for a, b, k in segs:  # too short: it joins the one before
+        if merged and (b - a < min_len or merged[-1][2] == k):
+            merged[-1] = (merged[-1][0], b, merged[-1][2])
+        else:
+            merged.append((a, b, k))
+    if len(merged) > 1 and merged[0][1] - merged[0][0] < min_len:
+        merged[1] = (0, merged[1][1], merged[1][2]); merged.pop(0)
+    return merged
+
+
+SEAM_MIN = 3.0  # how much harder the middle column edge is than the edges next to it (webcams side by side)
+
+
+def seam(path):
+    """How hard the vertical edge exactly in the middle of the picture is, compared with the columns around it: two webcam
+    pictures side by side meet there; one continuous camera picture has nothing special in its middle."""
+    import numpy as np
+    from PIL import Image as PImage
+    g = np.asarray(PImage.open(path).convert("L"), dtype=np.float32)
+    w = g.shape[1]
+    col = lambda x: np.abs(g[:, x + 1] - g[:, x]).mean()
+    mid = max(col(x) for x in range(w // 2 - 3, w // 2 + 2))
+    around = np.median([col(x) for x in list(range(w // 2 - 60, w // 2 - 10)) + list(range(w // 2 + 10, w // 2 + 60))])
+    return float(mid / max(around, 0.5))
+
+
+def mouths(img, fs):
+    """How open each face's mouth is (inner lips, share of the face height), as f["mouth"]: its movement over a second
+    tells who is talking in a remote interview with both webcams side by side."""
+    req = Vision.VNDetectFaceLandmarksRequest.alloc().init()
+    Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(img, {}).performRequests_error_([req], None)
+    for r in req.results() or []:
+        b = r.boundingBox()
+        lips = r.landmarks().innerLips() if r.landmarks() else None
+        if lips is None or not lips.pointCount():
+            continue
+        pts = lips.normalizedPoints()
+        ys = [pts[i].y for i in range(lips.pointCount())]
+        cx = b.origin.x + b.size.width / 2
+        f = min(fs, key=lambda f: abs(f["x"] - cx))
+        if abs(f["x"] - cx) < 0.08:
+            f["mouth"] = max(ys) - min(ys)
 
 
 def torso_colour(img, f):
@@ -518,7 +586,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     with tempfile.TemporaryDirectory() as tmp:
         sh("ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},select='not(mod(n\\,{every}))',scale=960:-2",
            "-vsync", "vfr", "-q:v", "3", f"{tmp}/s_%05d.jpg")
-        samples, first = {}, []
+        samples, first, seams = {}, [], {}
         for i, p in enumerate(sorted(Path(tmp).glob("s_*.jpg"))):
             img = load(p)
             if i % 10 == 0 and len(first) < 4:
@@ -526,6 +594,9 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
             fs = faces(img)
             for f in fs:
                 f["colour"] = torso_colour(img, f)
+            if len(fs) >= 2:
+                mouths(img, fs)  # side-by-side webcams: who is talking (below)
+                seams[i * every] = seam(p)
             samples[i * every] = fs
 
     # the episode's logo, in source pixels (the samples are 960 wide)
@@ -561,13 +632,36 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     # remote interviews switch between one webcam full screen and two side by side, often with no hard cut (Ben,
     # 2026-10-22: the camera then slid from Nils Petersen to Mark): a change between "one face" and "two faces side by
     # side" that lasts 3+ samples starts a new shot too
-    def tiled(fs):
-        big = [f for f in fs if f["h"] > 0.12]
-        return any(a["x"] < 0.45 and b["x"] > 0.55 and 0.55 < a["h"] / b["h"] < 1.8 for a in big for b in big)  # x, y: face centres
+    def tiled(fs, f=None):
+        """Two webcams side by side: two faces of about the same size left and right, and a hard vertical edge in the
+        middle where the two pictures meet (a studio wide shot of two people at one table has none: Mahé, 2026-10-22)."""
+        big = [x for x in fs if x["h"] > 0.12]
+        pair = any(a["x"] < 0.45 and b["x"] > 0.55 and 0.55 < a["h"] / b["h"] < 1.8 for a in big for b in big)  # x, y: face centres
+        return pair and (f is None or seams.get(f, 0) >= SEAM_MIN)
+    # a remote interview (two webcams side by side somewhere in the clip): the source also switches between the two
+    # webcams full screen without a hard cut; in a studio clip a person change without a cut is just someone leaning
+    # into a close-up, so there only layout changes count
+    remote = any(tiled(fs, f) for f, fs in samples.items())
     split = []
     for one in shots:
         fr = sorted(f for f in samples if one["s"] <= f < one["e"])
-        sig = [tiled(samples[f]) for f in fr]
+        # the layout, and in a one-face picture whose face it is (shirt colour): the source can switch from the guest's
+        # webcam to the host's without a hard cut either
+        def who_col(fs):
+            big = [f for f in fs if f["h"] > 0.12 and f.get("colour")]
+            return max(big, key=lambda f: f["h"])["colour"] if big else None
+        cols = {f: who_col(samples[f]) for f in fr}
+        sig, people = [], []  # people: one shirt colour each; a colour near a known one is that person again
+        for f in fr:
+            t = tiled(samples[f], f)
+            c = cols[f]
+            if t or c is None or not remote:
+                sig.append((t, sig[-1][1] if sig else 0))
+                continue
+            near = min(range(len(people)), key=lambda i: dist(c, people[i]), default=None)
+            if near is None or dist(c, people[near]) > 60:
+                people.append(c); near = len(people) - 1
+            sig.append((t, near))
         cut, cur = [], sig[0] if sig else None
         for i in range(1, len(sig)):
             if sig[i] != cur and len(set(sig[i:i + 3])) == 1 and len(sig[i:i + 3]) == 3:
@@ -587,21 +681,22 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         counts = sorted(len(fs) for _, fs in mine) or [0]
         typical = counts[len(counts) // 2]
         big = [ff for _, fs in mine for ff in fs if ff["h"] > 0.17]
-        tiles = [fs for _, fs in mine if tiled(fs)]
+        tiles = [fs for f, fs in mine if tiled(fs, f)]
         if mine and len(tiles) >= 0.6 * len(mine):
             # two webcams side by side: each side is its own close-up; which one to follow is decided once the guest
             # is known (below), and the crop never leaves that side's tile
             def side(fs, left):
                 cand = [f for f in fs if f["h"] > 0.12 and ((f["x"] < 0.5) == left)]
                 return max(cand, key=lambda f: f["h"]) if cand else None
-            tracks, cols, hs = {}, {}, {}
+            tracks, cols, hs, mouth = {}, {}, {}, {}
             for key, left in (("L", True), ("R", False)):
                 tr = [(f - shot["s"], c["x"], c["y"], c) for f, fs in sorted(mine) if (c := side(fs, left))]
                 tracks[key] = [(t[0], t[1], t[2]) for t in tr]
+                mouth[key] = {t[0]: t[3]["mouth"] for t in tr if "mouth" in t[3]}
                 cc = [t[3]["colour"] for t in tr if t[3].get("colour")]
                 cols[key] = [sum(c[i] for c in cc) / len(cc) for i in range(3)] if cc else None
                 hs[key] = sorted(t[3]["h"] for t in tr)[len(tr) // 2] if tr else 0.25
-            shot.update(kind="close", tiles={"tracks": tracks, "colours": cols, "face_h": hs})
+            shot.update(kind="close", tiles={"tracks": tracks, "colours": cols, "face_h": hs, "mouth": mouth})
             continue
         if typical >= 2 and len(big) < len(mine) / 2:
             # wide: the two biggest faces, median positions
@@ -649,18 +744,52 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
                 if all(f.get("colour") for f in s["faces"]):
                     s["faces"].sort(key=lambda f: dist(f["colour"], guest))  # guest first = top
                 s["who"] = "both"
+    # side-by-side webcams also tell who talks how much: the guest is who talks most (the clip is about them), which beats
+    # screen time when a clip has the host's long question in it; the single close-ups are then labelled by shirt colour
+    talk = {}
+    for s in shots:
+        tl = s.get("tiles")
+        if not tl or not tl["colours"]["L"] or not tl["colours"]["R"]:
+            continue
+        for a, b, k in talker_segments(tl["mouth"], "R", "L", s["e"] - s["s"], every, round(1.0 * every / SAMPLE_EVERY)):
+            col = tuple(round(c) for c in tl["colours"][k])
+            same = next((c for c in talk if dist(c, col) < 40), None)  # one person, slightly different light
+            talk[same or col] = talk.get(same or col, 0) + b - a
+    if os.environ.get("REFRAME_DEBUG"):
+        print("colours:", [(round(x["s"] / fps, 1), x["kind"], [round(c) for c in x["colour"]] if x.get("colour") else None,
+                            {k: [round(c) for c in v] for k, v in x["tiles"]["colours"].items() if v} if x.get("tiles") else None) for x in shots], "talk:", talk, file=sys.stderr)
+    if len(talk) >= 2 and sum(talk.values()) >= 2 * every / SAMPLE_EVERY:
+        ranked = sorted(talk, key=lambda c: -talk[c])
+        guest, host = list(ranked[0]), list(ranked[1])
+        closes = closes or [None]  # the guest is known now
+        for s in shots:
+            if s["kind"] == "close" and s.get("colour"):
+                s["who"] = "guest" if dist(s["colour"], guest) <= dist(s["colour"], host) else "host"
+            elif s["kind"] == "wide" and all(f.get("colour") for f in s.get("faces", [])):
+                s["faces"].sort(key=lambda f: dist(f["colour"], guest))
     # side-by-side webcams: follow the guest (Ben, 2026-10-22: keep the focus on Nils Petersen), the shirt colour of the
     # guest's own close-ups decides which side; no close-up to compare with: the side Mark isn't on (he sits left)
+    # Ben, 2026-10-22: in remote interviews whoever is talking is in the picture; the guest when in doubt
     g = guest if closes else None
+    out = []
     for s in shots:
         tl = s.pop("tiles", None)
         if not tl:
+            out.append(s)
             continue
         cols = tl["colours"]
-        key = min(("L", "R"), key=lambda k: dist(cols[k], g) if cols[k] and g else (0 if k == "R" else 1))
-        track = tl["tracks"][key] or tl["tracks"]["L" if key == "R" else "R"]
-        s.update(who="guest", face_h=tl["face_h"][key], tile=[0.0, 0.5] if key == "L" else [0.5, 1.0],
-                 path=camera_path(track, s["e"] - s["s"], every) if track else [[0.25 if key == "L" else 0.75, 0.4]])
+        gk = min(("L", "R"), key=lambda k: dist(cols[k], g) if cols[k] and g else (0 if k == "R" else 1))
+        hk = "L" if gk == "R" else "R"
+        for a, b, key in talker_segments(tl["mouth"], gk, hk, s["e"] - s["s"], every, round(1.0 * every / SAMPLE_EVERY)):
+            src = tl["tracks"][key] or tl["tracks"][gk]
+            track = [(f - a, x, y) for f, x, y in src if a <= f < b]
+            if not track and src:  # no sample inside a short segment: the nearest one
+                near = min(src, key=lambda t: abs(t[0] - a))
+                track = [(0, near[1], near[2])]
+            out.append({**s, "s": s["s"] + a, "e": s["s"] + b, "who": "guest" if key == gk else "host", "face_h": tl["face_h"][key],
+                        "tile": [0.0, 0.5] if key == "L" else [0.5, 1.0],
+                        "path": camera_path(track, b - a, every) if track else [[0.25 if key == "L" else 0.75, 0.4]]})
+    shots = out
     for s in shots:
         s.pop("colour", None)
         for f in s.get("faces", []):
