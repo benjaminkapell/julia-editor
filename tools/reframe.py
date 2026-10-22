@@ -147,7 +147,8 @@ def norm(text):
 def locate(transcript, hook, length):
     """Where the hook sentence starts in this file, and the sentence end closest to start + length
     (26-50 s of source, so about 25-45 s once pauses are cut). The section download's own start is only roughly right."""
-    words = json.load(open(transcript)).get("words", [])
+    # fillers ("äh", written down since 2026-10-22) don't count: the hook comes from YouTube's captions, which have none
+    words = [w for w in json.load(open(transcript)).get("words", []) if re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS]
     # word by word: the first place where 2+ words of the hook's opening follow each other in the transcript.
     # (Whisper often drops the hook's fillers, "Ja, ähm …", and character matching then grabbed "pro Jahr.")
     hw, tw = norm(hook).split()[:15], [norm(w["w"]) for w in words]
@@ -270,7 +271,7 @@ def silences(path, a, b):
     return [(max(0.0, s0), e0) for s0, e0 in zip(st, en + [b - a] * (len(st) - len(en)))]
 
 
-def tighten(words, quiet):
+def tighten(words, quiet, said=None):
     """Whisper stretches words over the pause after them ("15" for a second, a "–" for 0.6 s), so captions hang on
     while the speaker is silent and the pause can't be cut. A word ends where silence starts and starts where it
     ends; tokens without letters or digits ("–") are no words. Clip seconds in, clip seconds out."""
@@ -286,41 +287,81 @@ def tighten(words, quiet):
         s0, e0 = w["s"], w["e"]
         nxt = real[i + 1]["s"] if i + 1 < len(real) else None
         for a, b in quiet:
-            # a silence ends the word only if nothing is said after it inside the word: a pause in the middle of a
-            # word is part of it (Ben, 2026-10-21: "Club comm… itted" lost its second half to the pause cut)
-            if s0 + 0.08 < a < e0 and b >= e0 - 0.05:
+            # only a sliver of the word before a pause (under 0.1 s, the end of the word before): it starts after the
+            # pause (Whisper started "Produkt" inside the pause after "irgendein", and the length cap below then ended
+            # it before it was said, Ben 2026-10-22)
+            if s0 < a < s0 + 0.1 and b < e0 - 0.1:
+                s0 = b - 0.03
+                continue
+            # a silence ends the word unless the word goes on after it: a pause in the middle of a word is part of it
+            # (Ben, 2026-10-21: "Club comm… itted" lost its second half), but Whisper also stretches a word over an
+            # "äh" after a pause (Ben, 2026-10-22), so what comes after the pause is listened to
+            if s0 + 0.08 < a < e0 and (b >= e0 - 0.05 or (said and not said(b, e0))):
                 e0 = a + 0.04
             if a <= s0 < b < e0:
                 s0 = b - 0.03
         # sound running on past Whisper's word end (the tail of the word): the word lasts until the silence after it
         if not any(a <= e0 < b for a, b in quiet):
             tail = min((a for a, b in quiet if a >= e0), default=None)
-            if tail is not None and tail - e0 <= 0.35 and (nxt is None or tail <= nxt):
+            if tail is not None and tail - e0 <= 0.35 and (nxt is None or tail <= nxt) and (tail - e0 < 0.15 or not said or said(e0, tail)):
                 e0 = tail + 0.04
-        e0 = min(e0, s0 + 0.12 + 0.09 * len(w["w"]))  # nobody says one word for two seconds
+        if not re.search(r"\d", w["w"]):  # numbers are longer spoken than written ("15" = "fünfzehn"): no cap
+            e0 = min(e0, s0 + 0.12 + 0.09 * len(w["w"]))  # nobody says one word for two seconds
         out.append({**w, "s": round(s0, 3), "e": round(max(e0, s0 + 0.06), 3)})
     return out
 
 
-def said(path, a, b):
-    """Whisper on a short stretch of the source (source seconds): does it hold a real word, not just a breath or "hm"?"""
+FILLER_PROMPT = "Ähm, also, äh, ich meine, ähm, ja. Äh, hm."
+NOT_WORDS = FILLERS | {"hm", "mm", "mmh", "ah", "oh", "um", "uh", "m", "ä"}
+
+
+def _listen(path, a, b, prompt=None, words=False):
     import mlx_whisper  # loaded on first use
     with tempfile.TemporaryDirectory() as tmp:
         wav = str(Path(tmp) / "s.wav")
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{max(0.0, a - 0.15):.3f}", "-to", f"{b + 0.15:.3f}", "-i", path,
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{max(0.0, a):.3f}", "-to", f"{b:.3f}", "-i", path,
                         "-vn", "-ac", "1", "-ar", "16000", wav], check=True)
-        text = mlx_whisper.transcribe(wav, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="de",
-                                      condition_on_previous_text=False, verbose=None).get("text", "")
-    if re.search(r"untertitel|amara|zdf|swr", text, re.I):  # Whisper's stock hallucinations on breaths and noise
+        return mlx_whisper.transcribe(wav, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="de", initial_prompt=prompt,
+                                      word_timestamps=words, condition_on_previous_text=False, temperature=0.0, verbose=None)
+
+
+def _real(text):
+    return {x for x in (re.sub(r"[^\wäöüß]", "", w.lower()) for w in text.split()) if x and x not in NOT_WORDS}
+
+
+def said(path, a, b, pad=0.04):
+    """Does a short stretch of the source (source seconds) hold a real word, not a breath or "äh"? Whisper listens three
+    times: plainly, told to write fillers down, and with a second of context; only a word heard every time counts. On an "äh" Whisper invents words
+    ("Ja.", "Das war's", "Well"), but never the same one twice. The pad is small, so neighbouring words don't count."""
+    plain = _listen(path, a - pad, b + pad).get("text", "")
+    if re.search(r"untertitel|amara|zdf|swr", plain, re.I) or not _real(plain):
         return False
-    words = [re.sub(r"[^\wäöüß]", "", x.lower()) for x in text.split()]
-    return any(x and x not in FILLERS | {"hm", "mm", "mmh", "ah", "oh"} for x in words)
+    heard = _real(plain)
+    if not _agree(heard, _real(_listen(path, a - pad, b + pad, FILLER_PROMPT).get("text", ""))):
+        return False
+    # and it is there when Whisper hears it in context (a second either side): on a breath it can invent the same word
+    # twice ("Okay." between "Wohin?" and "In so eine"), but not in the sentence around it
+    return _agree(heard, _real(_listen(path, a - 1.0, b + 1.0).get("text", "")))
+
+
+def _agree(xs, ys):
+    """The same word heard twice, allowing for spelling ("Produkte" / "product")."""
+    from difflib import SequenceMatcher
+    return any(x[:3] == y[:3] or SequenceMatcher(None, x, y).ratio() >= 0.6 for x in xs for y in ys)
+
+
+def fillers_inside(path, a, b):
+    """The "äh"s inside one stretch of the source (source seconds), heard up close with the filler prompt and word times:
+    [(s, e)] in source seconds."""
+    r = _listen(path, a, b, FILLER_PROMPT, words=True)
+    toks = [(re.sub(r"[^\wäöüß]", "", w["word"].lower()), a + float(w["start"]), a + float(w["end"])) for seg in r.get("segments", []) for w in seg.get("words", [])]
+    return [(s0, e0) for t, s0, e0 in toks if t in FILLERS and e0 - s0 >= 0.06]
 
 
 def keep_spans(words, dur, quiet=(), said=None):
     """Speech spans (clip seconds) without fillers and long pauses. Safety net (Ben, 2026-10-21: never cut anything
-    that is said): only real silence (quiet, from silences()) and fillers are cut; audible sound stays, whatever the
-    word timings say. said(a, b) -> bool decides whether such sound holds a real word (not a breath or "hm")."""
+    that is said): a gap is cut unless something said is in it. Each audible bit of a gap (outside silences()) is
+    checked with said(a, b) -> bool: a real word stays, a filler Whisper didn't write down or a breath goes."""
     is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS
     fillers = [w for w in words if is_filler(w)]
     spans = []
@@ -333,26 +374,32 @@ def keep_spans(words, dur, quiet=(), said=None):
         else:
             spans.append([a, b])
 
-    # sound the word timings missed (a word Whisper started too late, a short word it didn't hear): every audible
-    # stretch outside the fillers becomes a span too, so only real silence and fillers are cut
+    # sound the word timings missed (a word Whisper started late, the second half of a word with a pause in it):
+    # every gap the cut would take out is listened to on its own, each audible bit in it separately; a bit stays only
+    # if Whisper hears a real word in it. Fillers Whisper didn't write down ("ähm", "mhm") and breaths stay cut
+    # (Ben, 2026-10-22: keeping whole stretches of sound let the "ähm"s back in).
     if quiet:
-        edges, t = [], 0.0
-        for x, y in sorted(quiet):
-            if x - t >= 0.12:
-                edges.append([t, x])
-            t = max(t, y)
-        if dur - t >= 0.12:
-            edges.append([t, dur])
-        for f in sorted(fillers, key=lambda w: w["s"]):  # an "äh" stays cut, also inside a stretch of sound
-            edges = [piece for a, b in edges for piece in ([[a, b]] if f["e"] <= a or f["s"] >= b else [[a, f["s"]], [f["e"], b]])]
-        for a, b in edges:
-            if b - a < 0.12 or any(sa <= a and b <= sb for sa, sb in spans):
-                continue
-            if said and not said(a, b):
-                continue
-            print(f"reframe: kept sound outside the words ({a:.2f}-{b:.2f} s)", file=sys.stderr)
-            spans.append([max(0.0, a - PAD_IN), min(dur, b + PAD_OUT)])
         spans.sort()
+        extra = []
+        for (_, a), (b, _) in zip(spans, spans[1:]):
+            if b - a <= GAP_KEEP:
+                continue
+            bits, t = [], a
+            for x, y in sorted(quiet):
+                if y <= a or x >= b:
+                    continue
+                if x - t >= 0.12:
+                    bits.append([t, min(x, b)])
+                t = max(t, y)
+            if b - t >= 0.12:
+                bits.append([t, b])
+            for f in fillers:  # an "äh" in the transcript stays cut
+                bits = [piece for x, y in bits for piece in ([[x, y]] if f["e"] <= x or f["s"] >= y else [[x, f["s"]], [f["e"], y]])]
+            for x, y in bits:
+                if y - x >= 0.12 and (not said or said(x, y)):
+                    print(f"reframe: kept a word outside the word timings ({x:.2f}-{y:.2f} s)", file=sys.stderr)
+                    extra.append([max(0.0, x - PAD_IN), min(dur, y + PAD_OUT)])
+        spans = sorted(spans + extra)
     kept = []
     for a, b in spans:
         if kept and a - kept[-1][1] <= GAP_KEEP:
@@ -457,7 +504,9 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     f0, f1 = round(start * fps), round(end * fps)
     n = f1 - f0
     min_shot = round(MIN_SHOT * fps)
-    bounds = [0] + [c for c in cut_frames(raw, f0, f1, fps) if min_shot < c < n - min_shot] + [n]
+    # every camera cut counts, also one right at the start or end of the clip (Ben, 2026-10-22: a cut to the wide shot
+    # 0.4 s before the end was dropped, so the close-up crop showed legs and the sofa); short shots are handled below
+    bounds = [0] + [c for c in cut_frames(raw, f0, f1, fps) if 2 < c < n - 2] + [n]
     every = max(1, round(SAMPLE_EVERY * fps))
 
     # face samples: one decode of the clip, every few frames
@@ -477,12 +526,38 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     # the episode's logo, in source pixels (the samples are 960 wide)
     logo = find_logo(first, W, H)
 
+    # the face pattern of a stretch: how many big faces (a close-up has one) and where the biggest one is
+    def look(a, b):
+        fs = [fs for f, fs in samples.items() if a <= f < b]
+        if not fs:
+            return None
+        big = sorted(sum(1 for f in x if f["h"] > 0.17) for x in fs)[len(fs) // 2]
+        tops = [max(x, key=lambda f: f["h"]) for x in fs if x]
+        if not tops:
+            return {"big": big, "n": 0}
+        m = tops[len(tops) // 2]
+        return {"big": big, "n": sorted(len(x) for x in fs)[len(fs) // 2], "x": m["x"], "y": m["y"], "h": m["h"]}
+
+    def same_camera(p, q):
+        if not p or not q:
+            return True  # nothing to compare: treat a short stretch as a false alarm
+        if p["big"] != q["big"] or (p["n"] == 0) != (q["n"] == 0):
+            return False
+        return p["n"] == 0 or (abs(p["x"] - q["x"]) < 0.12 and abs(p["y"] - q["y"]) < 0.12 and 0.6 < p["h"] / max(q["h"], 1e-6) < 1.6)
+
+    # a stretch shorter than MIN_SHOT joins the shot before only if it shows the same camera (a flash, a false
+    # detection); a real camera change keeps its own framing
     shots = []
     for s, e in zip(bounds, bounds[1:]):
-        if shots and e - s < min_shot:
+        if shots and e - s < min_shot and same_camera(look(max(shots[-1]["s"], s - 3 * every), s), look(s, e)):
             shots[-1]["e"] = e
             continue
         shots.append({"s": s, "e": e})
+    # a camera change in the last MIN_SHOT with nothing said after it: the clip ends before it (no split second of a
+    # new shot at the very end); the frame where it ends is applied to the speech spans below
+    end_at = None
+    if len(shots) > 1 and shots[-1]["e"] - shots[-1]["s"] < min_shot:
+        end_at = shots[-1]["s"]
     for shot in shots:
         mine = [(f, fs) for f, fs in samples.items() if shot["s"] <= f < shot["e"]]
         counts = sorted(len(fs) for _, fs in mine) or [0]
@@ -541,13 +616,39 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     # the new timeline: pauses and fillers out, the cold open first
     words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
     quiet = silences(raw, start, end)
-    words = tighten(words, quiet)
+    heard = lambda a, b: said(raw, start + a, start + b)
+    words = tighten(words, quiet, heard)
+    # a word much longer than it should be, or with a pause inside, often hides an "äh" Whisper stretched it over
+    # ("irgendein … äh, äh, Produkt" came out as one long "Produkt"): heard up close, its fillers are cut out below
+    holes = []
+    for w in words:
+        if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS:
+            continue
+        if len(re.sub(r"[^\wäöüß]", "", w["w"])) <= 3 or re.search(r"\d", w["w"]):
+            continue  # a drawn-out "in…", "so…" is a hesitation, not a hidden "äh"; numbers are long spoken
+        long = w["e"] - w["s"] > 0.15 + 0.06 * len(w["w"])  # German: about 0.06 s a letter
+        paused = any(w["s"] + 0.05 < x and y < w["e"] - 0.05 for x, y in quiet)
+        if long or paused:
+            # each one is cut only if no real word is heard in exactly that piece (Whisper's word times up close are
+            # rough too: a hole once took the "Pro" of "Produkt" with it): rather an "äh" left in than half a word cut
+            holes += [(s0 - start, e0 - start) for s0, e0 in fillers_inside(raw, start + w["s"] - 0.05, start + w["e"] + 0.05)
+                      if not said(raw, s0, e0, pad=0.06)]
+    if holes:
+        print("reframe: fillers inside words: " + ", ".join(f"{x:.2f}-{y:.2f}" for x, y in holes), file=sys.stderr)
     em = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else {}
     if isinstance(em, list):
         em = {"picks": em}
     emphasis = em.get("picks") or fallback_emphasis(words)
     cold = em.get("cold_open")
-    spans = keep_spans(words, n / fps, quiet, lambda a, b: said(raw, start + a, start + b)) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    spans = keep_spans(words, n / fps, quiet, heard) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    for x, y in holes:  # the fillers heard inside words come out, also from the middle of a span
+        spans = [piece for a, b in spans for piece in ([[a, b]] if y <= a or x >= b else [[a, x], [y, b]]) if piece[1] - piece[0] >= 0.04]
+    if end_at is not None and not any(w["e"] > end_at / fps + 0.05 for w in words):
+        cut_t = end_at / fps
+        spans = [[a, min(b, cut_t)] for a, b in spans if a < cut_t - 0.05]
+        shots = shots[:-1]
+        shots[-1]["e"] = end_at
+        print(f"reframe: the clip ends before the camera change at {cut_t:.2f} s (nothing is said after it)", file=sys.stderr)
     pieces, n_out = build_timeline(spans, cold, shots, fps, n)
     if not pieces:
         raise SystemExit("reframe: nothing left to show in this section (no speech found)")

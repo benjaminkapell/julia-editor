@@ -31,7 +31,8 @@ SCHEMA = {"type": "object", "properties": {"picks": {"type": "array", "items": {
 
 
 def main(transcript, start, end, dest):
-    words = [w for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
+    words = [w for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end
+             and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in {"äh", "ähm", "öh", "öhm", "ehm", "hm", "hmm", "mhm", "ähh", "ähmm"}]  # fillers: never a pick
     text = " ".join(f"{i}:{w['w']}@{w['s'] - start:.1f}" for i, w in enumerate(words))
     picks, cold = [], None
     try:
