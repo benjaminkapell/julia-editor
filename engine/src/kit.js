@@ -1,6 +1,7 @@
 // Building blocks shared by the templates.
 import { el, clamp, lerp, seg, ease, spring, stage } from './util.js';
 import { Stroke } from './paint.js';
+import { SAFE } from '/shared/safe.mjs';
 
 const mctx = document.createElement('canvas').getContext('2d');
 
@@ -108,13 +109,13 @@ export function faceTools(ctx) {
     }
     for (const r of ctx.text || []) if (r.t >= ctx.start - 0.5 && r.t <= ctx.start + ctx.d + 0.5) for (const b of r.boxes || []) if (b.h > 0.015) soft.push([b.y * H, (b.y + b.h) * H]);
     const clear = (y, list) => list.every(([a, b]) => y + size / 2 + 12 < a || y - size / 2 - 12 > b);
-    const lo = H * 0.08 + size / 2, hi = H * 0.85 - size / 2, want = pref;
+    // inside TikTok's For You safe zone (shared/safe.mjs): under the top bar, above the caption block
+    const lo = H * SAFE.top + size / 2, hi = H * SAFE.bottom - size / 2, want = pref;
     let best = null;
     // nothing free next to the faces (a close-up: face in the middle, captions below, the logo on top): then the
     // forehead / hair, under the logo, rather than over the mouth or eyes; never the captions or the logo
     const tries = [[[...hard, ...soft], want], [hard, want], [fixed, H * 0.2]];
     for (const [list, aim] of tries) {
-      // stay above TikTok's own caption/music overlay at the bottom of the screen
       for (let y = lo; y <= hi; y += H * 0.005) if (clear(y, list) && (best === null || Math.abs(y - aim) < Math.abs(best - aim))) best = y;
       if (best !== null) break;
     }

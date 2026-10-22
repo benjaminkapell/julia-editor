@@ -9,6 +9,7 @@ import * as cut from '../templates/cutaways.js';
 import * as ov from '../templates/overlays.js';
 import * as sp from '../templates/split.js';
 import { captionLayer } from './captions.js';
+import { safeFit, safeBox } from './safefit.js';
 
 const T = { ...cut, ...ov, ...sp };
 delete T.wrap;
@@ -116,8 +117,11 @@ async function build(moment, styleKey) {
   }
   const ctx = {
     root, d, id: moment.id, start: moment.start, style, content: moment.content, faces: info.faces || [], faceFps: info.faceFps || 4,
-    // safeH: the part of this stage above TikTok's own caption/music overlay (bottom ~14 % of the screen)
+    // TikTok's For You buttons (shared/safe.mjs): safe = the box of this stage they leave free. safeH (the old rule,
+    // bottom ~14 %) stays as the library was built with it: those graphics lay out as designed, and safefit.js
+    // scales and shifts them into the box as a whole (a tighter layout ran their minimum font sizes into each other)
     place, region: { top: reg.top, h: reg.h, fullH: FULL_H, safeH: Math.min(reg.h, Math.round(FULL_H * 0.86) - reg.top) }, layout: info.layout || null, text: info.text || [],
+    safe: safeBox({ top: reg.top, h: reg.h, fullH: FULL_H }, S.W),
     assets: {
       still: t => stills.get(t) || null,
       image: key => images.get(key) || null,
@@ -127,6 +131,9 @@ async function build(moment, styleKey) {
     },
   };
   current = { tpl: fn(ctx), d, moment };
+  // whatever the graphic does, its text ends up clear of TikTok's buttons (engine/src/safefit.js)
+  try { current.fit = safeFit(ctx, current.tpl, S.W); } catch (e) { current.fit = { error: String(e.message || e) }; }
+  window.safeFitInfo = current.fit;
   return true;
 }
 

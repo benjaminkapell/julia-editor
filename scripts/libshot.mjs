@@ -37,8 +37,8 @@ try {
       s.textContent = 'html,body{background:#7d8794 url(/library/_assets/still2.jpg) center/cover no-repeat !important;min-height:100vh}';
       document.head.appendChild(s);
     });
-    // a magenta dashed line where TikTok's own caption/music overlay starts (keep text above it)
-    await p.evaluate(() => { const l = document.createElement('div'); l.id = 'safe'; Object.assign(l.style, { position: 'fixed', left: 0, right: 0, top: '86%', borderTop: '4px dashed #ff00ff', zIndex: 99999, pointerEvents: 'none' }); document.body.appendChild(l); });
+    // a magenta dashed box: TikTok's For You safe zone (shared/safe.mjs), keep text inside it
+    await p.evaluate(() => { const l = document.createElement('div'); l.id = 'safe'; Object.assign(l.style, { position: 'fixed', left: '6.94%', width: '76.39%', top: '13.02%', height: '61.98%', border: '4px dashed #ff00ff', zIndex: 99999, pointerEvents: 'none' }); document.body.appendChild(l); });
     for (const t of times) {
       await p.evaluate(t => window.renderAt(t), t);
       await p.screenshot({ path: join(tmp, `s_${String(n++).padStart(3, '0')}.png`) });
