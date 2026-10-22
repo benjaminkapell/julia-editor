@@ -20,7 +20,7 @@ import { renderProject } from './lib/render.mjs';
 import { soundCues, SFX } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
-import { candidates, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
+import { candidates, markUsed, markSkipped, markMorning, addToToday, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
@@ -208,6 +208,15 @@ async function api(req, res, url) {
           archive: await archiveStatus(), refresh: refreshStatus(),
           suggestion: await currentSuggestion(), suggesting: suggestBusy(),
         });
+      }
+      // clips of chosen moments added to today and prepared like the morning's (cut, hook, graphics plan)
+      if (parts[2] === 'today' && method === 'POST') {
+        const { keys = [] } = await body(req);
+        const all = await candidates(), ms = keys.map(k => all.find(c => c.key === k)).filter(Boolean);
+        if (!ms.length) return send(res, 404, { error: 'None of these moments is in the list' });
+        await addToToday(ms.map(m => m.key));
+        (async () => { for (const [i, m] of ms.entries()) if (!m.used) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 }); })().catch(e => console.error('[today]', e));
+        return send(res, 200, { added: ms.map(m => m.key) });
       }
       if (parts[2] === 'make' && method === 'POST') {
         const { key, run } = await body(req);
