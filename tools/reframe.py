@@ -20,7 +20,7 @@ that lands on the word. Close-ups only; the face stays tracked. All output times
 timeline; edit.json "timeline" maps every output frame back to its source frame.
 Half-screen graphics (edit.json "halves", set from the plan before each render): while one covers a half,
 a close-up is reframed into the other half (a medium shot of the speaker, like the stacked split), so the
-graphic takes a true half of the screen and never covers the face. Zooms pause there.
+graphic takes a true half of the screen and never covers the face. Zooms run there too, held back so the face stays whole.
 Rendering is frame by frame with sub-pixel crop boxes (Pillow), because ffmpeg's crop/zoompan snap to whole
 pixels and make slow moves shimmer. --base also writes the same framing without zooms (for CapCut, which
 gets the zooms as keyframes). The burned-in "Behind The Athletes" logo is blanked before cropping.
@@ -62,11 +62,13 @@ ZOOM_PROFILES = {
 
 
 def use_zoom(name):
-    """Switch this run to a zoom profile (plan: from --zoom, render: from edit.json "zoom_profile")."""
+    """Switch this run to a zoom profile (plan: from --zoom, render: from edit.json "zoom_profile").
+    strong is the default since Ben saw both side by side (2026-10-22)."""
     global ZOOM, JUMP_LEVEL, CREEP, COLD_LEVEL
-    z = ZOOM_PROFILES.get(name or "normal", ZOOM_PROFILES["normal"])
+    name = name if name in ZOOM_PROFILES else "strong"
+    z = ZOOM_PROFILES[name]
     ZOOM, JUMP_LEVEL, CREEP, COLD_LEVEL = z["zoom"], z["jump"], z["creep"], z["cold"]
-    return name if name in ZOOM_PROFILES else "normal"
+    return name
 LOGO = (1590, 100, 200, 125)  # x, y, w, h in a 1920x1080 frame: fallback; each clip finds its own (find_logo)
 
 
@@ -891,7 +893,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         ts = {sh_["s"], round(max(sh_["s"], sh_["e"] - 0.04), 3)}
         ts |= {z[k] for z in zooms for k in ("t0", "t1", "t2", "t3") if sh_["s"] < z[k] < sh_["e"]}
         sh_["keys"] = [[t, round(scale_at(p, fps, round(t * fps), zooms), 4)] for t in sorted(ts)]
-    json.dump({"source": {"w": W, "h": H, "fps": fps}, "zoom_profile": globals().get("ZOOM_PROFILE", "normal"), "start": start, "end": end, "f0": f0, "f1": f1,
+    json.dump({"source": {"w": W, "h": H, "fps": fps}, "zoom_profile": globals().get("ZOOM_PROFILE", "strong"), "start": start, "end": end, "f0": f0, "f1": f1,
                "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
                "logo": logo, "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
                "src_shots": shots}, open(dest, "w"), indent=1)
@@ -921,7 +923,7 @@ def box_half(f, W, H, tile=None):
     return (x, y, x + cw, y + ch)
 
 
-def half_picture(img, f, W, H, tile=None):
+def half_picture(img, f, W, H, tile=None, scale=1.0):
     """The speaker for the free half (OUT_W x OUT_H/2) while a half-screen graphic runs. Normally a crop (box_half). If the
     face, forehead to chin, doesn't fit in that crop (a very close camera, a narrow webcam tile), the speaker is shown
     smaller (Ben, 2026-10-22: a graphic must never cover part of the face): a bigger box around the face, and wherever it
@@ -931,6 +933,14 @@ def half_picture(img, f, W, H, tile=None):
     fh = f["h"] * H  # face height in source pixels (Vision: about eyebrows to chin)
     need = (f["x"] * W - 0.5 * fh, f["y"] * H - 0.7 * fh, f["x"] * W + 0.5 * fh, f["y"] * H + 0.6 * fh)  # forehead, chin, cheeks
     if box[0] <= need[0] and box[1] <= need[1] and box[2] >= need[2] and box[3] >= need[3]:
+        if scale > 1.0:
+            # the zooms run here too (Ben, 2026-10-22), around the face, but never so far that forehead to chin leaves the
+            # picture: the zoom is held back where it would
+            cx, cy = f["x"] * W, f["y"] * H
+            room = [(cx - box[0]) / max(cx - need[0], 1), (cy - box[1]) / max(cy - need[1], 1),
+                    (box[2] - cx) / max(need[2] - cx, 1), (box[3] - cy) / max(need[3] - cy, 1)]
+            k = max(1.0, min(scale, *room))
+            box = (cx - (cx - box[0]) / k, cy - (cy - box[1]) / k, cx + (box[2] - cx) / k, cy + (box[3] - cy) / k)
         return img.resize((hw, hh), Image.Resampling.LANCZOS, box=box)
     # zoomed out: a box with the face and some room (the half's shape), centred on the face like box_half
     nw, nh = need[2] - need[0], need[3] - need[1]
@@ -1007,7 +1017,7 @@ class Frames:
 
 def render(raw, edit_path, dest, base=None):
     p = json.load(open(edit_path))
-    use_zoom(p.get("zoom_profile"))  # the creep of the profile the plan was made with
+    use_zoom(p.get("zoom_profile", "normal"))  # the creep of the profile the plan was made with (older plans: normal)
     W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
     pieces, shots, halves = p["timeline"], p["src_shots"], p.get("halves", [])
     afilter = audio_filter(pieces, p["f0"], fps)
@@ -1022,13 +1032,13 @@ def render(raw, edit_path, dest, base=None):
             half = next((h for h in halves if h["s"] <= t < h["e"]), None)
             frames = {}
             for proc, zoomed in outs:
-                scale = scale_at(pc, fps, k, p["zooms"]) if zoomed and s["kind"] == "close" and not half else 1.0
+                scale = scale_at(pc, fps, k, p["zooms"]) if zoomed and s["kind"] == "close" else 1.0
                 if scale not in frames:
                     if half and s["kind"] != "wide":
                         # the speaker moves into the free half; the graphic covers the other one
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
                         out = Image.new("RGB", (OUT_W, OUT_H))
-                        out.paste(half_picture(img, {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile")),
+                        out.paste(half_picture(img, {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile"), scale),
                                   (0, OUT_H // 2 if half["place"] == "top" else 0))
                     elif s["kind"] == "wide":
                         a, b = s["faces"][:2]
