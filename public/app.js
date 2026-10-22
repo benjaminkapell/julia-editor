@@ -511,7 +511,7 @@ function review(P) {
       const r = await api(`/projects/${id}/plan`, { method: 'PUT', body: { moments, style } }).catch(e => (toast(e.message), null));
       // keep the same objects (the cards hold them); only take over what the server clamps or derives
       if (r) { const byId = new Map(r.moments.map(m => [m.id, m])); for (const m of moments) { const sv = byId.get(m.id); if (sv) Object.assign(m, { start: sv.start, end: sv.end, type: sv.type, place: sv.place }); } }
-      paintTranscript(); drawScrub(); updateBar(); pollPreviews();
+      paintTranscript(); drawScrub(); updateBar(); pollPreviews(); loadSfx?.();
     }, 450);
     paintTranscript(); drawScrub(); updateBar();
   }
@@ -905,9 +905,56 @@ function review(P) {
     clock.t = t;
     return Math.min(t, P.duration);
   }
+  // sound effects in the preview (lib/sfx.mjs): the same sounds the render mixes in, played in sync with the video.
+  // A sound fires when the playhead passes its start (its hit minus its peak); jumps and pauses never fire a burst.
+  const sfx = { on: false, cues: [], sounds: {}, buffers: new Map(), playing: new Set(), last: null, ctx: null, gen: 0 };
+  async function loadSfx() {
+    const gen = ++sfx.gen;
+    const r = await api(`/projects/${id}/sfx`).catch(() => null);
+    if (!r || gen !== sfx.gen) return;
+    Object.assign(sfx, { on: !!r.on, cues: r.cues || [], sounds: r.sounds || {} });
+    if (!sfx.on || !sfx.ctx) return;
+    for (const name of new Set(sfx.cues.map(c => c.s))) {
+      if (sfx.buffers.has(name) || !sfx.sounds[name]) continue;
+      sfx.buffers.set(name, null);
+      fetch(`/assets/sfx/${sfx.sounds[name].file}`).then(x => x.arrayBuffer()).then(b => sfx.ctx.decodeAudioData(b))
+        .then(buf => sfx.buffers.set(name, buf)).catch(() => sfx.buffers.delete(name));
+    }
+  }
+  // browsers only allow sound after a click: the audio starts with the first one on the page
+  page.addEventListener('pointerdown', () => {
+    if (sfx.ctx) return;
+    sfx.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    loadSfx();
+  }, { once: false, capture: true });
+  const stopSfx = () => { for (const src of sfx.playing) { try { src.stop(); } catch {} } sfx.playing.clear(); };
+  function sfxTick(t) {
+    const prev = sfx.last;
+    sfx.last = video.paused || video.seeking || seekTarget !== null ? null : t;
+    if (prev === null || sfx.last === null || !sfx.on || !sfx.ctx || video.muted || t - prev > 0.25 || t < prev) return;
+    if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
+    for (const c of sfx.cues) {
+      const S = sfx.sounds[c.s], buf = sfx.buffers.get(c.s);
+      if (!S || !buf) continue;
+      const at = c.t - S.peak;
+      if (at > prev && at <= t) {
+        const src = sfx.ctx.createBufferSource(), g = sfx.ctx.createGain();
+        src.buffer = buf; g.gain.value = S.gain * (video.volume ?? 1);
+        src.connect(g).connect(sfx.ctx.destination);
+        src.onended = () => sfx.playing.delete(src);
+        src.start(0, Math.max(0, t - at));
+        sfx.playing.add(src);
+      }
+    }
+  }
+  video.addEventListener('pause', stopSfx);
+  video.addEventListener('seeking', stopSfx);
+  loadSfx();
+
   let raf;
   const tick = () => {
     const t = clockNow();
+    sfxTick(t);
     const icon = video.paused ? ICON_PLAY : ICON_PAUSE;
     if (playBtn.dataset.icon !== icon) { playBtn.dataset.icon = icon; playBtn.innerHTML = icon; }
     timeEl.textContent = `${fmt(t)} / ${fmt(P.duration)}`;
@@ -987,11 +1034,11 @@ function review(P) {
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”: no spoken word was cut out.</div>`) : ''}
-      <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(in the rendered video)</span></label>
+      <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
       <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
       <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
     engcard.querySelector('#sfxon').onchange = e => api(`/projects/${id}/sfx`, { method: 'PUT', body: { on: e.target.checked } })
-      .then(() => toast(e.target.checked ? 'Sound effects on: they’re mixed in at the next render' : 'Sound effects off')).catch(x => toast(x.message));
+      .then(() => { toast(e.target.checked ? 'Sound effects on: you hear them in the preview, and they’re mixed in at the next render' : 'Sound effects off'); loadSfx(); }).catch(x => toast(x.message));
     engcard.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
       const b = e.target.closest('[data-e]'); if (!b) return;

@@ -17,6 +17,8 @@ import { hookEnd } from './shared/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
+import { soundCues, SFX } from './lib/sfx.mjs';
+const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { candidates, markUsed, markSkipped, markMorning, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, keepStarter, frameForPlan, ENGINE_NOTE } from './lib/clipmaker.mjs';
@@ -302,6 +304,16 @@ async function api(req, res, url) {
   }
   // sound effects on/off (lib/sfx.mjs): mixed in at the next render
   if (sub === 'sfx' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { sfx: { on: !!b.on } })); }
+  // the clip's sound moments for the editor preview (lib/sfx.mjs), worked out once per plan version (sfx-cues.json)
+  if (sub === 'sfx' && method === 'GET') {
+    if (!P.sfx?.on) return send(res, 200, { on: false, cues: [] });
+    const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
+    const hash = planHash(plan, P.style);
+    const have = await readJSON(join(dir, 'sfx-cues.json'));
+    if (have?.hash === hash) return send(res, 200, { on: true, cues: have.cues, sounds: SFX });
+    if (!cueJobs.has(id)) cueJobs.set(id, soundCues(P, plan, PORT).then(async cues => { await writeJSON(join(dir, 'sfx-cues.json'), { hash, cues }); return cues; }).finally(() => cueJobs.delete(id)));
+    return send(res, 200, { on: true, cues: await cueJobs.get(id), sounds: SFX });
+  }
   if (sub === 'details' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { guest: String(b.guest ?? P.guest ?? '').slice(0, 80), topic: String(b.topic ?? P.topic ?? '').slice(0, 200) })); }
   if (sub === 'images') {
     // athlete / logo / photo for an image field: search candidates, pick one, paste a link, or upload
