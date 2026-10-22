@@ -1,61 +1,114 @@
-"""hooktext.py — the scroll-stopping hook title at the top of a clip (Ben, 2026-10-21).
+"""hooktext.py — the scroll-stopping hook title of a clip (Ben, 2026-10-21; made graspable 2026-10-22).
 
-    hooktext.py < clips.json     stdin: [{key, text, guest, role, episode_title, old}] -> {key: {hook, key_word, alts}}
+    hooktext.py < clips.json     stdin: [{key, text, guest, role, episode_title, old}] -> {key: {hook, key_word, alts, hooks}}
 
-What works on the big clip pages right now (DOAC, Front Office Sports, Tom Junkersdorf, Kicken & Kohle, research
-2026-10-21): short framing text that ADDS to the audio instead of repeating it: who is speaking + what is at stake,
-a specific number or sum, a real quote fragment with context. 4–8 words, readable in under 2 seconds, one key word
-that gets the brand-green box. "Du nennst den Betrag" alone fails: no speaker, no stakes.
+Ben, 2026-10-22: hooks often made no sense to him as a non-athlete ("Ferrari ruft an: Schumacher-Zeit, seine Geräte",
+"Trapp über 0:3 zur Pause in Barcelona"). Now, per clip:
+1. the writer decides who the moment is for (everyone, or fans of one sport: it depends on what is said) and writes
+   5 hooks in whatever shape fits the content, only world-famous names, never telegram fragments;
+2. a second Claude plays exactly that viewer (a TikTok user without sports knowledge, or a fan) and scores each hook:
+   do I get in 2 seconds what this is about and why I should stay? It names what confused it;
+3. while the best one scores below 4 of 5, the writer gets that critique and writes again (twice at most).
+The three best hooks go to the editor (one click to switch); hooks[0] is used.
+Research behind the look and the shapes (2026-10-21): peer outliers (DOAC, Front Office Sports, Tom Junkersdorf,
+Kicken & Kohle): framing text that adds to the audio, real stakes, one key word in the green box.
 """
 import json
 import sys
 
 from llm import ask_json
 
-SYSTEM = """You write the on-screen hook title for TikTok/Reels clips of the German sports podcast Behind The Athletes (host Mark Hartmann).
-The title sits at the top of the frame for the first 3 seconds. Its only job: make a scrolling viewer stop and watch.
+WRITER = """You write the on-screen hook title for TikTok/Reels clips of the German sports podcast Behind The Athletes (host Mark Hartmann).
+It sits on the clip for the first 3 seconds. Its only job: a scrolling viewer gets INSTANTLY what this is about and wants to stay.
+
+First decide who this moment is for (audience):
+- "everyone": the story works without any sports knowledge (money, fear, failure, success, family, pressure, a famous name, a business decision). Most clips.
+- "fans": it only lands with fans of one sport (a famous match, tactics, a club's history). Then name that sport in "fans_of".
+Write for that viewer. For "everyone", assume ZERO sports knowledge: no sports jargon, no match results, no "Remontada", no club or league insider terms, unless the hook itself explains them.
 
 Rules
-- German, sentence case, 3–8 words, at most 42 characters. Readable in under 2 seconds.
-- ADD to what is said, don't transcribe it: frame who is speaking and what is at stake. The viewer hears the clip anyway.
-- Specific beats vague: real names, real numbers, real sums from the clip ("80.000 € Ablöse", "mit 17"). Middle ground between concrete and mysterious: name the stakes, hold back the outcome.
-- Name the person when the name pulls (famous coach, player, club) or use their role ("Handball-Manager", "Weltmeisterin").
-- A quote in „…“ must be the speaker's own words, copied word for word from the clip text (you may cut words at the start or end, never change or add any).
-- No yes/no questions, no "Hast du dich je gefragt", no clickbait words like "krass", "unglaublich", "schockierend", no emoji, no hashtags.
-- Proven shapes (pick the one that fits the clip best; the examples are about OTHER clips, never reuse their wording):
-  1. Quote + context:        Klopp zur Mannschaft: „Wir sind nicht fertig“
-  2. Role/name + claim:       Weltmeister: Talent wird überschätzt
-  3. Specific number:         Mit 19 Profi, mit 27 pleite
-  4. Money reveal:            Was ein Zweitliga-Profi wirklich verdient
-  5. Warum …:                 Warum Profis nach der Karriere abstürzen
-  6. Das passiert, wenn …:    Das passiert, wenn du dem Trainer widersprichst
-  7. Contrarian:              Olympiasieger: „Ich hasse das Training“
-  8. Insider moment:          Was nach einem 0:5 in der Kabine passiert
-- key_word: the ONE word or short phrase (max 3 words, copied exactly from your hook) that carries the stakes: the sum, the number, the name or the emotional word. It gets the green box.
-- alts: two more hooks in different shapes, same rules."""
+- German, sentence case, 4–9 words, at most 48 characters. Readable in 2 seconds.
+- Every hook says WHO (a world-famous name, or the person's role in plain words a stranger gets: "ein deutscher Funk-Unternehmer", "ein Torwart", "eine Fußball-Nationalspielerin") and WHAT concretely happened or is at stake. Never "er", "ihm", "seine …", "uns" without saying who; never an unexplained thing ("seine Geräte": which?).
+- One complete, clear thought a stranger understands without the clip. No telegram fragments, no lists after a colon ("Ferrari ruft an: Schumacher-Zeit, seine Geräte" is bad: whose devices? what happened?).
+- Names: only world-famous ones (Ferrari, Schumacher, Messi, Bayern, Real Madrid, PSG, Olympia, NFL). Anyone else is described by role: "ein Handball-Manager", "ein Nationaltorwart", "eine Olympiasiegerin". The guest's name is on screen anyway.
+- Say the surprising thing plainly, with real stakes from the clip (money, a number, a risk, an emotion); hold back the outcome, not the topic.
+- Pick the shape that fits the content: a plain statement, a "Warum …?" question, or a short quote — a quote only with context ("Der Manager zum Star: „…“") and only words really said in the clip (you may cut words at the start or end, never change any).
+- Never invent facts. Everything must be supported by the clip text, the episode title or the guest's well-known role.
+- No yes/no questions, no "Hast du dich je gefragt", no "krass", "unglaublich", "schockierend", no emoji, no hashtags.
+- key_word: the ONE word or short phrase (max 3 words, copied exactly from that hook) that carries the stakes: the sum, the number, the famous name or the emotional word.
+Write 5 different hooks (different shapes and angles)."""
 
-SCHEMA = {
+CRITIC = """You are a viewer scrolling TikTok. You will be told who you are: either someone with NO sports knowledge at all, or a fan of one sport.
+For each hook (shown for 2 seconds over a podcast clip) judge honestly as that viewer:
+- clear: do I instantly understand what this is about? (1 = no idea, 5 = instantly)
+- pull: do I want to stay and hear the answer? (1 = no, 5 = I have to know)
+- confusing: the words or references that lose you, and what you'd need instead ("Who is Trapp?", "What is a Remontada?", "seine Geräte: whose?"). Empty if nothing.
+Also flag a hook that is misleading compared to what is really said in the clip (misleading: true/false).
+score = the lower of clear and pull, 0 if misleading."""
+
+W_SCHEMA = {
     "type": "object",
-    "properties": {"clips": {"type": "array", "items": {"type": "object", "properties": {
-        "key": {"type": "string"}, "hook": {"type": "string"}, "key_word": {"type": "string"},
-        "alts": {"type": "array", "items": {"type": "string"}}},
-        "required": ["key", "hook", "key_word", "alts"], "additionalProperties": False}}},
-    "required": ["clips"],
+    "properties": {
+        "audience": {"type": "string", "enum": ["everyone", "fans"]},
+        "fans_of": {"type": "string"},
+        "hooks": {"type": "array", "items": {"type": "object", "properties": {"hook": {"type": "string"}, "key_word": {"type": "string"}},
+                                             "required": ["hook", "key_word"], "additionalProperties": False}},
+    },
+    "required": ["audience", "fans_of", "hooks"],
+    "additionalProperties": False,
+}
+C_SCHEMA = {
+    "type": "object",
+    "properties": {"ratings": {"type": "array", "items": {"type": "object", "properties": {
+        "index": {"type": "integer"}, "clear": {"type": "integer"}, "pull": {"type": "integer"}, "misleading": {"type": "boolean"},
+        "confusing": {"type": "string"}, "score": {"type": "integer"}},
+        "required": ["index", "clear", "pull", "misleading", "confusing", "score"], "additionalProperties": False}}},
+    "required": ["ratings"],
     "additionalProperties": False,
 }
 
 
 def clean(h: dict) -> dict:
-    hook = " ".join(h["hook"].split())[:60]
+    hook = " ".join(h["hook"].split())[:70]
     key = h["key_word"].strip()
-    return {"hook": hook, "key_word": key if key and key in hook else "", "alts": [" ".join(a.split())[:60] for a in h["alts"][:2]]}
+    return {"hook": hook, "key_word": key if key and key in hook else ""}
+
+
+def clip_info(c: dict) -> str:
+    return json.dumps({"guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
+                       "current_title": c.get("old", ""), "clip_text": c["text"][:1800]}, ensure_ascii=False, indent=1)
+
+
+def critique(c: dict, w: dict, hooks: list) -> list:
+    who = "someone with NO sports knowledge at all" if w["audience"] == "everyone" else f"a fan of {w['fans_of'] or 'this sport'}"
+    data = ask_json(CRITIC, f"You are {who}.\n\nWhat is really said in the clip (to judge 'misleading'):\n{c['text'][:1800]}\n\nHooks:\n"
+                    + "\n".join(f"{i}. {h['hook']}" for i, h in enumerate(hooks)), C_SCHEMA, effort="low")
+    by = {r["index"]: r for r in data["ratings"]}
+    return [{**h, "score": by.get(i, {}).get("score", 0), "confusing": by.get(i, {}).get("confusing", "")} for i, h in enumerate(hooks)]
+
+
+def hook_for(c: dict) -> dict:
+    w = ask_json(WRITER, "The clip:\n" + clip_info(c), W_SCHEMA, effort="medium")
+    rated = critique(c, w, [clean(h) for h in w["hooks"] if h.get("hook")][:6])
+    for _ in range(2):  # up to two rewrites with the viewer's critique
+        if max((h["score"] for h in rated), default=0) >= 4:
+            break
+        notes = "\n".join(f"- {h['hook']} (score {h['score']}): {h['confusing'] or 'not gripping enough'}" for h in rated)
+        w2 = ask_json(WRITER, "The clip:\n" + clip_info(c) + f"\n\nThese hooks were tested on {w['audience']} viewers and did not work well enough:\n{notes}\n"
+                      "Write 5 new hooks that fix exactly these problems: say who and what, plainly.", W_SCHEMA, effort="medium")
+        rated += critique(c, w2, [clean(h) for h in w2["hooks"] if h.get("hook")][:6])
+    seen, top = set(), []
+    for h in sorted(rated, key=lambda h: -h["score"]):
+        if h["hook"].lower() not in seen:
+            seen.add(h["hook"].lower())
+            top.append({"text": h["hook"], "key": h["key_word"], "score": h["score"]})
+    top = top[:3]
+    return {"hook": top[0]["text"], "key_word": top[0]["key"], "alts": [t["text"] for t in top[1:]], "hooks": top,
+            "audience": w["audience"] if w["audience"] == "everyone" else f"fans: {w['fans_of']}"}
 
 
 def hooks(clips: list) -> dict:
-    payload = [{"key": c["key"], "guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
-                "current_title": c.get("old", ""), "clip_text": c["text"][:1600]} for c in clips]
-    data = ask_json(SYSTEM, "Clips:\n" + json.dumps(payload, ensure_ascii=False, indent=1), SCHEMA, effort="medium")
-    return {h["key"]: clean(h) for h in data["clips"] if h.get("key")}
+    return {c["key"]: hook_for(c) for c in clips if c.get("text")}
 
 
 if __name__ == "__main__":

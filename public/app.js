@@ -1026,6 +1026,7 @@ function review(P) {
 
   // ---- engine clips: what to post, Claude's graphics on click, Open in CapCut ----
   const engcard = page.querySelector('#engcard'), capBtn = bar.querySelector('#capcut');
+  const hookOpts = () => P.hook?.options?.length ? P.hook.options : P.hook?.text ? [{ text: P.hook.text, key: P.hook.key || '' }, ...(P.hook.alts || []).map(t => ({ text: t, key: '' }))] : [];
   if (P.engine) {
     const m = P.engine;
     const starterOnly = moments.every(x => x.starter || x.id === 'hooktitle' || x.id === 'nametag');
@@ -1035,9 +1036,19 @@ function review(P) {
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”: no spoken word was cut out.</div>`) : ''}
+      ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
       <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
       <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
+    // the hook: the three tested options (tools/clipalert/hooktext.py); one click puts another on the clip
+    const markHook = () => { const cur = moments.find(x => x.id === 'hooktitle')?.content?.text; engcard.querySelectorAll('.hookopt').forEach(b => b.classList.toggle('primary', hookOpts()[+b.dataset.h]?.text === cur)); };
+    engcard.querySelectorAll('.hookopt').forEach(b => b.onclick = () => {
+      const o = hookOpts()[+b.dataset.h], m = moments.find(x => x.id === 'hooktitle');
+      if (!o || !m) return toast('This clip has no hook title');
+      m.content = { ...m.content, text: o.text, key: o.key || '' };
+      save(); drawMoments(); markHook(); toast('Hook changed');
+    });
+    markHook();
     engcard.querySelector('#sfxon').onchange = e => api(`/projects/${id}/sfx`, { method: 'PUT', body: { on: e.target.checked } })
       .then(() => { toast(e.target.checked ? 'Sound effects on: you hear them in the preview, and they’re mixed in at the next render' : 'Sound effects off'); loadSfx(); }).catch(x => toast(x.message));
     engcard.addEventListener('click', async e => {
