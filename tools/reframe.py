@@ -37,7 +37,7 @@ from pathlib import Path
 import Quartz
 import Vision
 from Foundation import NSURL
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 OUT_W, OUT_H = 1080, 1920
 MIN_SHOT = 0.5            # s; shorter shots merge into the previous one
@@ -907,6 +907,33 @@ def box_half(f, W, H, tile=None):
     return (x, y, x + cw, y + ch)
 
 
+def half_picture(img, f, W, H, tile=None):
+    """The speaker for the free half (OUT_W x OUT_H/2) while a half-screen graphic runs. Normally a crop (box_half). If the
+    face, forehead to chin, doesn't fit in that crop (a very close camera, a narrow webcam tile), the speaker is shown
+    smaller (Ben, 2026-10-22: a graphic must never cover part of the face): a bigger box around the face, and wherever it
+    reaches past the picture (or the tile) a blurred, darkened copy of the picture fills in."""
+    hw, hh = OUT_W, OUT_H // 2
+    box = box_half(f, W, H, tile)
+    fh = f["h"] * H  # face height in source pixels (Vision: about eyebrows to chin)
+    need = (f["x"] * W - 0.5 * fh, f["y"] * H - 0.7 * fh, f["x"] * W + 0.5 * fh, f["y"] * H + 0.6 * fh)  # forehead, chin, cheeks
+    if box[0] <= need[0] and box[1] <= need[1] and box[2] >= need[2] and box[3] >= need[3]:
+        return img.resize((hw, hh), Image.Resampling.LANCZOS, box=box)
+    # zoomed out: a box with the face and some room (the half's shape), centred on the face like box_half
+    nw, nh = need[2] - need[0], need[3] - need[1]
+    dh = max(nh * 1.15, nw * 1.15 * hh / hw)  # just enough room: as little zoom-out as possible
+    dw = dh * hw / hh
+    dx0, dy0 = f["x"] * W - dw / 2, (need[1] + need[3]) / 2 - dh * 0.5
+    ax0, ax1 = (tile[0] * W, tile[1] * W) if tile else (0, W)
+    s = hw / dw  # source px -> half px
+    out = img.resize((hw, hh), Image.Resampling.LANCZOS, box=box).filter(ImageFilter.GaussianBlur(28))
+    out = ImageEnhance.Brightness(out).enhance(0.55)
+    rx0, ry0, rx1, ry1 = max(dx0, ax0), max(dy0, 0), min(dx0 + dw, ax1), min(dy0 + dh, H)
+    if rx1 - rx0 > 2 and ry1 - ry0 > 2:
+        sharp = img.resize((max(1, round((rx1 - rx0) * s)), max(1, round((ry1 - ry0) * s))), Image.Resampling.LANCZOS, box=(rx0, ry0, rx1, ry1))
+        out.paste(sharp, (round((rx0 - dx0) * s), round((ry0 - dy0) * s)))
+    return out
+
+
 def audio_filter(pieces, f0, fps):
     """The audio of every run of pieces that is continuous in the source, with 8 ms fades at each join."""
     runs = []
@@ -986,7 +1013,7 @@ def render(raw, edit_path, dest, base=None):
                         # the speaker moves into the free half; the graphic covers the other one
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
                         out = Image.new("RGB", (OUT_W, OUT_H))
-                        out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half({"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile"))),
+                        out.paste(half_picture(img, {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile")),
                                   (0, OUT_H // 2 if half["place"] == "top" else 0))
                     elif s["kind"] == "wide":
                         a, b = s["faces"][:2]
