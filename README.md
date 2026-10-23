@@ -45,6 +45,13 @@ TikTok lives off pace (Ben, 2026-10-20): 25–45 s clips, something changes ever
 
 An editable CapCut 9.4 project: the main track cut at every zoom change (each piece has its zoom as scale), the captions as CapCut text, every rendered graphic (ProRes 4444 with alpha) on its own track, plus the BTA logo and Lucas's outro on their own tracks. Media goes to `~/Movies/BTA Editor/<clip>/` (CapCut is sandboxed). CapCut must be closed while a project is added: the button asks, then quits and reopens CapCut. `CAPCUT_DRY=1` builds without installing. ⚠️ Whether CapCut 9.4 opens these projects is not confirmed yet.
 
+## Posting kit (`lib/posting.mjs`, from the B-roll Studio)
+
+So TikTok search finds the clip (TikTok drops the file's metadata; it ranks by what is said, text on screen, caption + hashtags and the cover). Written on its own after a clip is prepared, planned or cut again, in the background:
+- Claude (haiku) names 6 German search seeds, the guest's name first; TikTok's own search suggestions for them (`/api/search/general/sug/` with `app_language=de-DE&region=DE`, no login, unofficial) come back; Claude (sonnet) picks the phrase and writes the caption (phrase in line 1, guest's full name, a question), 4–6 specific hashtags (no #fyp), a comment to pin (BTA as „wir“, points to the full episode) and the cover title. Extra input: the Clip Alert terms (`clip-alerts/terms.json`), the clip's trending term, optional Creator Search Insights screenshots or pasted terms.
+- Cover: `cover.png`, 1080 × 1920: a frame from the first 8 s with the guest's face big (never while a half or full-screen graphic is planned: those frames are empty for the graphic), the title on the look's band inside the 3:4 middle of the profile grid, away from the face. „Use player frame“ takes the paused frame.
+- `post.json` holds it. Once the caption or comment is edited by hand, later runs leave it alone; only „Write again“ writes it new. Without TikTok's suggestions (endpoint down) Claude estimates the phrase and says so.
+
 ## Inherited from BTA Studio
 
 ## Built for the BTA format

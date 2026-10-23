@@ -22,6 +22,7 @@ const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
+import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -56,10 +57,25 @@ function job(id, kind, fn) {
   let chain = Promise.resolve();
   const update = v => (chain = chain.then(() => patch(dir, v)));
   (async () => {
-    try { await fn(dir, update); }
+    let ok = false;
+    try { await fn(dir, update); ok = true; }
     catch (e) { console.error(e); await chain; await patch(dir, { status: 'error', error: e.message.slice(0, 600) }); }
     finally { await chain; busy.delete(id); }
+    // a clip that is (newly) cut or planned gets its posting kit
+    if (ok && ['prepare', 'analyze', 'plan', 'recut'].includes(kind)) autoPost(dir, id);
   })();
+}
+
+// posting kit (lib/posting.mjs): written on its own after a clip is prepared, planned or cut again, unless Ben
+// already edited the caption or comment by hand (then only "Write again" writes it new)
+const posting = new Set();
+async function autoPost(dir, id) {
+  const old = await readJSON(join(dir, 'post.json'), null);
+  if (old?.edited || posting.has(id)) return;
+  posting.add(id);
+  try { await makeCover(dir, PORT, await writePost(dir, { terms: old?.terms || '' })); }
+  catch (e) { console.log('[post]', e.message.slice(0, 300)); }
+  finally { posting.delete(id); }
 }
 
 // an engine clip from scratch (also "Try again" after a failed download): prepare, then the graphics plan if asked
@@ -284,6 +300,12 @@ async function api(req, res, url) {
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
     return send(res, 404, { error: 'not found' });
   }
+  // copy text through the Mac (the app's web view doesn't always let the page use the clipboard)
+  if (parts[1] === 'clipboard' && method === 'POST') {
+    const b = await body(req);
+    await run('pbcopy', [], { input: String(b.text || '').slice(0, 10000) });
+    return send(res, 200, { ok: true });
+  }
   if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
     const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
     const list = (await Promise.all(ids.map(id => readJSON(join(PROJECTS, id, 'project.json'))))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
@@ -317,7 +339,8 @@ async function api(req, res, url) {
     // projects from before the scrub-friendly review copy get one in the background
     const review = await stat(join(dir, 'review.mp4')).then(() => true).catch(() => false);
     if (!review && P.duration && !busy.get(id) && !reviewing.has(id)) { reviewing.add(id); makeReview(dir).catch(e => console.log('[review]', e.message)).finally(() => reviewing.delete(id)); }
-    return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final, review });
+    const post = await readJSON(join(dir, 'post.json'), null);
+    return send(res, 200, { ...P, busy: busy.get(id) || null, plan, transcript, clips, final, review, post, postBusy: posting.has(id), insights: await insightFiles(dir) });
   }
   if (!sub && method === 'DELETE') { if (busy.get(id)) return send(res, 409, { error: 'busy' }); await rm(dir, { recursive: true, force: true }); return send(res, 200, { ok: true }); }
   if (sub === 'info') {
@@ -520,6 +543,33 @@ async function api(req, res, url) {
       kickPreviews(d, id, PORT); // previews pause while a full render runs
     });
     return send(res, 200, { ok: true });
+  }
+  // posting kit (lib/posting.mjs): Creator Search Insights screenshots, caption + hashtags + comment, cover
+  if (sub === 'insights') {
+    if (method === 'POST') {
+      const name = `${Date.now()}-${(url.searchParams.get('name') || 'shot.png').replace(/[^\w.-]/g, '_')}`;
+      await mkdir(join(dir, 'insights'), { recursive: true });
+      await pipeline(req, createWriteStream(join(dir, 'insights', name)));
+    }
+    if (method === 'DELETE' && parts[4]) await rm(join(dir, 'insights', parts[4].replace(/[^\w.-]/g, '')), { force: true });
+    return send(res, 200, { insights: await insightFiles(dir) });
+  }
+  if (sub === 'post') {
+    try {
+      if (method === 'POST') {
+        if (posting.has(id)) return send(res, 409, { error: 'Claude is already writing the posting kit for this clip' });
+        const b = await body(req); posting.add(id);
+        try { return send(res, 200, await makeCover(dir, PORT, await writePost(dir, { terms: String(b.terms || '').slice(0, 2000) }))); } finally { posting.delete(id); }
+      }
+      if (method === 'PUT') {
+        const b = await body(req), old = await readJSON(join(dir, 'post.json'), {});
+        const post = { ...old, caption: String(b.caption ?? old.caption ?? ''), comment: String(b.comment ?? old.comment ?? ''), hashtags: Array.isArray(b.hashtags) ? b.hashtags.map(String) : old.hashtags || [],
+          edited: old.edited || ['caption', 'comment'].some(k => b[k] !== undefined && b[k] !== old[k]),
+          cover: { ...old.cover, ...(b.cover ? { title: String(b.cover.title ?? old.cover?.title ?? '').slice(0, 40), sub: String(b.cover.sub ?? old.cover?.sub ?? '').slice(0, 30), t: Number(b.cover.t ?? old.cover?.t ?? 1) } : {}) } };
+        await writeJSON(join(dir, 'post.json'), post);
+        return send(res, 200, b.cover ? await makeCover(dir, PORT, post) : post);
+      }
+    } catch (e) { return send(res, 500, { error: e.message.slice(0, 400) }); }
   }
   if (sub === 'reveal' && method === 'POST') {
     const b = await body(req);

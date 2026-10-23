@@ -379,6 +379,7 @@ function review(P) {
     <div class="right">
       <div id="pgcard" class="card panel" hidden></div>
       <div id="engcard" class="card panel engcard" hidden></div>
+      <div id="postkit" class="card panel"></div>
       <div id="results"></div>
       <div class="card panel">
         <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Look</h2><div class="row" id="stylepick"></div></div>
@@ -1121,8 +1122,7 @@ function review(P) {
       <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
       ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
-      <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption for TikTok</span><p id="engcap">${esc(m.caption)}</p><p class="cahash">${(m.hashtags || []).map(esc).join(' ')}</p>
-      <div class="row"><button class="btn small" data-e="copy">Copy caption</button>${starterOnly ? `<button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button>` : ''}</div></div>`;
+      ${starterOnly ? `<div class="row"><button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button></div>` : ''}`;
     // the hook: the three tested options (tools/clipalert/hooktext.py); one click puts another on the clip
     const markHook = () => { const cur = moments.find(x => x.id === 'hooktitle')?.content?.text; engcard.querySelectorAll('.hookopt').forEach(b => b.classList.toggle('primary', hookOpts()[+b.dataset.h]?.text === cur)); };
     engcard.querySelectorAll('.hookopt').forEach(b => b.onclick = () => {
@@ -1145,9 +1145,6 @@ function review(P) {
     engcard.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
       const b = e.target.closest('[data-e]'); if (!b) return;
-      if (b.dataset.e === 'copy') {
-        try { await navigator.clipboard.writeText(`${m.caption}\n\n${(m.hashtags || []).join(' ')}`); toast('Caption copied'); } catch { toast('Copying didn’t work here'); }
-      }
       if (b.dataset.e === 'graphics') {
         b.disabled = true; b.innerHTML = '<span class="spin"></span> Starting…';
         try { await api(`/projects/${id}/replan`, { method: 'POST', body: { note: '' } }); route(); } catch (err) { toast(err.message); b.disabled = false; b.textContent = '✦ Add motion graphics'; }
@@ -1196,6 +1193,92 @@ function review(P) {
     r.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { rv.src = b.dataset.w; rv.play(); });
     box.appendChild(r);
   }
+  // ---- posting kit: Creator Search Insights in, caption + hashtags + comment + cover out (lib/posting.mjs)
+  let post = P.post, shots = P.insights || [], kitBusy = !!P.postBusy, kitTimer = null;
+  // written on its own after planning: wait for it
+  const waitPost = async () => {
+    clearTimeout(kitTimer);
+    if (!alive()) return;
+    const q = await api(`/projects/${id}`).catch(() => null);
+    if (q && !q.postBusy) { kitBusy = false; post = q.post; drawPost(); return; }
+    kitTimer = setTimeout(waitPost, 4000);
+  };
+  // copies through the Mac (pbcopy on the local server); the browser clipboard only as a fallback.
+  // Says so when it didn't work instead of claiming success.
+  const copyText = async (text, btn) => {
+    let ok = await api('/clipboard', { method: 'POST', body: { text } }).then(() => true, () => false);
+    if (!ok) ok = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+    const was = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    btn.textContent = ok ? '✓ Copied' : 'Couldn’t copy: select the text and press ⌘C';
+    setTimeout(() => { btn.textContent = was; }, ok ? 1400 : 4000);
+  };
+  const tagsText = () => (post?.hashtags || []).map(t => '#' + t).join(' ');
+  function drawPost() {
+    const box = page.querySelector('#postkit');
+    box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Posting kit</h2><span class="sub" style="margin:0">So TikTok search finds this clip</span></div>
+      <p class="sub" style="margin:0 0 12px">Written for you once the clip is ready: Claude checks what people type into TikTok’s search (German suggestions, the Clip Alert terms) and aims the caption and cover at it.</p>
+      ${kitBusy ? `<div class="kitwait">Claude is writing the caption and cover… (about 30–60 s)</div>` : ''}
+      <details class="kitmore" ${shots.length ? 'open' : ''}><summary>Optional: add Creator Search Insights</summary>
+        <p class="sub" style="margin:8px 0 10px">In TikTok, search “Creator Search Insights”, look up the guest or topic and screenshot the list (<b>Content gap</b> terms are gold). Then click Write again.</p>
+        <label class="kitdrop"><input type="file" accept="image/*" multiple hidden><span>Drop screenshots here or click to choose</span></label>
+        <div class="kitshots">${shots.map(f => `<div style="background-image:url(/projects/${id}/insights/${encodeURIComponent(f)})"><button data-del="${esc(f)}" title="Remove">×</button></div>`).join('')}</div>
+        <textarea class="field" id="kterms" rows="2" placeholder="…or paste search terms">${esc(post?.terms || '')}</textarea>
+      </details>
+      ${kitBusy ? '' : `<div class="row" style="margin-top:10px"><button class="btn ${post ? '' : 'accent'}" id="kwrite">${post ? '✦ Write again' : '✦ Write caption & cover'}</button></div>`}
+      ${post ? `<div class="kitgrid">
+        <div>
+          <div class="kphrase">Aiming for <b>${esc(post.phrase)}</b></div>
+          <p class="sub" style="margin:2px 0 0">${esc(post.why)}${post.alternates?.length ? ` · Also covers: ${post.alternates.map(esc).join(' · ')}` : ''}</p>
+          ${post.suggestions?.length ? `<p class="sub" style="margin:6px 0 0;font-size:13px">TikTok search suggests: ${post.suggestions.slice(0, 8).map(esc).join(' · ')}</p>` : ''}
+          <label class="klabel">Caption<textarea class="field" id="kcap" rows="9">${esc(post.caption)}</textarea></label>
+          <label class="klabel">Hashtags<input class="field" id="ktags" value="${esc(tagsText())}"></label>
+          <div class="row" style="margin-top:8px"><button class="btn small primary" id="kcopy">Copy caption + hashtags</button></div>
+          <label class="klabel">Comment to pin<textarea class="field" id="kcom" rows="3">${esc(post.comment)}</textarea></label>
+          <div class="row" style="margin-top:8px"><button class="btn small" id="kcopyc">Copy comment</button></div>
+        </div>
+        <div class="kcover">
+          <img src="/projects/${id}/cover.png?v=${post.coverAt || post.made}" alt="Cover">
+          <label class="klabel">Cover title<input class="field" id="ktitle" value="${esc(post.cover?.title || '')}"></label>
+          <label class="klabel">Small line<input class="field" id="ksub" value="${esc(post.cover?.sub || '')}"></label>
+          <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn small" id="kframe" title="Pause the player on the frame you want first">Use player frame</button><button class="btn small" id="kupd">Update cover</button><button class="btn small primary" id="ksave">Show in Finder</button></div>
+        </div></div>` : ''}`;
+    const $k = s => box.querySelector(s);
+    const upload = async files => {
+      for (const f of files) { try { shots = (await api(`/projects/${id}/insights?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f, headers: {} })).insights; } catch (e) { toast(e.message); } }
+      drawPost();
+    };
+    $k('.kitdrop input').onchange = e => upload([...e.target.files]);
+    const drop = $k('.kitdrop');
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); };
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = async e => { e.preventDefault(); shots = (await api(`/projects/${id}/insights/${encodeURIComponent(b.dataset.del)}`, { method: 'DELETE' })).insights; drawPost(); });
+    if (kitBusy) { kitTimer = setTimeout(waitPost, 4000); }
+    $k('#kwrite') && ($k('#kwrite').onclick = async () => {
+      kitBusy = true; const terms = $k('#kterms').value; drawPost();
+      try { post = await api(`/projects/${id}/post`, { method: 'POST', body: { terms } }); } catch (e) { toast(e.message); }
+      kitBusy = false; if (alive()) drawPost();
+    });
+    if (!post) return;
+    const save = async (extra = {}) => {
+      const body = { caption: $k('#kcap').value, comment: $k('#kcom').value, hashtags: $k('#ktags').value.split(/[\s,]+/).map(t => t.replace(/^#/, '')).filter(Boolean), ...extra };
+      try { post = await api(`/projects/${id}/post`, { method: 'PUT', body }); } catch (e) { toast(e.message); }
+      return post;
+    };
+    ['#kcap', '#kcom', '#ktags'].forEach(sel => $k(sel).onchange = () => save());
+    // copy what is in the fields right now (saving runs alongside)
+    $k('#kcopy').onclick = e => { const tags = $k('#ktags').value.split(/[\s,]+/).map(t => t.replace(/^#/, '')).filter(Boolean).map(t => '#' + t).join(' '); copyText(`${$k('#kcap').value}\n\n${tags}`, e.target); save(); };
+    $k('#kcopyc').onclick = e => copyText($k('#kcom').value, e.target);
+    const cover = async t => {
+      const b = $k('#kupd'); b.disabled = true; b.textContent = 'Making cover…';
+      await save({ cover: { title: $k('#ktitle').value, sub: $k('#ksub').value, t: t ?? post.cover?.t } });
+      if (alive()) drawPost();
+    };
+    $k('#kupd').onclick = () => cover();
+    $k('#kframe').onclick = () => cover(+video.currentTime.toFixed(2));
+    $k('#ksave').onclick = () => api(`/projects/${id}/reveal`, { method: 'POST', body: { path: 'cover.png' } });
+  }
+  drawPost();
   drawMoments();
   showResults(P);
   if (P.status === 'rendering') poll();
