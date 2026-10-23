@@ -52,6 +52,7 @@ async function route() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
+  if (location.hash.startsWith('#/rendered')) return renderedView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -131,6 +132,50 @@ async function homeView() {
     const st = p.status === 'error' ? 'error' : WORKING.includes(p.status) || p.status === 'rendering' ? 'work' : 'ready';
     const label = { ready: 'Ready to review', done: 'Rendered', error: 'Needs attention', rendering: 'Rendering' }[p.status] || 'Working';
     rec.appendChild(h(`<a class="proj" href="#/p/${p.id}"><div class="th" style="background-image:url('${p.duration ? `/api/projects/${p.id}/still?t=${Math.min(3, p.duration / 2)}` : ''}')"></div><b>${esc(p.guest || p.name)}</b><span class="pill ${st}"><i class="dot"></i>${label}</span></a>`));
+  }
+}
+
+// ---------------- Rendered: every finished clip, the newest render first, so the right final.mp4 is quick to find ----------------
+async function renderedView() {
+  crumbs.innerHTML = '<b>Rendered</b>';
+  app.innerHTML = '';
+  const page = h(`<div><div class="libhead"><div><h1>Rendered</h1><p class="sub" style="margin:0">Every rendered clip, the newest first. Hover a card to play it.</p></div></div><div id="rdList"><div class="empty">Loading…</div></div></div>`);
+  app.appendChild(page);
+  const list = (await api('/projects')).filter(p => p.rendered).sort((a, b) => b.rendered.localeCompare(a.rendered));
+  const box = page.querySelector('#rdList');
+  // a clip rendering again has no final.mp4 for now: it shows as such, and the page refreshes once it is done
+  const again = list.some(p => p.status === 'rendering');
+  if (again) { const t = setTimeout(() => location.hash.startsWith('#/rendered') && renderedView(), 10000); stopView = () => clearTimeout(t); }
+  if (!list.length) { box.innerHTML = '<div class="empty">Nothing rendered yet.</div>'; return; }
+  box.innerHTML = '';
+  const dayKey = d => d.toLocaleDateString('sv-SE');
+  const now = new Date(), yest = new Date(now - 864e5);
+  const dayLabel = d => dayKey(d) === dayKey(now) ? 'Today' : dayKey(d) === dayKey(yest) ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  let grid = null, last = null;
+  for (const p of list) {
+    const d = new Date(p.rendered);
+    if (dayKey(d) !== last) {
+      last = dayKey(d);
+      box.appendChild(h(`<h2 class="rdday">${esc(dayLabel(d))}</h2>`));
+      grid = box.appendChild(h('<div class="grid"></div>'));
+    }
+    const still = p.duration ? `/api/projects/${p.id}/still?t=${Math.min(3, p.duration / 2)}` : '';
+    const card = h(`<a class="proj rdproj" href="#/p/${p.id}">
+      <div class="th" style="background-image:url('${still}')">${p.status === 'rendering' ? `<span class="pill work rdagain"><i class="dot"></i>Rendering again</span>`
+        : `<video muted loop playsinline preload="none" data-src="/projects/${p.id}/final.mp4?v=${encodeURIComponent(p.rendered)}"></video>`}</div>
+      <b>${esc(p.name || p.guest)}</b>
+      <span class="sub rdmeta">${esc(p.guest && p.guest !== p.name ? p.guest + ' · ' : '')}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
+      <button class="btn small ghost rdfind" title="Show final.mp4 in Finder">Show in Finder</button></a>`);
+    const v = card.querySelector('video');
+    if (v) {
+      card.addEventListener('mouseenter', () => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); });
+      card.addEventListener('mouseleave', () => { v.pause(); });
+    }
+    card.querySelector('.rdfind').addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      api(`/projects/${p.id}/reveal`, { method: 'POST', body: { path: 'final.mp4' } }).catch(x => toast(x.message));
+    });
+    grid.appendChild(card);
   }
 }
 
