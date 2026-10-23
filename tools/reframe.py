@@ -880,10 +880,19 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         else:
             runs.append({"a": p["a"], "b": p["b"], "o": p["o"], "cold": p["cold"]})
     out_words = []
+    # a word whose start Whisper put a little into a cut pause, while the word itself is kept (Ben, 2026-10-23: "ich
+    # wusste noch viel zu wenig" lost its "noch" in the captions, not in the sound): it belongs to the run most of it is in
+    inside = lambda w, r: r["a"] / fps <= w["s"] + 0.02 < r["b"] / fps
+    # (also when Whisper stretched it over an "äh" that was cut: "äh, äh, Produkt", "ähm Louis", Ferrari clip)
+    over = lambda w, r: min(w["e"], r["b"] / fps) - max(w["s"], r["a"] / fps)
+    def mostly(w, r):
+        same = [q for q in runs if q["cold"] == r["cold"]]
+        return w["s"] < r["a"] / fps and over(w, r) >= 0.1 and not any(inside(w, q) for q in same) \
+            and over(w, r) >= max(over(w, q) for q in same)
     for r in runs:
         r_end = (r["o"] + r["b"] - r["a"]) / fps
         for w in words:
-            if r["a"] / fps <= w["s"] + 0.02 < r["b"] / fps and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS and not w.get("drop"):
+            if (inside(w, r) or mostly(w, r)) and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS and not w.get("drop"):
                 s0 = max(r["o"] / fps, (r["o"] + w["s"] * fps - r["a"]) / fps)
                 e0 = min(r_end, (r["o"] + w["e"] * fps - r["a"]) / fps)
                 out_words.append({"w": w["w"], "s": round(s0, 3), "e": round(max(e0, s0 + 0.04), 3)})
