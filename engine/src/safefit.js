@@ -99,7 +99,13 @@ export function safeFit(ctx, tpl, W) {
       const o = R(), clips = new Map();
       // layers that fill the frame at any moment are backgrounds
       // (a layer that carries text itself, like a full-width centred title row, is never a backdrop)
-      for (const e of root.querySelectorAll('*')) if (!ownText(e) && backdrop(local(e.getBoundingClientRect(), o))) bleeds.add(e);
+      // (nor is a window its text rises through, however wide: the text and its window move together)
+      for (const e of root.querySelectorAll('*')) {
+        const b = local(e.getBoundingClientRect(), o);
+        if (ownText(e) || !backdrop(b)) continue;
+        if (!full(b) && e.textContent.trim() && getComputedStyle(e).overflow !== 'visible') continue;
+        bleeds.add(e);
+      }
       // readable text: visible, filled (not an outline), and not decoration that runs off the frame on purpose
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
