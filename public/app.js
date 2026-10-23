@@ -1019,7 +1019,12 @@ function review(P) {
             video.src = `/projects/${id}/${P.review ? 'review' : 'source'}.mp4?v=${Date.now()}`;
             video.addEventListener('loadedmetadata', () => { video.currentTime = t; if (playing) video.play(); }, { once: true });
             toast('Preview updated');
-            api(`/projects/${id}`).then(q => { P.facecheck = q.facecheck; const el = page.querySelector('#facecheck'); if (el) el.innerHTML = faceCheckHTML(q.facecheck); }).catch(() => {});
+            api(`/projects/${id}`).then(q => {
+              P.facecheck = q.facecheck; const el = page.querySelector('#facecheck'); if (el) el.innerHTML = faceCheckHTML(q.facecheck);
+              // the captions follow the new framing too (a hidden half-screen graphic left them at its height,
+              // in the guest's face, until the page was reloaded; Ben, 2026-10-23)
+              P.layout = q.layout; frame.contentWindow?.postMessage({ type: 'layout', layout: q.layout }, '*'); loaded = null;
+            }).catch(() => {});
           }
           break;
         }

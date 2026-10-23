@@ -17,13 +17,17 @@ export function captionLayer(el, FULL_H) {
   Object.assign(wrap.style, { position: 'absolute', left: Math.round(safeCenterX * 1080) + 'px', top: '0', width: MAXW + 'px', marginLeft: -MAXW / 2 + 'px', textAlign: 'center', pointerEvents: 'none', willChange: 'transform, opacity' });
   el.appendChild(wrap);
 
-  async function set(d, layout) {
-    data = d; style = captionStyle(d); words = d?.words || [];
-    groups = d?.on ? afterHook(captionGroups(words, style), d.from || 0) : [];
+  // where the captions sit: the layout's caption box, or per shot for engine clips
+  function place(layout) {
     const c = layout?.caption;
     y = FULL_H * (c ? (c.top + c.bottom) / 2 : layout?.stacked ? 0.5 : 0.66);
     // engine clips switch between a stacked split and close-ups: the height follows the shot ([{s, e, y}], 0..1)
     bands = Array.isArray(layout?.captionBands) && layout.captionBands.length ? layout.captionBands : null;
+  }
+  async function set(d, layout) {
+    data = d; style = captionStyle(d); words = d?.words || [];
+    groups = d?.on ? afterHook(captionGroups(words, style), d.from || 0) : [];
+    place(layout);
     built = -1;
     await document.fonts.load(`${style.weight} ${style.size}px "${style.font}"`).catch(() => {});
   }
@@ -105,5 +109,5 @@ export function captionLayer(el, FULL_H) {
     });
     return moving ? null : `${gi}|${spoken}`;
   }
-  return { set, frame, get groups() { return groups; } };
+  return { set, place, frame, get groups() { return groups; } };
 }

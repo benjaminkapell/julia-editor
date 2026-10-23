@@ -179,6 +179,9 @@ if (RENDER) {
     const m = e.data || {};
     if (m.type === 'reload-library') { libVersion = Date.now(); return; }
     if (m.type === 'captions') { await caps.set(m.captions, info.layout); caps.frame(lastCap); return; }
+    // the clip was framed again for its half-screen graphics: new caption heights and halves (the page sends the
+    // moment again, so a graphic is rebuilt in its new region)
+    if (m.type === 'layout') { info.layout = m.layout; caps.place(m.layout); caps.frame(lastCap); return; }
     if (m.type === 'captime') { lastCap = m.t; caps.frame(m.t); return; }
     if (m.type === 'moment') {
       if (await build(m.moment, m.style)) { show(); parent.postMessage({ type: 'ready', id: m.moment.id }, '*'); }
