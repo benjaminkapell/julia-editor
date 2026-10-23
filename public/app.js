@@ -1071,7 +1071,7 @@ function review(P) {
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”${P.wordcheck.removed?.length ? ' or a stumble taken out on purpose' : ''}: no spoken word was lost.</div>`) : ''}
       <div class="cutpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Cut out besides pauses · click to cut again (the graphics move along)</div>
-        <div class="row" style="flex-wrap:wrap;gap:6px">${[['filler', '“äh” only'], ['repeats', 'Repeats'], ['all', 'All stumbles']].map(([k, t]) => `<button class="btn small cutopt${(P.cut || 'filler') === k ? ' primary' : ''}" data-cut="${k}" title="${esc({ filler: 'Only “äh”, “ähm” and pauses (how every clip was cut until 23 Oct)', repeats: 'Also words said twice by mistake: “ich ich ich wollte” → “ich wollte”', all: 'Also broken-off sentence starts and meaningless “also”, “ne?”, “so”, “ja” (Claude marks them; never numbers, names or statements)' }[k])}">${t}</button>`).join('')}</div>
+        <div class="row" style="flex-wrap:wrap;gap:6px">${[['filler', '“äh” only'], ['repeats', 'Repeats'], ['all', 'All stumbles']].map(([k, t]) => `<button class="btn small cutopt${(P.cutMode || 'filler') === k ? ' primary' : ''}" data-cut="${k}" title="${esc({ filler: 'Only “äh”, “ähm” and pauses (how every clip was cut until 23 Oct)', repeats: 'Also words said twice by mistake: “ich ich ich wollte” → “ich wollte”', all: 'Also broken-off sentence starts and meaningless “also”, “ne?”, “so”, “ja” (Claude marks them; never numbers, names or statements)' }[k])}">${t}</button>`).join('')}</div>
         ${P.wordcheck?.removed?.length ? `<p class="sub" style="font-size:12px;margin:6px 0 0">Taken out: ${P.wordcheck.removed.map(w => `<s>${esc(w)}</s>`).join(' ')}</p>` : ''}</div>
       <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
       ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
@@ -1089,7 +1089,7 @@ function review(P) {
     markHook();
     // the cut switch: what goes besides pauses; cutting again takes a minute or two ("All stumbles" asks Claude)
     engcard.querySelectorAll('.cutopt').forEach(b => b.onclick = async () => {
-      if ((P.cut || 'filler') === b.dataset.cut) return;
+      if ((P.cutMode || 'filler') === b.dataset.cut) return;
       engcard.querySelectorAll('.cutopt').forEach(x => x.disabled = true);
       b.innerHTML = '<span class="spin"></span> Cutting…';
       try { await api(`/projects/${id}/cut`, { method: 'PUT', body: { mode: b.dataset.cut } }); toast('Cutting again: the clip reloads when it’s done'); route(); }

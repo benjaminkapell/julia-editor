@@ -475,9 +475,9 @@ async function api(req, res, url) {
     const { mode } = await body(req);
     if (!CUT_MODES.includes(mode)) return send(res, 400, { error: 'Unknown cut' });
     if (busy.get(id)) return send(res, 409, { error: 'The clip is busy, try again in a moment' });
-    await patch(dir, { cut: mode });
+    await patch(dir, { cutMode: mode });
     job(id, 'recut', (d, update) => recutClip(d, update));
-    return send(res, 200, { ok: true, cut: mode });
+    return send(res, 200, { ok: true, cutMode: mode });
   }
   // engine clips: prepare again with the current framing and zooms (the plan goes back to the starter plan)
   if (sub === 'reprepare' && method === 'POST') {
