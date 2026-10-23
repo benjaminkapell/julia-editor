@@ -21,7 +21,7 @@ import { soundCues, SFX } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
-import { newClipProject, prepareClip, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
+import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
@@ -467,6 +467,17 @@ async function api(req, res, url) {
     try { return send(res, 200, await redoMoment(dir, b.moment, b.note)); }
     catch (e) { return send(res, 500, { error: e.message }); }
     finally { busy.delete(id); }
+  }
+  // the cut switch (Ben, 2026-10-23): what goes besides pauses ("äh" only, repetitions, all stumbles); cut again from the
+  // download on disk, the graphics move with their sentences (recutClip)
+  if (sub === 'cut' && method === 'PUT') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be cut again' });
+    const { mode } = await body(req);
+    if (!CUT_MODES.includes(mode)) return send(res, 400, { error: 'Unknown cut' });
+    if (busy.get(id)) return send(res, 409, { error: 'The clip is busy, try again in a moment' });
+    await patch(dir, { cut: mode });
+    job(id, 'recut', (d, update) => recutClip(d, update));
+    return send(res, 200, { ok: true, cut: mode });
   }
   // engine clips: prepare again with the current framing and zooms (the plan goes back to the starter plan)
   if (sub === 'reprepare' && method === 'POST') {

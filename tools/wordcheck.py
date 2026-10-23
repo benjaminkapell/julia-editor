@@ -1,10 +1,11 @@
-"""wordcheck.py <raw.mp4> <edit.json> <raw-transcript.json> -> JSON {"lost": [{"at", "text"}], "cuts": n}
+"""wordcheck.py <raw.mp4> <edit.json> <raw-transcript.json> [disfluency.json] -> JSON {"lost": [{"at", "text"}], "cuts": n, "removed": [...]}
 
 The proof that the pause cut kept every spoken word (Ben, 2026-10-21: "committed" was cut out of the Bob Hanning
 clip while the captions still showed it). It listens to exactly what was cut out: every gap between two kept pieces
 of the clip's body must be silence or a filler ("äh"). A gap with audible sound in it is transcribed twice (plainly and
 with a filler prompt); if Whisper hears the same real word both times, it is reported with the clip time where it went missing ("at", seconds in the clip).
 Comparing two transcripts of source and clip instead would flag every word Whisper hears differently.
+Stumbles the editor's cut switch took out on purpose (tools/disfluency.py) count like fillers and are listed as "removed".
 """
 import difflib
 import json
@@ -35,11 +36,14 @@ def hear(path, a, b, prompt=None):
                                       condition_on_previous_text=False, temperature=0.0, verbose=None).get("text", "").strip()
 
 
-def main(raw, edit_path, transcript):
+def main(raw, edit_path, transcript, drop_path=None):
     edit = json.load(open(edit_path))
     fps = (edit["f1"] - edit["f0"]) / edit["source_duration"]  # the download's frame rate (25, 29.97, ...)
     t0 = edit["start"]
     fillers = [w for w in json.load(open(transcript)).get("words", []) if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS]
+    drops = json.load(open(drop_path)).get("drop", []) if drop_path and Path(drop_path).exists() else []
+    fillers += drops  # cut on purpose: not lost
+    dropped = {re.sub(r"[^\wäöüß]", "", d["w"].lower()) for d in drops}
     body = sorted((p for p in edit["timeline"] if not p["cold"]), key=lambda p: p["a"])
     lost, cuts = [], 0
     for p, q in zip(body, body[1:]):
@@ -61,10 +65,12 @@ def main(raw, edit_path, transcript):
         agree = lambda xs, ys: any(x[:3] == y[:3] or difflib.SequenceMatcher(None, x, y).ratio() >= 0.6 for x in xs for y in ys)  # spelling
         again = real(hear(raw, a - 0.05, b + 0.05, "Ähm, also, äh, ich meine, ähm, ja. Äh, hm."))
         # also heard in context (a second either side): a word invented on a breath isn't in the sentence around it
+        if real(text) and real(text) <= dropped and any(min(b, d["e"]) > max(a, d["s"]) for d in drops):
+            continue  # only the stumble that was taken out on purpose
         if agree(real(text), again) and agree(real(text), real(hear(raw, a - 1.0, b + 1.0))):
             lost.append({"at": round((p["o"] + p["b"] - p["a"]) / fps, 2), "text": text})
-    return {"lost": lost, "cuts": cuts}
+    return {"lost": lost, "cuts": cuts, "removed": [d["w"] for d in drops]}
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(sys.argv[1], sys.argv[2], sys.argv[3]), ensure_ascii=False))
+    print(json.dumps(main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None), ensure_ascii=False))

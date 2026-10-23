@@ -451,7 +451,8 @@ def keep_spans(words, dur, quiet=(), said=None):
     """Speech spans (clip seconds) without fillers and long pauses. Safety net (Ben, 2026-10-21: never cut anything
     that is said): a gap is cut unless something said is in it. Each audible bit of a gap (outside silences()) is
     checked with said(a, b) -> bool: a real word stays, a filler Whisper didn't write down or a breath goes."""
-    is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS
+    # a stumble the cut switch took out (w["drop"]) counts as a filler: the listening below mustn't bring it back
+    is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS or w.get("drop")
     fillers = [w for w in words if is_filler(w)]
     spans = []
     for w in words:
@@ -587,7 +588,7 @@ def scale_at(p, pieces_fps, k, events):
     return p["level"] * (1 + CREEP * frac) * zoom_at(events, k / fps)
 
 
-def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None):
+def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
     f0, f1 = round(start * fps), min(round(end * fps), info["frames"])  # never past the last frame of picture
@@ -813,6 +814,12 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
 
     # the new timeline: pauses and fillers out, the cold open first
     words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
+    # the stumbles the editor's cut switch takes out (tools/disfluency.py, Ben 2026-10-23): marked here, cut like fillers
+    drops = json.load(open(drop_path)).get("drop", []) if drop_path and Path(drop_path).exists() else []
+    key = lambda x: re.sub(r"[^\wäöüß]", "", x.lower())
+    for w in words:
+        if any(abs(w["s"] + start - d["s"]) < 0.03 and key(w["w"]) == key(d["w"]) for d in drops):
+            w["drop"] = True
     quiet = silences(raw, start, end)
     heard = lambda a, b: said(raw, start + a, start + b)
     words = tighten(words, quiet, heard)
@@ -820,7 +827,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     # ("irgendein … äh, äh, Produkt" came out as one long "Produkt"): heard up close, its fillers are cut out below
     holes = []
     for w in words:
-        if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS:
+        if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS or w.get("drop"):
             continue
         if len(re.sub(r"[^\wäöüß]", "", w["w"])) <= 3 or re.search(r"\d", w["w"]):
             continue  # a drawn-out "in…", "so…" is a hesitation, not a hidden "äh"; numbers are long spoken
@@ -831,6 +838,17 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
             # rough too: a hole once took the "Pro" of "Produkt" with it): rather an "äh" left in than half a word cut
             holes += [(s0 - start, e0 - start) for s0, e0 in fillers_inside(raw, start + w["s"] - 0.05, start + w["e"] + 0.05)
                       if not said(raw, s0, e0, pad=0.06)]
+    # a dropped stumble between two kept words with a short pause either side would stay inside one span: cut it out
+    # exactly, up to the words around it
+    kept_w = [w for w in words if not w.get("drop") and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS]
+    for w in words:
+        if w.get("drop"):
+            x = max([w["s"]] + [k["e"] for k in kept_w if k["e"] <= w["s"] + 0.02])
+            y = min([w["e"]] + [k["s"] for k in kept_w if k["s"] >= w["e"] - 0.02])
+            if y - x >= 0.04:
+                holes.append((x, y))
+    if any(w.get("drop") for w in words):
+        print("reframe: stumbles out: " + " ".join(w["w"] for w in words if w.get("drop")), file=sys.stderr)
     if holes:
         print("reframe: fillers inside words: " + ", ".join(f"{x:.2f}-{y:.2f}" for x, y in holes), file=sys.stderr)
     em = json.load(open(emphasis_path)) if emphasis_path and Path(emphasis_path).exists() else {}
@@ -865,7 +883,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     for r in runs:
         r_end = (r["o"] + r["b"] - r["a"]) / fps
         for w in words:
-            if r["a"] / fps <= w["s"] + 0.02 < r["b"] / fps and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS:
+            if r["a"] / fps <= w["s"] + 0.02 < r["b"] / fps and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS and not w.get("drop"):
                 s0 = max(r["o"] / fps, (r["o"] + w["s"] * fps - r["a"]) / fps)
                 e0 = min(r_end, (r["o"] + w["e"] * fps - r["a"]) / fps)
                 out_words.append({"w": w["w"], "s": round(s0, 3), "e": round(max(e0, s0 + 0.04), 3)})
@@ -893,7 +911,9 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         ts = {sh_["s"], round(max(sh_["s"], sh_["e"] - 0.04), 3)}
         ts |= {z[k] for z in zooms for k in ("t0", "t1", "t2", "t3") if sh_["s"] < z[k] < sh_["e"]}
         sh_["keys"] = [[t, round(scale_at(p, fps, round(t * fps), zooms), 4)] for t in sorted(ts)]
-    json.dump({"source": {"w": W, "h": H, "fps": fps}, "zoom_profile": globals().get("ZOOM_PROFILE", "strong"), "start": start, "end": end, "f0": f0, "f1": f1,
+    json.dump({"source": {"w": W, "h": H, "fps": fps}, "zoom_profile": globals().get("ZOOM_PROFILE", "strong"),
+               "dropped": [{"w": w["w"], "s": round(w["s"], 2), "why": next((d.get("why") for d in drops if abs(w["s"] + start - d["s"]) < 0.03), "")} for w in words if w.get("drop")],
+               "start": start, "end": end, "f0": f0, "f1": f1,
                "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
                "logo": logo, "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
                "src_shots": shots}, open(dest, "w"), indent=1)
@@ -1064,6 +1084,6 @@ if __name__ == "__main__":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
         ZOOM_PROFILE = use_zoom(opt("--zoom"))
-        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"))
+        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"))
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)
