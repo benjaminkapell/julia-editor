@@ -1007,7 +1007,7 @@ function review(P) {
     Object.assign(sfx, { on: !!r.on, cues: r.cues || [], sounds: r.sounds || {} });
     // the sound picker's read of the clip (lib/sfx.mjs): the sounds are chosen to fit it
     const moodEl = document.getElementById('sfxmood');
-    if (moodEl) moodEl.textContent = r.mood ? `${sfx.cues.length} sounds · picked for a ${{ emotional: 'serious, personal', light: 'light', money: 'money', sport: 'sport', tension: 'tense', neutral: 'neutral' }[r.mood] || r.mood} clip` : '';
+    if (moodEl) moodEl.textContent = r.mood === 'old library' ? `${sfx.cues.length} sounds · the first 25-sound library` : r.mood ? `${sfx.cues.length} sounds · picked for a ${{ emotional: 'serious, personal', light: 'light', money: 'money', sport: 'sport', tension: 'tense', neutral: 'neutral' }[r.mood] || r.mood} clip` : '';
     if (!sfx.on || !sfx.ctx) return;
     for (const name of new Set(sfx.cues.map(c => c.s))) {
       if (sfx.buffers.has(name) || !sfx.sounds[name]) continue;

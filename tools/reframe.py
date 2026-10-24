@@ -368,6 +368,31 @@ def silences(path, a, b):
     return [(max(0.0, s0), e0) for s0, e0 in zip(st, en + [b - a] * (len(st) - len(en)))]
 
 
+def land(path, e, after):
+    """Where a cut after a word that Whisper ends at e (source seconds) should fall: in the silence after it.
+    Whisper's word ends are off by up to 0.1 s, and a cut there clipped the end of "weitergegeben" (Ben, 2026-10-24).
+    One short word run straight on ("… weitergegeben so.") stays with it. None: no silence close by (a longer word follows)."""
+    import numpy as np
+    a = max(0.0, e - 0.05)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-to", f"{e + 0.9:.3f}", "-i", path, "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32)
+    if len(x) < 1600:
+        return None
+    db = np.array([20 * np.log10(np.sqrt(np.mean(x[i:i + 160] ** 2)) + 1e-9) for i in range(0, len(x) - 160, 160)])
+    # silence: well under the speech around it, or at the room's own noise (whichever is louder), never above -32 dB
+    thr = min(-32.0, max(float(db.max()) - 28, float(np.percentile(db, 10)) + 8))
+    for i in range(max(0, round((e - 0.03 - a) * 100)), len(db) - 8):
+        if (db[i:i + 8] < thr).all():
+            t = a + i / 100
+            # words said before the silence (Whisper starts a word early, so its middle counts, not its start)
+            between = [w for w in after if (w["s"] + w["e"]) / 2 < t and w["e"] > e + 0.02]
+            if len(between) <= 1 and all(len(re.sub(r"[^\wäöüß]", "", w["w"])) <= 4 for w in between):
+                return round(t + 0.04, 3)
+            return None
+    return None
+
+
 def tighten(words, quiet, said=None):
     """Whisper stretches words over the pause after them ("15" for a second, a "–" for 0.6 s), so captions hang on
     while the speaker is silent and the pause can't be cut. A word ends where silence starts and starts where it
@@ -604,6 +629,14 @@ def scale_at(p, pieces_fps, k, events):
 def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
+    # the clip ends in the pause after its last word, not on Whisper's rough word end (land)
+    all_words = [w for w in json.load(open(transcript)).get("words", []) if re.search(r"\w", w["w"])]
+    last = [w for w in all_words if start < w["e"] <= end + 0.05 and w["e"] >= end - 0.6]
+    if last:
+        landed = land(raw, last[-1]["e"], [w for w in all_words if w["s"] >= last[-1]["e"] - 0.05])
+        if landed and landed > end:
+            print(f"reframe: the clip ends at {landed:.2f} s, after its last word (was {end:.2f})", file=sys.stderr)
+            end = min(landed, info["frames"] / fps)
     f0, f1 = round(start * fps), min(round(end * fps), info["frames"])  # never past the last frame of picture
     n = f1 - f0
     min_shot = round(MIN_SHOT * fps)
@@ -826,7 +859,8 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
             f.pop("colour", None)
 
     # the new timeline: pauses and fillers out, the cold open first
-    words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", []) if start <= w["s"] < end]
+    words = [{**w, "s": w["s"] - start, "e": w["e"] - start} for w in json.load(open(transcript)).get("words", [])
+             if start <= w["s"] and (w["s"] + w["e"]) / 2 < end]  # Whisper starts the next word early: its middle must be inside
     # the stumbles the editor's cut switch takes out (tools/disfluency.py, Ben 2026-10-23): marked here, cut like fillers
     drops = json.load(open(drop_path)).get("drop", []) if drop_path and Path(drop_path).exists() else []
     key = lambda x: re.sub(r"[^\wäöüß]", "", x.lower())
@@ -869,6 +903,11 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         em = {"picks": em}
     emphasis = em.get("picks") or fallback_emphasis(words)
     cold = em.get("cold_open")
+    if cold:  # the teaser too ends after its last word has died away, not on Whisper's word end
+        inside = [w for w in all_words if start + cold["s"] < w["e"] <= start + cold["e"] + 0.02]
+        landed = inside and land(raw, inside[-1]["e"], [w for w in all_words if w["s"] >= inside[-1]["e"] - 0.05])
+        if landed and landed - start > cold["e"]:
+            cold = {**cold, "e": round(min(landed - start, n / fps), 3)}
     spans = keep_spans(words, n / fps, quiet, heard) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
     for x, y in holes:  # the fillers heard inside words come out, also from the middle of a span
         spans = [piece for a, b in spans for piece in ([[a, b]] if y <= a or x >= b else [[a, x], [y, b]]) if piece[1] - piece[0] >= 0.04]
