@@ -233,9 +233,11 @@ def norm(text):
     return " ".join(re.findall(r"\w+", text.lower()))
 
 
-def locate(transcript, hook, length):
+def locate(transcript, hook, length, exact=False):
     """Where the hook sentence starts in this file, and the sentence end closest to start + length
-    (26-50 s of source, so about 25-45 s once pauses are cut). The section download's own start is only roughly right."""
+    (26-50 s of source, so about 25-45 s once pauses are cut). The section download's own start is only roughly right.
+    exact: a moment picked by hand to its punchline (Ben, 2026-10-24: the Beate Wagner clips lost theirs to the 46 s
+    cap): its own length counts, only the nearest sentence end is looked for."""
     # fillers ("äh", written down since 2026-10-22) don't count: the hook comes from YouTube's captions, which have none
     words = [w for w in json.load(open(transcript)).get("words", []) if re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS]
     # word by word: the first place where 2+ words of the hook's opening follow each other in the transcript.
@@ -262,11 +264,17 @@ def locate(transcript, hook, length):
         j = best_i  # no real sentence start within 6 s (the file's first word isn't one): keep the matched word
     best_i = j
     start = words[best_i]["s"] if words else 0.0
-    length = min(max(length * 1.1, 28), 46)  # cutting pauses takes ~10-15 % out
-    ends = [w["e"] for w in words[best_i:] if re.search(r"[.!?…]$", w["w"]) and 26 <= w["e"] - start <= 50]
-    # the sentence end closest to the target, preferring one that doesn't run long (TikTok: shorter wins)
-    short = [e for e in ends if e - start <= length + 3]
-    end = min(short or ends, key=lambda e: abs(e - start - length)) if ends else start + length
+    if exact:
+        ends = [w["e"] for w in words[best_i:] if re.search(r"[.!?…]$", w["w"]) and abs(w["e"] - start - length) <= 4]
+        # the last sentence that ends by the chosen end (the punchline), not the next one starting after it
+        within = [e for e in ends if e - start <= length + 0.5]
+        end = max(within) if within else min(ends, key=lambda e: abs(e - start - length)) if ends else start + length
+    else:
+        length = min(max(length * 1.1, 28), 46)  # cutting pauses takes ~10-15 % out
+        ends = [w["e"] for w in words[best_i:] if re.search(r"[.!?…]$", w["w"]) and 26 <= w["e"] - start <= 50]
+        # the sentence end closest to the target, preferring one that doesn't run long (TikTok: shorter wins)
+        short = [e for e in ends if e - start <= length + 3]
+        end = min(short or ends, key=lambda e: abs(e - start - length)) if ends else start + length
     nxt = next((w["s"] for w in words if w["s"] >= end - 0.01), None)
     end = min(end + 0.35, nxt - 0.03) if nxt is not None else end + 0.35
     return {"start": round(max(0.0, start - 0.15), 3), "end": round(end, 3), "match": round(best, 2)}
@@ -455,10 +463,15 @@ def keep_spans(words, dur, quiet=(), said=None):
     is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS or w.get("drop")
     fillers = [w for w in words if is_filler(w)]
     spans = []
-    for w in words:
+    for i, w in enumerate(words):
         if is_filler(w):
             continue
         a, b = max(0.0, w["s"] - PAD_IN), min(dur, w["e"] + PAD_OUT)
+        # a word Whisper gave no length right after a filler it stretched over it ("ähm" 14.16-14.38, "ging" 14.38-14.38:
+        # the word was said inside the "ähm"'s time and got cut with it, Ben 2026-10-24): it starts back in there
+        p = words[i - 1] if i else None
+        if p is not None and is_filler(p) and w["e"] - w["s"] <= 0.07 and p["e"] >= w["s"] - 0.03:
+            a = max(0.0, p["s"], w["s"] - 0.45)
         if spans and a - spans[-1][1] <= GAP_KEEP:
             spans[-1][1] = max(spans[-1][1], b)
         else:
@@ -1088,7 +1101,7 @@ def render(raw, edit_path, dest, base=None):
 
 if __name__ == "__main__":
     if sys.argv[1] == "locate":
-        print(json.dumps(locate(sys.argv[2], sys.argv[3], float(sys.argv[4]))))
+        print(json.dumps(locate(sys.argv[2], sys.argv[3], float(sys.argv[4]), "--exact" in sys.argv)))
     elif sys.argv[1] == "plan":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
