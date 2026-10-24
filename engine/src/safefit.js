@@ -10,6 +10,7 @@
 import { SAFE } from '/shared/safe.mjs';
 
 const MIN_SCALE = 0.62;     // never shrink a graphic further than this
+const EDGE = 12;            // px kept clear of the stage's edge when the content can't fit the safe zone
 const BLEED = 0.92;         // a layer this wide and tall is a background: it stays, its children are looked at
 const SVG_SHAPES = new Set(['g', 'path', 'text', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'image', 'use', 'foreignObject']);
 
@@ -151,11 +152,18 @@ export function safeFit(ctx, tpl, W) {
   if (fits) return { s: 1, dx: 0, dy: 0, moved: false, content: U, box };
   const w = U.x1 - U.x0, h = U.y1 - U.y0;
   const need = Math.min(1, (box.x1 - box.x0) / w, (box.y1 - box.y0) / h);
-  const s = Math.max(MIN_SCALE, need);
+  // never smaller than MIN_SCALE for the safe zone, but always small enough to be seen whole on its stage
+  const s = Math.min(Math.max(MIN_SCALE, need), (W - 2 * EDGE) / w, (H - 2 * EDGE) / h, 1);
   const c = { x: (U.x0 + U.x1) / 2, y: (U.y0 + U.y1) / 2 };
-  // after scaling around its centre, shift the content into the zone (centred in it if it is still too big)
-  const shift = (a0, a1, z0, z1) => (a1 - a0 > z1 - z0 ? (z0 + z1) / 2 - (a0 + a1) / 2 : a0 < z0 ? z0 - a0 : a1 > z1 ? z1 - a1 : 0);
-  const dx = shift(c.x - s * w / 2, c.x + s * w / 2, box.x0, box.x1), dy = shift(c.y - s * h / 2, c.y + s * h / 2, box.y0, box.y1);
+  // after scaling around its centre, shift the content into the zone. Still too big for it: centred on the zone,
+  // but never past the edge of its own stage, which would cut it off (Ben, 2026-10-24: the top of a speed record
+  // in the bottom half was cut by the panel edge). Running a little into TikTok's caption area is the lesser evil.
+  const shift = (a0, a1, z0, z1, max) => {
+    if (a1 - a0 <= z1 - z0) return a0 < z0 ? z0 - a0 : a1 > z1 ? z1 - a1 : 0;
+    const d = (z0 + z1) / 2 - (a0 + a1) / 2;
+    return Math.min(Math.max(d, EDGE - a0), max - EDGE - a1);
+  };
+  const dx = shift(c.x - s * w / 2, c.x + s * w / 2, box.x0, box.x1, W), dy = shift(c.y - s * h / 2, c.y + s * h / 2, box.y0, box.y1, H);
 
   // the content: every element under the background layers (looked at in the pose of the middle of the hold)
   tpl.frame(times[Math.floor(times.length / 2)]);
