@@ -1016,12 +1016,17 @@ function review(P) {
         .then(buf => sfx.buffers.set(name, buf)).catch(() => sfx.buffers.delete(name));
     }
   }
-  // browsers only allow sound after a click: the audio starts with the first one on the page
-  page.addEventListener('pointerdown', () => {
-    if (sfx.ctx) return;
-    sfx.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    loadSfx();
-  }, { once: false, capture: true });
+  // browsers only allow sound after a click: every click, key or play wakes the audio up again. The Mac app's WebKit is
+  // strict (Ben 2026-10-24 heard nothing): it only counts click/keydown/touchend, and a silent first sound unlocks it
+  const unlock = () => {
+    if (!sfx.ctx) { sfx.ctx = new (window.AudioContext || window.webkitAudioContext)(); loadSfx(); }
+    if (sfx.ctx.state !== 'running') {
+      sfx.ctx.resume().catch(() => {});
+      const src = sfx.ctx.createBufferSource(); src.buffer = sfx.ctx.createBuffer(1, 1, 22050); src.connect(sfx.ctx.destination); src.start(0);
+    }
+  };
+  for (const ev of ['pointerdown', 'click', 'keydown', 'touchend']) page.addEventListener(ev, unlock, { capture: true });
+  video.addEventListener('play', unlock);
   const stopSfx = () => { for (const src of sfx.playing) { try { src.stop(); } catch {} } sfx.playing.clear(); };
   function sfxTick(t) {
     const prev = sfx.last;
