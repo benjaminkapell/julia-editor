@@ -464,7 +464,7 @@ function review(P) {
   const capSave = (redraw = true) => {
     capPost(); if (redraw) drawCaptions(); updateBar();
     clearTimeout(capSaveT);
-    capSaveT = setTimeout(() => api(`/projects/${id}/captions`, { method: 'PUT', body: { on: cap.on, preset: cap.preset, style: cap.style, words: cap.words } }).catch(e => toast(e.message)), 500);
+    capSaveT = setTimeout(() => api(`/projects/${id}/captions`, { method: 'PUT', body: { on: cap.on, preset: cap.preset, style: cap.style, words: cap.words, cut: cap.cut } }).catch(e => toast(e.message)), 500);
   };
   async function loadCaptions() { cap = await api(`/projects/${id}/captions`).catch(() => null); drawCaptions(); updateBar(); if (cap?.mode === 'add' && cap.keywords === 'todo') setTimeout(waitKeywords, 3000); }
   async function waitKeywords() {

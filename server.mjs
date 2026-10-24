@@ -438,7 +438,8 @@ async function api(req, res, url) {
         await patch(dir, { captionsMode: b.mode, layout: { ...analyzeLayout(faces, text, b.mode === 'add') } });
         b.on = b.mode === 'add';
       }
-      const c = await saveCaptions(dir, b);
+      const c = await saveCaptions(dir, b).catch(e => e);
+      if (c instanceof Error) return send(res, c.code || 500, { error: c.message });
       if (b.mode === 'add' && c.keywords === 'todo') markKeywords(dir).catch(() => {});
       return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})) });
     }
