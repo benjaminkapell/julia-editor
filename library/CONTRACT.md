@@ -131,4 +131,4 @@ Draw it as SVG paths (`geoPath(projection)(f)`), in the style's colours. Fit the
 Subtle sound effects are mixed under the voice. The entrance of the graphic gets a sound automatically; if something
 inside the animation deserves one (a stamp hits, a medal snaps in, list items appear), return `sounds` from `create`:
 `return { sounds: [{ t: tHit, s: 'thud' }], frame(t) { … } }` with `t` computed from your own timing variables.
-0–3 cues, never before 0.3 s or in the exit, only sound names from `/assets/sfx/GUIDE.md` (read it for which to use).
+0–3 cues, never before 0.3 s or in the exit, only role names from `/assets/sfx/GUIDE.md` (read it for which to use; the editor picks one of several sounds per role).

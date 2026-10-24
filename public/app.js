@@ -1005,6 +1005,9 @@ function review(P) {
     const r = await api(`/projects/${id}/sfx`).catch(() => null);
     if (!r || gen !== sfx.gen) return;
     Object.assign(sfx, { on: !!r.on, cues: r.cues || [], sounds: r.sounds || {} });
+    // the sound picker's read of the clip (lib/sfx.mjs): the sounds are chosen to fit it
+    const moodEl = document.getElementById('sfxmood');
+    if (moodEl) moodEl.textContent = r.mood ? `${sfx.cues.length} sounds · picked for a ${{ emotional: 'serious, personal', light: 'light', money: 'money', sport: 'sport', tension: 'tense', neutral: 'neutral' }[r.mood] || r.mood} clip` : '';
     if (!sfx.on || !sfx.ctx) return;
     for (const name of new Set(sfx.cues.map(c => c.s))) {
       if (sfx.buffers.has(name) || !sfx.sounds[name]) continue;
@@ -1172,6 +1175,7 @@ function review(P) {
       <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
       ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
+      <div class="row sfxlevel" style="flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px 26px"${P.sfx?.on ? '' : ' hidden'}><span class="sub" style="font-size:12px;margin:0 4px 0 0">How many</span>${[['few', 'Few'], ['normal', 'Normal'], ['many', 'Many']].map(([k, t]) => `<button class="btn small sfxlvl${(P.sfx?.level || 'few') === k ? ' primary' : ''}" data-lvl="${k}" title="${esc({ few: 'Every graphic comes in with a sound, plus at most one more on its biggest moment', normal: 'Up to two sounds inside each graphic', many: 'Every sound the graphics ask for' }[k])}">${t}</button>`).join('')}<span class="sub" id="sfxmood" style="font-size:12px;margin:0 0 0 8px"></span></div>
       ${starterOnly ? `<div class="row"><button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button></div>` : ''}`;
     // the hook: the three tested options (tools/clipalert/hooktext.py); one click puts another on the clip
     const markHook = () => { const cur = moments.find(x => x.id === 'hooktitle')?.content?.text; engcard.querySelectorAll('.hookopt').forEach(b => b.classList.toggle('primary', hookOpts()[+b.dataset.h]?.text === cur)); };
@@ -1191,7 +1195,13 @@ function review(P) {
       catch (err) { toast(err.message); route(); }
     });
     engcard.querySelector('#sfxon').onchange = e => api(`/projects/${id}/sfx`, { method: 'PUT', body: { on: e.target.checked } })
-      .then(() => { toast(e.target.checked ? 'Sound effects on: you hear them in the preview, and they’re mixed in at the next render' : 'Sound effects off'); loadSfx(); }).catch(x => toast(x.message));
+      .then(() => { toast(e.target.checked ? 'Sound effects on: you hear them in the preview, and they’re mixed in at the next render' : 'Sound effects off'); engcard.querySelector('.sfxlevel').hidden = !e.target.checked; loadSfx(); }).catch(x => toast(x.message));
+    // how many sounds (Ben 2026-10-24): few is the default, the graphic's biggest moment only
+    engcard.querySelectorAll('.sfxlvl').forEach(b => b.onclick = async () => {
+      engcard.querySelectorAll('.sfxlvl').forEach(x => x.classList.toggle('primary', x === b));
+      const moodEl = document.getElementById('sfxmood'); if (moodEl) moodEl.innerHTML = '<span class="spin"></span> picking the sounds…';
+      try { await api(`/projects/${id}/sfx`, { method: 'PUT', body: { level: b.dataset.lvl } }); await loadSfx(); } catch (err) { toast(err.message); }
+    });
     engcard.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
       const b = e.target.closest('[data-e]'); if (!b) return;

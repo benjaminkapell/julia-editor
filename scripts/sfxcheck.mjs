@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SFX } from '../lib/sfx.mjs';
+import { SFX, ROLES } from '../lib/sfx.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIB = join(ROOT, 'library');
@@ -28,10 +28,10 @@ for (const slug of slugs) {
     const cues = await p.evaluate(() => window.soundCues());
     if (!Array.isArray(cues)) errors.push('sounds is not an array');
     else {
-      const ticks = cues.filter(c => SFX[c.s]?.group === 'tick').length;
+      const ticks = cues.filter(c => ['click', 'click-soft', 'tick'].includes(ROLES[c.s] ? c.s : SFX[c.s]?.role)).length;
       if (cues.length > (ticks ? 5 : 3)) errors.push(`${cues.length} cues (max ${ticks ? 5 : 3})`);
       cues.forEach((c, i) => {
-        if (!SFX[c.s]) errors.push(`unknown sound "${c.s}"`);
+        if (!SFX[c.s] && !ROLES[c.s]) errors.push(`unknown sound "${c.s}"`);
         if (!(c.t >= 0.3 && c.t <= d - 0.3)) errors.push(`"${c.s}" at ${Number(c.t).toFixed(2)} s is outside 0.3 … ${(d - 0.3).toFixed(2)} s`);
         if (i && c.t - cues[i - 1].t < 0.25) errors.push(`"${c.s}" only ${(c.t - cues[i - 1].t).toFixed(2)} s after the one before`);
       });

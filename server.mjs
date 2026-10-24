@@ -11,13 +11,13 @@ import { planVideo, redoMoment, suggestAlternatives, fillContent } from './lib/p
 import { kickPreviews, previewStatus } from './lib/previews.mjs';
 import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
 import { getSettings, setSettings } from './lib/settings.mjs';
-import { tracker, rates, computeProgress } from './lib/progress.mjs';
+import { tracker, rates, computeProgress, RECUT_KEYS } from './lib/progress.mjs';
 import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
 import { hookEnd } from './shared/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
-import { soundCues, SFX } from './lib/sfx.mjs';
+import { clipCues, SFX, LEVELS } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
@@ -357,16 +357,20 @@ async function api(req, res, url) {
   }
   // sound effects on/off (lib/sfx.mjs): mixed in at the next render
   if (sub === 'framing' && method === 'GET') return send(res, 200, await framingInfo(dir, P.engine && !busy.get(id) ? v => patch(dir, v) : null));
-  if (sub === 'sfx' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { sfx: { on: !!b.on } })); }
-  // the clip's sound moments for the editor preview (lib/sfx.mjs), worked out once per plan version (sfx-cues.json)
+  if (sub === 'sfx' && method === 'PUT') {
+    const b = await body(req), sfx = { ...(P.sfx || {}) };
+    if ('on' in b) sfx.on = !!b.on;
+    if (b.level && LEVELS[b.level]) sfx.level = b.level; // how many sounds: few / normal / many
+    return send(res, 200, await patch(dir, { sfx }));
+  }
+  // the clip's sound moments for the editor preview (lib/sfx.mjs), worked out once per plan and level (sfx-cues.json)
   if (sub === 'sfx' && method === 'GET') {
-    if (!P.sfx?.on) return send(res, 200, { on: false, cues: [] });
+    if (!P.sfx?.on) return send(res, 200, { on: false, cues: [], level: P.sfx?.level || 'few' });
     const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
-    const hash = planHash(plan, P.style);
-    const have = await readJSON(join(dir, 'sfx-cues.json'));
-    if (have?.hash === hash) return send(res, 200, { on: true, cues: have.cues, sounds: SFX });
-    if (!cueJobs.has(id)) cueJobs.set(id, soundCues(P, plan, PORT).then(async cues => { await writeJSON(join(dir, 'sfx-cues.json'), { hash, cues }); return cues; }).finally(() => cueJobs.delete(id)));
-    return send(res, 200, { on: true, cues: await cueJobs.get(id), sounds: SFX });
+    if (!cueJobs.has(id)) cueJobs.set(id, clipCues(dir, P, plan, PORT).finally(() => cueJobs.delete(id)));
+    const { cues, mood } = await cueJobs.get(id);
+    const sounds = Object.fromEntries([...new Set(cues.map(c => c.s))].map(s => [s, SFX[s]]));
+    return send(res, 200, { on: true, cues, sounds, level: P.sfx.level || 'few', mood });
   }
   if (sub === 'details' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { guest: String(b.guest ?? P.guest ?? '').slice(0, 80), topic: String(b.topic ?? P.topic ?? '').slice(0, 200) })); }
   if (sub === 'images') {
@@ -505,7 +509,9 @@ async function api(req, res, url) {
     const { mode } = await body(req);
     if (!CUT_MODES.includes(mode)) return send(res, 400, { error: 'Unknown cut' });
     if (busy.get(id)) return send(res, 409, { error: 'The clip is busy, try again in a moment' });
-    await patch(dir, { cutMode: mode });
+    // working right away, so the page that reloads after the click already shows the progress bar
+    const track = Object.fromEntries(Object.entries(P.track || {}).filter(([k]) => !RECUT_KEYS.includes(k)));
+    await patch(dir, { cutMode: mode, status: 'analyzing', step: 'Cutting again', progress: 0.02, recutting: true, track });
     job(id, 'recut', (d, update) => recutClip(d, update));
     return send(res, 200, { ok: true, cutMode: mode });
   }
