@@ -368,9 +368,9 @@ async function api(req, res, url) {
     if (!P.sfx?.on) return send(res, 200, { on: false, cues: [], level: P.sfx?.level || 'few' });
     const plan = await readJSON(join(dir, 'plan.json'), { moments: [] });
     if (!cueJobs.has(id)) cueJobs.set(id, clipCues(dir, P, plan, PORT).finally(() => cueJobs.delete(id)));
-    const { cues, mood } = await cueJobs.get(id);
+    const { cues, mood, heard } = await cueJobs.get(id);
     const sounds = Object.fromEntries([...new Set(cues.map(c => c.s))].map(s => [s, SFX[s]]));
-    return send(res, 200, { on: true, cues, sounds, level: P.sfx.level || 'few', mood });
+    return send(res, 200, { on: true, cues, sounds, level: P.sfx.level || 'few', mood, heard });
   }
   if (sub === 'details' && method === 'PUT') { const b = await body(req); return send(res, 200, await patch(dir, { guest: String(b.guest ?? P.guest ?? '').slice(0, 80), topic: String(b.topic ?? P.topic ?? '').slice(0, 200) })); }
   if (sub === 'images') {

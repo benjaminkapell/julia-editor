@@ -1007,7 +1007,9 @@ function review(P) {
     Object.assign(sfx, { on: !!r.on, cues: r.cues || [], sounds: r.sounds || {} });
     // the sound picker's read of the clip (lib/sfx.mjs): the sounds are chosen to fit it
     const moodEl = document.getElementById('sfxmood');
-    if (moodEl) moodEl.textContent = r.mood === 'old library' ? `${sfx.cues.length} sounds · the first 25-sound library` : r.mood ? `${sfx.cues.length} sounds · picked for a ${{ emotional: 'serious, personal', light: 'light', money: 'money', sport: 'sport', tension: 'tense', neutral: 'neutral' }[r.mood] || r.mood} clip` : '';
+    // and earshot's check against the voice (tools/sfxlevel.py): how many are heard over it
+    const heard = r.heard?.of ? ` · ${r.heard.n === r.heard.of ? `all ${r.heard.of}` : `${r.heard.n} of ${r.heard.of}`} heard over the voice` : '';
+    if (moodEl) moodEl.textContent = r.mood === 'old library' ? `${sfx.cues.length} sounds · the first 25-sound library` : r.mood ? `${sfx.cues.length} sounds · picked for a ${{ emotional: 'serious, personal', light: 'light', money: 'money', sport: 'sport', tension: 'tense', neutral: 'neutral' }[r.mood] || r.mood} clip${heard}` : '';
     if (!sfx.on || !sfx.ctx) return;
     for (const name of new Set(sfx.cues.map(c => c.s))) {
       if (sfx.buffers.has(name) || !sfx.sounds[name]) continue;
@@ -1039,7 +1041,7 @@ function review(P) {
       const at = c.t - S.peak;
       if (at > prev && at <= t) {
         const src = sfx.ctx.createBufferSource(), g = sfx.ctx.createGain();
-        src.buffer = buf; g.gain.value = S.gain * (video.volume ?? 1);
+        src.buffer = buf; g.gain.value = (c.g ?? S.gain) * (video.volume ?? 1); // c.g: its level against the voice
         src.connect(g).connect(sfx.ctx.destination);
         src.onended = () => sfx.playing.delete(src);
         src.start(0, Math.max(0, t - at));

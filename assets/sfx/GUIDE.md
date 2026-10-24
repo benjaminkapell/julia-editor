@@ -1,7 +1,7 @@
 # Sound cues for graphics (Ben's BTA Editor)
 
-Ben, 2026-10-21: subtle sound effects give the clips more spice. They are mixed 7–14 dB under the voice in the final
-render (lib/sfx.mjs). Every half-screen or full-screen graphic already gets an **entrance sound** automatically
+Ben, 2026-10-21: subtle sound effects give the clips more spice. They are mixed under the voice in the final render
+(lib/sfx.mjs), each at its role's level against the voice around it and checked to be heard (tools/sfxlevel.py). Every half-screen or full-screen graphic already gets an **entrance sound** automatically
 (a sweep or whoosh when its panel comes in, at t ≈ 0.12 s), and the hook title pops. A graphic adds its own cues
 only for the moments **inside** its animation that deserve one.
 
@@ -29,7 +29,8 @@ frame where the thing happens: the stamp touches the paper, the medal snaps in, 
 
 ## The sounds
 
-Name a **role**. Every role has several sounds (assets/sfx/sounds.json, ~200 in all); the editor picks one per cue that suits
+Name a **role**. Every role has several sounds (assets/sfx/sounds.json, ~310 in all: recordings from Mixkit and Freesound, and
+earshot's sounds made in code, see SOURCES.md); the editor picks one per cue that suits
 the clip's mood (serious clips get soft sounds, money and sport clips punchy ones), isn't used yet in the clip and wasn't
 heard in the last clips. So the same graphic sounds different from clip to clip. How many cues a clip keeps is set per clip
 (few: the entrance plus the graphic's most important cue, the default; normal: two; many: all), so put the important cue first in meaning, not in time:

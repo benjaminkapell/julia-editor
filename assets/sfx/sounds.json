@@ -1,1336 +1,4 @@
 {
- "pop": {
-  "file": "pop.wav",
-  "role": "pop",
-  "tone": "neutral",
-  "peak": 0.034,
-  "gain": 0.35,
-  "source": "Mixkit 3005",
-  "title": "Explainer video pops whoosh light pop"
- },
- "pop-soft": {
-  "file": "pop-soft.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.037,
-  "gain": 0.45,
-  "source": "Mixkit 2358",
-  "title": "Long pop"
- },
- "pop-dry": {
-  "file": "pop-dry.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.134,
-  "gain": 0.35,
-  "source": "Mixkit 2356",
-  "title": "Dry pop up notification alert"
- },
- "sweep": {
-  "file": "sweep.wav",
-  "role": "sweep",
-  "tone": "soft",
-  "peak": 0.337,
-  "gain": 0.4,
-  "source": "Mixkit 166",
-  "title": "Fast small sweep transition"
- },
- "sweep-fast": {
-  "file": "sweep-fast.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.115,
-  "gain": 0.35,
-  "source": "Mixkit 3115",
-  "title": "Fast transitions swoosh"
- },
- "sweep-tech": {
-  "file": "sweep-tech.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.121,
-  "gain": 0.3,
-  "source": "Mixkit 3120",
-  "title": "Technology transition slide"
- },
- "whoosh": {
-  "file": "whoosh.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.164,
-  "gain": 0.5,
-  "source": "Mixkit 1461",
-  "title": "Short wind swoosh"
- },
- "whoosh-cine": {
-  "file": "whoosh-cine.wav",
-  "role": "whoosh",
-  "tone": "dark",
-  "peak": 1.077,
-  "gain": 0.35,
-  "source": "Mixkit 1492",
-  "title": "Cinematic whoosh fast transition"
- },
- "swipe-zoom": {
-  "file": "swipe-zoom.wav",
-  "role": "swipe-zoom",
-  "tone": "punchy",
-  "peak": 0.233,
-  "gain": 0.3,
-  "source": "Mixkit 2627",
-  "title": "Fast swipe zoom"
- },
- "paper": {
-  "file": "paper.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.361,
-  "gain": 0.4,
-  "source": "Mixkit 1530",
-  "title": "Paper slide"
- },
- "page": {
-  "file": "page.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.142,
-  "gain": 0.4,
-  "source": "Mixkit 1104",
-  "title": "Page turn single"
- },
- "thud": {
-  "file": "thud.wav",
-  "role": "thud",
-  "tone": "punchy",
-  "peak": 0.06,
-  "gain": 0.45,
-  "source": "Mixkit 2182",
-  "title": "Wood hard hit"
- },
- "impact": {
-  "file": "impact.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.189,
-  "gain": 0.4,
-  "source": "Mixkit 2150",
-  "title": "Impact of a blow"
- },
- "money-drop": {
-  "file": "money-drop.wav",
-  "role": "money-drop",
-  "tone": "punchy",
-  "peak": 0.116,
-  "gain": 0.4,
-  "source": "Mixkit 1989",
-  "title": "Money bag drop"
- },
- "click": {
-  "file": "click.wav",
-  "role": "click",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.28,
-  "source": "Mixkit 2568",
-  "title": "Cool interface click tone"
- },
- "click-soft": {
-  "file": "click-soft.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.112,
-  "gain": 0.4,
-  "source": "Mixkit 1125",
-  "title": "Typewriter soft click"
- },
- "tick": {
-  "file": "tick.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.136,
-  "gain": 0.3,
-  "source": "Mixkit 1117",
-  "title": "Classic click"
- },
- "shutter": {
-  "file": "shutter.wav",
-  "role": "shutter",
-  "tone": "neutral",
-  "peak": 0.194,
-  "gain": 0.35,
-  "source": "Mixkit 1133",
-  "title": "Camera shutter click"
- },
- "ding": {
-  "file": "ding.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.027,
-  "gain": 0.25,
-  "source": "Mixkit 2870",
-  "title": "Correct answer tone"
- },
- "chime": {
-  "file": "chime.wav",
-  "role": "chime",
-  "tone": "soft",
-  "peak": 0.121,
-  "gain": 0.25,
-  "source": "Mixkit 600",
-  "title": "Achievement bell"
- },
- "coins": {
-  "file": "coins.wav",
-  "role": "coins",
-  "tone": "neutral",
-  "peak": 0.516,
-  "gain": 0.35,
-  "source": "Mixkit 1993",
-  "title": "Clinking coins"
- },
- "riser": {
-  "file": "riser.wav",
-  "role": "riser",
-  "tone": "dark",
-  "peak": 1.647,
-  "gain": 0.3,
-  "source": "Mixkit 1144",
-  "title": "Short space stutter intro riser (last 1.9 s, faded in)"
- },
- "whistle": {
-  "file": "whistle.wav",
-  "role": "whistle",
-  "tone": "punchy",
-  "peak": 0.153,
-  "gain": 0.25,
-  "source": "Mixkit 615",
-  "title": "Police short whistle"
- },
- "heartbeat": {
-  "file": "heartbeat.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.046,
-  "gain": 0.5,
-  "source": "Mixkit 490",
-  "title": "Human single heart beat"
- },
- "glitch": {
-  "file": "glitch.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.201,
-  "gain": 0.3,
-  "source": "Mixkit 2595",
-  "title": "Small electric glitch"
- },
- "sweep-2": {
-  "file": "sweep-2.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.085,
-  "gain": 0.35,
-  "source": "Freesound 60013 by qubodup (CC0)",
-  "title": "Whoosh"
- },
- "sweep-3": {
-  "file": "sweep-3.wav",
-  "role": "sweep",
-  "tone": "soft",
-  "peak": 0.295,
-  "gain": 0.35,
-  "source": "Mixkit 168",
-  "title": "Fast air sweep transition"
- },
- "sweep-4": {
-  "file": "sweep-4.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.085,
-  "gain": 0.35,
-  "source": "Freesound 19312 by martian (CC0)",
-  "title": "classic double swwosh .wav"
- },
- "sweep-5": {
-  "file": "sweep-5.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.065,
-  "gain": 0.35,
-  "source": "Freesound 72191 by snowflakes (CC0)",
-  "title": "whip03.wav"
- },
- "sweep-6": {
-  "file": "sweep-6.wav",
-  "role": "sweep",
-  "tone": "soft",
-  "peak": 0.065,
-  "gain": 0.35,
-  "source": "Freesound 59988 by qubodup (CC0)",
-  "title": "SWOSH-01 44.1kHz"
- },
- "sweep-7": {
-  "file": "sweep-7.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.055,
-  "gain": 0.35,
-  "source": "Freesound 72190 by snowflakes (CC0)",
-  "title": "whip02.wav"
- },
- "sweep-8": {
-  "file": "sweep-8.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.145,
-  "gain": 0.35,
-  "source": "Freesound 352719 by Dalesome (CC0)",
-  "title": "Woosh (stick swung in the air)"
- },
- "sweep-9": {
-  "file": "sweep-9.wav",
-  "role": "sweep",
-  "tone": "neutral",
-  "peak": 0.135,
-  "gain": 0.35,
-  "source": "Freesound 72189 by snowflakes (CC0)",
-  "title": "whip01.wav"
- },
- "pop-soft-2": {
-  "file": "pop-soft-2.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.45,
-  "source": "Freesound 10893 by batchku (CC0)",
-  "title": "pop-low_3.L.aif"
- },
- "pop-soft-3": {
-  "file": "pop-soft-3.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.045,
-  "gain": 0.45,
-  "source": "Freesound 265115 by udoxas (CC0)",
-  "title": "Popping"
- },
- "pop-soft-4": {
-  "file": "pop-soft-4.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.45,
-  "source": "Freesound 242502 by GabrielAraujo (CC0)",
-  "title": "Pop-up/notification.wav"
- },
- "pop-soft-5": {
-  "file": "pop-soft-5.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.065,
-  "gain": 0.45,
-  "source": "Freesound 343097 by edschaefer (CC0)",
-  "title": "PlopEnhanced.wav"
- },
- "pop-soft-6": {
-  "file": "pop-soft-6.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.195,
-  "gain": 0.45,
-  "source": "Freesound 341868 by edschaefer (CC0)",
-  "title": "plop.wav"
- },
- "pop-soft-7": {
-  "file": "pop-soft-7.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.045,
-  "gain": 0.45,
-  "source": "Freesound 635075 by olivertravian (CC0)",
-  "title": "popchat.wav"
- },
- "pop-soft-8": {
-  "file": "pop-soft-8.wav",
-  "role": "pop-soft",
-  "tone": "soft",
-  "peak": 0.025,
-  "gain": 0.45,
-  "source": "Freesound 182856 by qubodup (CC0)",
-  "title": "Soft Balloon Pop.flac"
- },
- "ding-2": {
-  "file": "ding-2.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.25,
-  "source": "Freesound 335908 by LittleRainySeasons (CC0)",
-  "title": "Correct.mp3"
- },
- "ding-3": {
-  "file": "ding-3.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.085,
-  "gain": 0.25,
-  "source": "Freesound 476178 by unadamlar (CC0)",
-  "title": "Correct Choice"
- },
- "ding-4": {
-  "file": "ding-4.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.035,
-  "gain": 0.25,
-  "source": "Freesound 611113 by 5ro4 (CC0)",
-  "title": "bell ding 1.wav"
- },
- "ding-5": {
-  "file": "ding-5.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.055,
-  "gain": 0.25,
-  "source": "Freesound 96132 by BMacZero (CC0)",
-  "title": "Bing1.wav"
- },
- "ding-6": {
-  "file": "ding-6.wav",
-  "role": "ding",
-  "tone": "punchy",
-  "peak": 0.025,
-  "gain": 0.25,
-  "source": "Freesound 376807 by chennes (CC0)",
-  "title": "Ding.wav"
- },
- "ding-7": {
-  "file": "ding-7.wav",
-  "role": "ding",
-  "tone": "soft",
-  "peak": 0.025,
-  "gain": 0.25,
-  "source": "Freesound 415762 by TheBuilder15 (CC0)",
-  "title": "Notification Correct"
- },
- "ding-8": {
-  "file": "ding-8.wav",
-  "role": "ding",
-  "tone": "soft",
-  "peak": 0.035,
-  "gain": 0.25,
-  "source": "Freesound 241288 by D.S.G. (CC0)",
-  "title": "Ding 1"
- },
- "ding-9": {
-  "file": "ding-9.wav",
-  "role": "ding",
-  "tone": "neutral",
-  "peak": 0.255,
-  "gain": 0.25,
-  "source": "Mixkit 2018",
-  "title": "Winning notification"
- },
- "click-2": {
-  "file": "click-2.wav",
-  "role": "click",
-  "tone": "punchy",
-  "peak": 0.015,
-  "gain": 0.28,
-  "source": "Freesound 171697 by NenadSimic (CC0)",
-  "title": "Menu Selection Click"
- },
- "click-3": {
-  "file": "click-3.wav",
-  "role": "click",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.28,
-  "source": "Freesound 253168 by suntemple (CC0)",
-  "title": "SFX UI Button Click"
- },
- "click-4": {
-  "file": "click-4.wav",
-  "role": "click",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.28,
-  "source": "Freesound 467951 by benzix2 (CC0)",
-  "title": "UI Button Click"
- },
- "click-5": {
-  "file": "click-5.wav",
-  "role": "click",
-  "tone": "punchy",
-  "peak": 0.035,
-  "gain": 0.28,
-  "source": "Freesound 128919 by ecfike (CC0)",
-  "title": "Click 2.wav"
- },
- "click-6": {
-  "file": "click-6.wav",
-  "role": "click",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.28,
-  "source": "Freesound 714568 by LilMati (CC0)",
-  "title": "Like Button Click - Thumbs Up Feedback SFX"
- },
- "click-7": {
-  "file": "click-7.wav",
-  "role": "click",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.28,
-  "source": "Freesound 623990 by eqylizer (CC0)",
-  "title": "Button Hover Click"
- },
- "click-8": {
-  "file": "click-8.wav",
-  "role": "click",
-  "tone": "neutral",
-  "peak": 0.025,
-  "gain": 0.28,
-  "source": "Freesound 333430 by brandondelehoy (CC0)",
-  "title": "UI Series: A basic click"
- },
- "click-9": {
-  "file": "click-9.wav",
-  "role": "click",
-  "tone": "soft",
-  "peak": 0.065,
-  "gain": 0.28,
-  "source": "Mixkit 1109",
-  "title": "Select click"
- },
- "riser-2": {
-  "file": "riser-2.wav",
-  "role": "riser",
-  "tone": "neutral",
-  "peak": 1.725,
-  "gain": 0.3,
-  "source": "Freesound 561207 by Rizzard (CC0)",
-  "title": "Riser"
- },
- "riser-3": {
-  "file": "riser-3.wav",
-  "role": "riser",
-  "tone": "neutral",
-  "peak": 2.015,
-  "gain": 0.3,
-  "source": "Freesound 840719 by SoundEffectsForAll (CC0)",
-  "title": "Simple Riser"
- },
- "riser-4": {
-  "file": "riser-4.wav",
-  "role": "riser",
-  "tone": "dark",
-  "peak": 2.755,
-  "gain": 0.3,
-  "source": "Freesound 683667 by CogFireStudios (CC0)",
-  "title": "dark riser buildup"
- },
- "riser-5": {
-  "file": "riser-5.wav",
-  "role": "riser",
-  "tone": "neutral",
-  "peak": 2.255,
-  "gain": 0.3,
-  "source": "Freesound 674292 by TheEndOfACycle (CC0)",
-  "title": "Reversed Crash Cymbal - Low"
- },
- "riser-6": {
-  "file": "riser-6.wav",
-  "role": "riser",
-  "tone": "neutral",
-  "peak": 0.855,
-  "gain": 0.3,
-  "source": "Freesound 418724 by Lynx_5969 (CC0)",
-  "title": "Reverse Cymbal.wav"
- },
- "riser-7": {
-  "file": "riser-7.wav",
-  "role": "riser",
-  "tone": "dark",
-  "peak": 1.965,
-  "gain": 0.3,
-  "source": "Freesound 859482 by BeaconStudio (CC0)",
-  "title": "Cinematic Riser #3 subtle"
- },
- "riser-8": {
-  "file": "riser-8.wav",
-  "role": "riser",
-  "tone": "dark",
-  "peak": 1.895,
-  "gain": 0.3,
-  "source": "Mixkit 790",
-  "title": "Cinematic trailer riser"
- },
- "riser-9": {
-  "file": "riser-9.wav",
-  "role": "riser",
-  "tone": "dark",
-  "peak": 0.965,
-  "gain": 0.3,
-  "source": "Freesound 511862 by AudioPapkin (CC0)",
-  "title": "Riser Hit sfx 016.wav"
- },
- "heartbeat-2": {
-  "file": "heartbeat-2.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.175,
-  "gain": 0.5,
-  "source": "Freesound 22440 by Lunardrive (CC0)",
-  "title": "Single Heartbeat Clean HQ_BeatSmith.wav"
- },
- "heartbeat-3": {
-  "file": "heartbeat-3.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.085,
-  "gain": 0.5,
-  "source": "Freesound 276578 by MickBoere (CC0)",
-  "title": "Heavy Heartbeat"
- },
- "heartbeat-4": {
-  "file": "heartbeat-4.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.115,
-  "gain": 0.5,
-  "source": "Freesound 88571 by cele_82 (CC0)",
-  "title": "74829__jobro__HeartbeatII.wav"
- },
- "heartbeat-5": {
-  "file": "heartbeat-5.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.055,
-  "gain": 0.5,
-  "source": "Freesound 333483 by Jeffreys2 (CC0)",
-  "title": "Heartbeat.wav"
- },
- "heartbeat-6": {
-  "file": "heartbeat-6.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.085,
-  "gain": 0.5,
-  "source": "Freesound 390429 by morganpurkis (CC0)",
-  "title": "Heartbeat V2.wav"
- },
- "heartbeat-7": {
-  "file": "heartbeat-7.wav",
-  "role": "heartbeat",
-  "tone": "dark",
-  "peak": 0.035,
-  "gain": 0.5,
-  "source": "Freesound 784658 by music_is_wiggly_air (CC0)",
-  "title": "heartbeat sub kick - softer"
- },
- "paper-2": {
-  "file": "paper-2.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 1.135,
-  "gain": 0.4,
-  "source": "Freesound 464302 by eyesonlegs (CC0)",
-  "title": "PaperSlide.wav"
- },
- "paper-3": {
-  "file": "paper-3.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.345,
-  "gain": 0.4,
-  "source": "Freesound 444431 by MTJohnson (CC0)",
-  "title": "Sliding Envelope.wav"
- },
- "paper-4": {
-  "file": "paper-4.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.455,
-  "gain": 0.4,
-  "source": "Freesound 352914 by Kingofgamers_cz (CC0)",
-  "title": "Paper slide"
- },
- "paper-5": {
-  "file": "paper-5.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.575,
-  "gain": 0.4,
-  "source": "Freesound 154403 by semccab (CC0)",
-  "title": "paper slide.wav"
- },
- "paper-6": {
-  "file": "paper-6.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.145,
-  "gain": 0.4,
-  "source": "Freesound 470189 by Atrius1 (CC0)",
-  "title": "55_Coger_Foto.wav (Sliding Paper)"
- },
- "paper-7": {
-  "file": "paper-7.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.325,
-  "gain": 0.4,
-  "source": "Mixkit 2380",
-  "title": "Paper quick movement"
- },
- "paper-8": {
-  "file": "paper-8.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.405,
-  "gain": 0.4,
-  "source": "Mixkit 2383",
-  "title": "Paper scroll in an office"
- },
- "paper-9": {
-  "file": "paper-9.wav",
-  "role": "paper",
-  "tone": "soft",
-  "peak": 0.115,
-  "gain": 0.4,
-  "source": "Freesound 730078 by brokenmachinery (CC0)",
-  "title": "paper-slide"
- },
- "click-soft-2": {
-  "file": "click-soft-2.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Mixkit 1125",
-  "title": "Typewriter soft click"
- },
- "click-soft-3": {
-  "file": "click-soft-3.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.005,
-  "gain": 0.4,
-  "source": "Freesound 528561 by Jummit (CC0)",
-  "title": "Soft UI Button Click"
- },
- "click-soft-4": {
-  "file": "click-soft-4.wav",
-  "role": "click-soft",
-  "tone": "neutral",
-  "peak": 0.035,
-  "gain": 0.4,
-  "source": "Mixkit 1119",
-  "title": "Hard typewriter click"
- },
- "click-soft-5": {
-  "file": "click-soft-5.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Mixkit 1362",
-  "title": "Typewriter hit"
- },
- "click-soft-6": {
-  "file": "click-soft-6.wav",
-  "role": "click-soft",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.4,
-  "source": "Mixkit 2533",
-  "title": "Single key type"
- },
- "click-soft-7": {
-  "file": "click-soft-7.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.025,
-  "gain": 0.4,
-  "source": "Freesound 200469 by CS279 (CC0)",
-  "title": "Menu Scroll/ Selection Sound"
- },
- "click-soft-8": {
-  "file": "click-soft-8.wav",
-  "role": "click-soft",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Freesound 194799 by jim-ph (CC0)",
-  "title": "keyboard5.wav"
- },
- "click-soft-9": {
-  "file": "click-soft-9.wav",
-  "role": "click-soft",
-  "tone": "soft",
-  "peak": 0.095,
-  "gain": 0.4,
-  "source": "Freesound 702806 by LilMati (CC0)",
-  "title": "Waterdrop Click - Clean UI Drop"
- },
- "whoosh-2": {
-  "file": "whoosh-2.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.855,
-  "gain": 0.45,
-  "source": "Freesound 683096 by florianreichelt (CC0)",
-  "title": "Woosh"
- },
- "whoosh-3": {
-  "file": "whoosh-3.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.345,
-  "gain": 0.45,
-  "source": "Freesound 332003 by LloydEvans09 (CC0)",
-  "title": "whoosh.wav"
- },
- "whoosh-4": {
-  "file": "whoosh-4.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.095,
-  "gain": 0.45,
-  "source": "Freesound 427823 by Kinoton (CC0)",
-  "title": "Whoosh #1"
- },
- "whoosh-5": {
-  "file": "whoosh-5.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.535,
-  "gain": 0.45,
-  "source": "Freesound 171255 by qubodup (CC0)",
-  "title": "Sliding Trailer Woosh"
- },
- "whoosh-6": {
-  "file": "whoosh-6.wav",
-  "role": "whoosh",
-  "tone": "dark",
-  "peak": 0.235,
-  "gain": 0.45,
-  "source": "Freesound 648729 by AudioPapkin (CC0)",
-  "title": "Cinematic Woosh SFX-010.wav"
- },
- "whoosh-7": {
-  "file": "whoosh-7.wav",
-  "role": "whoosh",
-  "tone": "punchy",
-  "peak": 0.635,
-  "gain": 0.45,
-  "source": "Freesound 614170 by videofueralle (CC0)",
-  "title": "Swishes_4_strong_fast.wav"
- },
- "whoosh-8": {
-  "file": "whoosh-8.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.165,
-  "gain": 0.45,
-  "source": "Mixkit 1468",
-  "title": "Cinematic transition wind swoosh"
- },
- "whoosh-9": {
-  "file": "whoosh-9.wav",
-  "role": "whoosh",
-  "tone": "neutral",
-  "peak": 0.245,
-  "gain": 0.45,
-  "source": "Mixkit 1471",
-  "title": "Cinematic wind swoosh"
- },
- "scratch-1": {
-  "file": "scratch-1.wav",
-  "role": "scratch",
-  "tone": "punchy",
-  "peak": 0.635,
-  "gain": 0.3,
-  "source": "Freesound 43404 by simkiott (CC0)",
-  "title": "record_scratch.wav"
- },
- "scratch-2": {
-  "file": "scratch-2.wav",
-  "role": "scratch",
-  "tone": "neutral",
-  "peak": 0.155,
-  "gain": 0.3,
-  "source": "Freesound 74385 by dland (CC0)",
-  "title": "To Hell With Vinyl.wav"
- },
- "scratch-3": {
-  "file": "scratch-3.wav",
-  "role": "scratch",
-  "tone": "punchy",
-  "peak": 0.895,
-  "gain": 0.3,
-  "source": "Freesound 431779 by musicvision31 (CC0)",
-  "title": "Record Scratch #6"
- },
- "scratch-4": {
-  "file": "scratch-4.wav",
-  "role": "scratch",
-  "tone": "neutral",
-  "peak": 0.545,
-  "gain": 0.3,
-  "source": "Freesound 205984 by klangkonserve (CC0)",
-  "title": "Scratch1.wav"
- },
- "scratch-5": {
-  "file": "scratch-5.wav",
-  "role": "scratch",
-  "tone": "neutral",
-  "peak": 0.285,
-  "gain": 0.3,
-  "source": "Freesound 668909 by ChuckChuckGoof (CC0)",
-  "title": "Vinyl Scratch"
- },
- "scratch-6": {
-  "file": "scratch-6.wav",
-  "role": "scratch",
-  "tone": "neutral",
-  "peak": 0.225,
-  "gain": 0.3,
-  "source": "Mixkit 3097",
-  "title": "Cassette tape stretch"
- },
- "coins-2": {
-  "file": "coins-2.wav",
-  "role": "coins",
-  "tone": "neutral",
-  "peak": 0.335,
-  "gain": 0.35,
-  "source": "Freesound 209578 by Zott820 (CC0)",
-  "title": "Cash Register Purchase"
- },
- "coins-3": {
-  "file": "coins-3.wav",
-  "role": "coins",
-  "tone": "punchy",
-  "peak": 0.005,
-  "gain": 0.35,
-  "source": "Freesound 146723 by Leszek_Szary (CC0)",
-  "title": "coin object"
- },
- "coins-4": {
-  "file": "coins-4.wav",
-  "role": "coins",
-  "tone": "neutral",
-  "peak": 0.185,
-  "gain": 0.35,
-  "source": "Freesound 443334 by rolandseer (CC0)",
-  "title": "MONEY_001.wav"
- },
- "coins-5": {
-  "file": "coins-5.wav",
-  "role": "coins",
-  "tone": "neutral",
-  "peak": 0.325,
-  "gain": 0.35,
-  "source": "Freesound 58919 by electrosnail (CC0)",
-  "title": "coin-up.aif"
- },
- "coins-6": {
-  "file": "coins-6.wav",
-  "role": "coins",
-  "tone": "soft",
-  "peak": 0.025,
-  "gain": 0.35,
-  "source": "Freesound 248143 by dpren (CC0)",
-  "title": "Coin Flip Shimmer"
- },
- "coins-7": {
-  "file": "coins-7.wav",
-  "role": "coins",
-  "tone": "neutral",
-  "peak": 0.315,
-  "gain": 0.35,
-  "source": "Freesound 324760 by PetervH (CC0)",
-  "title": "coin drop on concrete"
- },
- "impact-2": {
-  "file": "impact-2.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.055,
-  "gain": 0.4,
-  "source": "Freesound 522091 by magnuswaker (CC0)",
-  "title": "Pound of Flesh 1"
- },
- "impact-3": {
-  "file": "impact-3.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.055,
-  "gain": 0.4,
-  "source": "Freesound 332056 by qubodup (CC0)",
-  "title": "Fast Collision"
- },
- "impact-4": {
-  "file": "impact-4.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.345,
-  "gain": 0.4,
-  "source": "Mixkit 2980",
-  "title": "Factory metal hard hit"
- },
- "impact-5": {
-  "file": "impact-5.wav",
-  "role": "impact",
-  "tone": "dark",
-  "peak": 0.025,
-  "gain": 0.4,
-  "source": "Mixkit 563",
-  "title": "Drum deep impact"
- },
- "impact-6": {
-  "file": "impact-6.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.135,
-  "gain": 0.4,
-  "source": "Freesound 104183 by Ekokubza123 (CC0)",
-  "title": "punch.wav"
- },
- "impact-7": {
-  "file": "impact-7.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.085,
-  "gain": 0.4,
-  "source": "Freesound 348242 by newagesoup (CC0)",
-  "title": "PUNCH-BOXING-03.wav"
- },
- "impact-8": {
-  "file": "impact-8.wav",
-  "role": "impact",
-  "tone": "punchy",
-  "peak": 0.055,
-  "gain": 0.4,
-  "source": "Freesound 94778 by taylorsyoung@gmail.com (CC0)",
-  "title": "Punch_1-2.wav"
- },
- "tick-2": {
-  "file": "tick-2.wav",
-  "role": "tick",
-  "tone": "punchy",
-  "peak": 0.045,
-  "gain": 0.3,
-  "source": "Freesound 384187 by malle99 (CC0)",
-  "title": "Click Tick.wav"
- },
- "tick-3": {
-  "file": "tick-3.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.035,
-  "gain": 0.3,
-  "source": "Freesound 534094 by pbimal (CC0)",
-  "title": "clock-tick-01.flac"
- },
- "tick-4": {
-  "file": "tick-4.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.025,
-  "gain": 0.3,
-  "source": "Freesound 422642 by trullilulli (CC0)",
-  "title": "SFX Ambiance: Clock Tick"
- },
- "tick-5": {
-  "file": "tick-5.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.025,
-  "gain": 0.3,
-  "source": "Freesound 211203 by Diboz (CC0)",
-  "title": "assymetric_tick.wav"
- },
- "tick-6": {
-  "file": "tick-6.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.075,
-  "gain": 0.3,
-  "source": "Freesound 509714 by zmastafa102 (CC0)",
-  "title": "Clock Bonmark Tick.wav"
- },
- "tick-7": {
-  "file": "tick-7.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.3,
-  "source": "Freesound 268108 by NenadSimic (CC0)",
-  "title": "Button Tick"
- },
- "tick-8": {
-  "file": "tick-8.wav",
-  "role": "tick",
-  "tone": "punchy",
-  "peak": 0.055,
-  "gain": 0.3,
-  "source": "Mixkit 1049",
-  "title": "Retract clock mechanism"
- },
- "tick-9": {
-  "file": "tick-9.wav",
-  "role": "tick",
-  "tone": "neutral",
-  "peak": 0.065,
-  "gain": 0.3,
-  "source": "Freesound 361783 by cabled_mess (CC0)",
-  "title": "Wall clock snippet 01"
- },
- "swell-1": {
-  "file": "swell-1.wav",
-  "role": "swell",
-  "tone": "soft",
-  "peak": 1.865,
-  "gain": 0.3,
-  "source": "Freesound 218524 by jordivburgel (CC0)",
-  "title": "Movie Swell 2"
- },
- "swell-2": {
-  "file": "swell-2.wav",
-  "role": "swell",
-  "tone": "neutral",
-  "peak": 1.905,
-  "gain": 0.3,
-  "source": "Freesound 9523 by burnttoys (CC0)",
-  "title": "cymbal-reversed-glassy-resonance.wav"
- },
- "swell-3": {
-  "file": "swell-3.wav",
-  "role": "swell",
-  "tone": "soft",
-  "peak": 2.755,
-  "gain": 0.3,
-  "source": "Freesound 564442 by Fester993 (CC0)",
-  "title": "Guitar Swell.wav"
- },
- "swell-4": {
-  "file": "swell-4.wav",
-  "role": "swell",
-  "tone": "soft",
-  "peak": 2.725,
-  "gain": 0.3,
-  "source": "Freesound 235898 by deleted_user_2906614 (CC0)",
-  "title": "Comb Swell"
- },
- "swell-5": {
-  "file": "swell-5.wav",
-  "role": "swell",
-  "tone": "soft",
-  "peak": 2.755,
-  "gain": 0.3,
-  "source": "Freesound 864237 by D_Yonqui (CC0)",
-  "title": "Watery Soft Riser"
- },
- "pop-dry-2": {
-  "file": "pop-dry-2.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.35,
-  "source": "Freesound 328119 by D.S.G. (CC0)",
-  "title": "Pop 9"
- },
- "pop-dry-3": {
-  "file": "pop-dry-3.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.35,
-  "source": "Freesound 541887 by D4XX (CC0)",
-  "title": "pop up sound"
- },
- "pop-dry-4": {
-  "file": "pop-dry-4.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.35,
-  "source": "Freesound 665183 by el_boss (CC0)",
-  "title": "Item or Material Pickup Pop 1 of 3"
- },
- "pop-dry-5": {
-  "file": "pop-dry-5.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.075,
-  "gain": 0.35,
-  "source": "Freesound 824189 by Sadiquecat (CC0)",
-  "title": "Pop in sfx"
- },
- "pop-dry-6": {
-  "file": "pop-dry-6.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.085,
-  "gain": 0.35,
-  "source": "Freesound 220208 by GameAudio (CC0)",
-  "title": "Click Pop - two part"
- },
- "pop-dry-7": {
-  "file": "pop-dry-7.wav",
-  "role": "pop-dry",
-  "tone": "punchy",
-  "peak": 0.035,
-  "gain": 0.35,
-  "source": "Freesound 653369 by TriqyStudio (CC0)",
-  "title": "SharpClick.wav"
- },
- "pop-dry-8": {
-  "file": "pop-dry-8.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.35,
-  "source": "Freesound 506545 by LilMati (CC0)",
-  "title": "Pop 02"
- },
- "pop-dry-9": {
-  "file": "pop-dry-9.wav",
-  "role": "pop-dry",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.35,
-  "source": "Freesound 218461 by thomasjaunism (CC0)",
-  "title": "wood block"
- },
- "thud-2": {
-  "file": "thud-2.wav",
-  "role": "thud",
-  "tone": "punchy",
-  "peak": 0.075,
-  "gain": 0.45,
-  "source": "Freesound 470710 by I.fekry (CC0)",
-  "title": "traditional stamp.wav"
- },
- "thud-3": {
-  "file": "thud-3.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.065,
-  "gain": 0.45,
-  "source": "Freesound 332668 by Reitanna (CC0)",
-  "title": "big thud2.wav"
- },
- "thud-4": {
-  "file": "thud-4.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.185,
-  "gain": 0.45,
-  "source": "Freesound 339114 by xggw (CC0)",
-  "title": "thud.wav"
- },
- "thud-5": {
-  "file": "thud-5.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.025,
-  "gain": 0.45,
-  "source": "Freesound 332661 by Reitanna (CC0)",
-  "title": "big thud.wav"
- },
- "thud-6": {
-  "file": "thud-6.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.035,
-  "gain": 0.45,
-  "source": "Freesound 96137 by BMacZero (CC0)",
-  "title": "Thud2.wav"
- },
- "thud-7": {
-  "file": "thud-7.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.015,
-  "gain": 0.45,
-  "source": "Freesound 653370 by TriqyStudio (CC0)",
-  "title": "DullThud.wav"
- },
- "thud-8": {
-  "file": "thud-8.wav",
-  "role": "thud",
-  "tone": "dark",
-  "peak": 0.065,
-  "gain": 0.45,
-  "source": "Freesound 732783 by AVstudent (CC0)",
-  "title": "One Heavy Thud"
- },
- "thud-9": {
-  "file": "thud-9.wav",
-  "role": "thud",
-  "tone": "neutral",
-  "peak": 0.045,
-  "gain": 0.45,
-  "source": "Mixkit 2182",
-  "title": "Wood hard hit"
- },
- "bounce-1": {
-  "file": "bounce-1.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.085,
-  "gain": 0.4,
-  "source": "Mixkit 2083",
-  "title": "Hitting the ball on the ground"
- },
- "bounce-2": {
-  "file": "bounce-2.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.045,
-  "gain": 0.4,
-  "source": "Mixkit 2085",
-  "title": "Basketball ball bouncing"
- },
- "bounce-3": {
-  "file": "bounce-3.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Freesound 319785 by zmobie (CC0)",
-  "title": "Basketball 3"
- },
- "bounce-4": {
-  "file": "bounce-4.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Mixkit 2077",
-  "title": "Ball bouncing in the ground"
- },
- "bounce-5": {
-  "file": "bounce-5.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.055,
-  "gain": 0.4,
-  "source": "Mixkit 2082",
-  "title": "Sports ball hit"
- },
- "bounce-6": {
-  "file": "bounce-6.wav",
-  "role": "bounce",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Freesound 519649 by BOAAY (CC0)",
-  "title": "basket ball bounce.wav"
- },
  "boom-1": {
   "file": "boom-1.wav",
   "role": "boom",
@@ -1338,7 +6,8 @@
   "peak": 0.085,
   "gain": 0.4,
   "source": "Freesound 157245 by Snapper4298 (CC0)",
-  "title": "boom.wav"
+  "title": "boom.wav",
+  "loud": -14.01
  },
  "boom-2": {
   "file": "boom-2.wav",
@@ -1347,25 +16,8 @@
   "peak": 0.045,
   "gain": 0.4,
   "source": "Mixkit 2299",
-  "title": "Short bass hit"
- },
- "boom-3": {
-  "file": "boom-3.wav",
-  "role": "boom",
-  "tone": "dark",
-  "peak": 2.305,
-  "gain": 0.4,
-  "source": "Freesound 59540 by uzerx (CC0)",
-  "title": "sub bass 4 secondsssss.wav"
- },
- "boom-4": {
-  "file": "boom-4.wav",
-  "role": "boom",
-  "tone": "dark",
-  "peak": 0.485,
-  "gain": 0.4,
-  "source": "Freesound 428073 by newagesoup (CC0)",
-  "title": "Sub Drop Smooth.wav"
+  "title": "Short bass hit",
+  "loud": -16.22
  },
  "boom-5": {
   "file": "boom-5.wav",
@@ -1374,7 +26,8 @@
   "peak": 1.225,
   "gain": 0.4,
   "source": "Freesound 59539 by uzerx (CC0)",
-  "title": "sub bass 3 secondsssss.wav"
+  "title": "sub bass 3 secondsssss.wav",
+  "loud": -17.74
  },
  "boom-6": {
   "file": "boom-6.wav",
@@ -1383,7 +36,8 @@
   "peak": 0.015,
   "gain": 0.4,
   "source": "Freesound 60814 by uzerx (CC0)",
-  "title": "BD0075 huge bass.wav"
+  "title": "BD0075 huge bass.wav",
+  "loud": -14.04
  },
  "boom-7": {
   "file": "boom-7.wav",
@@ -1392,412 +46,68 @@
   "peak": 0.085,
   "gain": 0.4,
   "source": "Freesound 263892 by JarredGibb (CC0)",
-  "title": "Sub Rush 1"
+  "title": "Sub Rush 1",
+  "loud": -14.43
  },
- "pop-2": {
-  "file": "pop-2.wav",
-  "role": "pop",
+ "bounce-1": {
+  "file": "bounce-1.wav",
+  "role": "bounce",
   "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.35,
-  "source": "Freesound 202230 by deraj (CC0)",
-  "title": "Pop sound"
- },
- "pop-3": {
-  "file": "pop-3.wav",
-  "role": "pop",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.35,
-  "source": "Freesound 83237 by mlestn1 (CC0)",
-  "title": "Pop.wav"
- },
- "pop-4": {
-  "file": "pop-4.wav",
-  "role": "pop",
-  "tone": "punchy",
-  "peak": 0.035,
-  "gain": 0.35,
-  "source": "Mixkit 3005",
-  "title": "Explainer video pops whoosh light pop"
- },
- "pop-5": {
-  "file": "pop-5.wav",
-  "role": "pop",
-  "tone": "neutral",
-  "peak": 0.045,
-  "gain": 0.35,
-  "source": "Freesound 849841 by JeffPearson (CC0)",
-  "title": "ui-popup-sfx"
- },
- "pop-6": {
-  "file": "pop-6.wav",
-  "role": "pop",
-  "tone": "soft",
-  "peak": 0.005,
-  "gain": 0.35,
-  "source": "Freesound 447910 by Breviceps (CC0)",
-  "title": "Plop!"
- },
- "pop-7": {
-  "file": "pop-7.wav",
-  "role": "pop",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.35,
-  "source": "Freesound 506546 by LilMati (CC0)",
-  "title": "Pop 01"
- },
- "pop-8": {
-  "file": "pop-8.wav",
-  "role": "pop",
-  "tone": "soft",
-  "peak": 0.245,
-  "gain": 0.35,
-  "source": "Freesound 372182 by supersound23 (CC0)",
-  "title": "pop.mp3"
- },
- "pop-9": {
-  "file": "pop-9.wav",
-  "role": "pop",
-  "tone": "soft",
-  "peak": 0.045,
-  "gain": 0.35,
-  "source": "Freesound 411462 by TheBuilder15 (CC0)",
-  "title": "Bubble Pop"
- },
- "chime-2": {
-  "file": "chime-2.wav",
-  "role": "chime",
-  "tone": "soft",
-  "peak": 0.015,
-  "gain": 0.25,
-  "source": "Freesound 333629 by jgreer (CC0)",
-  "title": "Chime sound"
- },
- "chime-3": {
-  "file": "chime-3.wav",
-  "role": "chime",
-  "tone": "soft",
-  "peak": 0.065,
-  "gain": 0.25,
-  "source": "Freesound 164088 by hypocore (CC0)",
-  "title": "chime.wav"
- },
- "chime-4": {
-  "file": "chime-4.wav",
-  "role": "chime",
-  "tone": "soft",
-  "peak": 0.555,
-  "gain": 0.25,
-  "source": "Freesound 538147 by Fupicat (CC0)",
-  "title": "Correct Bell"
- },
- "chime-5": {
-  "file": "chime-5.wav",
-  "role": "chime",
-  "tone": "soft",
-  "peak": 0.065,
-  "gain": 0.25,
-  "source": "Mixkit 3109",
-  "title": "Relaxing bell chime"
- },
- "chime-6": {
-  "file": "chime-6.wav",
-  "role": "chime",
-  "tone": "neutral",
-  "peak": 0.175,
-  "gain": 0.25,
-  "source": "Mixkit 600",
-  "title": "Achievement bell"
- },
- "page-2": {
-  "file": "page-2.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.185,
-  "gain": 0.4,
-  "source": "Freesound 397548 by LilMati (CC0)",
-  "title": "Page Turn 01"
- },
- "page-3": {
-  "file": "page-3.wav",
-  "role": "page",
-  "tone": "punchy",
   "peak": 0.085,
   "gain": 0.4,
-  "source": "Freesound 457767 by partheeban (CC0)",
-  "title": "turnPage.mp3"
+  "source": "Mixkit 2083",
+  "title": "Hitting the ball on the ground",
+  "loud": -16.34
  },
- "page-4": {
-  "file": "page-4.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.255,
-  "gain": 0.4,
-  "source": "Freesound 346835 by yatoimtop (CC0)",
-  "title": "PageTurn.wav"
- },
- "page-5": {
-  "file": "page-5.wav",
-  "role": "page",
-  "tone": "soft",
-  "peak": 0.315,
-  "gain": 0.4,
-  "source": "Freesound 429724 by fellur (CC0)",
-  "title": "book_page.wav"
- },
- "page-6": {
-  "file": "page-6.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.595,
-  "gain": 0.4,
-  "source": "Freesound 119127 by esperri (CC0)",
-  "title": "Book Turn Page 2.wav"
- },
- "page-7": {
-  "file": "page-7.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.235,
-  "gain": 0.4,
-  "source": "Freesound 43670 by stijn (CC0)",
-  "title": "Page4.wav"
- },
- "page-8": {
-  "file": "page-8.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.135,
-  "gain": 0.4,
-  "source": "Mixkit 1104",
-  "title": "Page turn single"
- },
- "page-9": {
-  "file": "page-9.wav",
-  "role": "page",
-  "tone": "neutral",
-  "peak": 0.175,
-  "gain": 0.4,
-  "source": "Freesound 188485 by ROFD (CC0)",
-  "title": "flip page"
- },
- "glitch-2": {
-  "file": "glitch-2.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.015,
-  "gain": 0.3,
-  "source": "Mixkit 1457",
-  "title": "Glitch static"
- },
- "glitch-3": {
-  "file": "glitch-3.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.035,
-  "gain": 0.3,
-  "source": "Mixkit 2594",
-  "title": "Electric buzz glitch"
- },
- "glitch-4": {
-  "file": "glitch-4.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.015,
-  "gain": 0.3,
-  "source": "Mixkit 2951",
-  "title": "Digital glitch break"
- },
- "glitch-5": {
-  "file": "glitch-5.wav",
-  "role": "glitch",
-  "tone": "neutral",
-  "peak": 0.935,
-  "gain": 0.3,
-  "source": "Freesound 371603 by JacksonMiller0 (CC0)",
-  "title": "Odd glitch .wav"
- },
- "glitch-6": {
-  "file": "glitch-6.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.145,
-  "gain": 0.3,
-  "source": "Mixkit 1021",
-  "title": "Cinematic glitch trailer"
- },
- "glitch-7": {
-  "file": "glitch-7.wav",
-  "role": "glitch",
-  "tone": "punchy",
-  "peak": 0.025,
-  "gain": 0.3,
-  "source": "Mixkit 1031",
-  "title": "Glitch short"
- },
- "shutter-2": {
-  "file": "shutter-2.wav",
-  "role": "shutter",
-  "tone": "punchy",
-  "peak": 0.025,
-  "gain": 0.35,
-  "source": "Mixkit 1433",
-  "title": "Camera lens shutter"
- },
- "shutter-3": {
-  "file": "shutter-3.wav",
-  "role": "shutter",
-  "tone": "neutral",
-  "peak": 0.135,
-  "gain": 0.35,
-  "source": "Mixkit 1434",
-  "title": "Nikon camera shutter"
- },
- "shutter-4": {
-  "file": "shutter-4.wav",
-  "role": "shutter",
-  "tone": "neutral",
-  "peak": 0.065,
-  "gain": 0.35,
-  "source": "Mixkit 1440",
-  "title": "Classic camera click"
- },
- "shutter-5": {
-  "file": "shutter-5.wav",
-  "role": "shutter",
-  "tone": "neutral",
-  "peak": 0.305,
-  "gain": 0.35,
-  "source": "Mixkit 1432",
-  "title": "Camera digital shutter"
- },
- "shutter-6": {
-  "file": "shutter-6.wav",
-  "role": "shutter",
-  "tone": "soft",
-  "peak": 0.105,
-  "gain": 0.35,
-  "source": "Mixkit 1438",
-  "title": "Vintage camera shutter"
- },
- "shutter-7": {
-  "file": "shutter-7.wav",
-  "role": "shutter",
-  "tone": "soft",
-  "peak": 0.095,
-  "gain": 0.35,
-  "source": "Mixkit 1439",
-  "title": "Camera closing lens"
- },
- "swipe-zoom-2": {
-  "file": "swipe-zoom-2.wav",
-  "role": "swipe-zoom",
-  "tone": "punchy",
-  "peak": 0.215,
-  "gain": 0.3,
-  "source": "Mixkit 2627",
-  "title": "Fast swipe zoom"
- },
- "swipe-zoom-3": {
-  "file": "swipe-zoom-3.wav",
-  "role": "swipe-zoom",
-  "tone": "punchy",
-  "peak": 1.075,
-  "gain": 0.3,
-  "source": "Mixkit 1492",
-  "title": "Cinematic whoosh fast transition"
- },
- "swipe-zoom-4": {
-  "file": "swipe-zoom-4.wav",
-  "role": "swipe-zoom",
-  "tone": "neutral",
-  "peak": 0.295,
-  "gain": 0.3,
-  "source": "Mixkit 2608",
-  "title": "Air zoom vacuum"
- },
- "swipe-zoom-5": {
-  "file": "swipe-zoom-5.wav",
-  "role": "swipe-zoom",
-  "tone": "neutral",
-  "peak": 0.415,
-  "gain": 0.3,
-  "source": "Mixkit 2625",
-  "title": "Fast air zoom"
- },
- "swipe-zoom-6": {
-  "file": "swipe-zoom-6.wav",
-  "role": "swipe-zoom",
-  "tone": "punchy",
-  "peak": 0.655,
-  "gain": 0.3,
-  "source": "Mixkit 1490",
-  "title": "Fast whoosh transition"
- },
- "swipe-zoom-7": {
-  "file": "swipe-zoom-7.wav",
-  "role": "swipe-zoom",
-  "tone": "punchy",
-  "peak": 0.445,
-  "gain": 0.3,
-  "source": "Mixkit 772",
-  "title": "Quick zoom impact"
- },
- "money-drop-2": {
-  "file": "money-drop-2.wav",
-  "role": "money-drop",
-  "tone": "punchy",
-  "peak": 0.075,
-  "gain": 0.4,
-  "source": "Mixkit 1989",
-  "title": "Money bag drop"
- },
- "money-drop-3": {
-  "file": "money-drop-3.wav",
-  "role": "money-drop",
-  "tone": "neutral",
-  "peak": 0.005,
-  "gain": 0.4,
-  "source": "Mixkit 3187",
-  "title": "Bag of coins touch"
- },
- "money-drop-4": {
-  "file": "money-drop-4.wav",
-  "role": "money-drop",
-  "tone": "dark",
-  "peak": 0.095,
-  "gain": 0.4,
-  "source": "Freesound 118401 by numar (CC0)",
-  "title": "7 Thump.wav"
- },
- "money-drop-5": {
-  "file": "money-drop-5.wav",
-  "role": "money-drop",
-  "tone": "neutral",
-  "peak": 0.545,
-  "gain": 0.4,
-  "source": "Freesound 119906 by ftpalad (CC0)",
-  "title": "Dropping Bag on Floor.aif"
- },
- "money-drop-6": {
-  "file": "money-drop-6.wav",
-  "role": "money-drop",
-  "tone": "neutral",
-  "peak": 0.015,
-  "gain": 0.4,
-  "source": "Freesound 271241 by bertiehs (CC0)",
-  "title": "briefcaseDroppingFloor.wav"
- },
- "money-drop-7": {
-  "file": "money-drop-7.wav",
-  "role": "money-drop",
+ "bounce-2": {
+  "file": "bounce-2.wav",
+  "role": "bounce",
   "tone": "neutral",
   "peak": 0.045,
   "gain": 0.4,
-  "source": "Freesound 547603 by KaysonArgyle (CC0)",
-  "title": "Coin Splash"
+  "source": "Mixkit 2085",
+  "title": "Basketball ball bouncing",
+  "loud": -15.31
+ },
+ "bounce-3": {
+  "file": "bounce-3.wav",
+  "role": "bounce",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Freesound 319785 by zmobie (CC0)",
+  "title": "Basketball 3",
+  "loud": -17.26
+ },
+ "bounce-4": {
+  "file": "bounce-4.wav",
+  "role": "bounce",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Mixkit 2077",
+  "title": "Ball bouncing in the ground",
+  "loud": -22.38
+ },
+ "bounce-5": {
+  "file": "bounce-5.wav",
+  "role": "bounce",
+  "tone": "neutral",
+  "peak": 0.055,
+  "gain": 0.4,
+  "source": "Mixkit 2082",
+  "title": "Sports ball hit",
+  "loud": -13.51
+ },
+ "bounce-6": {
+  "file": "bounce-6.wav",
+  "role": "bounce",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Freesound 519649 by BOAAY (CC0)",
+  "title": "basket ball bounce.wav",
+  "loud": -18.87
  },
  "buzzer-1": {
   "file": "buzzer-1.wav",
@@ -1806,7 +116,8 @@
   "peak": 0.395,
   "gain": 0.22,
   "source": "Freesound 54047 by guitarguy1985 (CC0)",
-  "title": "buzzer.wav"
+  "title": "buzzer.wav",
+  "loud": -12.96
  },
  "buzzer-2": {
   "file": "buzzer-2.wav",
@@ -1815,7 +126,8 @@
   "peak": 0.375,
   "gain": 0.22,
   "source": "Freesound 164089 by hypocore (CC0)",
-  "title": "buzzer2.wav"
+  "title": "buzzer2.wav",
+  "loud": -16.02
  },
  "buzzer-3": {
   "file": "buzzer-3.wav",
@@ -1824,7 +136,8 @@
   "peak": 0.715,
   "gain": 0.22,
   "source": "Freesound 541501 by scott0642 (CC0)",
-  "title": "Long Buzzer.mp3"
+  "title": "Long Buzzer.mp3",
+  "loud": -13.38
  },
  "buzzer-4": {
   "file": "buzzer-4.wav",
@@ -1833,7 +146,8 @@
   "peak": 0.055,
   "gain": 0.22,
   "source": "Mixkit 2963",
-  "title": "Short buzzer sound"
+  "title": "Short buzzer sound",
+  "loud": -13.65
  },
  "buzzer-5": {
   "file": "buzzer-5.wav",
@@ -1842,7 +156,8 @@
   "peak": 0.335,
   "gain": 0.22,
   "source": "Freesound 410725 by talljosh (CC0)",
-  "title": "loud-buzzer.ogg"
+  "title": "loud-buzzer.ogg",
+  "loud": -13.8
  },
  "buzzer-6": {
   "file": "buzzer-6.wav",
@@ -1851,7 +166,288 @@
   "peak": 0.585,
   "gain": 0.22,
   "source": "Freesound 828060 by rabeladdie (CC0)",
-  "title": "Buzzer Sound"
+  "title": "Buzzer Sound",
+  "loud": -11.72
+ },
+ "chime": {
+  "file": "chime.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.121,
+  "gain": 0.25,
+  "source": "Mixkit 600",
+  "title": "Achievement bell",
+  "loud": -13.63
+ },
+ "chime-2": {
+  "file": "chime-2.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.25,
+  "source": "Freesound 333629 by jgreer (CC0)",
+  "title": "Chime sound",
+  "loud": -10.83
+ },
+ "chime-3": {
+  "file": "chime-3.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.065,
+  "gain": 0.25,
+  "source": "Freesound 164088 by hypocore (CC0)",
+  "title": "chime.wav",
+  "loud": -8.94
+ },
+ "chime-4": {
+  "file": "chime-4.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.555,
+  "gain": 0.25,
+  "source": "Freesound 538147 by Fupicat (CC0)",
+  "title": "Correct Bell",
+  "loud": -19.25
+ },
+ "chime-5": {
+  "file": "chime-5.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.065,
+  "gain": 0.25,
+  "source": "Mixkit 3109",
+  "title": "Relaxing bell chime",
+  "loud": -10.79
+ },
+ "chime-6": {
+  "file": "chime-6.wav",
+  "role": "chime",
+  "tone": "neutral",
+  "peak": 0.175,
+  "gain": 0.25,
+  "source": "Mixkit 600",
+  "title": "Achievement bell",
+  "loud": -13.63
+ },
+ "click": {
+  "file": "click.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.28,
+  "source": "Mixkit 2568",
+  "title": "Cool interface click tone",
+  "loud": -15.44
+ },
+ "click-2": {
+  "file": "click-2.wav",
+  "role": "click",
+  "tone": "punchy",
+  "peak": 0.015,
+  "gain": 0.28,
+  "source": "Freesound 171697 by NenadSimic (CC0)",
+  "title": "Menu Selection Click",
+  "loud": -9.98
+ },
+ "click-4": {
+  "file": "click-4.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.28,
+  "source": "Freesound 467951 by benzix2 (CC0)",
+  "title": "UI Button Click",
+  "loud": -14.31
+ },
+ "click-5": {
+  "file": "click-5.wav",
+  "role": "click",
+  "tone": "punchy",
+  "peak": 0.035,
+  "gain": 0.28,
+  "source": "Freesound 128919 by ecfike (CC0)",
+  "title": "Click 2.wav",
+  "loud": -12.96
+ },
+ "click-6": {
+  "file": "click-6.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.28,
+  "source": "Freesound 714568 by LilMati (CC0)",
+  "title": "Like Button Click - Thumbs Up Feedback SFX",
+  "loud": -13.36
+ },
+ "click-7": {
+  "file": "click-7.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.28,
+  "source": "Freesound 623990 by eqylizer (CC0)",
+  "title": "Button Hover Click",
+  "loud": -12.36
+ },
+ "click-8": {
+  "file": "click-8.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.025,
+  "gain": 0.28,
+  "source": "Freesound 333430 by brandondelehoy (CC0)",
+  "title": "UI Series: A basic click",
+  "loud": -14.18
+ },
+ "click-9": {
+  "file": "click-9.wav",
+  "role": "click",
+  "tone": "soft",
+  "peak": 0.065,
+  "gain": 0.28,
+  "source": "Mixkit 1109",
+  "title": "Select click",
+  "loud": -9.73
+ },
+ "click-soft": {
+  "file": "click-soft.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.112,
+  "gain": 0.4,
+  "source": "Mixkit 1125",
+  "title": "Typewriter soft click",
+  "loud": -19.75
+ },
+ "click-soft-2": {
+  "file": "click-soft-2.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Mixkit 1125",
+  "title": "Typewriter soft click",
+  "loud": -20.96
+ },
+ "click-soft-3": {
+  "file": "click-soft-3.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.005,
+  "gain": 0.4,
+  "source": "Freesound 528561 by Jummit (CC0)",
+  "title": "Soft UI Button Click",
+  "loud": -18.06
+ },
+ "click-soft-4": {
+  "file": "click-soft-4.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.035,
+  "gain": 0.4,
+  "source": "Mixkit 1119",
+  "title": "Hard typewriter click",
+  "loud": -19.66
+ },
+ "click-soft-5": {
+  "file": "click-soft-5.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Mixkit 1362",
+  "title": "Typewriter hit",
+  "loud": -21.04
+ },
+ "click-soft-6": {
+  "file": "click-soft-6.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.4,
+  "source": "Mixkit 2533",
+  "title": "Single key type",
+  "loud": -18.21
+ },
+ "click-soft-8": {
+  "file": "click-soft-8.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Freesound 194799 by jim-ph (CC0)",
+  "title": "keyboard5.wav",
+  "loud": -17.76
+ },
+ "coins": {
+  "file": "coins.wav",
+  "role": "coins",
+  "tone": "neutral",
+  "peak": 0.516,
+  "gain": 0.35,
+  "source": "Mixkit 1993",
+  "title": "Clinking coins",
+  "loud": -15.66
+ },
+ "coins-2": {
+  "file": "coins-2.wav",
+  "role": "coins",
+  "tone": "neutral",
+  "peak": 0.335,
+  "gain": 0.35,
+  "source": "Freesound 209578 by Zott820 (CC0)",
+  "title": "Cash Register Purchase",
+  "loud": -10.84
+ },
+ "coins-3": {
+  "file": "coins-3.wav",
+  "role": "coins",
+  "tone": "punchy",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "Freesound 146723 by Leszek_Szary (CC0)",
+  "title": "coin object",
+  "loud": -14.59
+ },
+ "coins-4": {
+  "file": "coins-4.wav",
+  "role": "coins",
+  "tone": "neutral",
+  "peak": 0.185,
+  "gain": 0.35,
+  "source": "Freesound 443334 by rolandseer (CC0)",
+  "title": "MONEY_001.wav",
+  "loud": -11.24
+ },
+ "coins-5": {
+  "file": "coins-5.wav",
+  "role": "coins",
+  "tone": "neutral",
+  "peak": 0.325,
+  "gain": 0.35,
+  "source": "Freesound 58919 by electrosnail (CC0)",
+  "title": "coin-up.aif",
+  "loud": -15.92
+ },
+ "coins-6": {
+  "file": "coins-6.wav",
+  "role": "coins",
+  "tone": "soft",
+  "peak": 0.025,
+  "gain": 0.35,
+  "source": "Freesound 248143 by dpren (CC0)",
+  "title": "Coin Flip Shimmer",
+  "loud": -16.77
+ },
+ "coins-7": {
+  "file": "coins-7.wav",
+  "role": "coins",
+  "tone": "neutral",
+  "peak": 0.315,
+  "gain": 0.35,
+  "source": "Freesound 324760 by PetervH (CC0)",
+  "title": "coin drop on concrete",
+  "loud": -12.12
  },
  "crowd-1": {
   "file": "crowd-1.wav",
@@ -1860,7 +456,8 @@
   "peak": 1.235,
   "gain": 0.3,
   "source": "Freesound 267249 by BerlinGameScene (CC0)",
-  "title": "BerlinGameScene.com Crowd Cheer 1"
+  "title": "BerlinGameScene.com Crowd Cheer 1",
+  "loud": -11.98
  },
  "crowd-2": {
   "file": "crowd-2.wav",
@@ -1869,7 +466,8 @@
   "peak": 1.425,
   "gain": 0.3,
   "source": "Freesound 410868 by NobodyYouKnowOf (CC0)",
-  "title": "crowd_cheering_and_clapping.wav"
+  "title": "crowd_cheering_and_clapping.wav",
+  "loud": -13.34
  },
  "crowd-3": {
   "file": "crowd-3.wav",
@@ -1878,7 +476,8 @@
   "peak": 0.995,
   "gain": 0.3,
   "source": "Mixkit 459",
-  "title": "Male crowd cheering short"
+  "title": "Male crowd cheering short",
+  "loud": -13.58
  },
  "crowd-4": {
   "file": "crowd-4.wav",
@@ -1887,7 +486,8 @@
   "peak": 0.375,
   "gain": 0.3,
   "source": "Freesound 752709 by Nox_Sound (CC0)",
-  "title": "Voice_Crowd_Small_Expression_Applause_Cheer_Stereo"
+  "title": "Voice_Crowd_Small_Expression_Applause_Cheer_Stereo",
+  "loud": -12.53
  },
  "crowd-5": {
   "file": "crowd-5.wav",
@@ -1896,7 +496,2608 @@
   "peak": 0.925,
   "gain": 0.3,
   "source": "Freesound 618203 by yukon456 (CC0)",
-  "title": "cheer_1.wav"
+  "title": "cheer_1.wav",
+  "loud": -14.5
+ },
+ "ding": {
+  "file": "ding.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.027,
+  "gain": 0.25,
+  "source": "Mixkit 2870",
+  "title": "Correct answer tone",
+  "loud": -8.87
+ },
+ "ding-2": {
+  "file": "ding-2.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.25,
+  "source": "Freesound 335908 by LittleRainySeasons (CC0)",
+  "title": "Correct.mp3",
+  "loud": -7.17
+ },
+ "ding-3": {
+  "file": "ding-3.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.085,
+  "gain": 0.25,
+  "source": "Freesound 476178 by unadamlar (CC0)",
+  "title": "Correct Choice",
+  "loud": -12.85
+ },
+ "ding-4": {
+  "file": "ding-4.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.035,
+  "gain": 0.25,
+  "source": "Freesound 611113 by 5ro4 (CC0)",
+  "title": "bell ding 1.wav",
+  "loud": -6.34
+ },
+ "ding-5": {
+  "file": "ding-5.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.055,
+  "gain": 0.25,
+  "source": "Freesound 96132 by BMacZero (CC0)",
+  "title": "Bing1.wav",
+  "loud": -7.7
+ },
+ "ding-6": {
+  "file": "ding-6.wav",
+  "role": "ding",
+  "tone": "punchy",
+  "peak": 0.025,
+  "gain": 0.25,
+  "source": "Freesound 376807 by chennes (CC0)",
+  "title": "Ding.wav",
+  "loud": -10.88
+ },
+ "ding-7": {
+  "file": "ding-7.wav",
+  "role": "ding",
+  "tone": "soft",
+  "peak": 0.025,
+  "gain": 0.25,
+  "source": "Freesound 415762 by TheBuilder15 (CC0)",
+  "title": "Notification Correct",
+  "loud": -9.82
+ },
+ "ding-8": {
+  "file": "ding-8.wav",
+  "role": "ding",
+  "tone": "soft",
+  "peak": 0.035,
+  "gain": 0.25,
+  "source": "Freesound 241288 by D.S.G. (CC0)",
+  "title": "Ding 1",
+  "loud": -8.85
+ },
+ "es-boom-1": {
+  "file": "es-boom-1.wav",
+  "role": "boom",
+  "tone": "dark",
+  "peak": 0.021,
+  "gain": 0.4,
+  "source": "earshot cut_hit/sub (MIT, made in code)",
+  "title": "cut hit sub",
+  "loud": -10.33
+ },
+ "es-boom-2": {
+  "file": "es-boom-2.wav",
+  "role": "boom",
+  "tone": "dark",
+  "peak": 0.072,
+  "gain": 0.4,
+  "source": "earshot cut_hit/rumble (MIT, made in code)",
+  "title": "cut hit rumble",
+  "loud": -11.1
+ },
+ "es-boom-3": {
+  "file": "es-boom-3.wav",
+  "role": "boom",
+  "tone": "dark",
+  "peak": 0.249,
+  "gain": 0.4,
+  "source": "earshot pro_sub_drop/quick (MIT, made in code)",
+  "title": "pro sub drop quick",
+  "loud": -14.71
+ },
+ "es-boom-4": {
+  "file": "es-boom-4.wav",
+  "role": "boom",
+  "tone": "dark",
+  "peak": 0.006,
+  "gain": 0.4,
+  "source": "earshot sub_drop/punch (MIT, made in code)",
+  "title": "sub drop punch",
+  "loud": -10.78
+ },
+ "es-boom-5": {
+  "file": "es-boom-5.wav",
+  "role": "boom",
+  "tone": "dark",
+  "peak": 0.084,
+  "gain": 0.4,
+  "source": "earshot impact/deep (MIT, made in code)",
+  "title": "impact deep",
+  "loud": -15.34
+ },
+ "es-chime-1": {
+  "file": "es-chime-1.wav",
+  "role": "chime",
+  "tone": "neutral",
+  "peak": 0.011,
+  "gain": 0.25,
+  "source": "earshot mallet/glock (MIT, made in code)",
+  "title": "mallet glock",
+  "loud": -9.76
+ },
+ "es-chime-2": {
+  "file": "es-chime-2.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.024,
+  "gain": 0.25,
+  "source": "earshot mallet/celesta (MIT, made in code)",
+  "title": "mallet celesta",
+  "loud": -10.1
+ },
+ "es-chime-3": {
+  "file": "es-chime-3.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.006,
+  "gain": 0.25,
+  "source": "earshot mallet/marimba (MIT, made in code)",
+  "title": "mallet marimba",
+  "loud": -9.15
+ },
+ "es-chime-4": {
+  "file": "es-chime-4.wav",
+  "role": "chime",
+  "tone": "neutral",
+  "peak": 0.051,
+  "gain": 0.25,
+  "source": "earshot mallet/flourish (MIT, made in code)",
+  "title": "mallet flourish",
+  "loud": -11.04
+ },
+ "es-chime-5": {
+  "file": "es-chime-5.wav",
+  "role": "chime",
+  "tone": "neutral",
+  "peak": 0.336,
+  "gain": 0.25,
+  "source": "earshot mallet/up4 (MIT, made in code)",
+  "title": "mallet up4",
+  "loud": -14.65
+ },
+ "es-chime-6": {
+  "file": "es-chime-6.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.013,
+  "gain": 0.25,
+  "source": "earshot pluck/kalimba (MIT, made in code)",
+  "title": "pluck kalimba",
+  "loud": -12.07
+ },
+ "es-chime-7": {
+  "file": "es-chime-7.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.362,
+  "gain": 0.25,
+  "source": "earshot pro_shimmer/m1 (MIT, made in code)",
+  "title": "pro shimmer m1",
+  "loud": -11.18
+ },
+ "es-chime-8": {
+  "file": "es-chime-8.wav",
+  "role": "chime",
+  "tone": "soft",
+  "peak": 0.036,
+  "gain": 0.25,
+  "source": "earshot shimmer/m2 (MIT, made in code)",
+  "title": "shimmer m2",
+  "loud": -14.23
+ },
+ "es-click-1": {
+  "file": "es-click-1.wav",
+  "role": "click",
+  "tone": "soft",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot pro_click/soft (MIT, made in code)",
+  "title": "pro click soft",
+  "loud": -15.93
+ },
+ "es-click-2": {
+  "file": "es-click-2.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot pro_click/mouse (MIT, made in code)",
+  "title": "pro click mouse",
+  "loud": -13.81
+ },
+ "es-click-3": {
+  "file": "es-click-3.wav",
+  "role": "click",
+  "tone": "soft",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot click/soft (MIT, made in code)",
+  "title": "click soft",
+  "loud": -13.16
+ },
+ "es-click-4": {
+  "file": "es-click-4.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot click/double (MIT, made in code)",
+  "title": "click double",
+  "loud": -16.14
+ },
+ "es-click-5": {
+  "file": "es-click-5.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot toggle/on (MIT, made in code)",
+  "title": "toggle on",
+  "loud": -14.28
+ },
+ "es-click-6": {
+  "file": "es-click-6.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.28,
+  "source": "earshot toggle/off (MIT, made in code)",
+  "title": "toggle off",
+  "loud": -14.54
+ },
+ "es-click-7": {
+  "file": "es-click-7.wav",
+  "role": "click",
+  "tone": "neutral",
+  "peak": 0.007,
+  "gain": 0.28,
+  "source": "earshot fit/click/floss_lid (MIT, made in code)",
+  "title": "fit click floss lid",
+  "loud": -16.17
+ },
+ "es-click-8": {
+  "file": "es-click-8.wav",
+  "role": "click",
+  "tone": "punchy",
+  "peak": 0.035,
+  "gain": 0.28,
+  "source": "earshot fit/snap/switch_flip (MIT, made in code)",
+  "title": "fit snap switch flip",
+  "loud": -13.32
+ },
+ "es-click-9": {
+  "file": "es-click-9.wav",
+  "role": "click",
+  "tone": "soft",
+  "peak": 0.006,
+  "gain": 0.28,
+  "source": "earshot tap/finger (MIT, made in code)",
+  "title": "tap finger",
+  "loud": -13.17
+ },
+ "es-click-soft-1": {
+  "file": "es-click-soft-1.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.013,
+  "gain": 0.4,
+  "source": "earshot typing_key/thock (MIT, made in code)",
+  "title": "typing key thock",
+  "loud": -19.68
+ },
+ "es-click-soft-2": {
+  "file": "es-click-soft-2.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.011,
+  "gain": 0.4,
+  "source": "earshot typing_key/crisp (MIT, made in code)",
+  "title": "typing key crisp",
+  "loud": -19.69
+ },
+ "es-click-soft-3": {
+  "file": "es-click-soft-3.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.013,
+  "gain": 0.4,
+  "source": "earshot typing_key/deep (MIT, made in code)",
+  "title": "typing key deep",
+  "loud": -20.39
+ },
+ "es-click-soft-4": {
+  "file": "es-click-soft-4.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.007,
+  "gain": 0.4,
+  "source": "earshot pro_typing_key/tick (MIT, made in code)",
+  "title": "pro typing key tick",
+  "loud": -19.64
+ },
+ "es-click-soft-5": {
+  "file": "es-click-soft-5.wav",
+  "role": "click-soft",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "earshot fit/key/thock (MIT, made in code)",
+  "title": "fit key thock",
+  "loud": -20.57
+ },
+ "es-click-soft-6": {
+  "file": "es-click-soft-6.wav",
+  "role": "click-soft",
+  "tone": "neutral",
+  "peak": 0.103,
+  "gain": 0.4,
+  "source": "earshot fit/key/medium (MIT, made in code)",
+  "title": "fit key medium",
+  "loud": -19.85
+ },
+ "es-ding-1": {
+  "file": "es-ding-1.wav",
+  "role": "ding",
+  "tone": "soft",
+  "peak": 0.038,
+  "gain": 0.25,
+  "source": "earshot notify/mid_tine (MIT, made in code)",
+  "title": "notify mid tine",
+  "loud": -6.08
+ },
+ "es-ding-2": {
+  "file": "es-ding-2.wav",
+  "role": "ding",
+  "tone": "soft",
+  "peak": 0.038,
+  "gain": 0.25,
+  "source": "earshot notify/mid_wood (MIT, made in code)",
+  "title": "notify mid wood",
+  "loud": -6.83
+ },
+ "es-ding-3": {
+  "file": "es-ding-3.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.25,
+  "source": "earshot pro_notify/ding_1822 (MIT, made in code)",
+  "title": "pro notify ding 1822",
+  "loud": -5.22
+ },
+ "es-ding-4": {
+  "file": "es-ding-4.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.25,
+  "source": "earshot pro_notify/ding_2045 (MIT, made in code)",
+  "title": "pro notify ding 2045",
+  "loud": -5.25
+ },
+ "es-ding-5": {
+  "file": "es-ding-5.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.006,
+  "gain": 0.25,
+  "source": "earshot pro_notify/ding_2296 (MIT, made in code)",
+  "title": "pro notify ding 2296",
+  "loud": -5.28
+ },
+ "es-ding-6": {
+  "file": "es-ding-6.wav",
+  "role": "ding",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.25,
+  "source": "earshot notify/m1 (MIT, made in code)",
+  "title": "notify m1",
+  "loud": -8.02
+ },
+ "es-ding-7": {
+  "file": "es-ding-7.wav",
+  "role": "ding",
+  "tone": "soft",
+  "peak": 0.004,
+  "gain": 0.25,
+  "source": "earshot notify/m2 (MIT, made in code)",
+  "title": "notify m2",
+  "loud": -8.31
+ },
+ "es-glitch-1": {
+  "file": "es-glitch-1.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.361,
+  "gain": 0.3,
+  "source": "earshot glitch/burst (MIT, made in code)",
+  "title": "glitch burst",
+  "loud": -15.6
+ },
+ "es-glitch-2": {
+  "file": "es-glitch-2.wav",
+  "role": "glitch",
+  "tone": "neutral",
+  "peak": 0.038,
+  "gain": 0.3,
+  "source": "earshot glitch/mid (MIT, made in code)",
+  "title": "glitch mid",
+  "loud": -14.62
+ },
+ "es-glitch-3": {
+  "file": "es-glitch-3.wav",
+  "role": "glitch",
+  "tone": "neutral",
+  "peak": 0.076,
+  "gain": 0.3,
+  "source": "earshot glitch/chirp (MIT, made in code)",
+  "title": "glitch chirp",
+  "loud": -13.29
+ },
+ "es-glitch-4": {
+  "file": "es-glitch-4.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.252,
+  "gain": 0.3,
+  "source": "earshot glitch/hit (MIT, made in code)",
+  "title": "glitch hit",
+  "loud": -17.87
+ },
+ "es-glitch-5": {
+  "file": "es-glitch-5.wav",
+  "role": "glitch",
+  "tone": "neutral",
+  "peak": 0.659,
+  "gain": 0.3,
+  "source": "earshot pro_glitch/standard (MIT, made in code)",
+  "title": "pro glitch standard",
+  "loud": -15.36
+ },
+ "es-glitch-6": {
+  "file": "es-glitch-6.wav",
+  "role": "glitch",
+  "tone": "neutral",
+  "peak": 0.704,
+  "gain": 0.3,
+  "source": "earshot pro_glitch/sparse (MIT, made in code)",
+  "title": "pro glitch sparse",
+  "loud": -14.22
+ },
+ "es-impact-1": {
+  "file": "es-impact-1.wav",
+  "role": "impact",
+  "tone": "neutral",
+  "peak": 0.172,
+  "gain": 0.4,
+  "source": "earshot pro_impact/air (MIT, made in code)",
+  "title": "pro impact air",
+  "loud": -16.75
+ },
+ "es-impact-2": {
+  "file": "es-impact-2.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.066,
+  "gain": 0.4,
+  "source": "earshot impact/punch (MIT, made in code)",
+  "title": "impact punch",
+  "loud": -14.55
+ },
+ "es-impact-3": {
+  "file": "es-impact-3.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.117,
+  "gain": 0.4,
+  "source": "earshot impact/classic (MIT, made in code)",
+  "title": "impact classic",
+  "loud": -16.05
+ },
+ "es-impact-4": {
+  "file": "es-impact-4.wav",
+  "role": "impact",
+  "tone": "neutral",
+  "peak": 0.117,
+  "gain": 0.4,
+  "source": "earshot impact/metal (MIT, made in code)",
+  "title": "impact metal",
+  "loud": -15.77
+ },
+ "es-impact-5": {
+  "file": "es-impact-5.wav",
+  "role": "impact",
+  "tone": "neutral",
+  "peak": 0.043,
+  "gain": 0.4,
+  "source": "earshot cut_hit/air (MIT, made in code)",
+  "title": "cut hit air",
+  "loud": -11.05
+ },
+ "es-pop-1": {
+  "file": "es-pop-1.wav",
+  "role": "pop",
+  "tone": "soft",
+  "peak": 0.042,
+  "gain": 0.35,
+  "source": "earshot ui_pop/soft (MIT, made in code)",
+  "title": "ui pop soft",
+  "loud": -12.08
+ },
+ "es-pop-10": {
+  "file": "es-pop-10.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.035,
+  "gain": 0.35,
+  "source": "earshot ui_pop/step take 11 (MIT, made in code)",
+  "title": "ui pop step",
+  "loud": -12.47
+ },
+ "es-pop-2": {
+  "file": "es-pop-2.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.044,
+  "gain": 0.35,
+  "source": "earshot ui_pop/step (MIT, made in code)",
+  "title": "ui pop step",
+  "loud": -12.03
+ },
+ "es-pop-3": {
+  "file": "es-pop-3.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.028,
+  "gain": 0.35,
+  "source": "earshot ui_pop/boop (MIT, made in code)",
+  "title": "ui pop boop",
+  "loud": -11.75
+ },
+ "es-pop-4": {
+  "file": "es-pop-4.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.044,
+  "gain": 0.35,
+  "source": "earshot ui_pop/wide (MIT, made in code)",
+  "title": "ui pop wide",
+  "loud": -12.11
+ },
+ "es-pop-5": {
+  "file": "es-pop-5.wav",
+  "role": "pop",
+  "tone": "soft",
+  "peak": 0.021,
+  "gain": 0.35,
+  "source": "earshot ui_pop/fall (MIT, made in code)",
+  "title": "ui pop fall",
+  "loud": -11.65
+ },
+ "es-pop-6": {
+  "file": "es-pop-6.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.35,
+  "source": "earshot pro_pop/boop (MIT, made in code)",
+  "title": "pro pop boop",
+  "loud": -11.61
+ },
+ "es-pop-7": {
+  "file": "es-pop-7.wav",
+  "role": "pop",
+  "tone": "punchy",
+  "peak": 0.004,
+  "gain": 0.35,
+  "source": "earshot pro_pop/thup (MIT, made in code)",
+  "title": "pro pop thup",
+  "loud": -11.61
+ },
+ "es-pop-8": {
+  "file": "es-pop-8.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.35,
+  "source": "earshot pop/0 (MIT, made in code)",
+  "title": "pop 0",
+  "loud": -11.62
+ },
+ "es-pop-9": {
+  "file": "es-pop-9.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.35,
+  "source": "earshot pop/3 (MIT, made in code)",
+  "title": "pop 3",
+  "loud": -11.61
+ },
+ "es-pop-dry-1": {
+  "file": "es-pop-dry-1.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.052,
+  "gain": 0.35,
+  "source": "earshot knock/plastic (MIT, made in code)",
+  "title": "knock plastic",
+  "loud": -14.86
+ },
+ "es-pop-dry-2": {
+  "file": "es-pop-dry-2.wav",
+  "role": "pop-dry",
+  "tone": "punchy",
+  "peak": 0.042,
+  "gain": 0.35,
+  "source": "earshot knock/snap (MIT, made in code)",
+  "title": "knock snap",
+  "loud": -14.93
+ },
+ "es-pop-dry-3": {
+  "file": "es-pop-dry-3.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.058,
+  "gain": 0.35,
+  "source": "earshot knock/double (MIT, made in code)",
+  "title": "knock double",
+  "loud": -17.84
+ },
+ "es-pop-dry-4": {
+  "file": "es-pop-dry-4.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.017,
+  "gain": 0.35,
+  "source": "earshot ui_pop/blip (MIT, made in code)",
+  "title": "ui pop blip",
+  "loud": -14.86
+ },
+ "es-pop-dry-5": {
+  "file": "es-pop-dry-5.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.011,
+  "gain": 0.35,
+  "source": "earshot fit/hit/bamboo_tok (MIT, made in code)",
+  "title": "fit hit bamboo tok",
+  "loud": -15.75
+ },
+ "es-pop-dry-6": {
+  "file": "es-pop-dry-6.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.003,
+  "gain": 0.35,
+  "source": "earshot pro_pop/tink (MIT, made in code)",
+  "title": "pro pop tink",
+  "loud": -14.84
+ },
+ "es-pop-dry-7": {
+  "file": "es-pop-dry-7.wav",
+  "role": "pop-dry",
+  "tone": "punchy",
+  "peak": 0.011,
+  "gain": 0.35,
+  "source": "earshot pro_pop_in/knock (MIT, made in code)",
+  "title": "pro pop in knock",
+  "loud": -14.84
+ },
+ "es-pop-dry-8": {
+  "file": "es-pop-dry-8.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "earshot tap/knuckle (MIT, made in code)",
+  "title": "tap knuckle",
+  "loud": -14.85
+ },
+ "es-pop-soft-1": {
+  "file": "es-pop-soft-1.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.028,
+  "gain": 0.45,
+  "source": "earshot ui_pop/soft take 11 (MIT, made in code)",
+  "title": "ui pop soft",
+  "loud": -13.77
+ },
+ "es-pop-soft-2": {
+  "file": "es-pop-soft-2.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.019,
+  "gain": 0.45,
+  "source": "earshot pro_pop_in/round (MIT, made in code)",
+  "title": "pro pop in round",
+  "loud": -13.24
+ },
+ "es-pop-soft-3": {
+  "file": "es-pop-soft-3.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.018,
+  "gain": 0.45,
+  "source": "earshot pro_pop_in/airy (MIT, made in code)",
+  "title": "pro pop in airy",
+  "loud": -13.23
+ },
+ "es-pop-soft-4": {
+  "file": "es-pop-soft-4.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.018,
+  "gain": 0.45,
+  "source": "earshot pro_tap/soft (MIT, made in code)",
+  "title": "pro tap soft",
+  "loud": -13.21
+ },
+ "es-pop-soft-5": {
+  "file": "es-pop-soft-5.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.005,
+  "gain": 0.45,
+  "source": "earshot tap/soft (MIT, made in code)",
+  "title": "tap soft",
+  "loud": -13.21
+ },
+ "es-pop-soft-6": {
+  "file": "es-pop-soft-6.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.009,
+  "gain": 0.45,
+  "source": "earshot fit/land.light/finger_wood (MIT, made in code)",
+  "title": "fit land.light finger wood",
+  "loud": -13.53
+ },
+ "es-pop-soft-7": {
+  "file": "es-pop-soft-7.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.45,
+  "source": "earshot knock/wood (MIT, made in code)",
+  "title": "knock wood",
+  "loud": -13.88
+ },
+ "es-pop-soft-8": {
+  "file": "es-pop-soft-8.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.009,
+  "gain": 0.45,
+  "source": "earshot fit/land.light/fingertip_book (MIT, made in code)",
+  "title": "fit land.light fingertip book",
+  "loud": -13.23
+ },
+ "es-riser-1": {
+  "file": "es-riser-1.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 0.697,
+  "gain": 0.3,
+  "source": "earshot riser/dark (MIT, made in code)",
+  "title": "riser dark",
+  "loud": -12.14
+ },
+ "es-riser-2": {
+  "file": "es-riser-2.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 1.202,
+  "gain": 0.3,
+  "source": "earshot riser/build (MIT, made in code)",
+  "title": "riser build",
+  "loud": -10.23
+ },
+ "es-riser-3": {
+  "file": "es-riser-3.wav",
+  "role": "riser",
+  "tone": "punchy",
+  "peak": 0.386,
+  "gain": 0.3,
+  "source": "earshot riser/snatch (MIT, made in code)",
+  "title": "riser snatch",
+  "loud": -9.51
+ },
+ "es-riser-5": {
+  "file": "es-riser-5.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 1.194,
+  "gain": 0.3,
+  "source": "earshot pro_riser/air_gate (MIT, made in code)",
+  "title": "pro riser air gate",
+  "loud": -7.35
+ },
+ "es-riser-6": {
+  "file": "es-riser-6.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 1.746,
+  "gain": 0.3,
+  "source": "earshot riser/rush (MIT, made in code)",
+  "title": "riser rush",
+  "loud": -6.79
+ },
+ "es-shutter-1": {
+  "file": "es-shutter-1.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.042,
+  "gain": 0.35,
+  "source": "earshot shutter/dslr (MIT, made in code)",
+  "title": "shutter dslr",
+  "loud": -13.64
+ },
+ "es-shutter-2": {
+  "file": "es-shutter-2.wav",
+  "role": "shutter",
+  "tone": "punchy",
+  "peak": 0.061,
+  "gain": 0.35,
+  "source": "earshot shutter/snap (MIT, made in code)",
+  "title": "shutter snap",
+  "loud": -14.6
+ },
+ "es-shutter-3": {
+  "file": "es-shutter-3.wav",
+  "role": "shutter",
+  "tone": "soft",
+  "peak": 0.068,
+  "gain": 0.35,
+  "source": "earshot shutter/mirror (MIT, made in code)",
+  "title": "shutter mirror",
+  "loud": -12.32
+ },
+ "es-shutter-4": {
+  "file": "es-shutter-4.wav",
+  "role": "shutter",
+  "tone": "soft",
+  "peak": 0.1,
+  "gain": 0.35,
+  "source": "earshot shutter/film (MIT, made in code)",
+  "title": "shutter film",
+  "loud": -11.97
+ },
+ "es-shutter-5": {
+  "file": "es-shutter-5.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.024,
+  "gain": 0.35,
+  "source": "earshot shutter/quick (MIT, made in code)",
+  "title": "shutter quick",
+  "loud": -14.18
+ },
+ "es-sweep-1": {
+  "file": "es-sweep-1.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.11,
+  "gain": 0.35,
+  "source": "earshot swish/soft (MIT, made in code)",
+  "title": "swish soft",
+  "loud": -12.79
+ },
+ "es-sweep-10": {
+  "file": "es-sweep-10.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.098,
+  "gain": 0.35,
+  "source": "earshot whoosh_fast/crisp (MIT, made in code)",
+  "title": "whoosh fast crisp",
+  "loud": -10.84
+ },
+ "es-sweep-11": {
+  "file": "es-sweep-11.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.13,
+  "gain": 0.35,
+  "source": "earshot fit/whoosh.short/bamboo_swish (MIT, made in code)",
+  "title": "fit whoosh.short bamboo swish",
+  "loud": -12.66
+ },
+ "es-sweep-2": {
+  "file": "es-sweep-2.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.155,
+  "gain": 0.35,
+  "source": "earshot swish/bright (MIT, made in code)",
+  "title": "swish bright",
+  "loud": -12.62
+ },
+ "es-sweep-3": {
+  "file": "es-sweep-3.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.111,
+  "gain": 0.35,
+  "source": "earshot swish/flick (MIT, made in code)",
+  "title": "swish flick",
+  "loud": -10.38
+ },
+ "es-sweep-4": {
+  "file": "es-sweep-4.wav",
+  "role": "sweep",
+  "tone": "punchy",
+  "peak": 0.059,
+  "gain": 0.35,
+  "source": "earshot swish/blade (MIT, made in code)",
+  "title": "swish blade",
+  "loud": -10.73
+ },
+ "es-sweep-5": {
+  "file": "es-sweep-5.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.232,
+  "gain": 0.35,
+  "source": "earshot swipe/velvet (MIT, made in code)",
+  "title": "swipe velvet",
+  "loud": -13.73
+ },
+ "es-sweep-6": {
+  "file": "es-sweep-6.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.258,
+  "gain": 0.35,
+  "source": "earshot swipe/glide (MIT, made in code)",
+  "title": "swipe glide",
+  "loud": -13.78
+ },
+ "es-sweep-7": {
+  "file": "es-sweep-7.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.176,
+  "gain": 0.35,
+  "source": "earshot swipe/cloth (MIT, made in code)",
+  "title": "swipe cloth",
+  "loud": -11.78
+ },
+ "es-sweep-8": {
+  "file": "es-sweep-8.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.131,
+  "gain": 0.35,
+  "source": "earshot swipe/flick (MIT, made in code)",
+  "title": "swipe flick",
+  "loud": -11.03
+ },
+ "es-sweep-9": {
+  "file": "es-sweep-9.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.162,
+  "gain": 0.35,
+  "source": "earshot whoosh_fast/tight (MIT, made in code)",
+  "title": "whoosh fast tight",
+  "loud": -10.85
+ },
+ "es-swell-1": {
+  "file": "es-swell-1.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 0.733,
+  "gain": 0.3,
+  "source": "earshot reverse_swell/breath (MIT, made in code)",
+  "title": "reverse swell breath",
+  "loud": -9.31
+ },
+ "es-swell-3": {
+  "file": "es-swell-3.wav",
+  "role": "swell",
+  "tone": "dark",
+  "peak": 0.57,
+  "gain": 0.3,
+  "source": "earshot reverse_swell/dark (MIT, made in code)",
+  "title": "reverse swell dark",
+  "loud": -8.37
+ },
+ "es-swell-4": {
+  "file": "es-swell-4.wav",
+  "role": "swell",
+  "tone": "neutral",
+  "peak": 0.333,
+  "gain": 0.3,
+  "source": "earshot reverse_swell/short (MIT, made in code)",
+  "title": "reverse swell short",
+  "loud": -12.22
+ },
+ "es-swell-5": {
+  "file": "es-swell-5.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 0.615,
+  "gain": 0.3,
+  "source": "earshot reverse_swell/ring (MIT, made in code)",
+  "title": "reverse swell ring",
+  "loud": -11.26
+ },
+ "es-swell-6": {
+  "file": "es-swell-6.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 0.354,
+  "gain": 0.3,
+  "source": "earshot pro_whoosh_big/swell (MIT, made in code)",
+  "title": "pro whoosh big swell",
+  "loud": -8.36
+ },
+ "es-swipe-zoom-2": {
+  "file": "es-swipe-zoom-2.wav",
+  "role": "swipe-zoom",
+  "tone": "neutral",
+  "peak": 0.065,
+  "gain": 0.3,
+  "source": "earshot swish/zing (MIT, made in code)",
+  "title": "swish zing",
+  "loud": -9.21
+ },
+ "es-swipe-zoom-3": {
+  "file": "es-swipe-zoom-3.wav",
+  "role": "swipe-zoom",
+  "tone": "neutral",
+  "peak": 0.098,
+  "gain": 0.3,
+  "source": "earshot swish/stick (MIT, made in code)",
+  "title": "swish stick",
+  "loud": -9.32
+ },
+ "es-swipe-zoom-4": {
+  "file": "es-swipe-zoom-4.wav",
+  "role": "swipe-zoom",
+  "tone": "neutral",
+  "peak": 0.294,
+  "gain": 0.3,
+  "source": "earshot whoosh_fast/reverse (MIT, made in code)",
+  "title": "whoosh fast reverse",
+  "loud": -9.62
+ },
+ "es-swipe-zoom-5": {
+  "file": "es-swipe-zoom-5.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 0.072,
+  "gain": 0.3,
+  "source": "earshot swish/cane (MIT, made in code)",
+  "title": "swish cane",
+  "loud": -8.99
+ },
+ "es-thud-1": {
+  "file": "es-thud-1.wav",
+  "role": "thud",
+  "tone": "punchy",
+  "peak": 0.058,
+  "gain": 0.45,
+  "source": "earshot cut_hit/punch (MIT, made in code)",
+  "title": "cut hit punch",
+  "loud": -12.56
+ },
+ "es-thud-2": {
+  "file": "es-thud-2.wav",
+  "role": "thud",
+  "tone": "punchy",
+  "peak": 0.013,
+  "gain": 0.45,
+  "source": "earshot cut_hit/kick (MIT, made in code)",
+  "title": "cut hit kick",
+  "loud": -12.15
+ },
+ "es-thud-3": {
+  "file": "es-thud-3.wav",
+  "role": "thud",
+  "tone": "soft",
+  "peak": 0.025,
+  "gain": 0.45,
+  "source": "earshot knock/desk (MIT, made in code)",
+  "title": "knock desk",
+  "loud": -11.86
+ },
+ "es-thud-4": {
+  "file": "es-thud-4.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.019,
+  "gain": 0.45,
+  "source": "earshot pro_pop_in/deep (MIT, made in code)",
+  "title": "pro pop in deep",
+  "loud": -11.74
+ },
+ "es-thud-5": {
+  "file": "es-thud-5.wav",
+  "role": "thud",
+  "tone": "punchy",
+  "peak": 0.181,
+  "gain": 0.45,
+  "source": "earshot pro_impact/short (MIT, made in code)",
+  "title": "pro impact short",
+  "loud": -17.89
+ },
+ "es-tick-1": {
+  "file": "es-tick-1.wav",
+  "role": "tick",
+  "tone": "soft",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot pro_hover_tick/soft (MIT, made in code)",
+  "title": "pro hover tick soft",
+  "loud": -19.23
+ },
+ "es-tick-2": {
+  "file": "es-tick-2.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot pro_hover_tick/ping (MIT, made in code)",
+  "title": "pro hover tick ping",
+  "loud": -22.96
+ },
+ "es-tick-3": {
+  "file": "es-tick-3.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot hover_tick/mid (MIT, made in code)",
+  "title": "hover tick mid",
+  "loud": -14.79
+ },
+ "es-tick-4": {
+  "file": "es-tick-4.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot hover_tick/high (MIT, made in code)",
+  "title": "hover tick high",
+  "loud": -15.45
+ },
+ "es-tick-5": {
+  "file": "es-tick-5.wav",
+  "role": "tick",
+  "tone": "soft",
+  "peak": 0.007,
+  "gain": 0.3,
+  "source": "earshot fit/tick/domino (MIT, made in code)",
+  "title": "fit tick domino",
+  "loud": -14.89
+ },
+ "es-tick-6": {
+  "file": "es-tick-6.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot pro_click/tink (MIT, made in code)",
+  "title": "pro click tink",
+  "loud": -14.3
+ },
+ "es-tick-7": {
+  "file": "es-tick-7.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.004,
+  "gain": 0.3,
+  "source": "earshot click/tink (MIT, made in code)",
+  "title": "click tink",
+  "loud": -14.3
+ },
+ "es-whoosh-1": {
+  "file": "es-whoosh-1.wav",
+  "role": "whoosh",
+  "tone": "punchy",
+  "peak": 0.138,
+  "gain": 0.45,
+  "source": "earshot whoosh_big/thump (MIT, made in code)",
+  "title": "whoosh big thump",
+  "loud": -11.48
+ },
+ "es-whoosh-10": {
+  "file": "es-whoosh-10.wav",
+  "role": "whoosh",
+  "tone": "punchy",
+  "peak": 0.135,
+  "gain": 0.45,
+  "source": "earshot whoosh_fast/heavy (MIT, made in code)",
+  "title": "whoosh fast heavy",
+  "loud": -9.82
+ },
+ "es-whoosh-11": {
+  "file": "es-whoosh-11.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.157,
+  "gain": 0.45,
+  "source": "earshot whoosh_fast/sleeve (MIT, made in code)",
+  "title": "whoosh fast sleeve",
+  "loud": -10.53
+ },
+ "es-whoosh-2": {
+  "file": "es-whoosh-2.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.153,
+  "gain": 0.45,
+  "source": "earshot whoosh_big/thump_airy (MIT, made in code)",
+  "title": "whoosh big thump airy",
+  "loud": -12.9
+ },
+ "es-whoosh-3": {
+  "file": "es-whoosh-3.wav",
+  "role": "whoosh",
+  "tone": "dark",
+  "peak": 0.165,
+  "gain": 0.45,
+  "source": "earshot whoosh_big/thump_deep (MIT, made in code)",
+  "title": "whoosh big thump deep",
+  "loud": -13.95
+ },
+ "es-whoosh-5": {
+  "file": "es-whoosh-5.wav",
+  "role": "whoosh",
+  "tone": "soft",
+  "peak": 0.436,
+  "gain": 0.45,
+  "source": "earshot whoosh_big/swell (MIT, made in code)",
+  "title": "whoosh big swell",
+  "loud": -11.35
+ },
+ "es-whoosh-6": {
+  "file": "es-whoosh-6.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.286,
+  "gain": 0.45,
+  "source": "earshot whoosh_big/gust (MIT, made in code)",
+  "title": "whoosh big gust",
+  "loud": -10.21
+ },
+ "es-whoosh-7": {
+  "file": "es-whoosh-7.wav",
+  "role": "whoosh",
+  "tone": "soft",
+  "peak": 0.34,
+  "gain": 0.45,
+  "source": "earshot pro_whoosh_big/windy (MIT, made in code)",
+  "title": "pro whoosh big windy",
+  "loud": -11.58
+ },
+ "es-whoosh-8": {
+  "file": "es-whoosh-8.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.35,
+  "gain": 0.45,
+  "source": "earshot pro_whoosh_big/tonal (MIT, made in code)",
+  "title": "pro whoosh big tonal",
+  "loud": -11.87
+ },
+ "es-whoosh-9": {
+  "file": "es-whoosh-9.wav",
+  "role": "whoosh",
+  "tone": "dark",
+  "peak": 0.323,
+  "gain": 0.45,
+  "source": "earshot pro_whoosh_big/gritty (MIT, made in code)",
+  "title": "pro whoosh big gritty",
+  "loud": -11.65
+ },
+ "glitch": {
+  "file": "glitch.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.201,
+  "gain": 0.3,
+  "source": "Mixkit 2595",
+  "title": "Small electric glitch",
+  "loud": -16.54
+ },
+ "glitch-2": {
+  "file": "glitch-2.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.015,
+  "gain": 0.3,
+  "source": "Mixkit 1457",
+  "title": "Glitch static",
+  "loud": -17.27
+ },
+ "glitch-3": {
+  "file": "glitch-3.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.035,
+  "gain": 0.3,
+  "source": "Mixkit 2594",
+  "title": "Electric buzz glitch",
+  "loud": -18.93
+ },
+ "glitch-4": {
+  "file": "glitch-4.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.015,
+  "gain": 0.3,
+  "source": "Mixkit 2951",
+  "title": "Digital glitch break",
+  "loud": -16.09
+ },
+ "glitch-6": {
+  "file": "glitch-6.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.145,
+  "gain": 0.3,
+  "source": "Mixkit 1021",
+  "title": "Cinematic glitch trailer",
+  "loud": -19.09
+ },
+ "glitch-7": {
+  "file": "glitch-7.wav",
+  "role": "glitch",
+  "tone": "punchy",
+  "peak": 0.025,
+  "gain": 0.3,
+  "source": "Mixkit 1031",
+  "title": "Glitch short",
+  "loud": -16.01
+ },
+ "heartbeat": {
+  "file": "heartbeat.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.046,
+  "gain": 0.5,
+  "source": "Mixkit 490",
+  "title": "Human single heart beat",
+  "loud": -9.75
+ },
+ "heartbeat-2": {
+  "file": "heartbeat-2.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.175,
+  "gain": 0.5,
+  "source": "Freesound 22440 by Lunardrive (CC0)",
+  "title": "Single Heartbeat Clean HQ_BeatSmith.wav",
+  "loud": -12.02
+ },
+ "heartbeat-4": {
+  "file": "heartbeat-4.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.115,
+  "gain": 0.5,
+  "source": "Freesound 88571 by cele_82 (CC0)",
+  "title": "74829__jobro__HeartbeatII.wav",
+  "loud": -8.09
+ },
+ "heartbeat-5": {
+  "file": "heartbeat-5.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.055,
+  "gain": 0.5,
+  "source": "Freesound 333483 by Jeffreys2 (CC0)",
+  "title": "Heartbeat.wav",
+  "loud": -12.8
+ },
+ "heartbeat-6": {
+  "file": "heartbeat-6.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.085,
+  "gain": 0.5,
+  "source": "Freesound 390429 by morganpurkis (CC0)",
+  "title": "Heartbeat V2.wav",
+  "loud": -9.94
+ },
+ "heartbeat-7": {
+  "file": "heartbeat-7.wav",
+  "role": "heartbeat",
+  "tone": "dark",
+  "peak": 0.035,
+  "gain": 0.5,
+  "source": "Freesound 784658 by music_is_wiggly_air (CC0)",
+  "title": "heartbeat sub kick - softer",
+  "loud": -12.83
+ },
+ "impact": {
+  "file": "impact.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.189,
+  "gain": 0.4,
+  "source": "Mixkit 2150",
+  "title": "Impact of a blow",
+  "loud": -14.2
+ },
+ "impact-2": {
+  "file": "impact-2.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.055,
+  "gain": 0.4,
+  "source": "Freesound 522091 by magnuswaker (CC0)",
+  "title": "Pound of Flesh 1",
+  "loud": -14.33
+ },
+ "impact-3": {
+  "file": "impact-3.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.055,
+  "gain": 0.4,
+  "source": "Freesound 332056 by qubodup (CC0)",
+  "title": "Fast Collision",
+  "loud": -11.34
+ },
+ "impact-4": {
+  "file": "impact-4.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.345,
+  "gain": 0.4,
+  "source": "Mixkit 2980",
+  "title": "Factory metal hard hit",
+  "loud": -9.03
+ },
+ "impact-5": {
+  "file": "impact-5.wav",
+  "role": "impact",
+  "tone": "dark",
+  "peak": 0.025,
+  "gain": 0.4,
+  "source": "Mixkit 563",
+  "title": "Drum deep impact",
+  "loud": -11.66
+ },
+ "impact-6": {
+  "file": "impact-6.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.135,
+  "gain": 0.4,
+  "source": "Freesound 104183 by Ekokubza123 (CC0)",
+  "title": "punch.wav",
+  "loud": -12.25
+ },
+ "impact-7": {
+  "file": "impact-7.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.085,
+  "gain": 0.4,
+  "source": "Freesound 348242 by newagesoup (CC0)",
+  "title": "PUNCH-BOXING-03.wav",
+  "loud": -17.44
+ },
+ "impact-8": {
+  "file": "impact-8.wav",
+  "role": "impact",
+  "tone": "punchy",
+  "peak": 0.055,
+  "gain": 0.4,
+  "source": "Freesound 94778 by taylorsyoung@gmail.com (CC0)",
+  "title": "Punch_1-2.wav",
+  "loud": -16.09
+ },
+ "money-drop": {
+  "file": "money-drop.wav",
+  "role": "money-drop",
+  "tone": "punchy",
+  "peak": 0.116,
+  "gain": 0.4,
+  "source": "Mixkit 1989",
+  "title": "Money bag drop",
+  "loud": -13.49
+ },
+ "money-drop-2": {
+  "file": "money-drop-2.wav",
+  "role": "money-drop",
+  "tone": "punchy",
+  "peak": 0.075,
+  "gain": 0.4,
+  "source": "Mixkit 1989",
+  "title": "Money bag drop",
+  "loud": -13.83
+ },
+ "money-drop-3": {
+  "file": "money-drop-3.wav",
+  "role": "money-drop",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.4,
+  "source": "Mixkit 3187",
+  "title": "Bag of coins touch",
+  "loud": -11.94
+ },
+ "money-drop-5": {
+  "file": "money-drop-5.wav",
+  "role": "money-drop",
+  "tone": "neutral",
+  "peak": 0.545,
+  "gain": 0.4,
+  "source": "Freesound 119906 by ftpalad (CC0)",
+  "title": "Dropping Bag on Floor.aif",
+  "loud": -13.21
+ },
+ "money-drop-6": {
+  "file": "money-drop-6.wav",
+  "role": "money-drop",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.4,
+  "source": "Freesound 271241 by bertiehs (CC0)",
+  "title": "briefcaseDroppingFloor.wav",
+  "loud": -17.54
+ },
+ "money-drop-7": {
+  "file": "money-drop-7.wav",
+  "role": "money-drop",
+  "tone": "neutral",
+  "peak": 0.045,
+  "gain": 0.4,
+  "source": "Freesound 547603 by KaysonArgyle (CC0)",
+  "title": "Coin Splash",
+  "loud": -10.12
+ },
+ "page": {
+  "file": "page.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.142,
+  "gain": 0.4,
+  "source": "Mixkit 1104",
+  "title": "Page turn single",
+  "loud": -22.24
+ },
+ "page-2": {
+  "file": "page-2.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.185,
+  "gain": 0.4,
+  "source": "Freesound 397548 by LilMati (CC0)",
+  "title": "Page Turn 01",
+  "loud": -24.53
+ },
+ "page-3": {
+  "file": "page-3.wav",
+  "role": "page",
+  "tone": "punchy",
+  "peak": 0.085,
+  "gain": 0.4,
+  "source": "Freesound 457767 by partheeban (CC0)",
+  "title": "turnPage.mp3",
+  "loud": -20.69
+ },
+ "page-4": {
+  "file": "page-4.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.255,
+  "gain": 0.4,
+  "source": "Freesound 346835 by yatoimtop (CC0)",
+  "title": "PageTurn.wav",
+  "loud": -20.5
+ },
+ "page-5": {
+  "file": "page-5.wav",
+  "role": "page",
+  "tone": "soft",
+  "peak": 0.315,
+  "gain": 0.4,
+  "source": "Freesound 429724 by fellur (CC0)",
+  "title": "book_page.wav",
+  "loud": -18.75
+ },
+ "page-6": {
+  "file": "page-6.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.595,
+  "gain": 0.4,
+  "source": "Freesound 119127 by esperri (CC0)",
+  "title": "Book Turn Page 2.wav",
+  "loud": -17.41
+ },
+ "page-7": {
+  "file": "page-7.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.235,
+  "gain": 0.4,
+  "source": "Freesound 43670 by stijn (CC0)",
+  "title": "Page4.wav",
+  "loud": -18.84
+ },
+ "page-8": {
+  "file": "page-8.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.135,
+  "gain": 0.4,
+  "source": "Mixkit 1104",
+  "title": "Page turn single",
+  "loud": -22.56
+ },
+ "page-9": {
+  "file": "page-9.wav",
+  "role": "page",
+  "tone": "neutral",
+  "peak": 0.175,
+  "gain": 0.4,
+  "source": "Freesound 188485 by ROFD (CC0)",
+  "title": "flip page",
+  "loud": -19.19
+ },
+ "paper": {
+  "file": "paper.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.361,
+  "gain": 0.4,
+  "source": "Mixkit 1530",
+  "title": "Paper slide",
+  "loud": -18.6
+ },
+ "paper-2": {
+  "file": "paper-2.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 1.135,
+  "gain": 0.4,
+  "source": "Freesound 464302 by eyesonlegs (CC0)",
+  "title": "PaperSlide.wav",
+  "loud": -19.37
+ },
+ "paper-3": {
+  "file": "paper-3.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.345,
+  "gain": 0.4,
+  "source": "Freesound 444431 by MTJohnson (CC0)",
+  "title": "Sliding Envelope.wav",
+  "loud": -18.19
+ },
+ "paper-4": {
+  "file": "paper-4.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.455,
+  "gain": 0.4,
+  "source": "Freesound 352914 by Kingofgamers_cz (CC0)",
+  "title": "Paper slide",
+  "loud": -20.5
+ },
+ "paper-5": {
+  "file": "paper-5.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.575,
+  "gain": 0.4,
+  "source": "Freesound 154403 by semccab (CC0)",
+  "title": "paper slide.wav",
+  "loud": -25.81
+ },
+ "paper-6": {
+  "file": "paper-6.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.145,
+  "gain": 0.4,
+  "source": "Freesound 470189 by Atrius1 (CC0)",
+  "title": "55_Coger_Foto.wav (Sliding Paper)",
+  "loud": -21.52
+ },
+ "paper-8": {
+  "file": "paper-8.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.405,
+  "gain": 0.4,
+  "source": "Mixkit 2383",
+  "title": "Paper scroll in an office",
+  "loud": -19.44
+ },
+ "paper-9": {
+  "file": "paper-9.wav",
+  "role": "paper",
+  "tone": "soft",
+  "peak": 0.115,
+  "gain": 0.4,
+  "source": "Freesound 730078 by brokenmachinery (CC0)",
+  "title": "paper-slide",
+  "loud": -20.67
+ },
+ "pop": {
+  "file": "pop.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.034,
+  "gain": 0.35,
+  "source": "Mixkit 3005",
+  "title": "Explainer video pops whoosh light pop",
+  "loud": -9.11
+ },
+ "pop-2": {
+  "file": "pop-2.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.35,
+  "source": "Freesound 202230 by deraj (CC0)",
+  "title": "Pop sound",
+  "loud": -10.0
+ },
+ "pop-3": {
+  "file": "pop-3.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.35,
+  "source": "Freesound 83237 by mlestn1 (CC0)",
+  "title": "Pop.wav",
+  "loud": -11.75
+ },
+ "pop-4": {
+  "file": "pop-4.wav",
+  "role": "pop",
+  "tone": "punchy",
+  "peak": 0.035,
+  "gain": 0.35,
+  "source": "Mixkit 3005",
+  "title": "Explainer video pops whoosh light pop",
+  "loud": -10.08
+ },
+ "pop-5": {
+  "file": "pop-5.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.045,
+  "gain": 0.35,
+  "source": "Freesound 849841 by JeffPearson (CC0)",
+  "title": "ui-popup-sfx",
+  "loud": -11.86
+ },
+ "pop-6": {
+  "file": "pop-6.wav",
+  "role": "pop",
+  "tone": "soft",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "Freesound 447910 by Breviceps (CC0)",
+  "title": "Plop!",
+  "loud": -15.89
+ },
+ "pop-7": {
+  "file": "pop-7.wav",
+  "role": "pop",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "Freesound 506546 by LilMati (CC0)",
+  "title": "Pop 01",
+  "loud": -15.8
+ },
+ "pop-8": {
+  "file": "pop-8.wav",
+  "role": "pop",
+  "tone": "soft",
+  "peak": 0.245,
+  "gain": 0.35,
+  "source": "Freesound 372182 by supersound23 (CC0)",
+  "title": "pop.mp3",
+  "loud": -14.9
+ },
+ "pop-9": {
+  "file": "pop-9.wav",
+  "role": "pop",
+  "tone": "soft",
+  "peak": 0.045,
+  "gain": 0.35,
+  "source": "Freesound 411462 by TheBuilder15 (CC0)",
+  "title": "Bubble Pop",
+  "loud": -13.85
+ },
+ "pop-dry": {
+  "file": "pop-dry.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.134,
+  "gain": 0.35,
+  "source": "Mixkit 2356",
+  "title": "Dry pop up notification alert",
+  "loud": -12.83
+ },
+ "pop-dry-2": {
+  "file": "pop-dry-2.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.35,
+  "source": "Freesound 328119 by D.S.G. (CC0)",
+  "title": "Pop 9",
+  "loud": -12.73
+ },
+ "pop-dry-3": {
+  "file": "pop-dry-3.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "Freesound 541887 by D4XX (CC0)",
+  "title": "pop up sound",
+  "loud": -17.44
+ },
+ "pop-dry-4": {
+  "file": "pop-dry-4.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.35,
+  "source": "Freesound 665183 by el_boss (CC0)",
+  "title": "Item or Material Pickup Pop 1 of 3",
+  "loud": -15.7
+ },
+ "pop-dry-5": {
+  "file": "pop-dry-5.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.075,
+  "gain": 0.35,
+  "source": "Freesound 824189 by Sadiquecat (CC0)",
+  "title": "Pop in sfx",
+  "loud": -15.25
+ },
+ "pop-dry-6": {
+  "file": "pop-dry-6.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.085,
+  "gain": 0.35,
+  "source": "Freesound 220208 by GameAudio (CC0)",
+  "title": "Click Pop - two part",
+  "loud": -16.1
+ },
+ "pop-dry-7": {
+  "file": "pop-dry-7.wav",
+  "role": "pop-dry",
+  "tone": "punchy",
+  "peak": 0.035,
+  "gain": 0.35,
+  "source": "Freesound 653369 by TriqyStudio (CC0)",
+  "title": "SharpClick.wav",
+  "loud": -8.0
+ },
+ "pop-dry-8": {
+  "file": "pop-dry-8.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.005,
+  "gain": 0.35,
+  "source": "Freesound 506545 by LilMati (CC0)",
+  "title": "Pop 02",
+  "loud": -16.14
+ },
+ "pop-dry-9": {
+  "file": "pop-dry-9.wav",
+  "role": "pop-dry",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.35,
+  "source": "Freesound 218461 by thomasjaunism (CC0)",
+  "title": "wood block",
+  "loud": -11.37
+ },
+ "pop-soft": {
+  "file": "pop-soft.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.037,
+  "gain": 0.45,
+  "source": "Mixkit 2358",
+  "title": "Long pop",
+  "loud": -13.02
+ },
+ "pop-soft-2": {
+  "file": "pop-soft-2.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.015,
+  "gain": 0.45,
+  "source": "Freesound 10893 by batchku (CC0)",
+  "title": "pop-low_3.L.aif",
+  "loud": -11.3
+ },
+ "pop-soft-3": {
+  "file": "pop-soft-3.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.045,
+  "gain": 0.45,
+  "source": "Freesound 265115 by udoxas (CC0)",
+  "title": "Popping",
+  "loud": -11.1
+ },
+ "pop-soft-5": {
+  "file": "pop-soft-5.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.065,
+  "gain": 0.45,
+  "source": "Freesound 343097 by edschaefer (CC0)",
+  "title": "PlopEnhanced.wav",
+  "loud": -13.7
+ },
+ "pop-soft-6": {
+  "file": "pop-soft-6.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.195,
+  "gain": 0.45,
+  "source": "Freesound 341868 by edschaefer (CC0)",
+  "title": "plop.wav",
+  "loud": -13.68
+ },
+ "pop-soft-8": {
+  "file": "pop-soft-8.wav",
+  "role": "pop-soft",
+  "tone": "soft",
+  "peak": 0.025,
+  "gain": 0.45,
+  "source": "Freesound 182856 by qubodup (CC0)",
+  "title": "Soft Balloon Pop.flac",
+  "loud": -14.98
+ },
+ "riser": {
+  "file": "riser.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 1.647,
+  "gain": 0.3,
+  "source": "Mixkit 1144",
+  "title": "Short space stutter intro riser (last 1.9 s, faded in)",
+  "loud": -13.58
+ },
+ "riser-2": {
+  "file": "riser-2.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 1.725,
+  "gain": 0.3,
+  "source": "Freesound 561207 by Rizzard (CC0)",
+  "title": "Riser",
+  "loud": -9.24
+ },
+ "riser-3": {
+  "file": "riser-3.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 2.015,
+  "gain": 0.3,
+  "source": "Freesound 840719 by SoundEffectsForAll (CC0)",
+  "title": "Simple Riser",
+  "loud": -10.18
+ },
+ "riser-4": {
+  "file": "riser-4.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 2.755,
+  "gain": 0.3,
+  "source": "Freesound 683667 by CogFireStudios (CC0)",
+  "title": "dark riser buildup",
+  "loud": -9.21
+ },
+ "riser-5": {
+  "file": "riser-5.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 2.255,
+  "gain": 0.3,
+  "source": "Freesound 674292 by TheEndOfACycle (CC0)",
+  "title": "Reversed Crash Cymbal - Low",
+  "loud": -7.47
+ },
+ "riser-6": {
+  "file": "riser-6.wav",
+  "role": "riser",
+  "tone": "neutral",
+  "peak": 0.855,
+  "gain": 0.3,
+  "source": "Freesound 418724 by Lynx_5969 (CC0)",
+  "title": "Reverse Cymbal.wav",
+  "loud": -4.8
+ },
+ "riser-7": {
+  "file": "riser-7.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 1.965,
+  "gain": 0.3,
+  "source": "Freesound 859482 by BeaconStudio (CC0)",
+  "title": "Cinematic Riser #3 subtle",
+  "loud": -8.56
+ },
+ "riser-8": {
+  "file": "riser-8.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 1.895,
+  "gain": 0.3,
+  "source": "Mixkit 790",
+  "title": "Cinematic trailer riser",
+  "loud": -11.98
+ },
+ "riser-9": {
+  "file": "riser-9.wav",
+  "role": "riser",
+  "tone": "dark",
+  "peak": 0.965,
+  "gain": 0.3,
+  "source": "Freesound 511862 by AudioPapkin (CC0)",
+  "title": "Riser Hit sfx 016.wav",
+  "loud": -13.9
+ },
+ "scratch-1": {
+  "file": "scratch-1.wav",
+  "role": "scratch",
+  "tone": "punchy",
+  "peak": 0.635,
+  "gain": 0.3,
+  "source": "Freesound 43404 by simkiott (CC0)",
+  "title": "record_scratch.wav",
+  "loud": -20.18
+ },
+ "scratch-2": {
+  "file": "scratch-2.wav",
+  "role": "scratch",
+  "tone": "neutral",
+  "peak": 0.155,
+  "gain": 0.3,
+  "source": "Freesound 74385 by dland (CC0)",
+  "title": "To Hell With Vinyl.wav",
+  "loud": -20.13
+ },
+ "scratch-3": {
+  "file": "scratch-3.wav",
+  "role": "scratch",
+  "tone": "punchy",
+  "peak": 0.895,
+  "gain": 0.3,
+  "source": "Freesound 431779 by musicvision31 (CC0)",
+  "title": "Record Scratch #6",
+  "loud": -18.92
+ },
+ "scratch-4": {
+  "file": "scratch-4.wav",
+  "role": "scratch",
+  "tone": "neutral",
+  "peak": 0.545,
+  "gain": 0.3,
+  "source": "Freesound 205984 by klangkonserve (CC0)",
+  "title": "Scratch1.wav",
+  "loud": -16.77
+ },
+ "scratch-5": {
+  "file": "scratch-5.wav",
+  "role": "scratch",
+  "tone": "neutral",
+  "peak": 0.285,
+  "gain": 0.3,
+  "source": "Freesound 668909 by ChuckChuckGoof (CC0)",
+  "title": "Vinyl Scratch",
+  "loud": -16.18
+ },
+ "scratch-6": {
+  "file": "scratch-6.wav",
+  "role": "scratch",
+  "tone": "neutral",
+  "peak": 0.225,
+  "gain": 0.3,
+  "source": "Mixkit 3097",
+  "title": "Cassette tape stretch",
+  "loud": -14.83
+ },
+ "shutter": {
+  "file": "shutter.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.194,
+  "gain": 0.35,
+  "source": "Mixkit 1133",
+  "title": "Camera shutter click",
+  "loud": -13.61
+ },
+ "shutter-2": {
+  "file": "shutter-2.wav",
+  "role": "shutter",
+  "tone": "punchy",
+  "peak": 0.025,
+  "gain": 0.35,
+  "source": "Mixkit 1433",
+  "title": "Camera lens shutter",
+  "loud": -12.24
+ },
+ "shutter-3": {
+  "file": "shutter-3.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.135,
+  "gain": 0.35,
+  "source": "Mixkit 1434",
+  "title": "Nikon camera shutter",
+  "loud": -11.16
+ },
+ "shutter-4": {
+  "file": "shutter-4.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.065,
+  "gain": 0.35,
+  "source": "Mixkit 1440",
+  "title": "Classic camera click",
+  "loud": -9.16
+ },
+ "shutter-5": {
+  "file": "shutter-5.wav",
+  "role": "shutter",
+  "tone": "neutral",
+  "peak": 0.305,
+  "gain": 0.35,
+  "source": "Mixkit 1432",
+  "title": "Camera digital shutter",
+  "loud": -13.66
+ },
+ "shutter-6": {
+  "file": "shutter-6.wav",
+  "role": "shutter",
+  "tone": "soft",
+  "peak": 0.105,
+  "gain": 0.35,
+  "source": "Mixkit 1438",
+  "title": "Vintage camera shutter",
+  "loud": -13.36
+ },
+ "shutter-7": {
+  "file": "shutter-7.wav",
+  "role": "shutter",
+  "tone": "soft",
+  "peak": 0.095,
+  "gain": 0.35,
+  "source": "Mixkit 1439",
+  "title": "Camera closing lens",
+  "loud": -11.01
+ },
+ "sweep": {
+  "file": "sweep.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.337,
+  "gain": 0.4,
+  "source": "Mixkit 166",
+  "title": "Fast small sweep transition",
+  "loud": -14.28
+ },
+ "sweep-2": {
+  "file": "sweep-2.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.085,
+  "gain": 0.35,
+  "source": "Freesound 60013 by qubodup (CC0)",
+  "title": "Whoosh",
+  "loud": -12.28
+ },
+ "sweep-3": {
+  "file": "sweep-3.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.295,
+  "gain": 0.35,
+  "source": "Mixkit 168",
+  "title": "Fast air sweep transition",
+  "loud": -12.5
+ },
+ "sweep-4": {
+  "file": "sweep-4.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.085,
+  "gain": 0.35,
+  "source": "Freesound 19312 by martian (CC0)",
+  "title": "classic double swwosh .wav",
+  "loud": -11.46
+ },
+ "sweep-5": {
+  "file": "sweep-5.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.065,
+  "gain": 0.35,
+  "source": "Freesound 72191 by snowflakes (CC0)",
+  "title": "whip03.wav",
+  "loud": -9.92
+ },
+ "sweep-6": {
+  "file": "sweep-6.wav",
+  "role": "sweep",
+  "tone": "soft",
+  "peak": 0.065,
+  "gain": 0.35,
+  "source": "Freesound 59988 by qubodup (CC0)",
+  "title": "SWOSH-01 44.1kHz",
+  "loud": -18.77
+ },
+ "sweep-7": {
+  "file": "sweep-7.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.055,
+  "gain": 0.35,
+  "source": "Freesound 72190 by snowflakes (CC0)",
+  "title": "whip02.wav",
+  "loud": -11.69
+ },
+ "sweep-8": {
+  "file": "sweep-8.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.145,
+  "gain": 0.35,
+  "source": "Freesound 352719 by Dalesome (CC0)",
+  "title": "Woosh (stick swung in the air)",
+  "loud": -19.93
+ },
+ "sweep-9": {
+  "file": "sweep-9.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.135,
+  "gain": 0.35,
+  "source": "Freesound 72189 by snowflakes (CC0)",
+  "title": "whip01.wav",
+  "loud": -10.55
+ },
+ "sweep-fast": {
+  "file": "sweep-fast.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.115,
+  "gain": 0.35,
+  "source": "Mixkit 3115",
+  "title": "Fast transitions swoosh",
+  "loud": -11.58
+ },
+ "sweep-tech": {
+  "file": "sweep-tech.wav",
+  "role": "sweep",
+  "tone": "neutral",
+  "peak": 0.121,
+  "gain": 0.3,
+  "source": "Mixkit 3120",
+  "title": "Technology transition slide",
+  "loud": -12.07
+ },
+ "swell-2": {
+  "file": "swell-2.wav",
+  "role": "swell",
+  "tone": "neutral",
+  "peak": 1.905,
+  "gain": 0.3,
+  "source": "Freesound 9523 by burnttoys (CC0)",
+  "title": "cymbal-reversed-glassy-resonance.wav",
+  "loud": -8.15
+ },
+ "swell-3": {
+  "file": "swell-3.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 2.755,
+  "gain": 0.3,
+  "source": "Freesound 564442 by Fester993 (CC0)",
+  "title": "Guitar Swell.wav",
+  "loud": -6.97
+ },
+ "swell-4": {
+  "file": "swell-4.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 2.725,
+  "gain": 0.3,
+  "source": "Freesound 235898 by deleted_user_2906614 (CC0)",
+  "title": "Comb Swell",
+  "loud": -11.22
+ },
+ "swell-5": {
+  "file": "swell-5.wav",
+  "role": "swell",
+  "tone": "soft",
+  "peak": 2.755,
+  "gain": 0.3,
+  "source": "Freesound 864237 by D_Yonqui (CC0)",
+  "title": "Watery Soft Riser",
+  "loud": -8.02
+ },
+ "swipe-zoom": {
+  "file": "swipe-zoom.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 0.233,
+  "gain": 0.3,
+  "source": "Mixkit 2627",
+  "title": "Fast swipe zoom",
+  "loud": -13.81
+ },
+ "swipe-zoom-2": {
+  "file": "swipe-zoom-2.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 0.215,
+  "gain": 0.3,
+  "source": "Mixkit 2627",
+  "title": "Fast swipe zoom",
+  "loud": -13.69
+ },
+ "swipe-zoom-3": {
+  "file": "swipe-zoom-3.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 1.075,
+  "gain": 0.3,
+  "source": "Mixkit 1492",
+  "title": "Cinematic whoosh fast transition",
+  "loud": -10.35
+ },
+ "swipe-zoom-4": {
+  "file": "swipe-zoom-4.wav",
+  "role": "swipe-zoom",
+  "tone": "neutral",
+  "peak": 0.295,
+  "gain": 0.3,
+  "source": "Mixkit 2608",
+  "title": "Air zoom vacuum",
+  "loud": -13.77
+ },
+ "swipe-zoom-5": {
+  "file": "swipe-zoom-5.wav",
+  "role": "swipe-zoom",
+  "tone": "neutral",
+  "peak": 0.415,
+  "gain": 0.3,
+  "source": "Mixkit 2625",
+  "title": "Fast air zoom",
+  "loud": -14.84
+ },
+ "swipe-zoom-6": {
+  "file": "swipe-zoom-6.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 0.655,
+  "gain": 0.3,
+  "source": "Mixkit 1490",
+  "title": "Fast whoosh transition",
+  "loud": -11.0
+ },
+ "swipe-zoom-7": {
+  "file": "swipe-zoom-7.wav",
+  "role": "swipe-zoom",
+  "tone": "punchy",
+  "peak": 0.445,
+  "gain": 0.3,
+  "source": "Mixkit 772",
+  "title": "Quick zoom impact",
+  "loud": -12.35
+ },
+ "thud": {
+  "file": "thud.wav",
+  "role": "thud",
+  "tone": "punchy",
+  "peak": 0.06,
+  "gain": 0.45,
+  "source": "Mixkit 2182",
+  "title": "Wood hard hit",
+  "loud": -12.73
+ },
+ "thud-2": {
+  "file": "thud-2.wav",
+  "role": "thud",
+  "tone": "punchy",
+  "peak": 0.075,
+  "gain": 0.45,
+  "source": "Freesound 470710 by I.fekry (CC0)",
+  "title": "traditional stamp.wav",
+  "loud": -13.74
+ },
+ "thud-3": {
+  "file": "thud-3.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.065,
+  "gain": 0.45,
+  "source": "Freesound 332668 by Reitanna (CC0)",
+  "title": "big thud2.wav",
+  "loud": -12.52
+ },
+ "thud-4": {
+  "file": "thud-4.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.185,
+  "gain": 0.45,
+  "source": "Freesound 339114 by xggw (CC0)",
+  "title": "thud.wav",
+  "loud": -14.86
+ },
+ "thud-6": {
+  "file": "thud-6.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.035,
+  "gain": 0.45,
+  "source": "Freesound 96137 by BMacZero (CC0)",
+  "title": "Thud2.wav",
+  "loud": -12.13
+ },
+ "thud-7": {
+  "file": "thud-7.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.015,
+  "gain": 0.45,
+  "source": "Freesound 653370 by TriqyStudio (CC0)",
+  "title": "DullThud.wav",
+  "loud": -12.43
+ },
+ "thud-8": {
+  "file": "thud-8.wav",
+  "role": "thud",
+  "tone": "dark",
+  "peak": 0.065,
+  "gain": 0.45,
+  "source": "Freesound 732783 by AVstudent (CC0)",
+  "title": "One Heavy Thud",
+  "loud": -11.17
+ },
+ "thud-9": {
+  "file": "thud-9.wav",
+  "role": "thud",
+  "tone": "neutral",
+  "peak": 0.045,
+  "gain": 0.45,
+  "source": "Mixkit 2182",
+  "title": "Wood hard hit",
+  "loud": -13.84
+ },
+ "tick": {
+  "file": "tick.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.136,
+  "gain": 0.3,
+  "source": "Mixkit 1117",
+  "title": "Classic click",
+  "loud": -13.43
+ },
+ "tick-2": {
+  "file": "tick-2.wav",
+  "role": "tick",
+  "tone": "punchy",
+  "peak": 0.045,
+  "gain": 0.3,
+  "source": "Freesound 384187 by malle99 (CC0)",
+  "title": "Click Tick.wav",
+  "loud": -18.85
+ },
+ "tick-3": {
+  "file": "tick-3.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.035,
+  "gain": 0.3,
+  "source": "Freesound 534094 by pbimal (CC0)",
+  "title": "clock-tick-01.flac",
+  "loud": -13.73
+ },
+ "tick-4": {
+  "file": "tick-4.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.025,
+  "gain": 0.3,
+  "source": "Freesound 422642 by trullilulli (CC0)",
+  "title": "SFX Ambiance: Clock Tick",
+  "loud": -18.9
+ },
+ "tick-6": {
+  "file": "tick-6.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.075,
+  "gain": 0.3,
+  "source": "Freesound 509714 by zmastafa102 (CC0)",
+  "title": "Clock Bonmark Tick.wav",
+  "loud": -14.95
+ },
+ "tick-7": {
+  "file": "tick-7.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.015,
+  "gain": 0.3,
+  "source": "Freesound 268108 by NenadSimic (CC0)",
+  "title": "Button Tick",
+  "loud": -18.62
+ },
+ "tick-8": {
+  "file": "tick-8.wav",
+  "role": "tick",
+  "tone": "punchy",
+  "peak": 0.055,
+  "gain": 0.3,
+  "source": "Mixkit 1049",
+  "title": "Retract clock mechanism",
+  "loud": -12.0
+ },
+ "tick-9": {
+  "file": "tick-9.wav",
+  "role": "tick",
+  "tone": "neutral",
+  "peak": 0.065,
+  "gain": 0.3,
+  "source": "Freesound 361783 by cabled_mess (CC0)",
+  "title": "Wall clock snippet 01",
+  "loud": -11.48
+ },
+ "whistle": {
+  "file": "whistle.wav",
+  "role": "whistle",
+  "tone": "punchy",
+  "peak": 0.153,
+  "gain": 0.25,
+  "source": "Mixkit 615",
+  "title": "Police short whistle",
+  "loud": -11.59
  },
  "whistle-2": {
   "file": "whistle-2.wav",
@@ -1905,7 +3106,8 @@
   "peak": 0.565,
   "gain": 0.25,
   "source": "Freesound 161662 by connersaw8 (CC0)",
-  "title": "\"Coach\" Whistle.aiff"
+  "title": "\"Coach\" Whistle.aiff",
+  "loud": -11.94
  },
  "whistle-3": {
   "file": "whistle-3.wav",
@@ -1914,7 +3116,8 @@
   "peak": 0.765,
   "gain": 0.25,
   "source": "Freesound 19825 by tommorawe (CC0)",
-  "title": "Pfiff_whistle.wav"
+  "title": "Pfiff_whistle.wav",
+  "loud": -11.61
  },
  "whistle-4": {
   "file": "whistle-4.wav",
@@ -1923,7 +3126,8 @@
   "peak": 0.175,
   "gain": 0.25,
   "source": "Freesound 538422 by Rosa-Orenes256 (CC0)",
-  "title": "Referee whistle sound.wav"
+  "title": "Referee whistle sound.wav",
+  "loud": -12.02
  },
  "whistle-5": {
   "file": "whistle-5.wav",
@@ -1932,7 +3136,8 @@
   "peak": 0.485,
   "gain": 0.25,
   "source": "Freesound 817398 by Chaos-Kid (CC0)",
-  "title": "Coach whistle"
+  "title": "Coach whistle",
+  "loud": -11.67
  },
  "whistle-6": {
   "file": "whistle-6.wav",
@@ -1941,7 +3146,8 @@
   "peak": 0.055,
   "gain": 0.25,
   "source": "Mixkit 615",
-  "title": "Police short whistle"
+  "title": "Police short whistle",
+  "loud": -11.29
  },
  "whistle-7": {
   "file": "whistle-7.wav",
@@ -1950,6 +3156,97 @@
   "peak": 0.645,
   "gain": 0.25,
   "source": "Freesound 151091 by ripper351 (CC0)",
-  "title": "whistle .wav"
+  "title": "whistle .wav",
+  "loud": -8.24
+ },
+ "whoosh": {
+  "file": "whoosh.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.164,
+  "gain": 0.5,
+  "source": "Mixkit 1461",
+  "title": "Short wind swoosh",
+  "loud": -12.18
+ },
+ "whoosh-2": {
+  "file": "whoosh-2.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.855,
+  "gain": 0.45,
+  "source": "Freesound 683096 by florianreichelt (CC0)",
+  "title": "Woosh",
+  "loud": -13.63
+ },
+ "whoosh-3": {
+  "file": "whoosh-3.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.345,
+  "gain": 0.45,
+  "source": "Freesound 332003 by LloydEvans09 (CC0)",
+  "title": "whoosh.wav",
+  "loud": -9.01
+ },
+ "whoosh-4": {
+  "file": "whoosh-4.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.095,
+  "gain": 0.45,
+  "source": "Freesound 427823 by Kinoton (CC0)",
+  "title": "Whoosh #1",
+  "loud": -10.33
+ },
+ "whoosh-5": {
+  "file": "whoosh-5.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.535,
+  "gain": 0.45,
+  "source": "Freesound 171255 by qubodup (CC0)",
+  "title": "Sliding Trailer Woosh",
+  "loud": -10.7
+ },
+ "whoosh-6": {
+  "file": "whoosh-6.wav",
+  "role": "whoosh",
+  "tone": "dark",
+  "peak": 0.235,
+  "gain": 0.45,
+  "source": "Freesound 648729 by AudioPapkin (CC0)",
+  "title": "Cinematic Woosh SFX-010.wav",
+  "loud": -11.84
+ },
+ "whoosh-7": {
+  "file": "whoosh-7.wav",
+  "role": "whoosh",
+  "tone": "punchy",
+  "peak": 0.635,
+  "gain": 0.45,
+  "source": "Freesound 614170 by videofueralle (CC0)",
+  "title": "Swishes_4_strong_fast.wav",
+  "loud": -17.7
+ },
+ "whoosh-8": {
+  "file": "whoosh-8.wav",
+  "role": "whoosh",
+  "tone": "neutral",
+  "peak": 0.165,
+  "gain": 0.45,
+  "source": "Mixkit 1468",
+  "title": "Cinematic transition wind swoosh",
+  "loud": -9.1
+ },
+ "whoosh-cine": {
+  "file": "whoosh-cine.wav",
+  "role": "whoosh",
+  "tone": "dark",
+  "peak": 1.077,
+  "gain": 0.35,
+  "source": "Mixkit 1492",
+  "title": "Cinematic whoosh fast transition",
+  "loud": -12.84
  }
 }

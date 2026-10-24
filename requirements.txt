@@ -4,3 +4,11 @@ pyobjc-framework-Quartz==12.2.2
 yt-dlp==2026.8.19
 youtube-transcript-api==1.2.4
 pillow==11.3.0
+earshot @ git+https://github.com/Leonxlnx/earshot@591fa3e028032e6dce56620a20e932e35667e8d8
+transformers==5.20.2
+soundfile==0.14.0
+soxr==1.1.0
+librosa==1.0.0
+pyloudnorm==0.2.0
+scikit-learn==1.9.1
+matplotlib==3.11.2

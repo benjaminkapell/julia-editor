@@ -1,0 +1,3302 @@
+{
+ "boom-1": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "boom-2": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "impact",
+   "tick"
+  ],
+  "fits": true
+ },
+ "boom-5": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "heartbeat",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "boom-6": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "thud",
+   "impact"
+  ],
+  "fits": true
+ },
+ "boom-7": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "thud",
+   "heartbeat"
+  ],
+  "fits": true
+ },
+ "bounce-1": {
+  "role": "bounce",
+  "rank": 12,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "bounce-2": {
+  "role": "bounce",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "bounce",
+   "thud"
+  ],
+  "fits": true
+ },
+ "bounce-3": {
+  "role": "bounce",
+  "rank": 1,
+  "hears": [
+   "bounce",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "bounce-4": {
+  "role": "bounce",
+  "rank": 2,
+  "hears": [
+   "pop-dry",
+   "bounce",
+   "impact"
+  ],
+  "fits": true
+ },
+ "bounce-5": {
+  "role": "bounce",
+  "rank": 9,
+  "hears": [
+   "impact",
+   "thud",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "bounce-6": {
+  "role": "bounce",
+  "rank": 12,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "buzzer-1": {
+  "role": "buzzer",
+  "rank": 1,
+  "hears": [
+   "buzzer",
+   "glitch",
+   "impact"
+  ],
+  "fits": true
+ },
+ "buzzer-2": {
+  "role": "buzzer",
+  "rank": 1,
+  "hears": [
+   "buzzer",
+   "glitch",
+   "click-soft"
+  ],
+  "fits": true
+ },
+ "buzzer-3": {
+  "role": "buzzer",
+  "rank": 1,
+  "hears": [
+   "buzzer",
+   "glitch",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "buzzer-4": {
+  "role": "buzzer",
+  "rank": 2,
+  "hears": [
+   "glitch",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "buzzer-5": {
+  "role": "buzzer",
+  "rank": 1,
+  "hears": [
+   "buzzer",
+   "glitch",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "buzzer-6": {
+  "role": "buzzer",
+  "rank": 1,
+  "hears": [
+   "buzzer",
+   "impact",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "chime": {
+  "role": "chime",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "coins",
+   "chime"
+  ],
+  "fits": true
+ },
+ "chime-2": {
+  "role": "chime",
+  "rank": 1,
+  "hears": [
+   "chime",
+   "ding",
+   "coins"
+  ],
+  "fits": true
+ },
+ "chime-3": {
+  "role": "chime",
+  "rank": 1,
+  "hears": [
+   "chime",
+   "ding",
+   "coins"
+  ],
+  "fits": true
+ },
+ "chime-4": {
+  "role": "chime",
+  "rank": 2,
+  "hears": [
+   "ding",
+   "chime",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "chime-5": {
+  "role": "chime",
+  "rank": 1,
+  "hears": [
+   "chime",
+   "ding",
+   "swell"
+  ],
+  "fits": true
+ },
+ "chime-6": {
+  "role": "chime",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "coins",
+   "chime"
+  ],
+  "fits": true
+ },
+ "click": {
+  "role": "click",
+  "rank": 5,
+  "hears": [
+   "tick",
+   "swipe-zoom",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "click-2": {
+  "role": "click",
+  "rank": 3,
+  "hears": [
+   "pop-dry",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "click-4": {
+  "role": "click",
+  "rank": 10,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "click-5": {
+  "role": "click",
+  "rank": 5,
+  "hears": [
+   "pop-dry",
+   "impact",
+   "pop"
+  ],
+  "fits": true
+ },
+ "click-6": {
+  "role": "click",
+  "rank": 7,
+  "hears": [
+   "pop",
+   "pop-dry",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "click-7": {
+  "role": "click",
+  "rank": 11,
+  "hears": [
+   "pop-dry",
+   "tick",
+   "impact"
+  ],
+  "fits": true
+ },
+ "click-8": {
+  "role": "click",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "click-9": {
+  "role": "click",
+  "rank": 7,
+  "hears": [
+   "ding",
+   "chime",
+   "bounce"
+  ],
+  "fits": true
+ },
+ "click-soft": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "click-soft-2": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "click",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "click-soft-3": {
+  "role": "click-soft",
+  "rank": 8,
+  "hears": [
+   "tick",
+   "pop-dry",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "click-soft-4": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "impact",
+   "shutter"
+  ],
+  "fits": true
+ },
+ "click-soft-5": {
+  "role": "click-soft",
+  "rank": 7,
+  "hears": [
+   "tick",
+   "impact",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "click-soft-6": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "impact"
+  ],
+  "fits": true
+ },
+ "click-soft-8": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "shutter",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "coins": {
+  "role": "coins",
+  "rank": 1,
+  "hears": [
+   "coins",
+   "scratch",
+   "shutter"
+  ],
+  "fits": true
+ },
+ "coins-2": {
+  "role": "coins",
+  "rank": 5,
+  "hears": [
+   "ding",
+   "shutter",
+   "chime"
+  ],
+  "fits": true
+ },
+ "coins-3": {
+  "role": "coins",
+  "rank": 2,
+  "hears": [
+   "ding",
+   "coins",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "coins-4": {
+  "role": "coins",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "chime",
+   "coins"
+  ],
+  "fits": true
+ },
+ "coins-5": {
+  "role": "coins",
+  "rank": 21,
+  "hears": [
+   "scratch",
+   "glitch",
+   "ding"
+  ],
+  "fits": true
+ },
+ "coins-6": {
+  "role": "coins",
+  "rank": 1,
+  "hears": [
+   "coins",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "coins-7": {
+  "role": "coins",
+  "rank": 1,
+  "hears": [
+   "coins",
+   "ding",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "crowd-1": {
+  "role": "crowd",
+  "rank": 1,
+  "hears": [
+   "crowd",
+   "riser",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "crowd-2": {
+  "role": "crowd",
+  "rank": 1,
+  "hears": [
+   "crowd",
+   "whistle",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "crowd-3": {
+  "role": "crowd",
+  "rank": 1,
+  "hears": [
+   "crowd",
+   "scratch",
+   "paper"
+  ],
+  "fits": true
+ },
+ "crowd-4": {
+  "role": "crowd",
+  "rank": 1,
+  "hears": [
+   "crowd",
+   "riser",
+   "impact"
+  ],
+  "fits": true
+ },
+ "crowd-5": {
+  "role": "crowd",
+  "rank": 1,
+  "hears": [
+   "crowd",
+   "whistle",
+   "impact"
+  ],
+  "fits": true
+ },
+ "ding": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "chime",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "ding-2": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "tick",
+   "chime"
+  ],
+  "fits": true
+ },
+ "ding-3": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "ding-4": {
+  "role": "ding",
+  "rank": 2,
+  "hears": [
+   "chime",
+   "ding",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "ding-5": {
+  "role": "ding",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "chime",
+   "ding"
+  ],
+  "fits": true
+ },
+ "ding-6": {
+  "role": "ding",
+  "rank": 3,
+  "hears": [
+   "coins",
+   "chime",
+   "ding"
+  ],
+  "fits": true
+ },
+ "ding-7": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "chime",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "ding-8": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "coins",
+   "whistle"
+  ],
+  "fits": true
+ },
+ "es-boom-1": {
+  "role": "boom",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-boom-2": {
+  "role": "boom",
+  "rank": 5,
+  "hears": [
+   "glitch",
+   "scratch",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-boom-3": {
+  "role": "boom",
+  "rank": 2,
+  "hears": [
+   "whoosh",
+   "boom",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-boom-4": {
+  "role": "boom",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-boom-5": {
+  "role": "boom",
+  "rank": 1,
+  "hears": [
+   "boom",
+   "thud",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-chime-1": {
+  "role": "chime",
+  "rank": 2,
+  "hears": [
+   "ding",
+   "chime",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-chime-2": {
+  "role": "chime",
+  "rank": 2,
+  "hears": [
+   "ding",
+   "chime",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-chime-3": {
+  "role": "chime",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "tick",
+   "chime"
+  ],
+  "fits": true
+ },
+ "es-chime-4": {
+  "role": "chime",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "pop-dry",
+   "chime"
+  ],
+  "fits": true
+ },
+ "es-chime-5": {
+  "role": "chime",
+  "rank": 3,
+  "hears": [
+   "ding",
+   "coins",
+   "chime"
+  ],
+  "fits": true
+ },
+ "es-chime-6": {
+  "role": "chime",
+  "rank": 1,
+  "hears": [
+   "chime",
+   "impact",
+   "ding"
+  ],
+  "fits": true
+ },
+ "es-chime-7": {
+  "role": "chime",
+  "rank": 4,
+  "hears": [
+   "coins",
+   "ding",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "es-chime-8": {
+  "role": "chime",
+  "rank": 1,
+  "hears": [
+   "chime",
+   "ding",
+   "coins"
+  ],
+  "fits": true
+ },
+ "es-click-1": {
+  "role": "click",
+  "rank": 2,
+  "hears": [
+   "tick",
+   "click",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-click-2": {
+  "role": "click",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "glitch",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-click-3": {
+  "role": "click",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "tick",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-click-4": {
+  "role": "click",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-click-5": {
+  "role": "click",
+  "rank": 2,
+  "hears": [
+   "tick",
+   "click",
+   "shutter"
+  ],
+  "fits": true
+ },
+ "es-click-6": {
+  "role": "click",
+  "rank": 3,
+  "hears": [
+   "tick",
+   "shutter",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-click-7": {
+  "role": "click",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "click-soft",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-click-8": {
+  "role": "click",
+  "rank": 2,
+  "hears": [
+   "tick",
+   "click",
+   "coins"
+  ],
+  "fits": true
+ },
+ "es-click-9": {
+  "role": "click",
+  "rank": 13,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-click-soft-1": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-click-soft-2": {
+  "role": "click-soft",
+  "rank": 2,
+  "hears": [
+   "pop-dry",
+   "click-soft",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-click-soft-3": {
+  "role": "click-soft",
+  "rank": 2,
+  "hears": [
+   "pop-dry",
+   "click-soft",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-click-soft-4": {
+  "role": "click-soft",
+  "rank": 5,
+  "hears": [
+   "tick",
+   "coins",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-click-soft-5": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-click-soft-6": {
+  "role": "click-soft",
+  "rank": 1,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-ding-1": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "tick",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-ding-2": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "chime",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-ding-3": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-ding-4": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "pop-dry",
+   "chime"
+  ],
+  "fits": true
+ },
+ "es-ding-5": {
+  "role": "ding",
+  "rank": 1,
+  "hears": [
+   "ding",
+   "pop-dry",
+   "chime"
+  ],
+  "fits": true
+ },
+ "es-ding-6": {
+  "role": "ding",
+  "rank": 2,
+  "hears": [
+   "chime",
+   "ding",
+   "bounce"
+  ],
+  "fits": true
+ },
+ "es-ding-7": {
+  "role": "ding",
+  "rank": 2,
+  "hears": [
+   "chime",
+   "ding",
+   "boom"
+  ],
+  "fits": true
+ },
+ "es-glitch-1": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "es-glitch-2": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "es-glitch-3": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "bounce"
+  ],
+  "fits": true
+ },
+ "es-glitch-4": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-glitch-5": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "es-glitch-6": {
+  "role": "glitch",
+  "rank": 2,
+  "hears": [
+   "coins",
+   "glitch",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "es-impact-1": {
+  "role": "impact",
+  "rank": 5,
+  "hears": [
+   "scratch",
+   "thud",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "es-impact-2": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-impact-3": {
+  "role": "impact",
+  "rank": 2,
+  "hears": [
+   "boom",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-impact-4": {
+  "role": "impact",
+  "rank": 4,
+  "hears": [
+   "boom",
+   "money-drop",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-impact-5": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "scratch",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-pop-1": {
+  "role": "pop",
+  "rank": 8,
+  "hears": [
+   "whoosh",
+   "glitch",
+   "impact"
+  ],
+  "fits": false
+ },
+ "es-pop-10": {
+  "role": "pop",
+  "rank": 8,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "impact"
+  ],
+  "fits": false
+ },
+ "es-pop-2": {
+  "role": "pop",
+  "rank": 8,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": false
+ },
+ "es-pop-3": {
+  "role": "pop",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": false
+ },
+ "es-pop-4": {
+  "role": "pop",
+  "rank": 7,
+  "hears": [
+   "tick",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-pop-5": {
+  "role": "pop",
+  "rank": 10,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": false
+ },
+ "es-pop-6": {
+  "role": "pop",
+  "rank": 9,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-pop-7": {
+  "role": "pop",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-pop-8": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "pop-soft"
+  ],
+  "fits": true
+ },
+ "es-pop-9": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-1": {
+  "role": "pop-dry",
+  "rank": 3,
+  "hears": [
+   "glitch",
+   "impact",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-2": {
+  "role": "pop-dry",
+  "rank": 1,
+  "hears": [
+   "pop-dry",
+   "tick",
+   "click-soft"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-3": {
+  "role": "pop-dry",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "glitch",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-4": {
+  "role": "pop-dry",
+  "rank": 1,
+  "hears": [
+   "pop-dry",
+   "glitch",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-5": {
+  "role": "pop-dry",
+  "rank": 1,
+  "hears": [
+   "pop-dry",
+   "impact",
+   "click-soft"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-6": {
+  "role": "pop-dry",
+  "rank": 1,
+  "hears": [
+   "pop-dry",
+   "tick",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-7": {
+  "role": "pop-dry",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "thud"
+  ],
+  "fits": true
+ },
+ "es-pop-dry-8": {
+  "role": "pop-dry",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "pop-soft"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-1": {
+  "role": "pop-soft",
+  "rank": 11,
+  "hears": [
+   "whoosh",
+   "buzzer",
+   "glitch"
+  ],
+  "fits": false
+ },
+ "es-pop-soft-2": {
+  "role": "pop-soft",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-3": {
+  "role": "pop-soft",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "thud",
+   "pop"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-4": {
+  "role": "pop-soft",
+  "rank": 12,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-5": {
+  "role": "pop-soft",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-6": {
+  "role": "pop-soft",
+  "rank": 7,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-7": {
+  "role": "pop-soft",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "pop"
+  ],
+  "fits": true
+ },
+ "es-pop-soft-8": {
+  "role": "pop-soft",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-riser-1": {
+  "role": "riser",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-riser-2": {
+  "role": "riser",
+  "rank": 16,
+  "hears": [
+   "swipe-zoom",
+   "money-drop",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-riser-3": {
+  "role": "riser",
+  "rank": 24,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "es-riser-4": {
+  "role": "riser",
+  "rank": 4,
+  "hears": [
+   "scratch",
+   "glitch",
+   "money-drop"
+  ],
+  "fits": false
+ },
+ "es-riser-5": {
+  "role": "riser",
+  "rank": 5,
+  "hears": [
+   "whoosh",
+   "swell",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "es-riser-6": {
+  "role": "riser",
+  "rank": 4,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "es-shutter-1": {
+  "role": "shutter",
+  "rank": 23,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-shutter-2": {
+  "role": "shutter",
+  "rank": 6,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": false
+ },
+ "es-shutter-3": {
+  "role": "shutter",
+  "rank": 21,
+  "hears": [
+   "pop-dry",
+   "impact",
+   "tick"
+  ],
+  "fits": true
+ },
+ "es-shutter-4": {
+  "role": "shutter",
+  "rank": 27,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "es-shutter-5": {
+  "role": "shutter",
+  "rank": 24,
+  "hears": [
+   "pop-dry",
+   "impact",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-sweep-1": {
+  "role": "sweep",
+  "rank": 8,
+  "hears": [
+   "swipe-zoom",
+   "money-drop",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-sweep-10": {
+  "role": "sweep",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-sweep-11": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-sweep-12": {
+  "role": "sweep",
+  "rank": 12,
+  "hears": [
+   "money-drop",
+   "impact",
+   "thud"
+  ],
+  "fits": false
+ },
+ "es-sweep-2": {
+  "role": "sweep",
+  "rank": 4,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "es-sweep-3": {
+  "role": "sweep",
+  "rank": 13,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-sweep-4": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-sweep-5": {
+  "role": "sweep",
+  "rank": 6,
+  "hears": [
+   "swipe-zoom",
+   "impact",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-sweep-6": {
+  "role": "sweep",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "es-sweep-7": {
+  "role": "sweep",
+  "rank": 8,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-sweep-8": {
+  "role": "sweep",
+  "rank": 8,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "es-sweep-9": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swell-1": {
+  "role": "swell",
+  "rank": 4,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swell-2": {
+  "role": "swell",
+  "rank": 8,
+  "hears": [
+   "scratch",
+   "coins",
+   "swipe-zoom"
+  ],
+  "fits": false
+ },
+ "es-swell-3": {
+  "role": "swell",
+  "rank": 4,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swell-4": {
+  "role": "swell",
+  "rank": 10,
+  "hears": [
+   "coins",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-swell-5": {
+  "role": "swell",
+  "rank": 1,
+  "hears": [
+   "swell",
+   "whoosh",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "es-swell-6": {
+  "role": "swell",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swipe-zoom-1": {
+  "role": "swipe-zoom",
+  "rank": 4,
+  "hears": [
+   "scratch",
+   "glitch",
+   "buzzer"
+  ],
+  "fits": false
+ },
+ "es-swipe-zoom-2": {
+  "role": "swipe-zoom",
+  "rank": 1,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swipe-zoom-3": {
+  "role": "swipe-zoom",
+  "rank": 1,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swipe-zoom-4": {
+  "role": "swipe-zoom",
+  "rank": 1,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-swipe-zoom-5": {
+  "role": "swipe-zoom",
+  "rank": 1,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-thud-1": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "boom"
+  ],
+  "fits": true
+ },
+ "es-thud-2": {
+  "role": "thud",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "crowd",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-thud-3": {
+  "role": "thud",
+  "rank": 12,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "es-thud-4": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-thud-5": {
+  "role": "thud",
+  "rank": 4,
+  "hears": [
+   "scratch",
+   "glitch",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-tick-1": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "pop-dry",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-tick-2": {
+  "role": "tick",
+  "rank": 2,
+  "hears": [
+   "glitch",
+   "tick",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "es-tick-3": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "pop-dry",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-tick-4": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "coins",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-tick-5": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "coins",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "es-tick-6": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "buzzer",
+   "coins"
+  ],
+  "fits": true
+ },
+ "es-tick-7": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "pop-dry",
+   "click"
+  ],
+  "fits": true
+ },
+ "es-whoosh-1": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-10": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-11": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-whoosh-2": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-3": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-4": {
+  "role": "whoosh",
+  "rank": 6,
+  "hears": [
+   "money-drop",
+   "thud",
+   "impact"
+  ],
+  "fits": false
+ },
+ "es-whoosh-5": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-6": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-7": {
+  "role": "whoosh",
+  "rank": 1,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "impact"
+  ],
+  "fits": true
+ },
+ "es-whoosh-8": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "es-whoosh-9": {
+  "role": "whoosh",
+  "rank": 1,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "impact"
+  ],
+  "fits": true
+ },
+ "glitch": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "glitch-2": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "glitch-3": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "tick"
+  ],
+  "fits": true
+ },
+ "glitch-4": {
+  "role": "glitch",
+  "rank": 1,
+  "hears": [
+   "glitch",
+   "scratch",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "glitch-6": {
+  "role": "glitch",
+  "rank": 2,
+  "hears": [
+   "scratch",
+   "glitch",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "glitch-7": {
+  "role": "glitch",
+  "rank": 3,
+  "hears": [
+   "scratch",
+   "swell",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "heartbeat": {
+  "role": "heartbeat",
+  "rank": 5,
+  "hears": [
+   "thud",
+   "impact",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "heartbeat-2": {
+  "role": "heartbeat",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "thud",
+   "boom"
+  ],
+  "fits": true
+ },
+ "heartbeat-4": {
+  "role": "heartbeat",
+  "rank": 1,
+  "hears": [
+   "heartbeat",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "heartbeat-5": {
+  "role": "heartbeat",
+  "rank": 1,
+  "hears": [
+   "heartbeat",
+   "thud",
+   "boom"
+  ],
+  "fits": true
+ },
+ "heartbeat-6": {
+  "role": "heartbeat",
+  "rank": 1,
+  "hears": [
+   "heartbeat",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "heartbeat-7": {
+  "role": "heartbeat",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "boom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "impact": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "impact-2": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "thud",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "impact-3": {
+  "role": "impact",
+  "rank": 2,
+  "hears": [
+   "scratch",
+   "impact",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "impact-4": {
+  "role": "impact",
+  "rank": 9,
+  "hears": [
+   "money-drop",
+   "ding",
+   "shutter"
+  ],
+  "fits": true
+ },
+ "impact-5": {
+  "role": "impact",
+  "rank": 2,
+  "hears": [
+   "boom",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "impact-6": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "thud"
+  ],
+  "fits": true
+ },
+ "impact-7": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "impact-8": {
+  "role": "impact",
+  "rank": 1,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "money-drop": {
+  "role": "money-drop",
+  "rank": 7,
+  "hears": [
+   "coins",
+   "shutter",
+   "impact"
+  ],
+  "fits": true
+ },
+ "money-drop-2": {
+  "role": "money-drop",
+  "rank": 4,
+  "hears": [
+   "coins",
+   "shutter",
+   "impact"
+  ],
+  "fits": true
+ },
+ "money-drop-3": {
+  "role": "money-drop",
+  "rank": 1,
+  "hears": [
+   "money-drop",
+   "impact",
+   "coins"
+  ],
+  "fits": true
+ },
+ "money-drop-5": {
+  "role": "money-drop",
+  "rank": 1,
+  "hears": [
+   "money-drop",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "money-drop-6": {
+  "role": "money-drop",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "money-drop-7": {
+  "role": "money-drop",
+  "rank": 2,
+  "hears": [
+   "coins",
+   "money-drop",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "page": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "buzzer",
+   "impact"
+  ],
+  "fits": true
+ },
+ "page-2": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "paper",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "page-3": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "swipe-zoom",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "page-4": {
+  "role": "page",
+  "rank": 3,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "page"
+  ],
+  "fits": true
+ },
+ "page-5": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "paper",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "page-6": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "paper",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "page-7": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "paper",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "page-8": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "impact",
+   "coins"
+  ],
+  "fits": true
+ },
+ "page-9": {
+  "role": "page",
+  "rank": 1,
+  "hears": [
+   "page",
+   "pop-dry",
+   "click-soft"
+  ],
+  "fits": true
+ },
+ "paper": {
+  "role": "paper",
+  "rank": 4,
+  "hears": [
+   "page",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "paper-2": {
+  "role": "paper",
+  "rank": 1,
+  "hears": [
+   "paper",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "paper-3": {
+  "role": "paper",
+  "rank": 1,
+  "hears": [
+   "paper",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "paper-4": {
+  "role": "paper",
+  "rank": 4,
+  "hears": [
+   "shutter",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": false
+ },
+ "paper-5": {
+  "role": "paper",
+  "rank": 1,
+  "hears": [
+   "paper",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "paper-6": {
+  "role": "paper",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "paper",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "paper-8": {
+  "role": "paper",
+  "rank": 1,
+  "hears": [
+   "paper",
+   "scratch",
+   "page"
+  ],
+  "fits": true
+ },
+ "paper-9": {
+  "role": "paper",
+  "rank": 10,
+  "hears": [
+   "swipe-zoom",
+   "sweep",
+   "impact"
+  ],
+  "fits": true
+ },
+ "pop": {
+  "role": "pop",
+  "rank": 7,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "scratch"
+  ],
+  "fits": false
+ },
+ "pop-2": {
+  "role": "pop",
+  "rank": 9,
+  "hears": [
+   "impact",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": false
+ },
+ "pop-3": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "pop-4": {
+  "role": "pop",
+  "rank": 4,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": false
+ },
+ "pop-5": {
+  "role": "pop",
+  "rank": 17,
+  "hears": [
+   "glitch",
+   "buzzer",
+   "tick"
+  ],
+  "fits": true
+ },
+ "pop-6": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "pop-soft",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "pop-7": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "impact",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "pop-8": {
+  "role": "pop",
+  "rank": 7,
+  "hears": [
+   "heartbeat",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": false
+ },
+ "pop-9": {
+  "role": "pop",
+  "rank": 1,
+  "hears": [
+   "pop",
+   "pop-dry",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "pop-dry": {
+  "role": "pop-dry",
+  "rank": 13,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": false
+ },
+ "pop-dry-2": {
+  "role": "pop-dry",
+  "rank": 8,
+  "hears": [
+   "swipe-zoom",
+   "pop",
+   "impact"
+  ],
+  "fits": true
+ },
+ "pop-dry-3": {
+  "role": "pop-dry",
+  "rank": 6,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "tick"
+  ],
+  "fits": true
+ },
+ "pop-dry-4": {
+  "role": "pop-dry",
+  "rank": 5,
+  "hears": [
+   "pop",
+   "pop-soft",
+   "impact"
+  ],
+  "fits": true
+ },
+ "pop-dry-5": {
+  "role": "pop-dry",
+  "rank": 7,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "pop"
+  ],
+  "fits": true
+ },
+ "pop-dry-6": {
+  "role": "pop-dry",
+  "rank": 4,
+  "hears": [
+   "tick",
+   "glitch",
+   "click"
+  ],
+  "fits": true
+ },
+ "pop-dry-7": {
+  "role": "pop-dry",
+  "rank": 1,
+  "hears": [
+   "pop-dry",
+   "click",
+   "pop"
+  ],
+  "fits": true
+ },
+ "pop-dry-8": {
+  "role": "pop-dry",
+  "rank": 5,
+  "hears": [
+   "glitch",
+   "impact",
+   "pop"
+  ],
+  "fits": true
+ },
+ "pop-dry-9": {
+  "role": "pop-dry",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": false
+ },
+ "pop-soft": {
+  "role": "pop-soft",
+  "rank": 7,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": false
+ },
+ "pop-soft-2": {
+  "role": "pop-soft",
+  "rank": 3,
+  "hears": [
+   "impact",
+   "pop-dry",
+   "pop-soft"
+  ],
+  "fits": true
+ },
+ "pop-soft-3": {
+  "role": "pop-soft",
+  "rank": 5,
+  "hears": [
+   "swipe-zoom",
+   "sweep",
+   "pop"
+  ],
+  "fits": true
+ },
+ "pop-soft-5": {
+  "role": "pop-soft",
+  "rank": 6,
+  "hears": [
+   "swipe-zoom",
+   "pop",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "pop-soft-6": {
+  "role": "pop-soft",
+  "rank": 6,
+  "hears": [
+   "pop",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "pop-soft-8": {
+  "role": "pop-soft",
+  "rank": 5,
+  "hears": [
+   "impact",
+   "thud",
+   "money-drop"
+  ],
+  "fits": false
+ },
+ "riser": {
+  "role": "riser",
+  "rank": 4,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "riser-2": {
+  "role": "riser",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "riser"
+  ],
+  "fits": true
+ },
+ "riser-3": {
+  "role": "riser",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "riser"
+  ],
+  "fits": true
+ },
+ "riser-4": {
+  "role": "riser",
+  "rank": 6,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "riser-5": {
+  "role": "riser",
+  "rank": 2,
+  "hears": [
+   "swell",
+   "riser",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "riser-6": {
+  "role": "riser",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "riser"
+  ],
+  "fits": true
+ },
+ "riser-7": {
+  "role": "riser",
+  "rank": 5,
+  "hears": [
+   "whoosh",
+   "swell",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "riser-8": {
+  "role": "riser",
+  "rank": 4,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "riser-9": {
+  "role": "riser",
+  "rank": 6,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "scratch-1": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "glitch",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "scratch-2": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "swipe-zoom",
+   "glitch"
+  ],
+  "fits": true
+ },
+ "scratch-3": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "glitch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "scratch-4": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "scratch-5": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "glitch",
+   "paper"
+  ],
+  "fits": true
+ },
+ "scratch-6": {
+  "role": "scratch",
+  "rank": 1,
+  "hears": [
+   "scratch",
+   "impact",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "shutter": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "coins",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "shutter-2": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "shutter-3": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "scratch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "shutter-4": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "shutter-5": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "shutter-6": {
+  "role": "shutter",
+  "rank": 1,
+  "hears": [
+   "shutter",
+   "impact",
+   "money-drop"
+  ],
+  "fits": true
+ },
+ "shutter-7": {
+  "role": "shutter",
+  "rank": 3,
+  "hears": [
+   "scratch",
+   "buzzer",
+   "shutter"
+  ],
+  "fits": true
+ },
+ "sweep": {
+  "role": "sweep",
+  "rank": 4,
+  "hears": [
+   "swipe-zoom",
+   "swell",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "sweep-2": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-3": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-4": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-5": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-6": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-7": {
+  "role": "sweep",
+  "rank": 4,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "impact"
+  ],
+  "fits": true
+ },
+ "sweep-8": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-9": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-fast": {
+  "role": "sweep",
+  "rank": 3,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "sweep-tech": {
+  "role": "sweep",
+  "rank": 4,
+  "hears": [
+   "scratch",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "swell-2": {
+  "role": "swell",
+  "rank": 1,
+  "hears": [
+   "swell",
+   "whoosh",
+   "riser"
+  ],
+  "fits": true
+ },
+ "swell-3": {
+  "role": "swell",
+  "rank": 1,
+  "hears": [
+   "swell",
+   "riser",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "swell-4": {
+  "role": "swell",
+  "rank": 3,
+  "hears": [
+   "glitch",
+   "whoosh",
+   "swell"
+  ],
+  "fits": true
+ },
+ "swell-5": {
+  "role": "swell",
+  "rank": 3,
+  "hears": [
+   "scratch",
+   "paper",
+   "swell"
+  ],
+  "fits": true
+ },
+ "swipe-zoom": {
+  "role": "swipe-zoom",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-2": {
+  "role": "swipe-zoom",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-3": {
+  "role": "swipe-zoom",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-4": {
+  "role": "swipe-zoom",
+  "rank": 1,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-5": {
+  "role": "swipe-zoom",
+  "rank": 2,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-6": {
+  "role": "swipe-zoom",
+  "rank": 3,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "swipe-zoom-7": {
+  "role": "swipe-zoom",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "swipe-zoom",
+   "whoosh"
+  ],
+  "fits": true
+ },
+ "thud": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "thud-2": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "boom"
+  ],
+  "fits": true
+ },
+ "thud-3": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "thud-4": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "boom"
+  ],
+  "fits": true
+ },
+ "thud-6": {
+  "role": "thud",
+  "rank": 3,
+  "hears": [
+   "pop-dry",
+   "impact",
+   "thud"
+  ],
+  "fits": true
+ },
+ "thud-7": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "thud-8": {
+  "role": "thud",
+  "rank": 1,
+  "hears": [
+   "thud",
+   "bounce",
+   "boom"
+  ],
+  "fits": true
+ },
+ "thud-9": {
+  "role": "thud",
+  "rank": 2,
+  "hears": [
+   "impact",
+   "thud",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "tick": {
+  "role": "tick",
+  "rank": 7,
+  "hears": [
+   "shutter",
+   "click-soft",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "tick-2": {
+  "role": "tick",
+  "rank": 3,
+  "hears": [
+   "click-soft",
+   "pop-dry",
+   "tick"
+  ],
+  "fits": true
+ },
+ "tick-3": {
+  "role": "tick",
+  "rank": 2,
+  "hears": [
+   "pop-dry",
+   "tick",
+   "impact"
+  ],
+  "fits": true
+ },
+ "tick-4": {
+  "role": "tick",
+  "rank": 8,
+  "hears": [
+   "pop-dry",
+   "pop-soft",
+   "impact"
+  ],
+  "fits": true
+ },
+ "tick-6": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "pop-dry",
+   "click"
+  ],
+  "fits": true
+ },
+ "tick-7": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "impact",
+   "pop-dry"
+  ],
+  "fits": true
+ },
+ "tick-8": {
+  "role": "tick",
+  "rank": 8,
+  "hears": [
+   "shutter",
+   "buzzer",
+   "scratch"
+  ],
+  "fits": true
+ },
+ "tick-9": {
+  "role": "tick",
+  "rank": 1,
+  "hears": [
+   "tick",
+   "buzzer",
+   "click"
+  ],
+  "fits": true
+ },
+ "whistle": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "scratch",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "whistle-2": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "buzzer",
+   "crowd"
+  ],
+  "fits": true
+ },
+ "whistle-3": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "scratch",
+   "crowd"
+  ],
+  "fits": true
+ },
+ "whistle-4": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "scratch",
+   "buzzer"
+  ],
+  "fits": true
+ },
+ "whistle-5": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "buzzer",
+   "crowd"
+  ],
+  "fits": true
+ },
+ "whistle-6": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "scratch",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "whistle-7": {
+  "role": "whistle",
+  "rank": 1,
+  "hears": [
+   "whistle",
+   "scratch",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "whoosh": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "whoosh-2": {
+  "role": "whoosh",
+  "rank": 1,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "whoosh-3": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "swell"
+  ],
+  "fits": true
+ },
+ "whoosh-4": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "whoosh-5": {
+  "role": "whoosh",
+  "rank": 1,
+  "hears": [
+   "whoosh",
+   "swipe-zoom",
+   "swell"
+  ],
+  "fits": true
+ },
+ "whoosh-6": {
+  "role": "whoosh",
+  "rank": 1,
+  "hears": [
+   "whoosh",
+   "impact",
+   "swipe-zoom"
+  ],
+  "fits": true
+ },
+ "whoosh-7": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "whoosh-8": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swipe-zoom",
+   "whoosh",
+   "sweep"
+  ],
+  "fits": true
+ },
+ "whoosh-cine": {
+  "role": "whoosh",
+  "rank": 2,
+  "hears": [
+   "swell",
+   "whoosh",
+   "swipe-zoom"
+  ],
+  "fits": true
+ }
+}
