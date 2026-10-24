@@ -309,6 +309,13 @@ async function api(req, res, url) {
   if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
     const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
     const list = (await Promise.all(ids.map(id => readJSON(join(PROJECTS, id, 'project.json'))))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
+    // for the Clips board: is there a final video, is it from the current plan, is something running right now
+    await Promise.all(list.map(async P => {
+      const d = projDir(P.id);
+      P.final = await stat(join(d, 'final.mp4')).then(() => true, () => false);
+      P.stale = !!P.rendered && P.renderedHash !== planHash(await readJSON(join(d, 'plan.json'), { moments: [] }), P.style);
+      P.busy = busy.get(P.id) || null;
+    }));
     return send(res, 200, list);
   }
   if (parts[1] === 'upload' && method === 'POST') {
@@ -543,6 +550,16 @@ async function api(req, res, url) {
       kickPreviews(d, id, PORT); // previews pause while a full render runs
     });
     return send(res, 200, { ok: true });
+  }
+  // the Clips board (Ben, 2026-10-24): posted on TikTok (by hand, with the link if he has it), or put away
+  if (sub === 'posted' && method === 'PUT') {
+    const b = await body(req);
+    const posted = b.posted === false ? null : { at: P.posted?.at || new Date().toISOString(), url: String(b.url ?? P.posted?.url ?? '').trim().slice(0, 300) };
+    return send(res, 200, await patch(dir, { posted }));
+  }
+  if (sub === 'archive' && method === 'PUT') {
+    const b = await body(req);
+    return send(res, 200, await patch(dir, { archived: b.archived ? new Date().toISOString() : null }));
   }
   // posting kit (lib/posting.mjs): Creator Search Insights screenshots, caption + hashtags + comment, cover
   if (sub === 'insights') {

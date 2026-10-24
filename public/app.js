@@ -52,7 +52,7 @@ async function route() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
-  if (location.hash.startsWith('#/rendered')) return renderedView();
+  if (location.hash.startsWith('#/clips') || location.hash.startsWith('#/rendered')) return clipsView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -135,48 +135,93 @@ async function homeView() {
   }
 }
 
-// ---------------- Rendered: every finished clip, the newest render first, so the right final.mp4 is quick to find ----------------
-async function renderedView() {
-  crumbs.innerHTML = '<b>Rendered</b>';
+// ---------------- Clips: every clip by where it stands (Ben, 2026-10-24: "die gehen dann irgendwann verloren") ----------------
+// In progress -> Ready to render -> Rendered, not posted -> Posted. Posted is set by hand ("Mark as posted").
+const CLIP_COLS = [
+  { k: 'work', t: 'In progress', sub: 'Being cut, planned or rendered' },
+  { k: 'todo', t: 'Ready to render', sub: 'Made, not rendered yet (or changed since)' },
+  { k: 'done', t: 'Rendered, not posted', sub: 'Waiting to go on TikTok' },
+  { k: 'posted', t: 'Posted', sub: 'On TikTok' },
+];
+const clipCol = p => p.posted ? 'posted'
+  : p.busy || p.status === 'error' || WORKING.includes(p.status) || p.status === 'rendering' || p.status === 'queued' ? 'work'
+  : p.rendered && p.final && !p.stale ? 'done' : 'todo';
+const whenLabel = iso => {
+  if (!iso) return '';
+  const d = new Date(iso), key = x => x.toLocaleDateString('sv-SE'), now = new Date();
+  const hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return key(d) === key(now) ? `Today ${hm}` : key(d) === key(new Date(now - 864e5)) ? `Yesterday ${hm}` : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+};
+async function clipsView() {
+  crumbs.innerHTML = '<b>Clips</b>';
   app.innerHTML = '';
-  const page = h(`<div><div class="libhead"><div><h1>Rendered</h1><p class="sub" style="margin:0">Every rendered clip, the newest first. Hover a card to play it.</p></div></div><div id="rdList"><div class="empty">Loading…</div></div></div>`);
+  let showAway = false, timer = null, alive = true;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="clpage"><div class="libhead"><div><h1>Clips</h1><p class="sub" style="margin:0">Every clip by where it stands, the newest first. Hover a rendered clip to play it.</p></div>
+    <label class="row" style="gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="clAway"> Show put away</label></div><div class="clboard" id="clBoard"></div></div>`);
   app.appendChild(page);
-  const list = (await api('/projects')).filter(p => p.rendered).sort((a, b) => b.rendered.localeCompare(a.rendered));
-  const box = page.querySelector('#rdList');
-  // a clip rendering again has no final.mp4 for now: it shows as such, and the page refreshes once it is done
-  const again = list.some(p => p.status === 'rendering');
-  if (again) { const t = setTimeout(() => location.hash.startsWith('#/rendered') && renderedView(), 10000); stopView = () => clearTimeout(t); }
-  if (!list.length) { box.innerHTML = '<div class="empty">Nothing rendered yet.</div>'; return; }
-  box.innerHTML = '';
-  const dayKey = d => d.toLocaleDateString('sv-SE');
-  const now = new Date(), yest = new Date(now - 864e5);
-  const dayLabel = d => dayKey(d) === dayKey(now) ? 'Today' : dayKey(d) === dayKey(yest) ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  let grid = null, last = null;
-  for (const p of list) {
-    const d = new Date(p.rendered);
-    if (dayKey(d) !== last) {
-      last = dayKey(d);
-      box.appendChild(h(`<h2 class="rdday">${esc(dayLabel(d))}</h2>`));
-      grid = box.appendChild(h('<div class="grid"></div>'));
-    }
+  const board = page.querySelector('#clBoard');
+  page.querySelector('#clAway').onchange = e => { showAway = e.target.checked; load(); };
+  const act = async (id, path, body) => { try { await api(`/projects/${id}/${path}`, { method: 'PUT', body }); } catch (e) { toast(e.message); } load(); };
+  const card = p => {
+    const col = clipCol(p);
     const still = p.duration ? `/api/projects/${p.id}/still?t=${Math.min(3, p.duration / 2)}` : '';
-    const card = h(`<a class="proj rdproj" href="#/p/${p.id}">
-      <div class="th" style="background-image:url('${still}')">${p.status === 'rendering' ? `<span class="pill work rdagain"><i class="dot"></i>Rendering again</span>`
-        : `<video muted loop playsinline preload="none" data-src="/projects/${p.id}/final.mp4?v=${encodeURIComponent(p.rendered)}"></video>`}</div>
-      <b>${esc(p.name || p.guest)}</b>
-      <span class="sub rdmeta">${esc(p.guest && p.guest !== p.name ? p.guest + ' · ' : '')}${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>
-      <button class="btn small ghost rdfind" title="Show final.mp4 in Finder">Show in Finder</button></a>`);
-    const v = card.querySelector('video');
+    const when = col === 'posted' ? `Posted ${whenLabel(p.posted.at)}` : col === 'done' ? `Rendered ${whenLabel(p.rendered)}` : `Made ${whenLabel(p.created)}`;
+    const state = col === 'work' ? (p.status === 'error' ? `<span class="pill error">Didn’t work</span>` : `<span class="pill work"><i class="dot"></i>${esc(p.step || 'Working')}</span>`)
+      : col === 'todo' && p.stale ? '<span class="pill">Changed since the render</span>' : '';
+    const btns = col === 'done' ? `<button class="btn small" data-a="finder">Show in Finder</button><button class="btn small accent" data-a="post">Mark as posted</button>`
+      : col === 'posted' ? `${p.posted.url ? `<button class="btn small" data-a="tiktok">TikTok ↗</button>` : `<button class="btn small ghost" data-a="link">Add TikTok link</button>`}<button class="btn small ghost" data-a="unpost">Not posted</button>`
+      : '';
+    const c = h(`<a class="clcard${p.archived ? ' away' : ''}" href="#/p/${p.id}">
+      <div class="clth" style="background-image:url('${still}')">${col === 'done' ? `<video muted loop playsinline preload="none" data-src="/projects/${p.id}/final.mp4?v=${encodeURIComponent(p.rendered)}"></video>` : ''}</div>
+      <div class="clbody"><b>${esc(p.name || p.guest)}</b><span class="clmeta">${esc(p.guest && p.guest !== p.name ? p.guest + ' · ' : '')}${esc(when)}</span>${state}
+        <div class="clbtns">${btns}<button class="btn small ghost clx" data-a="away" title="${p.archived ? 'Bring back' : 'Put away (tests, clips you won’t post): hidden from the board'}">${p.archived ? 'Bring back' : 'Put away'}</button></div></div></a>`);
+    const v = c.querySelector('video');
     if (v) {
-      card.addEventListener('mouseenter', () => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); });
-      card.addEventListener('mouseleave', () => { v.pause(); });
+      c.addEventListener('mouseenter', () => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); });
+      c.addEventListener('mouseleave', () => v.pause());
     }
-    card.querySelector('.rdfind').addEventListener('click', e => {
+    c.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
       e.preventDefault(); e.stopPropagation();
-      api(`/projects/${p.id}/reveal`, { method: 'POST', body: { path: 'final.mp4' } }).catch(x => toast(x.message));
+      const a = b.dataset.a;
+      if (a === 'finder') api(`/projects/${p.id}/reveal`, { method: 'POST', body: { path: 'final.mp4' } }).catch(x => toast(x.message));
+      if (a === 'tiktok') openLink(p.posted.url);
+      if (a === 'unpost') act(p.id, 'posted', { posted: false });
+      if (a === 'away') act(p.id, 'archive', { archived: !p.archived });
+      if (a === 'post' || a === 'link') {
+        // the TikTok link is optional: a click on Save without one still marks it posted
+        const box = b.closest('.clbtns');
+        box.innerHTML = `<input class="field" placeholder="TikTok link (optional)" style="height:34px;font-size:13px"><button class="btn small accent">Save</button>`;
+        const inp = box.querySelector('input'); inp.focus();
+        inp.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); };
+        const save = ev => { ev?.preventDefault(); ev?.stopPropagation(); act(p.id, 'posted', { posted: true, url: inp.value }); };
+        box.querySelector('button').onclick = save;
+        inp.onkeydown = ev => { if (ev.key === 'Enter') save(ev); };
+      }
     });
-    grid.appendChild(card);
+    return c;
+  };
+  const sortKey = { work: p => p.created, todo: p => p.created, done: p => p.rendered, posted: p => p.posted.at };
+  async function load() {
+    clearTimeout(timer);
+    const list = (await api('/projects').catch(() => [])).filter(p => showAway || !p.archived);
+    if (!alive) return;
+    // keep a link being typed: no refresh while an input on the board has focus
+    if (board.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { timer = setTimeout(load, 5000); return; }
+    board.innerHTML = '';
+    for (const col of CLIP_COLS) {
+      const items = list.filter(p => clipCol(p) === col.k).sort((a, b) => (sortKey[col.k](b) || '').localeCompare(sortKey[col.k](a) || ''));
+      const el = h(`<section class="clcol ${col.k}"><div class="clhead"><h2>${col.t} <span>${items.length}</span></h2><p>${col.sub}</p></div><div class="cllist"></div></section>`);
+      const box = el.querySelector('.cllist');
+      items.forEach(p => box.appendChild(card(p)));
+      if (!items.length) box.appendChild(h('<div class="clempty">Nothing here.</div>'));
+      board.appendChild(el);
+    }
+    // something running: follow it
+    if (list.some(p => clipCol(p) === 'work' && p.status !== 'error')) timer = setTimeout(load, 8000);
   }
+  load();
 }
 
 // ---------------- review: new graphics, one at a time, over the real BTA clip they were built for ----------------
