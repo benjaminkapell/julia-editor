@@ -158,9 +158,24 @@ async function clipsView() {
   let showAway = false, timer = null, alive = true;
   stopView = () => { alive = false; clearTimeout(timer); };
   const page = h(`<div class="clpage"><div class="libhead"><div><h1>Clips</h1><p class="sub" style="margin:0">Every clip by where it stands, the newest first. Hover a rendered clip to play it.</p></div>
-    <label class="row" style="gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="clAway"> Show put away</label></div><div class="clboard" id="clBoard"></div></div>`);
+    <label class="row" style="gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="clAway"> Show put away</label></div>
+    <div class="row clpeople" id="clPeople" style="flex-wrap:wrap;gap:6px;margin:0 0 14px"></div><div class="clboard" id="clBoard"></div></div>`);
   app.appendChild(page);
-  const board = page.querySelector('#clBoard');
+  const board = page.querySelector('#clBoard'), people = page.querySelector('#clPeople');
+  // one person's clips (Ben, 2026-10-25: "habe den Überblick verloren"); the choice stays for the next visit
+  let person = ''; try { person = localStorage.getItem('bta-clperson') || ''; } catch {}
+  const drawPeople = list => {
+    const n = {};
+    for (const p of list) n[p.person || ''] = (n[p.person || ''] || 0) + 1;
+    if (person && !n[person === '?' ? '' : person]) person = '';
+    const names = Object.keys(n).filter(Boolean).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'de'));
+    people.innerHTML = '';
+    for (const [k, label, c] of [['', 'All people', list.length], ...names.map(x => [x, x, n[x]]), ...(n[''] ? [['?', 'No person', n['']]] : [])]) {
+      const b = h(`<button class="btn small ${k === person ? 'primary' : ''}">${esc(label)} <span style="opacity:.6">${c}</span></button>`);
+      b.onclick = () => { person = k; try { localStorage.setItem('bta-clperson', k); } catch {} load(); };
+      people.appendChild(b);
+    }
+  };
   page.querySelector('#clAway').onchange = e => { showAway = e.target.checked; load(); };
   const act = async (id, path, body) => { try { await api(`/projects/${id}/${path}`, { method: 'PUT', body }); } catch (e) { toast(e.message); } load(); };
   const card = p => {
@@ -174,7 +189,7 @@ async function clipsView() {
       : '';
     const c = h(`<a class="clcard${p.archived ? ' away' : ''}" href="#/p/${p.id}">
       <div class="clth" style="background-image:url('${still}')">${col === 'done' ? `<video muted loop playsinline preload="none" data-src="/projects/${p.id}/final.mp4?v=${encodeURIComponent(p.rendered)}"></video>` : ''}</div>
-      <div class="clbody"><b>${esc(p.name || p.guest)}</b><span class="clmeta">${esc(p.guest && p.guest !== p.name ? p.guest + ' · ' : '')}${esc(when)}</span>${state}
+      <div class="clbody"><b>${esc(p.name || p.guest)}</b><span class="clmeta">${esc(p.person && p.person !== p.name ? p.person + ' · ' : '')}${esc(when)}</span>${state}
         <div class="clbtns">${btns}<button class="btn small ghost clx" data-a="away" title="${p.archived ? 'Bring back' : 'Put away (tests, clips you won’t post): hidden from the board'}">${p.archived ? 'Bring back' : 'Put away'}</button></div></div></a>`);
     const v = c.querySelector('video');
     if (v) {
@@ -205,10 +220,12 @@ async function clipsView() {
   const sortKey = { work: p => p.created, todo: p => p.created, done: p => p.rendered, posted: p => p.posted.at };
   async function load() {
     clearTimeout(timer);
-    const list = (await api('/projects').catch(() => [])).filter(p => showAway || !p.archived);
+    const all = (await api('/projects').catch(() => [])).filter(p => showAway || !p.archived);
     if (!alive) return;
     // keep a link being typed: no refresh while an input on the board has focus
     if (board.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { timer = setTimeout(load, 5000); return; }
+    drawPeople(all);
+    const list = !person ? all : all.filter(p => person === '?' ? !p.person : p.person === person);
     board.innerHTML = '';
     for (const col of CLIP_COLS) {
       const items = list.filter(p => clipCol(p) === col.k).sort((a, b) => (sortKey[col.k](b) || '').localeCompare(sortKey[col.k](a) || ''));

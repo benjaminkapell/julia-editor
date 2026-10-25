@@ -114,6 +114,17 @@ async function makeClip(m, { queue = false, plan = false, bespoke = false } = {}
   if (queue) prepChain = prepChain.then(go, go); else go();
   return id;
 }
+// each mined episode's guest: whoever speaks in most of its moments, Mark aside
+async function episodeGuests() {
+  const dir = join(ROOT, 'clip-alerts', 'mined'), out = {};
+  for (const f of (await readdir(dir).catch(() => [])).filter(f => f.endsWith('.json'))) {
+    const n = {};
+    for (const m of (await readJSON(join(dir, f), null))?.moments || []) if (m.speaker && !/hartmann/i.test(m.speaker)) n[m.speaker] = (n[m.speaker] || 0) + 1;
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    if (top) out[f.replace('.json', '')] = top[0];
+  }
+  return out;
+}
 // every morning (scripts/morning.mjs): new episodes in, then today's picks prepared and their graphics planned
 let mornings = null;
 async function morning() {
@@ -309,6 +320,10 @@ async function api(req, res, url) {
   if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
     const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
     const list = (await Promise.all(ids.map(id => readJSON(join(PROJECTS, id, 'project.json'))))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
+    // the person a clip belongs to (the Clips board's filter, Ben 2026-10-25): its guest, or for a moment Mark speaks
+    // in, the episode's guest
+    const guests = await episodeGuests();
+    for (const P of list) P.person = P.guest || guests[P.engine?.video_id] || '';
     // for the Clips board: is there a final video, is it from the current plan, is something running right now
     await Promise.all(list.map(async P => {
       const d = projDir(P.id);
