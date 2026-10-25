@@ -4,6 +4,8 @@ Search terms find moments for what people search today; mining gives the engine 
 other day. Claude reads one whole episode and returns its 4-6 strongest clip moments in the same shape
 as match.find_moments (hook-checked the same way). Results: mined/<video_id>.json.
     mine.py [max_episodes]     newest unmined episodes first
+    mine.py more VIDEO_ID [n]  up to n more moments from an episode that is already mined (its clips do well:
+                               Ben, 2026-10-25, Beate Wagner), none overlapping the moments it already has
 """
 import json
 import sqlite3
@@ -56,6 +58,53 @@ def mine(db: sqlite3.Connection, ep: sqlite3.Row) -> dict:
     return {"video_id": vid, "title": ep["title"], "moments": moments}
 
 
+MORE_SYSTEM = MINE_SYSTEM.replace("pick its 4 to 6 strongest TikTok clips", "pick up to {n} MORE TikTok clips") + """
+
+This episode was mined before and its clips do well on TikTok. The moments it already has are listed under
+"Already clipped": find DIFFERENT moments: other stories, other numbers, other names. A moment may not overlap
+an already clipped one in time, and may not retell its story. Same quality bar: only what is clearly clip-worthy (score 7+)."""
+
+
+def overlaps(m: dict, others: list[dict], slack: float = 5.0) -> bool:
+    return any(min(m["end_seconds"], o["end_seconds"]) - max(m["start_seconds"], o["start_seconds"]) > slack for o in others)
+
+
+def more(db: sqlite3.Connection, vid: str, n: int) -> list[dict]:
+    """Up to n new moments for a mined episode, added to mined/<vid>.json (names checked)."""
+    import fixnames
+    path = MINED / f"{vid}.json"
+    r = json.loads(path.read_text(encoding="utf-8"))
+    ep = db.execute("SELECT * FROM episodes WHERE video_id = ?", (vid,)).fetchone()
+    if ep is None:
+        raise SystemExit(f"{vid} isn't in the search index.")
+    had = "\n".join(f"- [{m['start_seconds']:.0f}-{m['end_seconds']:.0f} s] {m['hook_title']}: {m['why']}" for m in r["moments"])
+    text = f"## Episode: {ep['title']} (video_id: {vid})\n\n## Already clipped\n{had}\n\n## Transcript\n{timed_lines(db, vid)}"
+    spans = {vid: [[0.0, 1e9]]}
+
+    def call():
+        data = ask_json(MORE_SYSTEM.replace("{n}", str(n)), text, SELECT_SCHEMA, effort="high")
+        return validate(data["moments"], spans)
+    found = with_retry(call, f"more {ep['title'][:40]}")
+    new = []
+    for m in sorted(found, key=lambda m: -m["score"]):
+        m["episode_title"] = ep["title"]
+        snap_to_hook(db, m)
+        if m["hook_found"] and m["score"] >= MIN_SCORE and not overlaps(m, r["moments"] + new):
+            new.append(m)
+    new = new[:n]
+    if new:
+        part = {"title": r["title"], "moments": new}
+        try:
+            r.setdefault("name_fixes", []).extend(fixnames.fix(part))
+        except Exception as exc:
+            log(f"Couldn't check the names ({str(exc)[:120]})")
+        r["moments"] = sorted(r["moments"] + part["moments"], key=lambda m: -m["score"])
+        r["more"] = r.get("more", 0) + len(new)
+        path.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"{len(new)} more moments in {ep['title'][:70]} ({len(found)} proposed)")
+    return new
+
+
 def main(limit: int) -> None:
     MINED.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH)
@@ -73,4 +122,9 @@ def main(limit: int) -> None:
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
+    if sys.argv[1:2] == ["more"]:
+        con = sqlite3.connect(DB_PATH)
+        con.row_factory = sqlite3.Row
+        more(con, sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 8)
+    else:
+        main(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
