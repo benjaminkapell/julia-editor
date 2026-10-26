@@ -393,21 +393,26 @@ def land(path, e, after):
     return None
 
 
-def tighten(words, quiet, said=None):
+def tighten(words, quiet, said=None, ends=None):
     """Whisper stretches words over the pause after them ("15" for a second, a "–" for 0.6 s), so captions hang on
     while the speaker is silent and the pause can't be cut. A word ends where silence starts and starts where it
-    ends; tokens without letters or digits ("–") are no words. Clip seconds in, clip seconds out."""
+    ends; tokens without letters or digits ("–") are no words. Clip seconds in, clip seconds out.
+    ends(word, a, b) -> where Whisper, listening up close, hears that word end (a word drawn out: "me … GA", "meeega")."""
     joined = []
     for w in words:  # Whisper splits numbers: "2" + ".600" -> "2.600", "1" + ",5" -> "1,5"
         if joined and re.match(r"^[.,]\d", w["w"]) and re.search(r"\d$", joined[-1]["w"]):
             joined[-1] = {**joined[-1], "w": joined[-1]["w"] + w["w"], "e": w["e"]}
         else:
             joined.append(dict(w))
+    # only the last word of a sentence is drawn out for emphasis ("… finde ich mega."); inside a sentence a long word is
+    # Whisper stretching it over an "äh" (Beate Wagner's clip: 13 words would have brought "äh"s back, 2026-10-26)
+    drawn = lambda w: bool(re.search(r"[.!?…]$", w["w"])) and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS
     out = []
     real = [w for w in joined if re.search(r"\w", w["w"])]
     for i, w in enumerate(real):
         s0, e0 = w["s"], w["e"]
         nxt = real[i + 1]["s"] if i + 1 < len(real) else None
+        inside = 0.0  # a pause the word was spoken across: it lengthens the word (the cap below)
         for a, b in quiet:
             # only a sliver of the word before a pause (under 0.1 s, the end of the word before): it starts after the
             # pause (Whisper started "Produkt" inside the pause after "irgendein", and the length cap below then ended
@@ -419,6 +424,14 @@ def tighten(words, quiet, said=None):
             # (Ben, 2026-10-21: "Club comm… itted" lost its second half), but Whisper also stretches a word over an
             # "äh" after a pause (Ben, 2026-10-22), so what comes after the pause is listened to
             if s0 + 0.08 < a < e0 and (b >= e0 - 0.05 or (said and not said(b, e0))):
+                # one word drawn out across a short pause: "me … GA" (Maxi Arnold, Ben 2026-10-26: "Mega" was cut). The
+                # "ga" alone is no word, so the check above cut it; but the word is only whole with it. An "äh" after a
+                # complete word still goes: there the word is already whole before the pause.
+                if b < e0 - 0.05 and b - a <= 0.6 and ends and drawn(w):
+                    end = ends(w["w"], s0, e0)
+                    if end is not None and end > b + 0.05:
+                        inside += b - a
+                        continue
                 e0 = a + 0.04
             if a <= s0 < b < e0:
                 s0 = b - 0.03
@@ -428,7 +441,14 @@ def tighten(words, quiet, said=None):
             if tail is not None and tail - e0 <= 0.35 and (nxt is None or tail <= nxt) and (tail - e0 < 0.15 or not said or said(e0, tail)):
                 e0 = tail + 0.04
         if not re.search(r"\d", w["w"]):  # numbers are longer spoken than written ("15" = "fünfzehn"): no cap
-            e0 = min(e0, s0 + 0.12 + 0.09 * len(w["w"]))  # nobody says one word for two seconds
+            cap = s0 + 0.12 + 0.09 * len(w["w"]) + inside  # nobody says one word for two seconds
+            # unless it is drawn out ("meeega", 0.86 s, Ben 2026-10-26): sound past the cap that only makes the word whole
+            # stays (only asked when that part isn't silent: cutting silence loses nothing)
+            if e0 > cap + 0.05 and not any(a <= cap + 0.05 and b >= e0 - 0.05 for a, b in quiet) and ends and drawn(w):
+                end = ends(w["w"], s0, e0)
+                if end is not None and end > cap + 0.05:
+                    cap = min(e0, end + 0.04, cap + 0.4)
+            e0 = min(e0, cap)
         out.append({**w, "s": round(s0, 3), "e": round(max(e0, s0 + 0.06), 3)})
     return out
 
@@ -464,6 +484,24 @@ def said(path, a, b, pad=0.04):
     # and it is there when Whisper hears it in context (a second either side): on a breath it can invent the same word
     # twice ("Okay." between "Wohin?" and "In so eine"), but not in the sentence around it
     return _agree(heard, _real(_listen(path, a - 1.0, b + 1.0).get("text", "")))
+
+
+def word_end(path, word, a, b):
+    """Where this word really ends (source seconds), heard up close from a to b with fillers written down and word times;
+    None if Whisper doesn't hear the whole word there ("me" isn't "mega") or an "äh" follows it (Whisper had stretched
+    "Sohn" over "äh, dass", 2026-10-26: the word's own end, not the end of what it was stretched over)."""
+    from difflib import SequenceMatcher
+    k = re.sub(r"[^\wäöüß]", "", word.lower())
+    r = _listen(path, a - 0.5, b + 0.1, FILLER_PROMPT, words=True)
+    toks = [(re.sub(r"[^\wäöüß]", "", w["word"].lower()), a - 0.5 + float(w["start"]), a - 0.5 + float(w["end"]))
+            for seg in r.get("segments", []) for w in seg.get("words", [])]
+    hits = [i for i, (t, s0, e0) in enumerate(toks) if k and t and SequenceMatcher(None, k, t).ratio() >= 0.8 and s0 >= a - 0.25]
+    if not hits:
+        return None
+    i = hits[-1]
+    if any(t in FILLERS for t, _, _ in toks[i + 1:]):
+        return None
+    return toks[i][2]
 
 
 def _agree(xs, ys):
@@ -869,7 +907,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
             w["drop"] = True
     quiet = silences(raw, start, end)
     heard = lambda a, b: said(raw, start + a, start + b)
-    words = tighten(words, quiet, heard)
+    words = tighten(words, quiet, heard, lambda wd, a, b: (lambda x: None if x is None else x - start)(word_end(raw, wd, start + a, start + b)))
     # a word much longer than it should be, or with a pause inside, often hides an "äh" Whisper stretched it over
     # ("irgendein … äh, äh, Produkt" came out as one long "Produkt"): heard up close, its fillers are cut out below
     holes = []
