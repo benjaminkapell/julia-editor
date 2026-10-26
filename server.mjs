@@ -307,7 +307,7 @@ async function api(req, res, url) {
       // the moments already made into a clip open that clip instead
       const used = async r => {
         const st = await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {});
-        for (const t of r?.trends || []) for (const m of t.moments || []) m.used = st.used?.[`${m.video_id}@${Math.round(m.start_seconds)}`]?.project || null;
+        for (const t of [...(r?.trends || []), ...(r?.peers?.patterns || [])]) for (const m of t.moments || []) m.used = st.used?.[`${m.video_id}@${Math.round(m.start_seconds)}`]?.project || null;
         return r;
       };
       if (!parts[2] && method === 'GET') {

@@ -1,0 +1,70 @@
+{
+ "_note": "TikTok accounts the Trends tab compares with (Ben approved the list for the benchmark, 2026-10-19). group: self | direct_peer | format_model | sport_creator | aspirational",
+ "accounts": [
+  {
+   "handle": "behindtheathletes",
+   "name": "Behind The Athletes",
+   "group": "self"
+  },
+  {
+   "handle": "rasen_talk",
+   "name": "Rasentalk",
+   "group": "direct_peer"
+  },
+  {
+   "handle": "kicken.und.kohle",
+   "name": "Kicken & Kohle",
+   "group": "direct_peer"
+  },
+  {
+   "handle": "tom.junkersdorf",
+   "name": "TOMorrow Podcast (Tom Junkersdorf)",
+   "group": "direct_peer"
+  },
+  {
+   "handle": "fussballmml",
+   "name": "FUSSBALL MML (Flatterball, OMR)",
+   "group": "direct_peer"
+  },
+  {
+   "handle": "luppentv",
+   "name": "Einfach mal Luppen (LuppenTV)",
+   "group": "direct_peer"
+  },
+  {
+   "handle": "matzehielscher",
+   "name": "Hotel Matze",
+   "group": "format_model"
+  },
+  {
+   "handle": "steven",
+   "name": "The Diary Of A CEO",
+   "group": "format_model"
+  },
+  {
+   "handle": "giesenmax_",
+   "name": "giesenmax",
+   "group": "sport_creator"
+  },
+  {
+   "handle": "rosajcb",
+   "name": "Rosa Jacob",
+   "group": "sport_creator"
+  },
+  {
+   "handle": "can_barcaaa",
+   "name": "Can Barca",
+   "group": "sport_creator"
+  },
+  {
+   "handle": "newheightshow",
+   "name": "New Heights",
+   "group": "aspirational"
+  },
+  {
+   "handle": "frontofficesports",
+   "name": "Front Office Sports",
+   "group": "aspirational"
+  }
+ ]
+}

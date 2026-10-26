@@ -395,3 +395,11 @@ body.made-on .madetoggle { color: var(--ink); }
 .trrest li p { margin: 2px 0 0; }
 .capick a.btn { text-decoration: none; justify-content: center; }
 .trfit { margin: 0; font-size: 13px; }
+
+.trsec { margin: 18px 0 2px; } .trsec h2 { margin: 0 0 4px; }
+.trexs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.trex { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; font-size: 12px; line-height: 1.35; }
+.trex img { width: 44px; height: 78px; object-fit: cover; border-radius: 6px; background: var(--soft); }
+.trex b { font-size: 13px; }
+.trall summary { cursor: pointer; font-weight: 600; }
+.trall[open] summary { margin-bottom: 12px; }

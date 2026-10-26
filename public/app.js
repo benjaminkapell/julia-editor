@@ -265,27 +265,44 @@ async function trendsView() {
     const mk = e.target.closest('[data-make]');
     if (mk) makeClipFrom(mk.dataset.make, mk, 'trends:' + shown.id);
   });
-  const pick = m => `<li class="capick">
-      <div class="row" style="justify-content:space-between;align-items:start"><b>${esc(m.trend_hook || m.hook_title || short(m.hook_line))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
+  const pick = (m, why = 'Why today') => `<li class="capick">
+      <div class="row" style="justify-content:space-between;align-items:start"><b>${esc((m.trend_hook || m.hook_title || short(m.hook_line)).replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
       <span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(short(m.episode_title, 70))}</span>
       <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a>${m.via === 'episode' ? '<span class="sub" style="margin:0"> · from the guest’s own episode</span>' : ''}</div>
       <blockquote>„${esc(m.hook_line)}“</blockquote>
-      ${m.fit_why ? `<p class="trfit"><span class="tag" style="--c:var(--accent)">Why today</span> ${esc(m.fit_why)}</p>` : ''}
+      ${m.fit_why ? `<p class="trfit"><span class="tag" style="--c:var(--accent)">${why}</span> ${esc(m.fit_why)}</p>` : ''}
       ${m.used ? `<a class="btn small" href="#/p/${esc(m.used)}">Open clip</a>` : `<button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button>`}</li>`;
   const src = s => s.url ? `<a href="#" data-open="${esc(s.url)}">${esc(s.source)}${s.traffic ? ` · ${esc(s.traffic)} searches` : ''}</a>` : esc(s.source);
   const draw = r => {
     shown = r;
     const out = $('#trOut');
     if (!r) { out.innerHTML = `<div class="card panel empty">No measurement yet. Press Measure now (about 1–4 min).</div>`; return; }
-    $('#trSub').innerHTML = `Measured ${esc(whenLabel(r.started))} from ${r.signals.google} Google search trends (Germany) and ${r.signals.news} sports headlines of the last 48 h (kicker, Sportschau, SZ, Spiegel). Searched in ${r.episodes} BTA episodes.`;
+    $('#trSub').innerHTML = `Measured ${esc(whenLabel(r.started))} from ${r.signals.google} Google search trends (Germany), ${r.signals.news} sports headlines of the last 48 h (kicker, Sportschau, SZ, Spiegel)${r.peers ? ` and ${r.peers.breakouts.length} TikTok breakouts of comparable accounts` : ''}. Searched in ${r.episodes} BTA episodes.`;
     const linked = r.trends.filter(t => t.moments?.length), rest = r.trends.filter(t => !t.moments?.length);
     out.innerHTML = '';
     for (const t of linked) out.appendChild(h(`<div class="card panel trcard">
       <div class="row trhead">${heatBar(t.heat)}<h2>${esc(t.name)}</h2><span class="pill">${esc(t.sport)}</span>${sinceLabel(t.first_seen, r.started)}</div>
       <p class="trwhy">${esc(t.why_now)}</p>
       ${t.moments.some(m => t.video_ids?.includes(m.video_id)) ? `<p class="trlink"><span class="tag" style="--c:var(--accent)">BTA angle</span> ${esc(t.bta_link)}</p>` : ''}
-      <ol class="capicks">${t.moments.map(pick).join('')}</ol>
+      <ol class="capicks">${t.moments.map(m => pick(m)).join('')}</ol>
       <p class="trsrc">Sources: ${t.sources.map(src).join(' · ')}</p></div>`));
+    // step 2: what goes viral for comparable accounts, and BTA clips of exactly that kind
+    const P = r.peers;
+    if (P) {
+      const bv = Object.fromEntries(P.breakouts.map(v => [v.id, v]));
+      const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
+      const ex = v => `<a href="#" class="trex" data-open="${esc(v.url)}">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : ''}<span><b>${fmt(v.views)} views · ${v.ratio}×</b> @${esc(v.handle)}<br>${esc(short(v.caption || v.opening || '', 80))}</span></a>`;
+      out.appendChild(h(`<div class="trsec"><h2>Going viral for comparable accounts</h2><p class="sub" style="margin:0">${P.breakouts.length} videos of the last 14 days with at least twice their account's usual views, from ${P.accounts.length} accounts. What they have in common, and BTA clips of exactly that kind.</p></div>`));
+      const KIND = { topic: 'Topic', hook: 'Hook', format: 'Format' };
+      for (const p of P.patterns) out.appendChild(h(`<div class="card panel trcard">
+        <div class="row trhead"><span class="pill">${KIND[p.kind] || esc(p.kind)}</span><h2>${esc(p.name)}</h2></div>
+        <p class="trwhy">${esc(p.what)}</p>
+        <p class="trlink"><span class="tag" style="--c:var(--accent)">For BTA</span> ${esc(p.bta_idea)}</p>
+        <div class="trexs">${p.evidence.map(i => bv[i]).filter(Boolean).slice(0, 4).map(ex).join('')}</div>
+        ${p.moments?.length ? `<ol class="capicks">${p.moments.map(m => pick(m, 'Why it fits')).join('')}</ol>` : `<p class="sub" style="margin:0">${p.search_term ? 'No BTA moment fits this well enough yet.' : 'A hook style: it works with any strong moment.'}</p>`}</div>`));
+      const all = P.breakouts.slice().sort((a, b) => b.ratio - a.ratio);
+      out.appendChild(h(`<details class="card panel trall"><summary>All ${all.length} breakouts</summary><div class="trexs">${all.map(ex).join('')}</div></details>`));
+    }
     if (rest.length) out.appendChild(h(`<div class="card panel trrest"><h2>Trending, but no BTA moment</h2><p class="sub" style="margin:0 0 10px">No clip from the archive fits these well enough: a loose link would look random on TikTok.</p>
       <ul>${rest.map(t => `<li>${heatBar(t.heat)}<div><b>${esc(t.name)}</b> <span class="sub" style="margin:0">${esc(t.sport)}</span>${t.first_seen ? ' ' + sinceLabel(t.first_seen, r.started) : ''}<p>${esc(t.why_now)}</p><p class="trsrc">${t.sources.map(src).join(' · ')}</p></div></li>`).join('')}</ul></div>`));
   };
