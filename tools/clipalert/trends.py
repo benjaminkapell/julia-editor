@@ -25,7 +25,7 @@ from email.utils import parsedate_to_datetime
 import llm
 from config import DATA, DB_PATH, emit, log
 from llm import ask_json
-from match import find_moments
+from match import BTA_CONTEXT, MAX_CLIP, MIN_CLIP, MIN_SCORE, SELECT_SCHEMA, context, expand, search, snap_to_hook, validate, with_retry
 
 TRENDS = DATA / "trends"
 MINED = DATA / "mined"
@@ -111,6 +111,89 @@ def signals() -> list[dict]:
     return out
 
 
+MATCH_SYSTEM = f"""{BTA_CONTEXT}
+
+A sports story is trending in Germany today (you get its name and what happened). BTA wants to post a clip from its archive TODAY
+that rides this story: someone who just read the news sees the clip and instantly gets why it is relevant now.
+You get BTA transcript excerpts with [mm:ss] timestamps, grouped by episode. Pick up to 4 such moments (a second check keeps the best).
+
+fit, 1 to 5, honest:
+- 5: about the same person, club or event as the story (Franz Wagner is trending -> a moment about Franz Wagner).
+- 4: the same situation from the inside, which the viewer connects in 3 seconds (a coach about to be fired -> another coach telling how
+  it felt to be fired; a club in crisis -> an insider on how that club works in a crisis).
+- 3 or lower: only shares a word, a club or a sport, but tells a different story (Real beats Barça -> a keeper on a Champions League
+  draw against Barcelona; a coach collapses -> an old anecdote about the same club's shirt deal). These are NOT a match.
+Only return moments with fit 4 or 5. If none, return an empty list. Never force a match: no clip is better than a random clip.
+
+Rules for each moment:
+- start_seconds and end_seconds come from the timestamps shown; the clip is {MIN_CLIP} to {MAX_CLIP} seconds long and starts on the first sentence of the hook, ideally mid-story.
+- hook_line: the opening sentence of the clip, quoted as spoken (fix obvious auto-caption misspellings of names only).
+- why: one German sentence: how this clip connects to today's story (the bridge a viewer makes).
+- trend_hook: the on-screen hook for today, German, at most 48 characters, that names the trending story and the clip's promise so the
+  connection is obvious ("Bayern in der Krise: So tickt der Klub intern"). Only facts from the clip and the story; no yes/no question.
+- caption: German TikTok caption, 1 to 2 short sentences that tie the clip to today's story, with the known names; no hashtags inside.
+- hashtags: 3 to 5, each starting with #, the trend's names first.
+- speaker: full name of the person speaking (Mark Hartmann is the host). speaker_role: who they are, at most 36 characters, German.
+- hook_title: a short title, German, at most 28 characters.
+- score 1 to 10: how strong the moment is as a clip on its own (9-10 stops the scroll, 7-8 clearly clip-worthy).
+- Names: the transcript is speech recognition, names are often misspelled; in every field except hook_line spell them correctly.
+- video_id must be one of the ids shown."""
+
+MATCH_SCHEMA = json.loads(json.dumps(SELECT_SCHEMA))
+_item = MATCH_SCHEMA["properties"]["moments"]["items"]
+_item["properties"].update(fit={"type": "integer"}, trend_hook={"type": "string"})
+_item["required"] += ["fit", "trend_hook"]
+
+
+CHECK_SYSTEM = """You are a German TikTok user who follows sport and has just read today's news (given). Now a clip from the podcast
+Behind The Athletes appears in your feed: you get what is really said in it. Is it obvious to you why this clip is posted TODAY?
+fit 1 to 5: 5 = it is about the very person, club or event in the news; 4 = I instantly see the connection to today's news;
+3 = loose link, I'd wonder "why now?"; 2 = it only shares a name or word; 1 = unrelated.
+Judge the clip as it is, not what it could be. why: one short German sentence."""
+CHECK_SCHEMA = {"type": "object", "properties": {"fit": {"type": "integer"}, "why": {"type": "string"}},
+                "required": ["fit", "why"], "additionalProperties": False}
+
+
+def checked(db: sqlite3.Connection, t: dict, m: dict) -> dict:
+    """A second, independent look at what is really said in the clip (the picker rates its own picks too kindly: 5 of 11
+    of its picks were a loose "why now?" link for a viewer, 2026-10-26)."""
+    said = " ".join(r[0] for r in db.execute("SELECT text FROM segments WHERE video_id = ? AND start >= ? AND start < ? ORDER BY start",
+                                             (m["video_id"], m["start_seconds"] - 1, m["end_seconds"])))[:2500]
+    j = ask_json(CHECK_SYSTEM, f"Today's news: {t['name']}. {t['why_now']}\n\nClip by {m.get('speaker', '')}:\n{said}", CHECK_SCHEMA, effort="medium")
+    return {**m, "fit": min(m["fit"], j["fit"]), "fit_why": j["why"]}
+
+
+def match_trend(db: sqlite3.Connection, t: dict) -> dict:
+    """The BTA moments that ride one trend: keywords from the story (not just the search term), the full-text search over
+    every episode plus the episodes Claude linked, then Claude picks what a viewer of today's news connects at once."""
+    db.row_factory = sqlite3.Row
+    words = list(dict.fromkeys([t["search_term"], *expand(f"{t['name']}. {t['why_now']}")]))
+    hits = search(db, words)
+    if t["video_ids"]:  # the linked episodes always get a look, even if other episodes rank higher in the search
+        from match import fts_query
+        q = ",".join("?" * len(t["video_ids"]))
+        seen = {h["id"] for h in hits}
+        hits += [h for h in db.execute(
+            f"SELECT chunks.* FROM chunks_fts JOIN chunks ON chunks.id = chunks_fts.rowid WHERE chunks_fts MATCH ? AND chunks.video_id IN ({q}) "
+            "ORDER BY bm25(chunks_fts) LIMIT 8", (fts_query(words), *t["video_ids"])).fetchall() if h["id"] not in seen]
+    if not hits:
+        return {"keywords": words, "moments": []}
+    excerpts, spans = context(db, hits)
+    titles = {h["video_id"]: h["title"] for h in hits}
+    story = f"Trending story: {t['name']}\nWhat happened: {t['why_now']}"
+
+    def call():
+        data = ask_json(MATCH_SYSTEM, f"{story}\n\n{excerpts}", MATCH_SCHEMA, effort="high")
+        return validate(data["moments"], spans)
+    moments = with_retry(call, f"trend '{t['name'][:30]}'")
+    for m in moments:
+        m["episode_title"] = titles.get(m["video_id"], m.get("episode_title", ""))
+        snap_to_hook(db, m)
+    keep = [m for m in moments if m["hook_found"] and m["fit"] >= 4 and m["score"] >= MIN_SCORE]
+    keep = [m for m in (checked(db, t, m) for m in keep) if m["fit"] >= 4]
+    return {"keywords": words, "moments": sorted(keep, key=lambda m: (-m["fit"], -m["score"]))[:3]}
+
+
 def episodes(db: sqlite3.Connection) -> list[dict]:
     """The BTA episodes with their guest (whoever speaks in most mined moments, Mark aside)."""
     out = []
@@ -178,21 +261,24 @@ def main() -> None:
 
     def one(t: dict) -> None:
         try:
-            r = find_moments(sqlite3.connect(DB_PATH), t["search_term"])
-            t["moments"], t["keywords"] = r["moments"], r.get("keywords", [])
+            r = match_trend(sqlite3.connect(DB_PATH), t)
+            t["moments"], t["keywords"] = r["moments"], r["keywords"]
         except Exception as exc:
             t["error"] = str(exc)[:300]
-        # the search found nothing strong, but the trend is about the guest of an episode (his name is in it): that
+        # the search found nothing strong, but the trend is about the guest of an episode (the guest's name is in it): that
         # episode's own best mined moments. Only for the person: a theme link ("Rassismus" -> a guest who once spoke
-        # about pride) gave clips about something else.
+        # about pride) gave clips about something else. The full name counts ("Wagner" in a Franz Wagner story took his
+        # mother's episode), and the moments pass the same check.
         story = f"{t['name']} {t['why_now']} {t['search_term']}".lower()
-        own = [v for v in t["video_ids"] if guests.get(v) and guests[v].split()[-1].lower() in story]
+        own = [v for v in t["video_ids"] if guests.get(v) and guests[v].lower() in story]
         if not t["moments"] and own:
             try:
                 mined = json.loads((MINED / f"{own[0]}.json").read_text(encoding="utf-8"))["moments"]
-                t["moments"] = [dict(m, via="episode") for m in sorted(mined, key=lambda m: -m["score"])[:2]]
-            except (OSError, ValueError, KeyError):
-                pass
+                db = sqlite3.connect(DB_PATH)
+                tops = [dict(m, via="episode", fit=5) for m in sorted(mined, key=lambda m: -m["score"])[:3]]
+                t["moments"] = [m for m in (checked(db, t, m) for m in tops) if m["fit"] >= 4][:2]
+            except (OSError, ValueError, KeyError) as exc:
+                log(f"„{t['name']}“: the episode's own moments failed ({str(exc)[:120]})")
         log(f"„{t['name']}“: {len(t['moments'])} BTA moment{'s' if len(t['moments']) != 1 else ''}")
         emit("term_done", term=t["name"], ok=bool(t["moments"]))
 

@@ -262,13 +262,10 @@ async function api(req, res, url) {
       }
       if (parts[2] === 'make' && method === 'POST') {
         const { key, run } = await body(req);
-        let m = (await candidates()).find(c => c.key === key);
-        // a moment from a trend measurement (Trends tab)
-        if (!m && String(run || '').startsWith('trends:')) {
-          m = await trendMoment(run.slice(7), key);
-          const done = (await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {})).used?.[key];
-          if (m && done) m.used = done;
-        }
+        // a moment from a trend measurement (Trends tab): with its trend, also when the archive has it too (the hook names the trend)
+        let m = String(run || '').startsWith('trends:') ? await trendMoment(run.slice(7), key) : null;
+        if (m) { const done = (await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {})).used?.[key]; if (done) m.used = done; }
+        m = m || (await candidates()).find(c => c.key === key);
         // a moment from an older search run (the run picker): take it from that run
         if (!m && run && !String(run).startsWith('trends:')) {
           for (const t of (await getRun(run))?.terms || []) {

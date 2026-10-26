@@ -1,6 +1,6 @@
 """hooktext.py — the scroll-stopping hook title of a clip (Ben, 2026-10-21; made graspable 2026-10-22).
 
-    hooktext.py < clips.json     stdin: [{key, text, guest, role, episode_title, old}] -> {key: {hook, key_word, alts, hooks}}
+    hooktext.py < clips.json     stdin: [{key, text, guest, role, episode_title, old, trend?, trend_hook?}] -> {key: {hook, key_word, alts, hooks}}
 
 Ben, 2026-10-22: hooks often made no sense to him as a non-athlete ("Ferrari ruft an: Schumacher-Zeit, seine Geräte",
 "Trapp über 0:3 zur Pause in Barcelona"). Now, per clip:
@@ -36,6 +36,9 @@ Rules
 - Never invent facts. Everything must be supported by the clip text, the episode title or the guest's well-known role.
 - No yes/no questions, no "Hast du dich je gefragt", no "krass", "unglaublich", "schockierend", no emoji, no hashtags.
 - key_word: the ONE word or short phrase (max 3 words, copied exactly from that hook) that carries the stakes: the sum, the number, the famous name or the emotional word.
+- Trending today: if the clip info has "trending_today", the clip is posted because of that story in today's news. Then at least 3 of
+  the 5 hooks name the story, so a viewer who saw the news gets at once why this clip comes now ("trend_hook" is a draft of such a hook).
+  The story must really connect to what is said in the clip; never claim the clip is about the news itself if it isn't.
 Write 5 different hooks (different shapes and angles)."""
 
 CRITIC = """You are a viewer scrolling TikTok. You will be told who you are: either someone with NO sports knowledge at all, or a fan of one sport.
@@ -75,13 +78,17 @@ def clean(h: dict) -> dict:
 
 
 def clip_info(c: dict) -> str:
-    return json.dumps({"guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
-                       "current_title": c.get("old", ""), "clip_text": c["text"][:1800]}, ensure_ascii=False, indent=1)
+    info = {"guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
+            "current_title": c.get("old", ""), "clip_text": c["text"][:1800]}
+    if c.get("trend"):  # made for a trending story (Trends tab, 2026-10-26)
+        info.update(trending_today=c["trend"], trend_hook=c.get("trend_hook", ""))
+    return json.dumps(info, ensure_ascii=False, indent=1)
 
 
 def critique(c: dict, w: dict, hooks: list) -> list:
     who = "someone with NO sports knowledge at all" if w["audience"] == "everyone" else f"a fan of {w['fans_of'] or 'this sport'}"
-    data = ask_json(CRITIC, f"You are {who}.\n\nWhat is really said in the clip (to judge 'misleading'):\n{c['text'][:1800]}\n\nHooks:\n"
+    news = f"\n\nIn the news today (you may have seen it): {c['trend']}" if c.get("trend") else ""
+    data = ask_json(CRITIC, f"You are {who}.{news}\n\nWhat is really said in the clip (to judge 'misleading'):\n{c['text'][:1800]}\n\nHooks:\n"
                     + "\n".join(f"{i}. {h['hook']}" for i, h in enumerate(hooks)), C_SCHEMA, effort="low")
     by = {r["index"]: r for r in data["ratings"]}
     return [{**h, "score": by.get(i, {}).get("score", 0), "confusing": by.get(i, {}).get("confusing", "")} for i, h in enumerate(hooks)]

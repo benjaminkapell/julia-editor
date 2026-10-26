@@ -394,3 +394,4 @@ body.made-on .madetoggle { color: var(--ink); }
 .trrest li .heat { margin-top: 4px; }
 .trrest li p { margin: 2px 0 0; }
 .capick a.btn { text-decoration: none; justify-content: center; }
+.trfit { margin: 0; font-size: 13px; }

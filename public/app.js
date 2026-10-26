@@ -266,10 +266,11 @@ async function trendsView() {
     if (mk) makeClipFrom(mk.dataset.make, mk, 'trends:' + shown.id);
   });
   const pick = m => `<li class="capick">
-      <div class="row" style="justify-content:space-between"><b>${esc(m.hook_title || short(m.hook_line))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
+      <div class="row" style="justify-content:space-between;align-items:start"><b>${esc(m.trend_hook || m.hook_title || short(m.hook_line))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
       <span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(short(m.episode_title, 70))}</span>
-      <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a>${m.via === 'episode' ? '<span class="sub" style="margin:0"> · from the episode that fits, not a direct hit</span>' : ''}</div>
+      <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a>${m.via === 'episode' ? '<span class="sub" style="margin:0"> · from the guest’s own episode</span>' : ''}</div>
       <blockquote>„${esc(m.hook_line)}“</blockquote>
+      ${m.fit_why ? `<p class="trfit"><span class="tag" style="--c:var(--accent)">Why today</span> ${esc(m.fit_why)}</p>` : ''}
       ${m.used ? `<a class="btn small" href="#/p/${esc(m.used)}">Open clip</a>` : `<button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button>`}</li>`;
   const src = s => s.url ? `<a href="#" data-open="${esc(s.url)}">${esc(s.source)}${s.traffic ? ` · ${esc(s.traffic)} searches` : ''}</a>` : esc(s.source);
   const draw = r => {
@@ -285,8 +286,8 @@ async function trendsView() {
       ${t.moments.some(m => t.video_ids?.includes(m.video_id)) ? `<p class="trlink"><span class="tag" style="--c:var(--accent)">BTA angle</span> ${esc(t.bta_link)}</p>` : ''}
       <ol class="capicks">${t.moments.map(pick).join('')}</ol>
       <p class="trsrc">Sources: ${t.sources.map(src).join(' · ')}</p></div>`));
-    if (rest.length) out.appendChild(h(`<div class="card panel trrest"><h2>Trending, but no BTA moment</h2>
-      <ul>${rest.map(t => `<li>${heatBar(t.heat)}<div><b>${esc(t.name)}</b> <span class="sub" style="margin:0">${esc(t.sport)}</span>${t.first_seen ? ' ' + sinceLabel(t.first_seen, r.started) : ''}<p>${esc(t.why_now)}${t.bta_link ? ` <i>BTA angle: ${esc(t.bta_link)} (no strong moment found)</i>` : ''}</p><p class="trsrc">${t.sources.map(src).join(' · ')}</p></div></li>`).join('')}</ul></div>`));
+    if (rest.length) out.appendChild(h(`<div class="card panel trrest"><h2>Trending, but no BTA moment</h2><p class="sub" style="margin:0 0 10px">No clip from the archive fits these well enough: a loose link would look random on TikTok.</p>
+      <ul>${rest.map(t => `<li>${heatBar(t.heat)}<div><b>${esc(t.name)}</b> <span class="sub" style="margin:0">${esc(t.sport)}</span>${t.first_seen ? ' ' + sinceLabel(t.first_seen, r.started) : ''}<p>${esc(t.why_now)}</p><p class="trsrc">${t.sources.map(src).join(' · ')}</p></div></li>`).join('')}</ul></div>`));
   };
   const poll = async (first = false) => {
     if (!alive) return;
