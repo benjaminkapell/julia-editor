@@ -375,3 +375,22 @@ body.made-on .madetoggle { color: var(--ink); }
 .kitwait { padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; margin-bottom: 4px; }
 .kitmore { margin-top: 10px; }
 .kitmore summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+
+/* Trends tab */
+.trlist { display: grid; gap: 14px; }
+.trcard { display: grid; gap: 10px; }
+.trhead { gap: 10px; flex-wrap: wrap; align-items: center; }
+.trhead h2 { margin: 0; }
+.trwhy { margin: 0; font-size: 15px; }
+.trlink { margin: 0; color: var(--muted); }
+.trsrc { margin: 0; font-size: 12px; color: var(--muted); }
+.trsrc a { color: inherit; }
+.heat { display: inline-flex; gap: 2px; align-items: flex-end; flex: none; }
+.heat i { width: 5px; height: 14px; border-radius: 2px; background: var(--line); }
+.heat i.on { background: var(--accent); }
+.trrest h2 { margin: 0 0 6px; }
+.trrest ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.trrest li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.trrest li .heat { margin-top: 4px; }
+.trrest li p { margin: 2px 0 0; }
+.capick a.btn { text-decoration: none; justify-content: center; }

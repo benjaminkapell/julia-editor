@@ -53,6 +53,7 @@ async function route() {
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
   if (location.hash.startsWith('#/clips') || location.hash.startsWith('#/rendered')) return clipsView();
+  if (location.hash.startsWith('#/trends')) return trendsView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -239,6 +240,69 @@ async function clipsView() {
     if (list.some(p => clipCol(p) === 'work' && p.status !== 'error')) timer = setTimeout(load, 8000);
   }
   load();
+}
+
+// ---------------- Trends: what is trending in sport, and the BTA moments that ride it (lib/trends.mjs) ----------------
+// Step 1 (Ben, 2026-10-26): Google's search trends for Germany + the sports news of the last 48 h, named by Claude.
+const heatBar = n => `<span class="heat" title="Heat ${n} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const sinceLabel = (first, started) => {
+  const days = Math.round((new Date(started.slice(0, 10)) - new Date(first)) / 864e5);
+  return days <= 0 ? '<span class="pill work">New</span>' : `<span class="pill">Trending for ${days + 1} days</span>`;
+};
+async function trendsView() {
+  crumbs.innerHTML = '<b>Trends</b>';
+  app.innerHTML = '';
+  let alive = true, timer = null, shown = null;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="trpage"><div class="libhead"><div><h1>Trends</h1><p class="sub" style="margin:0" id="trSub">What Germany searches and the sports news report right now, and the BTA moments that ride it.</p></div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><select class="field" id="trRuns" style="height:40px;font-size:13px;width:auto;max-width:260px"></select><button class="btn accent" id="trRun">Measure now</button></div></div>
+    <div id="trProg"></div><div id="trOut" class="trlist"></div></div>`);
+  app.appendChild(page);
+  const $ = sel => page.querySelector(sel);
+  page.addEventListener('click', e => {
+    const a = e.target.closest('[data-open]');
+    if (a) { e.preventDefault(); openLink(a.dataset.open); }
+    const mk = e.target.closest('[data-make]');
+    if (mk) makeClipFrom(mk.dataset.make, mk, 'trends:' + shown.id);
+  });
+  const pick = m => `<li class="capick">
+      <div class="row" style="justify-content:space-between"><b>${esc(m.hook_title || short(m.hook_line))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
+      <span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(short(m.episode_title, 70))}</span>
+      <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a>${m.via === 'episode' ? '<span class="sub" style="margin:0"> · from the episode that fits, not a direct hit</span>' : ''}</div>
+      <blockquote>„${esc(m.hook_line)}“</blockquote>
+      ${m.used ? `<a class="btn small" href="#/p/${esc(m.used)}">Open clip</a>` : `<button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button>`}</li>`;
+  const src = s => s.url ? `<a href="#" data-open="${esc(s.url)}">${esc(s.source)}${s.traffic ? ` · ${esc(s.traffic)} searches` : ''}</a>` : esc(s.source);
+  const draw = r => {
+    shown = r;
+    const out = $('#trOut');
+    if (!r) { out.innerHTML = `<div class="card panel empty">No measurement yet. Press Measure now (about 1–4 min).</div>`; return; }
+    $('#trSub').innerHTML = `Measured ${esc(whenLabel(r.started))} from ${r.signals.google} Google search trends (Germany) and ${r.signals.news} sports headlines of the last 48 h (kicker, Sportschau, SZ, Spiegel). Searched in ${r.episodes} BTA episodes.`;
+    const linked = r.trends.filter(t => t.moments?.length), rest = r.trends.filter(t => !t.moments?.length);
+    out.innerHTML = '';
+    for (const t of linked) out.appendChild(h(`<div class="card panel trcard">
+      <div class="row trhead">${heatBar(t.heat)}<h2>${esc(t.name)}</h2><span class="pill">${esc(t.sport)}</span>${sinceLabel(t.first_seen, r.started)}</div>
+      <p class="trwhy">${esc(t.why_now)}</p>
+      ${t.moments.some(m => t.video_ids?.includes(m.video_id)) ? `<p class="trlink"><span class="tag" style="--c:var(--accent)">BTA angle</span> ${esc(t.bta_link)}</p>` : ''}
+      <ol class="capicks">${t.moments.map(pick).join('')}</ol>
+      <p class="trsrc">Sources: ${t.sources.map(src).join(' · ')}</p></div>`));
+    if (rest.length) out.appendChild(h(`<div class="card panel trrest"><h2>Trending, but no BTA moment</h2>
+      <ul>${rest.map(t => `<li>${heatBar(t.heat)}<div><b>${esc(t.name)}</b> <span class="sub" style="margin:0">${esc(t.sport)}</span>${t.first_seen ? ' ' + sinceLabel(t.first_seen, r.started) : ''}<p>${esc(t.why_now)}${t.bta_link ? ` <i>BTA angle: ${esc(t.bta_link)} (no strong moment found)</i>` : ''}</p><p class="trsrc">${t.sources.map(src).join(' · ')}</p></div></li>`).join('')}</ul></div>`));
+  };
+  const poll = async (first = false) => {
+    if (!alive) return;
+    const s = await api('/trends').catch(e => (toast(e.message), null));
+    if (!s || !alive) return;
+    $('#trRuns').innerHTML = s.runs.length ? s.runs.map(r => `<option value="${r.id}">${esc(whenLabel(r.started))} · ${r.withClip} of ${r.trends} with a clip</option>`).join('') : '<option value="">No measurements yet</option>';
+    $('#trRun').disabled = s.running;
+    $('#trProg').innerHTML = s.running && s.progress ? `<div class="card panel caprog" style="margin-bottom:14px">${progressHTML(s.progress)}${s.log?.length ? `<p class="calog">${esc(s.log[s.log.length - 1])}</p>` : ''}</div>`
+      : s.error ? `<div class="card panel caprog caerr" style="margin-bottom:14px"><b>The measurement stopped.</b> ${esc(s.error)}</div>` : '';
+    if (first || (!s.running && s.latest && s.latest.id !== shown?.id && s.run === s.latest.id)) draw(s.latest);
+    if (shown) $('#trRuns').value = shown.id;
+    if (s.running) timer = setTimeout(poll, 1500);
+  };
+  $('#trRuns').onchange = async e => draw(await api(`/trends/runs/${e.target.value}`).catch(x => (toast(x.message), null)));
+  $('#trRun').onclick = async () => { try { await api('/trends/run', { method: 'POST' }); } catch (e) { return toast(e.message); } clearTimeout(timer); poll(); };
+  poll(true);
 }
 
 // ---------------- review: new graphics, one at a time, over the real BTA clip they were built for ----------------

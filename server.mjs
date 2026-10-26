@@ -20,6 +20,7 @@ import { renderProject } from './lib/render.mjs';
 import { clipCues, SFX, LEVELS } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
+import { trendStatus, startTrendRun, listTrendRuns, getTrendRun, trendMoment } from './lib/trends.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
@@ -262,8 +263,14 @@ async function api(req, res, url) {
       if (parts[2] === 'make' && method === 'POST') {
         const { key, run } = await body(req);
         let m = (await candidates()).find(c => c.key === key);
+        // a moment from a trend measurement (Trends tab)
+        if (!m && String(run || '').startsWith('trends:')) {
+          m = await trendMoment(run.slice(7), key);
+          const done = (await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {})).used?.[key];
+          if (m && done) m.used = done;
+        }
         // a moment from an older search run (the run picker): take it from that run
-        if (!m && run) {
+        if (!m && run && !String(run).startsWith('trends:')) {
           for (const t of (await getRun(run))?.terms || []) {
             const x = (t.moments || []).find(x => keyOf(x) === key);
             if (x) { m = { ...x, source: 'search', term: t.term, key }; break; }
@@ -294,6 +301,24 @@ async function api(req, res, url) {
         refreshArchive(Number((await body(req)).mine) || 6); return send(res, 200, refreshStatus());
       }
       if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
+    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
+    return send(res, 404, { error: 'not found' });
+  }
+  // Trends tab (lib/trends.mjs): what is trending in sport, and the BTA moments that ride it
+  if (parts[1] === 'trends') {
+    try {
+      // the moments already made into a clip open that clip instead
+      const used = async r => {
+        const st = await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {});
+        for (const t of r?.trends || []) for (const m of t.moments || []) m.used = st.used?.[`${m.video_id}@${Math.round(m.start_seconds)}`]?.project || null;
+        return r;
+      };
+      if (!parts[2] && method === 'GET') {
+        const runs = await listTrendRuns();
+        return send(res, 200, { ...trendStatus(), runs, latest: runs[0] ? await used(await getTrendRun(runs[0].id)) : null });
+      }
+      if (parts[2] === 'run' && method === 'POST') return send(res, 200, startTrendRun());
+      if (parts[2] === 'runs' && parts[3] && method === 'GET') { const r = await getTrendRun(parts[3]); return r ? send(res, 200, await used(r)) : send(res, 404, { error: 'Measurement not found' }); }
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
     return send(res, 404, { error: 'not found' });
   }
