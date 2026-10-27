@@ -316,11 +316,14 @@ async function api(req, res, url) {
         return send(res, 200, startShorts(file, name, { burned: url.searchParams.get('captions') === 'burned',
           make: (m, raw) => makeClip(m, { queue: true, plan: true, raw }),
           // after the clip's current job (it may still be planning): the new video, then cut again with the plan kept
-          swap: async (id, raw) => {
+          // a clean export of clips that had their captions burned in: the project adds its own captions from now on
+          swap: async (id, raw, burned) => {
             while (busy.get(id)) await new Promise(r => setTimeout(r, 5000));
-            const d = projDir(id);
+            const d = projDir(id), mode = burned ? 'burned' : 'add';
             await cp(raw, join(d, 'raw.mp4'));
-            await patch(d, { swapped: new Date().toISOString() });
+            // captions made for the other kind (off, no keywords) go: the analysis makes them new for this one
+            if ((await readJSON(join(d, 'project.json'))).captionsMode !== mode) await rm(join(d, 'captions.json'), { force: true });
+            await patch(d, { swapped: new Date().toISOString(), captionsMode: mode });
             job(id, 'recut', (d, update) => recutClip(d, update));
           },
         }));
