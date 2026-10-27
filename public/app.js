@@ -92,11 +92,14 @@ async function homeView() {
           <span class="btn primary">Choose a file</span>
         </div>
       </label>
-      <div><h2>Who and what</h2><div class="fields2" style="margin:0 0 22px"><label>Guest<input class="field" id="guest" placeholder="e.g. Sebastian Vollmer"></label><label>Topic (optional)<input class="field" id="topic" placeholder="e.g. Pünktlichkeit in der NFL"></label></div>
+      <div><h2>What's in the video</h2><div class="capmode" id="vidkind" style="margin:0 0 22px">
+        <button data-k="one"><b>One clip</b><span>One clip from a BTA episode. You get one project.</span></button>
+        <button data-k="many"><b>Several clips, black between them</b><span>Clips the team already cut, one after another, a black pause between them. Each clip gets its own project with zooms, captions, hook, name tag and motion graphics; the episode and the guest are found by themselves. The same clips again (e.g. without burned-in captions) only swap the video and keep everything else.</span></button></div>
+      <div id="onlyone"><h2>Who and what</h2><div class="fields2" style="margin:0 0 22px"><label>Guest<input class="field" id="guest" placeholder="e.g. Sebastian Vollmer"></label><label>Topic (optional)<input class="field" id="topic" placeholder="e.g. Pünktlichkeit in der NFL"></label></div>
       <h2>Captions</h2><div class="capmode" id="capmode" style="margin:0 0 22px">
         <button data-m="burned"><b>Clip already has captions</b><span>Burned in, like the finished BTA clips. BTA Studio finds them and keeps graphics clear of them.</span></button>
         <button data-m="add"><b>Raw clip: add captions</b><span>BTA Studio makes the captions from the transcript. You can change the look, the keywords and the text.</span></button></div>
-        <h2>Pick a look</h2><div class="styles" id="styles"></div></div>
+        <h2>Pick a look</h2><div class="styles" id="styles"></div></div></div>
     </div>
     <div class="recent"><h2>Recent</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
   </div>`);
@@ -113,9 +116,33 @@ async function homeView() {
   const drawCm = () => cm.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.m === capMode));
   cm.querySelectorAll('button').forEach(b => b.onclick = () => { capMode = b.dataset.m; localStorage.setItem('bta-capmode', capMode); drawCm(); });
   drawCm();
+  // one clip, or a long video of clips with black pauses between them (lib/shorts.mjs, Ben 2026-10-27)
+  let kind = localStorage.getItem('bta-vidkind') === 'many' ? 'many' : 'one';
+  const vk = page.querySelector('#vidkind');
+  const drawVk = () => { vk.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.k === kind)); page.querySelector('#onlyone').hidden = kind === 'many'; };
+  vk.querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; localStorage.setItem('bta-vidkind', kind); drawVk(); });
+  drawVk();
   const drop = page.querySelector('#drop'), input = drop.querySelector('input');
+  const shorts = async file => {
+    const show = (big, sub, spin = true) => drop.innerHTML = `<div>${spin ? '<div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div>' : ''}<div class="big">${esc(big)}</div><div class="sub">${esc(sub)}</div></div>`;
+    show('Uploading…', file.name);
+    try {
+      await api(`/shorts?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file, headers: {} });
+      for (;;) {
+        const st = await api('/shorts');
+        if (st.error) return show('That didn’t work', st.error, false);
+        if (!st.running) {
+          show(st.mode === 'swap' ? 'New video is in' : `${st.projects.length} clips started`, st.mode === 'swap' ? 'Each clip is cut again with the new video; hook, captions and graphics stay.' : 'They are prepared one after another (about 10 min each). Opening Clips…', false);
+          return setTimeout(() => { location.hash = '#/clips'; }, 2500);
+        }
+        show(st.mode === 'swap' ? 'Swapping the video…' : 'Splitting the video…', st.step);
+        await new Promise(r => setTimeout(r, 2000));
+      }
+    } catch (e) { show('That didn’t work', e.message, false); }
+  };
   const go = async file => {
     if (!file) return;
+    if (kind === 'many') return shorts(file);
     drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading…</div><div class="sub">${esc(file.name)}</div></div>`;
     const guest = page.querySelector('#guest').value.trim(), topic = page.querySelector('#topic').value.trim();
     const { id } = await api(`/upload?name=${encodeURIComponent(file.name)}&style=${chosenStyle}&guest=${encodeURIComponent(guest)}&topic=${encodeURIComponent(topic)}&captions=${capMode}`, { method: 'POST', body: file, headers: {} });

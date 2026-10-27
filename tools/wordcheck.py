@@ -68,7 +68,7 @@ def main(raw, edit_path, transcript, drop_path=None):
         if real(text) and real(text) <= dropped and any(min(b, d["e"]) > max(a, d["s"]) for d in drops):
             continue  # only the stumble that was taken out on purpose
         if agree(real(text), again) and agree(real(text), real(hear(raw, a - 1.0, b + 1.0))):
-            lost.append({"at": round((p["o"] + p["b"] - p["a"]) / fps, 2), "text": text})
+            lost.append({"at": round((p["o"] + p["b"] - p["a"]) / fps, 2), "text": text, "a": round(a, 3), "b": round(b, 3)})  # a, b: the gap in the source
     return {"lost": lost, "cuts": cuts, "removed": [d["w"] for d in drops]}
 
 

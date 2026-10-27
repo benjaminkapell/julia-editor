@@ -518,10 +518,11 @@ def fillers_inside(path, a, b):
     return [(s0, e0) for t, s0, e0 in toks if t in FILLERS and e0 - s0 >= 0.06]
 
 
-def keep_spans(words, dur, quiet=(), said=None):
+def keep_spans(words, dur, quiet=(), said=None, keep=()):
     """Speech spans (clip seconds) without fillers and long pauses. Safety net (Ben, 2026-10-21: never cut anything
     that is said): a gap is cut unless something said is in it. Each audible bit of a gap (outside silences()) is
-    checked with said(a, b) -> bool: a real word stays, a filler Whisper didn't write down or a breath goes."""
+    checked with said(a, b) -> bool: a real word stays, a filler Whisper didn't write down or a breath goes.
+    keep: stretches (clip seconds) the word check heard a word in after an earlier cut: their sound stays without asking."""
     # a stumble the cut switch took out (w["drop"]) counts as a filler: the listening below mustn't bring it back
     is_filler = lambda w: re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS or w.get("drop")
     fillers = [w for w in words if is_filler(w)]
@@ -554,15 +555,18 @@ def keep_spans(words, dur, quiet=(), said=None):
             for x, y in sorted(quiet):
                 if y <= a or x >= b:
                     continue
-                if x - t >= 0.12:
+                if x - t >= 0.12 or (x - t >= 0.03 and any(p < x and q > t for p, q in keep)):
                     bits.append([t, min(x, b)])
                 t = max(t, y)
-            if b - t >= 0.12:
+            if b - t >= 0.12 or (b - t >= 0.03 and any(p < b and q > t for p, q in keep)):
                 bits.append([t, b])
             for f in fillers:  # an "äh" in the transcript stays cut
                 bits = [piece for x, y in bits for piece in ([[x, y]] if f["e"] <= x or f["s"] >= y else [[x, f["s"]], [f["e"], y]])]
             for x, y in bits:
-                if y - x >= 0.12 and (not said or said(x, y)):
+                # a short word right after a pause (0.1-0.3 s: "Spieler", "bei") is where said() mishears; the word
+                # check, which hears the whole gap, found it (Ben's Röcher shorts, 2026-10-27): it stays
+                forced = any(p < y and q > x for p, q in keep)
+                if (forced and y - x >= 0.03) or (y - x >= 0.12 and (not said or said(x, y))):
                     print(f"reframe: kept a word outside the word timings ({x:.2f}-{y:.2f} s)", file=sys.stderr)
                     extra.append([max(0.0, x - PAD_IN), min(dur, y + PAD_OUT)])
         spans = sorted(spans + extra)
@@ -664,7 +668,7 @@ def scale_at(p, pieces_fps, k, events):
     return p["level"] * (1 + CREEP * frac) * zoom_at(events, k / fps)
 
 
-def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None):
+def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None, keep_path=None):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
     # the clip ends in the pause after its last word, not on Whisper's rough word end (land)
@@ -946,7 +950,8 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         landed = inside and land(raw, inside[-1]["e"], [w for w in all_words if w["s"] >= inside[-1]["e"] - 0.05])
         if landed and landed - start > cold["e"]:
             cold = {**cold, "e": round(min(landed - start, n / fps), 3)}
-    spans = keep_spans(words, n / fps, quiet, heard) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    keep = [(x - start, y - start) for x, y in json.load(open(keep_path)).get("keep", [])] if keep_path and Path(keep_path).exists() else []
+    spans = keep_spans(words, n / fps, quiet, heard, keep) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
     for x, y in holes:  # the fillers heard inside words come out, also from the middle of a span
         spans = [piece for a, b in spans for piece in ([[a, b]] if y <= a or x >= b else [[a, x], [y, b]]) if piece[1] - piece[0] >= 0.04]
     if end_at is not None and not any(w["e"] > end_at / fps + 0.05 for w in words):
@@ -1183,6 +1188,6 @@ if __name__ == "__main__":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
         ZOOM_PROFILE = use_zoom(opt("--zoom"))
-        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"))
+        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"))
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)

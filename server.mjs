@@ -21,6 +21,7 @@ import { clipCues, SFX, LEVELS } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { trendStatus, startTrendRun, listTrendRuns, getTrendRun, trendMoment } from './lib/trends.mjs';
+import { shortsStatus, startShorts, IMPORTS } from './lib/shorts.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
@@ -104,10 +105,11 @@ async function prepareEngine(d, update, id, plan, bespoke = false) {
 // plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
 // The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
 let prepChain = Promise.resolve();
-async function makeClip(m, { queue = false, plan = false, bespoke = false } = {}) {
+async function makeClip(m, { queue = false, plan = false, bespoke = false, raw = null } = {}) {
   const { id, P } = newClipProject(m);
   const dir = projDir(id);
   await mkdir(dir, { recursive: true });
+  if (raw) await cp(raw, join(dir, 'raw.mp4')); // a clip the team already cut (lib/shorts.mjs): no download
   await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan });
   await markUsed(m.key, id);
   const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
@@ -300,6 +302,30 @@ async function api(req, res, url) {
       if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
     return send(res, 404, { error: 'not found' });
+  }
+  // a long video of clips the team already cut, black pauses between them (lib/shorts.mjs): one project per clip;
+  // the same clips again (without burned-in captions) only swap the video in those projects
+  if (parts[1] === 'shorts') {
+    if (method === 'GET') return send(res, 200, shortsStatus());
+    if (method === 'POST') {
+      await mkdir(IMPORTS, { recursive: true });
+      const file = join(IMPORTS, `upload-${Date.now()}.mp4`);
+      await pipeline(req, createWriteStream(file));
+      const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\w. ()-]/g, '_');
+      try {
+        return send(res, 200, startShorts(file, name, {
+          make: (m, raw) => makeClip(m, { queue: true, plan: true, raw }),
+          // after the clip's current job (it may still be planning): the new video, then cut again with the plan kept
+          swap: async (id, raw) => {
+            while (busy.get(id)) await new Promise(r => setTimeout(r, 5000));
+            const d = projDir(id);
+            await cp(raw, join(d, 'raw.mp4'));
+            await patch(d, { swapped: new Date().toISOString() });
+            job(id, 'recut', (d, update) => recutClip(d, update));
+          },
+        }));
+      } catch (e) { await rm(file, { force: true }); throw e; }
+    }
   }
   // Trends tab (lib/trends.mjs): what is trending in sport, and the BTA moments that ride it
   if (parts[1] === 'trends') {
