@@ -19,11 +19,14 @@ function parse(s) {
   let rest = s.slice(m.index + m[0].length), unit = '';
   const mw = rest.trim().match(/^(tsd|tausend|mio|millionen|mrd|milliarden)\b\.?/i);
   if (mw) { val *= MULT[mw[1].toLowerCase()]; unit = ' ' + mw[0]; rest = rest.trim().slice(mw[0].length); }
+  // a share ("max. 5 % wurden Profi"): the % belongs to the number, the count comes from the total (create)
+  const mp = !mw && rest.trim().match(/^(%|prozent\b)/i);
+  if (mp) { unit = ' %'; rest = rest.trim().slice(mp[0].length); }
   let pre = s.slice(0, m.index).trim();
   const num = (pre.length <= 4 && pre ? pre + ' ' : '') + m[0].replace(/\s*(?:[–—-]|bis)\s*/, '–') + unit;
   if (pre.length <= 4) pre = '';
   const label = (pre + ' ' + rest).replace(/^\s*>\s*/, 'über ').replace(/\s+/g, ' ').trim();
-  return { num, val, label };
+  return { num, val, label, pct: !!mp };
 }
 
 // columns x rows that give the biggest dots inside a box
@@ -48,6 +51,8 @@ export default function create(ctx) {
 
   // ---- content
   const T = parse(C.total) || parse('1.200 Profis'), P = parse(C.part) || parse('70 über 1 Mio. €'), P2 = parse(C.part2);
+  // a share lights its share of the dots (Ben, 2026-10-27: "max. 5 % von 26.000" lit 1 dot, as if it were 5 people)
+  for (const x of [P, P2]) if (x?.pct) x.val = T.val * x.val / 100;
   const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 1e4, 2e4, 5e4, 1e5, 1e6, 1e7];
   const per = steps.find(s => T.val / s <= 1600) || 1e7;
   const n = Math.round(clamp(T.val / per, 10, 1600));
