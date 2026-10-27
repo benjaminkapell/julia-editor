@@ -313,7 +313,7 @@ async function api(req, res, url) {
       await pipeline(req, createWriteStream(file));
       const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\w. ()-]/g, '_');
       try {
-        return send(res, 200, startShorts(file, name, {
+        return send(res, 200, startShorts(file, name, { burned: url.searchParams.get('captions') === 'burned',
           make: (m, raw) => makeClip(m, { queue: true, plan: true, raw }),
           // after the clip's current job (it may still be planning): the new video, then cut again with the plan kept
           swap: async (id, raw) => {

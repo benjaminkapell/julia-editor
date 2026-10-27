@@ -668,7 +668,7 @@ def scale_at(p, pieces_fps, k, events):
     return p["level"] * (1 + CREEP * frac) * zoom_at(events, k / fps)
 
 
-def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None, keep_path=None):
+def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None, keep_path=None, burned=False):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
     # the clip ends in the pause after its last word, not on Whisper's rough word end (land)
@@ -691,7 +691,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     with tempfile.TemporaryDirectory() as tmp:
         sh("ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f0, f1)},select='not(mod(n\\,{every}))',scale=960:-2",
            "-vsync", "vfr", "-q:v", "3", f"{tmp}/s_%05d.jpg")
-        samples, first, seams = {}, [], {}
+        samples, first, seams, texts = {}, [], {}, []
         for i, p in enumerate(sorted(Path(tmp).glob("s_*.jpg"))):
             img = load(p)
             if i % 10 == 0 and len(first) < 4:
@@ -703,9 +703,14 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
                 mouths(img, fs)  # side-by-side webcams: who is talking (below)
                 seams[i * every] = seam(p)
             samples[i * every] = fs
+            if burned and i % 5 == 0:
+                texts.extend(caption_boxes(str(p)))
 
     # the episode's logo, in source pixels (the samples are 960 wide)
     logo = find_logo(first, W, H)
+    band = caption_band(texts) if burned else None
+    if burned:
+        print(f"reframe: burned-in captions at {band}", file=sys.stderr)
 
     # the face pattern of a stretch: how many big faces (a close-up has one) and where the biggest one is
     def look(a, b):
@@ -1020,10 +1025,44 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
                "start": start, "end": end, "f0": f0, "f1": f1,
                "duration": round(n_out / fps, 3), "source_duration": round(n / fps, 3), "out": {"w": OUT_W, "h": OUT_H},
                "logo": logo, "emphasis": emphasis, "cold_open": cold, "zooms": zooms, "shots": app_shots, "timeline": pieces,
-               "src_shots": shots}, open(dest, "w"), indent=1)
+               "src_shots": shots, "band": band}, open(dest, "w"), indent=1)
 
 
 # ---------------------------------------------------------------- rendering
+
+def caption_boxes(path):
+    """The captions burned into one sample (Apple Vision, tools/text.py): centred text in the lower two thirds."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    from text import detect
+    return [b for b in detect(path) if b["y"] > 0.35 and abs(b["x"] + b["w"] / 2 - 0.5) < 0.2 and b["h"] > 0.012]
+
+
+def caption_band(boxes):
+    """Where the burned-in captions run (fractions of the source): most of them, an odd one left out."""
+    if len(boxes) < 3:
+        return None
+    pct = lambda xs, q: sorted(xs)[min(len(xs) - 1, int(q * len(xs)))]
+    return {"x0": round(max(0.0, pct([b["x"] for b in boxes], 0.05) - 0.02), 3), "x1": round(min(1.0, pct([b["x"] + b["w"] for b in boxes], 0.95) + 0.02), 3),
+            "y0": round(max(0.0, pct([b["y"] for b in boxes], 0.05) - 0.015), 3), "y1": round(min(1.0, pct([b["y"] + b["h"] for b in boxes], 0.95) + 0.015), 3)}
+
+
+def hold_band(box, band, W, H):
+    """A crop that keeps burned-in captions whole (Ben's Röcher shorts, 2026-10-27: the team's 9:16 clips with white
+    captions): no zoom so far in that a caption line gets cut off at the edge, and the crop moved over them."""
+    if not band:
+        return box
+    x, y, x2, y2 = box
+    cw, ch = x2 - x, y2 - y
+    bx0, by0, bx1, by1 = band["x0"] * W, band["y0"] * H, band["x1"] * W, band["y1"] * H
+    k = max(1.0, (bx1 - bx0) / cw, (by1 - by0) / ch)
+    k = min(k, W / cw, H / ch)  # never past the picture
+    cx, cy = x + cw / 2, y + ch / 2
+    cw, ch = cw * k, ch * k
+    x = min(max(cx - cw / 2, bx1 - cw), bx0)
+    y = min(max(cy - ch / 2, by1 - ch), by0)
+    x, y = min(max(x, 0.0), W - cw), min(max(y, 0.0), H - ch)
+    return (x, y, x + cw, y + ch)
+
 
 def box_close(cx, cy, W, H, scale, tile=None):
     ch = H / scale
@@ -1047,7 +1086,7 @@ def box_half(f, W, H, tile=None):
     return (x, y, x + cw, y + ch)
 
 
-def half_picture(img, f, W, H, tile=None, scale=1.0):
+def half_picture(img, f, W, H, tile=None, scale=1.0, band=None):
     """The speaker for the free half (OUT_W x OUT_H/2) while a half-screen graphic runs. Normally a crop (box_half). If the
     face, forehead to chin, doesn't fit in that crop (a very close camera, a narrow webcam tile), the speaker is shown
     smaller (Ben, 2026-10-22: a graphic must never cover part of the face): a bigger box around the face, and wherever it
@@ -1056,6 +1095,14 @@ def half_picture(img, f, W, H, tile=None, scale=1.0):
     box = box_half(f, W, H, tile)
     fh = f["h"] * H  # face height in source pixels (Vision: about eyebrows to chin)
     need = (f["x"] * W - 0.5 * fh, f["y"] * H - 0.7 * fh, f["x"] * W + 0.5 * fh, f["y"] * H + 0.6 * fh)  # forehead, chin, cheeks
+    if band:
+        # burned-in captions: the free half shows the face and the captions under it (else they'd vanish for every
+        # half-screen graphic): the widest crop the picture allows, placed over both
+        need = (min(need[0], band["x0"] * W), min(need[1], band["y0"] * H), max(need[2], band["x1"] * W), max(need[3], band["y1"] * H))
+        cw = min(W, H * OUT_W / (OUT_H / 2)); ch = cw * (OUT_H / 2) / OUT_W
+        x = min(max((need[0] + need[2]) / 2 - cw / 2, 0.0), W - cw)
+        y = min(max(min(need[1] - 0.02 * H, need[3] - ch), 0.0), H - ch) if need[3] - need[1] <= ch else need[1]
+        box = (x, y, x + cw, y + ch)
     if box[0] <= need[0] and box[1] <= need[1] and box[2] >= need[2] and box[3] >= need[3]:
         if scale > 1.0:
             # the zooms run here too (Ben, 2026-10-22), around the face, but never so far that forehead to chin leaves the
@@ -1143,7 +1190,7 @@ def render(raw, edit_path, dest, base=None):
     p = json.load(open(edit_path))
     use_zoom(p.get("zoom_profile", "normal"))  # the creep of the profile the plan was made with (older plans: normal)
     W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
-    pieces, shots, halves = p["timeline"], p["src_shots"], p.get("halves", [])
+    pieces, shots, halves, band = p["timeline"], p["src_shots"], p.get("halves", []), p.get("band")
     afilter = audio_filter(pieces, p["f0"], fps)
     outs = [(encoder(dest, fps, raw, afilter), True)] + ([(encoder(base, fps, raw, afilter), False)] if base else [])
     src = Frames(raw, p["f0"], p["f1"], W, H, p.get("logo"))
@@ -1154,24 +1201,26 @@ def render(raw, edit_path, dest, base=None):
             t = k / fps
             img = src.get(f)
             half = next((h for h in halves if h["s"] <= t < h["e"]), None)
+            # burned-in captions: no stacked split of a two-shot (it cuts the captions); the picture stays whole
+            kind = "close" if band and s["kind"] == "wide" else s["kind"]
             frames = {}
             for proc, zoomed in outs:
-                scale = scale_at(pc, fps, k, p["zooms"]) if zoomed and s["kind"] == "close" else 1.0
+                scale = scale_at(pc, fps, k, p["zooms"]) if zoomed and kind == "close" else 1.0
                 if scale not in frames:
-                    if half and s["kind"] != "wide":
+                    if half and kind != "wide":
                         # the speaker moves into the free half; the graphic covers the other one
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
                         out = Image.new("RGB", (OUT_W, OUT_H))
-                        out.paste(half_picture(img, {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile"), scale),
+                        out.paste(half_picture(img, {"x": cx, "y": cy, "h": s.get("face_h", 0.25)}, W, H, s.get("tile"), scale, band),
                                   (0, OUT_H // 2 if half["place"] == "top" else 0))
-                    elif s["kind"] == "wide":
+                    elif kind == "wide":
                         a, b = s["faces"][:2]
                         out = Image.new("RGB", (OUT_W, OUT_H))
                         out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(a, W, H)), (0, 0))
                         out.paste(img.resize((OUT_W, OUT_H // 2), Image.Resampling.LANCZOS, box=box_half(b, W, H)), (0, OUT_H // 2))
                     else:
                         cx, cy = s["path"][min(f - s["s"], len(s["path"]) - 1)] if s["kind"] == "close" else (0.5, 0.4)
-                        out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=box_close(cx, cy, W, H, scale, s.get("tile")))
+                        out = img.resize((OUT_W, OUT_H), Image.Resampling.LANCZOS, box=hold_band(box_close(cx, cy, W, H, scale, s.get("tile")), band, W, H))
                     frames[scale] = out.tobytes()
                 proc.stdin.write(frames[scale])
     src.close()
@@ -1188,6 +1237,6 @@ if __name__ == "__main__":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
         ZOOM_PROFILE = use_zoom(opt("--zoom"))
-        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"))
+        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"), "--burned" in a)
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)

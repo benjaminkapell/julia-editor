@@ -144,8 +144,8 @@ function hookTitle(ctx, look) {
   const blockH = lines.length * lh;
   const face = (C.pos || 'chest') === 'chest' ? faceTools(ctx).avg : null;
   const top = (C.pos || 'chest') === 'chest'
-    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * SAFE.bottom - blockH)
-    : (wm ? wm.y + wm.h : 0.161) * H + H * 0.03;
+    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * Math.min(SAFE.bottom, ctx.layout?.burnedBand ? ctx.layout.burnedBand.y0 - 0.012 : 1) - blockH)
+    : (wm ? wm.y + wm.h : 0.161) * H + H * 0.03; // burnedBand: captions burned into the clip, the hook never covers them
   // headline: a dark fade behind the top of the frame keeps white caps readable on any footage
   let scrim = null;
   if (!look.box) scrim = (C.pos || 'chest') === 'chest'
