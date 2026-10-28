@@ -13,7 +13,7 @@ The look, measured frame by frame on the DOAC clip (scratchpad analysis, 2026-10
   - only branding: a small logo bottom left
 
 work-dir holds raw.mp4 (the section of the episode), words.json (mlx-whisper, word timestamps), broll/*.mp4 (Mixkit,
-free licence), music.mp3 (Mixkit "Piano Reflections", E minor) and logo.png (white BTA logo).
+free licence), music.mp3 (Mixkit "Piano Reflections", E minor; a story can name its own) and logo.png (white BTA logo).
 """
 import json
 import os
@@ -36,6 +36,8 @@ S = dict(WHITE=WHITE, GREEN=GREEN, BLUE=BLUE, LAVENDER=LAVENDER)
 exec(open(STORY, encoding="utf-8").read(), S)
 SEGS, HOLD, CROPS = S["SEGS"], S["HOLD"], S["CROPS"]
 FIX, EXTRA, LATE, DROP = S.get("FIX", {}), S.get("EXTRA", []), S.get("LATE", {}), S.get("DROP", [])
+# the music bed: file in work-dir, where its start sits in the video (s), its loudness (the Diary's quiet piano: -23)
+MUSIC, MUSIC_AT, MUSIC_LUFS = S.get("MUSIC", "music.mp3"), S.get("MUSIC_AT", 0.0), S.get("MUSIC_LUFS", -23)
 
 
 def o(src):
@@ -51,6 +53,9 @@ def o(src):
 SPOKEN = sum(b - a for a, b in SEGS)
 TOTAL = round(SPOKEN + HOLD, 3)
 SHOTS = S["shots"](o, SPOKEN)
+if "MUSIC_HIT" in S:  # (raw.mp4 s, track s): that moment of the music lands on that word
+    MUSIC_AT = round(o(S["MUSIC_HIT"][0]) - S["MUSIC_HIT"][1], 3)
+    assert MUSIC_AT >= 0, MUSIC_AT
 SHOTS = [(a, SHOTS[i + 1][0] if i + 1 < len(SHOTS) else TOTAL, k, d) for i, (a, k, d) in enumerate(SHOTS)]
 
 CAM_LOOK = ("eq=contrast=1.07:brightness=-0.045:saturation=0.8:gamma=0.95,"
@@ -122,8 +127,9 @@ def build_audio():
        "-filter_complex", f"{''.join(f'[{i}:a]' for i in range(len(pieces) + 1))}concat=n={len(pieces) + 1}:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11",
        "-ar", "48000", voice)
     mix = os.path.join(TMP, "mix.wav")
-    ff("-i", voice, "-i", os.path.join(WORK, "music.mp3"), "-filter_complex",
-       f"[1:a]atrim=0:{TOTAL},asetpts=N/SR/TB,aresample=48000,loudnorm=I=-23:TP=-6,afade=in:d=1.5,afade=out:st={TOTAL - 1.2}:d=1.2[m];"
+    ff("-i", voice, "-i", os.path.join(WORK, MUSIC), "-filter_complex",
+       f"[1:a]atrim=0:{TOTAL - MUSIC_AT},asetpts=N/SR/TB,aresample=48000,loudnorm=I={MUSIC_LUFS}:TP=-6,afade=in:d=1.5,"
+       f"adelay={round(MUSIC_AT * 1000)}:all=1,afade=out:st={TOTAL - 1.2}:d=1.2[m];"
        f"[0:a][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89", "-ar", "48000", mix)
     return mix
 
