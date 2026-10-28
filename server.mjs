@@ -26,6 +26,7 @@ import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addE
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
+import { exportFinal } from './lib/exports.mjs';
 import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.mjs';
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
@@ -619,7 +620,8 @@ async function api(req, res, url) {
       const renderedHash = planHash(await readJSON(join(d, 'plan.json'), { moments: [] }), (await readJSON(join(d, 'project.json')))?.style);
       if (P.engine) await framed(d, () => frameForPlan(d, update)); // close-ups make room for half-screen graphics
       await renderProject(d, PORT, update, b.only || null);
-      await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString(), renderedHash });
+      const exported = await exportFinal(d).catch(e => { console.log('[export]', e.message); return null; }); // ~/Movies/Ben's BTA Editor
+      await update({ status: 'done', step: 'Done', progress: 1, rendered: new Date().toISOString(), renderedHash, ...(exported && { exported }) });
       kickPreviews(d, id, PORT); // previews pause while a full render runs
     });
     return send(res, 200, { ok: true });
@@ -663,6 +665,11 @@ async function api(req, res, url) {
   }
   if (sub === 'reveal' && method === 'POST') {
     const b = await body(req);
+    // the finished video: its copy outside the project, so deleting it in Finder can't touch the project (lib/exports.mjs)
+    if (!b.path || b.path === 'final.mp4') {
+      const exported = await exportFinal(dir).catch(e => { console.log('[export]', e.message); return null; });
+      if (exported) { if (exported !== P.exported) await patch(dir, { exported }); await run('open', ['-R', exported]); return send(res, 200, { ok: true, path: exported }); }
+    }
     const target = normalize(join(dir, b.path || 'final.mp4'));
     if (!target.startsWith(dir)) return send(res, 400, { error: 'bad path' });
     await run('open', ['-R', target]).catch(() => run('open', [dir]));
