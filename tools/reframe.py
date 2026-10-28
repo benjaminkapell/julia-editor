@@ -564,7 +564,7 @@ def keep_spans(words, dur, quiet=(), said=None, keep=()):
                 bits = [piece for x, y in bits for piece in ([[x, y]] if f["e"] <= x or f["s"] >= y else [[x, f["s"]], [f["e"], y]])]
             for x, y in bits:
                 # a short word right after a pause (0.1-0.3 s: "Spieler", "bei") is where said() mishears; the word
-                # check, which hears the whole gap, found it (Ben's Röcher shorts, 2026-10-27): it stays
+                # check, which hears the whole gap, found it (Ben's Burkhardt shorts, 2026-10-27): it stays
                 forced = any(p < y and q > x for p, q in keep)
                 if (forced and y - x >= 0.03) or (y - x >= 0.12 and (not said or said(x, y))):
                     print(f"reframe: kept a word outside the word timings ({x:.2f}-{y:.2f} s)", file=sys.stderr)
@@ -1047,7 +1047,7 @@ def caption_band(boxes):
 
 
 def hold_band(box, band, W, H):
-    """A crop that keeps burned-in captions whole (Ben's Röcher shorts, 2026-10-27: the team's 9:16 clips with white
+    """A crop that keeps burned-in captions whole (Ben's Burkhardt shorts, 2026-10-27: the team's 9:16 clips with white
     captions): no zoom so far in that a caption line gets cut off at the edge, and the crop moved over them."""
     if not band:
         return box
