@@ -209,7 +209,12 @@ def phrases():
     for sh, ws in chunks:
         anchor, maxw, size, color, shadow = style(sh)
         font = Type(size)
-        for line in balanced(ws, font, maxw):
+        counts = sh[3].get("lines")  # a card can set its own line breaks (words per line), e.g. at the commas
+        cut = [sum(counts[:i]) for i in range(len(counts) + 1)] if counts and sum(counts) == len(ws) else None
+        if cut:  # its longest line still has to fit: the type gets smaller instead
+            widest = max(font.width(" ".join(x["w"] for x in ws[a:b])) for a, b in zip(cut, cut[1:]))
+            font = Type(int(size * maxw / widest)) if widest > maxw else font
+        for line in ([ws[a:b] for a, b in zip(cut, cut[1:])] if cut else balanced(ws, font, maxw)):
             out.append({"shot": sh, "words": line, "anchor": anchor, "font": font, "color": color, "shadow": shadow})
     for i, p in enumerate(out):
         nxt = out[i + 1]["words"][0]["t"] if i + 1 < len(out) else TOTAL
