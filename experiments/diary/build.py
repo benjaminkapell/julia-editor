@@ -1,7 +1,7 @@
 """build.py <story.py> <work-dir> <out.mp4> — one emotional BTA moment cut in the look of The Diary of a CEO's Mark
 Cuban clip (Ben, 2026-10-27: "das will ich jetzt einmal nachbauen ... in dem landscape aspect ratio"). A prototype, not
 part of the editor yet. Each moment is a story file (stories/*.py): its spoken parts (SEGS), the silent beat at the
-end (HOLD), its crops (CROPS) and its shots (shots(o, spoken)); FIX, EXTRA and LATE correct Whisper's words.
+end (HOLD), its crops (CROPS) and its shots (shots(o, spoken)); FIX, EXTRA, LATE and DROP correct Whisper's words.
 
 The look, measured frame by frame on the DOAC clip (scratchpad analysis, 2026-10-27):
   - 4:3 (1440x1080), 30 fps, a cut about every 3 s, always in a pause between sentences, never on the music's beat
@@ -35,7 +35,7 @@ DARK_GREEN = (18, 59, 43)  # the BTA wordmark's dark green: the words on the pap
 S = dict(WHITE=WHITE, GREEN=GREEN, BLUE=BLUE, LAVENDER=LAVENDER)
 exec(open(STORY, encoding="utf-8").read(), S)
 SEGS, HOLD, CROPS = S["SEGS"], S["HOLD"], S["CROPS"]
-FIX, EXTRA, LATE = S.get("FIX", {}), S.get("EXTRA", []), S.get("LATE", {})
+FIX, EXTRA, LATE, DROP = S.get("FIX", {}), S.get("EXTRA", []), S.get("LATE", {}), S.get("DROP", [])
 
 
 def o(src):
@@ -179,7 +179,7 @@ def phrases():
     words = []
     for s in r["segments"]:
         for w in s["words"]:
-            if any(a - 0.05 <= w["start"] <= b for a, b in SEGS):
+            if any(a - 0.05 <= w["start"] <= b for a, b in SEGS) and not any(abs(w["start"] - d) < 0.02 for d in DROP):
                 text, end = clean(w["word"])
                 if text:
                     late = next((v for k, v in LATE.items() if abs(k - w["start"]) < 0.02), None)
