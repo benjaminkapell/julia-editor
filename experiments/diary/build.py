@@ -1,17 +1,19 @@
-"""build.py <work-dir> <out.mp4> — one emotional BTA moment cut in the look of The Diary of a CEO's Mark Cuban clip
-(Ben, 2026-10-27: "das will ich jetzt einmal nachbauen ... in dem landscape aspect ratio"). A one-off prototype, not
-part of the editor yet: Michael Berrer (episode xhs8YJFApu8) on crying alone in hotel rooms.
+"""build.py <story.py> <work-dir> <out.mp4> — one emotional BTA moment cut in the look of The Diary of a CEO's Mark
+Cuban clip (Ben, 2026-10-27: "das will ich jetzt einmal nachbauen ... in dem landscape aspect ratio"). A prototype, not
+part of the editor yet. Each moment is a story file (stories/*.py): its spoken parts (SEGS), the silent beat at the
+end (HOLD), its crops (CROPS) and its shots (shots(o, spoken)); FIX, EXTRA and LATE correct Whisper's words.
 
 The look, measured frame by frame on the DOAC clip (scratchpad analysis, 2026-10-27):
   - 4:3 (1440x1080), 30 fps, a cut about every 3 s, always in a pause between sentences, never on the music's beat
-  - interview shots dark and warm; B-roll grainy, soft and faded; key lines alone on grey paper in cobalt blue
+  - interview shots dark and warm; B-roll grainy, soft and faded; key lines alone on grey paper (DOAC: cobalt blue;
+    ours: BTA's dark green, Ben 2026-10-28)
   - captions: lower case, a narrow sans, words pop in one by one and build a phrase, next to the face (not at the
-    bottom); colour follows the picture (white on the interview, pastel on B-roll, blue on paper, the host his own)
+    bottom); colour follows the picture (white on the interview, pastel on B-roll, the host his own)
   - the last line stays on the face without a cut, then a silent beat; a quiet minor-key piano bed under it all
   - only branding: a small logo bottom left
 
-work-dir holds raw.mp4 (the section 1095-1330 s of the episode), words.json (mlx-whisper, word timestamps),
-broll/*.mp4 (Mixkit, free licence), music.mp3 (Mixkit "Piano Reflections", E minor) and logo.png (white BTA logo).
+work-dir holds raw.mp4 (the section of the episode), words.json (mlx-whisper, word timestamps), broll/*.mp4 (Mixkit,
+free licence), music.mp3 (Mixkit "Piano Reflections", E minor) and logo.png (white BTA logo).
 """
 import json
 import os
@@ -23,16 +25,17 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1440, 1080, 30
-WORK, OUT = sys.argv[1], sys.argv[2]
+STORY, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 TMP = os.path.join(WORK, "build")
 os.makedirs(TMP, exist_ok=True)
 RAW = os.path.join(WORK, "raw.mp4")
+WHITE, GREEN, BLUE, LAVENDER = (255, 255, 255), (2, 229, 118), (176, 214, 255), (206, 192, 255)
+DARK_GREEN = (18, 59, 43)  # the BTA wordmark's dark green: the words on the paper cards
 
-# the spoken parts, in seconds of raw.mp4: whole sentences only (Ben's rule: never cut spoken words)
-SEGS = [(83.94, 89.10),    # über Angst und Trauer haben wir nie geredet. Es gab unzählige Stunden ... geheult habe.
-        (89.30, 109.62),   # Aber nicht, weil ich verloren habe ... Super, ist ja toll hier.
-        (128.80, 147.85)]  # Mark: Wie einsam ist denn das Leben als Tennisprofi? ... nicht mit meiner Frau, mit niemandem.
-HOLD = 1.6  # the silent beat at the end (music only)
+S = dict(WHITE=WHITE, GREEN=GREEN, BLUE=BLUE, LAVENDER=LAVENDER)
+exec(open(STORY, encoding="utf-8").read(), S)
+SEGS, HOLD, CROPS = S["SEGS"], S["HOLD"], S["CROPS"]
+FIX, EXTRA, LATE = S.get("FIX", {}), S.get("EXTRA", []), S.get("LATE", {})
 
 
 def o(src):
@@ -47,38 +50,7 @@ def o(src):
 
 SPOKEN = sum(b - a for a, b in SEGS)
 TOTAL = round(SPOKEN + HOLD, 3)
-
-# crops of the 1920x1080 episode (x, y, w, h); text anchor (centre x, centre y), max width, font size.
-# No crop reaches past x 1645: the episode's own BTA logo sits in its top right corner.
-CROPS = {
-    "bm": ((72, 0, 1440, 1080), (380, 450), 650, 104),     # Berrer, medium: face right, words left
-    "bc": ((640, 103, 1000, 750), (1080, 470), 660, 104),    # Berrer, close: face left, words right
-    "bt": ((650, 130, 960, 720), None, 0, 0),               # Berrer, tight: the silent end
-    "wide": ((205, 0, 1440, 1080), (720, 560), 900, 100),   # both at the table
-    "mark": ((150, 0, 1440, 1080), (750, 870), 760, 104),   # Mark, close: on his dark jumper (the wall is white)
-}
-WHITE, GREEN, BLUE, LAVENDER, COBALT = (255, 255, 255), (2, 229, 118), (176, 214, 255), (206, 192, 255), (36, 64, 166)
-
-# the shots: (out start, kind, what); each runs until the next one starts
-SHOTS = [
-    (0.0, "cam", dict(crop="bm", src=83.94)),
-    (o(85.75), "cam", dict(crop="bc", src=85.75)),                     # es gab unzählige stunden ...
-    (o(89.30), "cam", dict(crop="bm", src=89.30)),                     # aber nicht, weil ich verloren habe
-    (o(91.00), "broll", dict(file="beijing", at=0.4, color=BLUE)),     # sondern weil ich war gerade in beijing ...
-    (o(94.04), "broll", dict(file="shanghai", at=0.5, color=BLUE)),    # und musste zehn tage in beijing und shanghai bleiben
-    (o(97.12), "cam", dict(crop="bc", src=97.12)),                     # bis zu meinem nächsten match
-    (o(98.50), "broll", dict(file="family", at=6.0, color=LAVENDER)),  # meine family war aber daheim und meine freunde
-    (o(101.50), "card", dict()),                                       # das hat mich unglaublich traurig gemacht
-    (o(103.40), "broll", dict(file="phone", at=2.0, color=BLUE)),      # und dann hat man telefoniert
-    (o(104.62), "cam", dict(crop="wide", src=104.62)),                 # (also) und wie geht's dir? ... super, ist ja toll hier
-    (o(128.94), "cam", dict(crop="mark", src=128.94, color=GREEN)),    # wie einsam ist denn das leben als tennisprofi?
-    (o(131.44), "cam", dict(crop="bm", src=131.44)),                   # (he thinks) also ich finde durchaus
-    (o(133.70), "broll", dict(file="lonely", at=3.0, color=LAVENDER)), # dass da sehr viel einsamkeit ist
-    (o(135.16), "broll", dict(file="crowd", at=2.0, color=BLUE)),      # und menschen sind nun mal soziale wesen
-    (o(137.68), "card", dict()),                                       # und das hat mir manchmal schon wehgetan ...
-    (o(142.20), "cam", dict(crop="bc", src=142.20)),                   # und da habe ich aber mit niemandem drüber geredet ...
-    (round(SPOKEN, 3), "cam", dict(crop="bt", src=131.45, speed=0.4)), # the silent beat
-]
+SHOTS = S["shots"](o, SPOKEN)
 SHOTS = [(a, SHOTS[i + 1][0] if i + 1 < len(SHOTS) else TOTAL, k, d) for i, (a, k, d) in enumerate(SHOTS)]
 
 CAM_LOOK = ("eq=contrast=1.07:brightness=-0.045:saturation=0.8:gamma=0.95,"
@@ -122,7 +94,7 @@ def build_shots():
             ff("-ss", str(d["src"]), "-i", RAW, "-vf", vf, "-frames:v", str(n), *ENC, f)
         elif kind == "broll":
             vf = (f"setpts=1.15*PTS,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-                  f"{FILM_LOOK}")  # a little slower: calmer
+                  f"{FILM_LOOK}" + (f",eq=brightness={-d['dim']}:gamma=0.92" if d.get("dim") else ""))  # a little slower: calmer; dim: a bright clip toned down
             ff("-ss", str(d["at"]), "-i", os.path.join(WORK, "broll", d["file"] + ".mp4"), "-vf", vf, "-frames:v", str(n), *ENC, f)
         else:
             ff("-loop", "1", "-framerate", str(FPS), "-i", card, "-vf", "noise=alls=5:allf=t", "-frames:v", str(n), *ENC, f)
@@ -180,9 +152,6 @@ class Type:
         im = im.resize((max(1, int(im.width * SQUEEZE)), im.height), Image.LANCZOS)
         bb = im.getbbox() or (0, 0, 1, 1)
         return im.crop((bb[0], 0, bb[2], im.height))
-FIX = {"treu": "traurig"}  # Whisper heard "treu"; he says "traurig" (YouTube's captions agree)
-EXTRA = [(104.68, 104.98, "also")]  # a soft "also" Whisper's word list skipped (YouTube's captions have it)
-
 
 def clean(w):
     w = w.strip().lower()
@@ -192,7 +161,7 @@ def clean(w):
 
 
 def shot_at(t):
-    return next(s for s in SHOTS if s[0] <= t < s[1])
+    return next((s for s in SHOTS if s[0] <= t < s[1]), SHOTS[-1])  # the last frame can end on TOTAL
 
 
 def style(shot):
@@ -201,8 +170,8 @@ def style(shot):
         _, anchor, maxw, size = CROPS[d["crop"]]
         return anchor, maxw, size, d.get("color", WHITE), True
     if kind == "broll":
-        return (W // 2, H // 2), 1100, 104, d["color"], True
-    return (W // 2, H // 2), 1200, 128, COBALT, False
+        return d.get("anchor", (W // 2, H // 2)), d.get("maxw", 1100), 104, d["color"], True
+    return (W // 2, H // 2), 1200, 128, DARK_GREEN, False
 
 
 def phrases():
@@ -213,17 +182,21 @@ def phrases():
             if any(a - 0.05 <= w["start"] <= b for a, b in SEGS):
                 text, end = clean(w["word"])
                 if text:
-                    words.append({"t": o(w["start"]), "e": o(min(w["end"], next(b for a, b in SEGS if a - 0.05 <= w["start"] <= b))), "w": text, "end": end})
+                    late = next((v for k, v in LATE.items() if abs(k - w["start"]) < 0.02), None)
+                    e = o(min(w["end"], next(b for a, b in SEGS if a - 0.05 <= w["start"] <= b)))
+                    words.append({"t": o(late or w["start"]), "e": max(e, o(late or w["start"])), "w": text, "end": end})
     words += [{"t": o(a), "e": o(b), "w": w, "end": ""} for a, b, w in EXTRA]
     words.sort(key=lambda w: w["t"])
-    # a chunk: one shot, up to a sentence mark or a pause; a word just before a cut belongs to the next shot
+    # a chunk: one shot, up to a sentence mark or a pause; a word just before a cut belongs to the next shot; a shot
+    # marked keep is one chunk ("vier, drei, zwei, eins." builds on one card)
     chunks = []
     for w in words:
         sh = shot_at(min(w["t"] + 0.15, TOTAL - 0.01))
         last = chunks[-1][1] if chunks else None
         # a comma ends a chunk once it has 3 words ("schade, mensch, verloren." stays one line)
         mark = last and (last[-1]["end"] in ".?!" and last[-1]["end"] or (last[-1]["end"] == "," and len(last) >= 3))
-        if not chunks or chunks[-1][0] != sh or mark or w["t"] - last[-1]["e"] > 0.5:
+        keep = sh[3].get("keep")
+        if not chunks or chunks[-1][0] != sh or not keep and (mark or w["t"] - last[-1]["e"] > 0.5):
             chunks.append((sh, []))
         chunks[-1][1].append(w)
     out = []
@@ -243,6 +216,7 @@ def balanced(ws, font, maxw):
     when it can be helped ("es gab / unzählige stunden", never "... unzählige / stunden")"""
     n = len(ws)
     width = lambda i, j: font.width(" ".join(x["w"] for x in ws[i:j]))
+    maxw = max([maxw] + [width(i, i + 1) for i in range(n)])  # a word wider than the column ("gedankenexperiment") gets its own line
     for k in range(max(1, -(-n // 6)), n + 1):
         target = width(0, n) / k
         best = {(0, 0): (0, [])}
