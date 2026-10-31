@@ -69,13 +69,14 @@ that question (shortened, still a question, who=host) and panel 2 the guest's sh
 strongest line. The cover decides whether anyone swipes: a surprising line, the question, a gap ("Viele haben gesagt,
 die hat sie nicht mehr alle."), never a line that only sets the scene. The story may start later in time than the
 cover (the cover is a flash-forward). The last slide lands the point. Then "end": text (e.g. "Die ganze Folge mit *Name*") and sub (who
-they are, "auf YouTube und Spotify").
+they are, from their role as given; nothing you know from elsewhere).
 
 Format "quotes" (several sources, one per quote): every quote must make sense to someone who never heard the episode:
 no "er", "sie", "das" or "da" that points at something not in the quote, no match or situation the viewer can't know. "cover": text = the hook for the theme (max 8 words, one *accent*),
 sub = one short line under it (max 9 words, may name a fact that was said in the quotes, nothing else), and the
 source id + span whose speaker fits the cover best. Then one slide per source, in the strongest order: a quote of
-1-2 sentences (max 140 characters) that works without context, and who = "Name · role" (role short, max 5 words).
+1-2 sentences (max 140 characters) that works without context, and who = the speaker's name (the role is added from
+the episode's data).
 "end": a call to action that is about the content, not begging ("Schick das jemandem, der heute nicht trainieren
 will." / "Welcher Satz trifft dich am meisten?"), sub e.g. "Alle Folgen: Behind The Athletes".
 
@@ -170,11 +171,18 @@ def write(data):
         p["match"], p["said"] = check(p["text"], src["words"], p["s"], p["e"])
         if p["match"] < 0.6 and english(p["said"]):
             p["translated"] = "en"
+    # names and roles never come from Claude's own knowledge (it added teams and rankings): the episode's data
+    role = lambda src: re.split(r"[,;(]", src.get("speaker_role") or "")[0].strip()[:40]
     if fmt == "talk":
+        src = srcs[0]
+        out["end"]["sub"] = " · ".join(x for x in (role(src), "auf YouTube und Spotify") if x)
         out["slides"] = [sl for sl in out["slides"] if len(sl["panels"]) >= 1][:6]
         for sl in out["slides"]:
             sl["panels"] = sl["panels"][:2]
     else:
+        for q in out["slides"]:
+            src = by.get(q["src"]) or srcs[0]
+            q["who"] = " · ".join(x for x in (src["speaker"], role(src)) if x)
         c = out["cover"]
         if c["src"] not in by:
             c["src"] = srcs[0]["id"]
