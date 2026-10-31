@@ -32,7 +32,7 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
-import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir } from './lib/slides.mjs';
+import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
 const PORT = Number(process.env.PORT || 4898);
 setPort(PORT);
@@ -241,6 +241,7 @@ async function api(req, res, url) {
       if (parts[3] === 'move' && method === 'POST') { const b = await body(req); return send(res, 200, await moveSlide(id, +b.from, +b.to)); }
       if (parts[3] === 'slide' && method === 'DELETE') return send(res, 200, await deleteSlide(id, +parts[4]));
       if (parts[3] === 'retry' && method === 'POST') return send(res, 200, await retryShow(id));
+      if (parts[3] === 'stills' && method === 'POST') return send(res, 200, await restill(id));
       if (parts[3] === 'reveal' && method === 'POST') { await run('open', [s.exported || showDir(id)]).catch(() => run('open', [showDir(id)])); return send(res, 200, { ok: true }); }
     } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
     return send(res, 404, { error: 'unknown slides route' });

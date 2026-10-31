@@ -28,12 +28,19 @@ export function place(still, bw, bh, { fy = 0.36, fp = 0.34, fx = 0.5, zoom = 1 
   if (ch > ih) { ch = ih; cw = ch * bw / bh; }
   const cx = (f.x + f.w / 2) * iw, cy = (f.y + f.h / 2) * ih;
   let x0 = cx - fx * cw, y0 = cy - fy * ch;
+  // a remote interview (two webcams side by side): the crop stays inside the guest's half, zoomed in if needed
+  const t = still.tile;
+  if (t) {
+    const tw = (t.x1 - t.x0) * iw;
+    if (cw > tw) { cw = tw; ch = cw * bh / bw; x0 = cx - fx * cw; y0 = cy - fy * ch; }
+    x0 = Math.max(t.x0 * iw, Math.min(t.x1 * iw - cw, x0));
+  }
   x0 = Math.max(0, Math.min(iw - cw, x0));
   y0 = Math.max(0, Math.min(ih - ch, y0));
   // the episode's own logo (top right of every studio shot, about x 0.83-0.93, y 0.09-0.21): never half of it in the
   // picture. Move the crop left, else down, as long as the face stays in; else zoom in until it is out.
   const logoX = 0.82 * iw, logoY = 0.22 * ih, fr = (f.x + f.w) * iw, ft = f.y * ih;
-  for (let k = 0; k < 12 && x0 + cw > logoX && y0 < logoY; k++) {
+  for (let k = 0; !t && k < 12 && x0 + cw > logoX && y0 < logoY; k++) { // (studio shots; a webcam split has its own layout)
     if (logoX - cw >= 0 && logoX - cw <= f.x * iw - f.w * iw * 0.15) { x0 = logoX - cw; break; }
     if (logoY + ch <= ih && logoY <= ft - f.h * ih * 0.25) { y0 = logoY; break; }
     cw *= 0.92; ch *= 0.92; // zoom in around the face
