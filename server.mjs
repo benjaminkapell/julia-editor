@@ -32,15 +32,17 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
+import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir } from './lib/slides.mjs';
 
 const PORT = Number(process.env.PORT || 4898);
+setPort(PORT);
 // library graphics are templates too (drafts included, so a moment can use one before it's kept)
 const refreshLibrary = async () => registerLibrary(await listLibrary({ includeDrafts: true }));
 await refreshLibrary();
 await mkdir(PROJECTS, { recursive: true });
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.wav': 'audio/wav' };
-const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/node_modules/gsap/', '/node_modules/d3-geo/', '/node_modules/d3-array/', '/node_modules/internmap/', '/node_modules/topojson-client/', '/projects/', '/library/'];
+const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/node_modules/gsap/', '/node_modules/d3-geo/', '/node_modules/d3-array/', '/node_modules/internmap/', '/node_modules/topojson-client/', '/projects/', '/library/', '/slides/'];
 
 // made for this video: after planning, every moment gets its own new graphic (lib/bespoke.mjs)
 // automatic runs (after planning, resuming after a restart) only when the setting is on; a click on ✦ always runs
@@ -218,6 +220,30 @@ async function api(req, res, url) {
     const f = join(tmpdir(), `bta-clipstill-${clip}-${t.toFixed(2)}.jpg`);
     try { await stat(f); } catch { await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(ROOT, 'testclips', clip + '.mp4'), '-frames:v', '1', '-q:v', '2', f]).catch(() => {}); }
     return serveFile(req, res, f);
+  }
+  // slideshows for TikTok photo mode (lib/slides.mjs, shared/slides.mjs)
+  if (parts[1] === 'slides') {
+    try {
+      const id = parts[2];
+      if (!id && method === 'GET') return send(res, 200, await listShows());
+      if (id === 'ideas') {
+        if (method === 'POST') suggestIdeas();
+        return send(res, 200, await ideasStatus());
+      }
+      if (!id && method === 'POST') return send(res, 200, await createShow(await body(req)));
+      const s = await getShow(id);
+      if (!s) return send(res, 404, { error: 'No such slideshow' });
+      if (parts[3] === 'html') return send(res, 200, pageHTML(s, Math.max(0, Math.min(s.slides.length - 1, +parts[4] || 0))), 'text/html; charset=utf-8');
+      if (!parts[3] && method === 'GET') return send(res, 200, s);
+      if (!parts[3] && method === 'PUT') return send(res, 200, await updateShow(id, await body(req)));
+      if (!parts[3] && method === 'DELETE') { await deleteShow(id); return send(res, 200, { ok: true }); }
+      if (parts[3] === 'edit' && method === 'POST') return send(res, 200, await editSlide(id, await body(req)));
+      if (parts[3] === 'move' && method === 'POST') { const b = await body(req); return send(res, 200, await moveSlide(id, +b.from, +b.to)); }
+      if (parts[3] === 'slide' && method === 'DELETE') return send(res, 200, await deleteSlide(id, +parts[4]));
+      if (parts[3] === 'retry' && method === 'POST') return send(res, 200, await retryShow(id));
+      if (parts[3] === 'reveal' && method === 'POST') { await run('open', [s.exported || showDir(id)]).catch(() => run('open', [showDir(id)])); return send(res, 200, { ok: true }); }
+    } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
+    return send(res, 404, { error: 'unknown slides route' });
   }
   if (parts[1] === 'open' && method === 'POST') {
     // source links open in the default browser (the app window can't open new windows)
@@ -693,6 +719,7 @@ createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => console.log(`Ben's BTA Editor on http://localhost:${PORT}`));
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
+if (PORT === 4898) await resumeShows();
 if (PORT === 4898) for (const id of await readdir(PROJECTS)) {
   const p = await readJSON(join(PROJECTS, id, 'project.json'));
   if (p && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(p.status)) await patch(join(PROJECTS, id), { status: 'error', error: 'The app was closed while this was running. Click "Try again".' });

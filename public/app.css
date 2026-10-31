@@ -403,3 +403,47 @@ body.made-on .madetoggle { color: var(--ink); }
 .trex b { font-size: 13px; }
 .trall summary { cursor: pointer; font-weight: 600; }
 .trall[open] summary { margin-bottom: 12px; }
+
+/* Slides: photo-mode slideshows (lib/slides.mjs) */
+.slideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.slidea { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.slidea .btn { align-self: flex-start; margin-top: auto; }
+.sltitle { font: 750 18px/1.2 'UI'; letter-spacing: -0.02em; }
+.sltitle em { font-style: normal; color: var(--accent); }
+.slwhy { margin: 0; font-size: 13px; color: var(--muted); }
+.slwho { margin: 0; font-size: 12px; font-weight: 600; }
+.slgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.slcard { display: flex; flex-direction: column; gap: 4px; text-decoration: none; min-width: 0; }
+.slcard .th { aspect-ratio: 3/4; border-radius: 14px; background: var(--soft) center/cover; border: 1px solid var(--line); margin-bottom: 4px; }
+.slcard b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slcard .pill { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 24px; }
+.slbuild { max-width: 620px; padding: 22px; }
+.slhead { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.slwork { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr) minmax(240px, 320px); gap: 18px; align-items: start; }
+@media (max-width: 1180px) { .slwork { grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); } .slpost { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .slwork { grid-template-columns: 1fr; } }
+.slstage { position: sticky; top: 76px; }
+.slphone { position: relative; aspect-ratio: 3/4; border-radius: 18px; overflow: hidden; background: #111; box-shadow: var(--shadow); }
+.slphone img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.slnav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.slnav.prev { left: 10px; } .slnav.next { right: 10px; }
+.slnav[disabled] { opacity: 0; pointer-events: none; }
+.sldots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; }
+.sldots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.sldots i.on { background: #fff; }
+.slstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; margin-top: 10px; }
+.slstrip button { position: relative; aspect-ratio: 3/4; border-radius: 8px; border: 2px solid transparent; background: var(--soft) center/cover; cursor: pointer; padding: 0; }
+.slstrip button.on { border-color: var(--ink); }
+.slstrip span { position: absolute; left: 4px; bottom: 3px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.sledit, .slpost { padding: 16px; min-width: 0; }
+.slblock { padding: 12px 0; }
+.slblock + .slblock { border-top: 1px solid var(--line); }
+.sltext { height: auto; min-height: 64px; padding: 10px 12px; resize: vertical; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.slpost textarea { height: auto; padding: 10px 12px; resize: vertical; }
+.sllab { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 5px; }
+.slsaid { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.slpicks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.slpicks button { aspect-ratio: 16/9; border-radius: 8px; border: 2px solid transparent; background: var(--soft) center/cover; cursor: pointer; padding: 0; }
+.slpicks button.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(63,143,63,.2); }
+.slshow.busy .slphone::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.35); }
+.slshow.busy .sledit { opacity: .6; pointer-events: none; }

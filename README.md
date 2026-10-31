@@ -52,6 +52,16 @@ So TikTok search finds the clip (TikTok drops the file's metadata; it ranks by w
 - Cover: `cover.png`, 1080 × 1920: a frame from the first 8 s with the guest's face big (never while a half or full-screen graphic is planned: those frames are empty for the graphic), the title on the look's band inside the 3:4 middle of the profile grid, away from the face. „Use player frame“ takes the paused frame.
 - `post.json` holds it. Once the caption or comment is edited by hand, later runs leave it alone; only „Write again“ writes it new. Without TikTok's suggestions (endpoint down) Claude estimates the phrase and says so.
 
+## Slides: photo-mode slideshows (`lib/slides.mjs`, `shared/slides.mjs`, `tools/slidewrite.py`, `tools/slidestills.py`)
+
+Ben, 2026-10-31: a slideshow builder that doesn't look like AI slop. The look comes from a study of the slideshows that work on TikTok right now (Diary of a CEO up to 760K, OneFootball up to 2 M, Bundesliga 1.2 M): real pictures only, the person big, short bold white text at the bottom over a dark fade, at most one green accent phrase, a small logo top left, a cover that makes you swipe and a last slide that asks for one thing. Everything comes from the episodes: stills of the guest and what they said. 1080 × 1440 (3:4).
+- **Talk**: one moment as a conversation (DOAC's format): two stills per slide, one line under each, read like subtitles; Mark's question opens it when there is one.
+- **Quotes**: one theme, 4–6 people from different episodes, one quote per slide with the name under it.
+- **Suggest ideas**: Claude reads the strongest mined moments of every episode and plans 8 slideshows.
+- **Building** (~3–10 min): the moment in 4K from YouTube (plain https formats first; HLS gives 403s), Whisper, Claude writes the lines with the time span each was said in (fillers out, may shorten, nothing added; English guests translated and marked „übersetzt“), then the best stills of each span: Apple Vision's face capture quality (sharp, eyes open, facing the camera), close-up vs medium shot alternating, Mark vs guest told apart by the faces' feature prints. The episode's burned-in logo is kept out of every crop.
+- **Editing**: text (stars make words green), another still, closer/wider, move or delete a slide; each change renders that slide again. Every line shows what was really said; shortened and translated lines are marked.
+- **Out**: `slides/<id>/out/NN.jpg`, copied with `caption.txt` (caption, hashtags, TikTok Studio keywords) to `~/Movies/Ben's BTA Editor/Slides/<title>/`.
+
 ## Inherited from BTA Studio
 
 ## Built for the BTA format

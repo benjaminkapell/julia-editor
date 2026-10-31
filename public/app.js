@@ -54,6 +54,9 @@ async function route() {
   if (location.hash.startsWith('#/review')) return reviewView();
   if (location.hash.startsWith('#/clips') || location.hash.startsWith('#/rendered')) return clipsView();
   if (location.hash.startsWith('#/trends')) return trendsView();
+  const sm = location.hash.match(/^#\/slides\/([\w-]+)/);
+  if (sm) return slideView(sm[1]);
+  if (location.hash.startsWith('#/slides')) return slidesView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -348,6 +351,179 @@ async function trendsView() {
   $('#trRuns').onchange = async e => draw(await api(`/trends/runs/${e.target.value}`).catch(x => (toast(x.message), null)));
   $('#trRun').onclick = async () => { try { await api('/trends/run', { method: 'POST' }); } catch (e) { return toast(e.message); } clearTimeout(timer); poll(); };
   poll(true);
+}
+
+// ---------------- Slides: TikTok photo-mode slideshows from the episodes (lib/slides.mjs, shared/slides.mjs) ----------------
+// Ben, 2026-10-31: a slideshow builder that doesn't look like AI slop. Stills from the episode + what was said, in the
+// look of the slideshows that work right now (Diary of a CEO, OneFootball). Two formats: Talk and Quotes.
+const FORMAT = { talk: 'Talk', quotes: 'Quotes' };
+const FORMAT_SUB = { talk: 'One moment as a conversation: two stills per slide, a line under each', quotes: 'One theme, one person per slide, a quote and the name' };
+const accentHTML = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const bust = () => `?v=${Date.now()}`;
+async function slidesView() {
+  crumbs.innerHTML = '<b>Slides</b>';
+  app.innerHTML = '';
+  let alive = true, timer = null;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="slpage"><div class="libhead"><div><h1>Slides</h1><p class="sub" style="margin:0">Photo-mode slideshows for TikTok, made only from the episodes: stills of the guest and what they said.</p></div>
+    <button class="btn accent" id="slIdeas">Suggest ideas</button></div>
+    <div id="slIdeaBox"></div>
+    <h2 style="margin-top:26px">Your slideshows</h2><div class="slgrid" id="slList"></div></div>`);
+  app.appendChild(page);
+  const $ = sel => page.querySelector(sel);
+  const drawIdeas = d => {
+    const box = $('#slIdeaBox');
+    $('#slIdeas').disabled = d.running;
+    $('#slIdeas').textContent = d.running ? 'Claude is reading the episodes …' : d.ideas.length ? 'New ideas' : 'Suggest ideas';
+    if (d.error && !d.running) { box.innerHTML = `<div class="card panel caerr">The ideas didn’t work: ${esc(d.error)}</div>`; return; }
+    if (!d.ideas.length) { box.innerHTML = d.running ? '<div class="card panel empty">Claude reads the strongest moments of every episode and plans slideshows (about 1–2 min).</div>' : '<div class="card panel empty">No ideas yet. Press Suggest ideas: Claude reads the strongest moments of every episode and plans 8 slideshows.</div>'; return; }
+    box.innerHTML = `<p class="sub" style="margin:0 0 10px">Ideas from ${esc(whenLabel(d.at))}. Each takes about 3–5 minutes to make.</p><div class="slideas">${d.ideas.map(i => `<div class="card slidea">
+      <div class="row" style="justify-content:space-between;gap:8px"><span class="pill ${i.format === 'talk' ? '' : 'work'}">${FORMAT[i.format]}</span><span class="sub" style="margin:0;font-size:12px">${i.moments.length} moment${i.moments.length > 1 ? 's' : ''}</span></div>
+      <b class="sltitle">${accentHTML(i.title)}</b>
+      <p class="slwhy">${esc(i.why)}</p>
+      <p class="slwho">${esc([...new Set(i.moments.map(m => m.speaker))].join(' · '))}</p>
+      <button class="btn small primary" data-idea="${esc(i.id)}">Make slideshow</button></div>`).join('')}</div>`;
+  };
+  const drawList = list => {
+    const el = $('#slList');
+    el.innerHTML = list.length ? '' : '<div class="card panel empty" style="grid-column:1/-1">None yet. Pick an idea above.</div>';
+    for (const s of list) {
+      const st = s.status === 'error' ? 'error' : s.status === 'ready' ? 'ready' : 'work';
+      const label = s.posted ? 'Posted' : { ready: `${s.count} slides`, error: 'Needs attention' }[s.status] || `${Math.round((s.progress || 0) * 100)} % · ${s.step || 'Waiting'}`;
+      el.appendChild(h(`<a class="slcard" href="#/slides/${s.id}"><div class="th" style="${s.status === 'ready' ? `background-image:url('/slides/${s.id}/out/01.jpg${bust()}')` : ''}"></div>
+        <b>${esc(s.title)}</b><span class="sub" style="margin:0;font-size:12px">${FORMAT[s.format]} · ${esc(s.guests.join(', '))}</span><span class="pill ${s.posted ? 'ready' : st}"><i class="dot"></i>${esc(label)}</span></a>`));
+    }
+  };
+  page.addEventListener('click', async e => {
+    const b = e.target.closest('[data-idea]');
+    if (!b) return;
+    b.disabled = true;
+    try { const s = await api('/slides', { method: 'POST', body: { ideaId: b.dataset.idea } }); location.hash = `#/slides/${s.id}`; }
+    catch (x) { toast(x.message); b.disabled = false; }
+  });
+  $('#slIdeas').onclick = async () => { drawIdeas(await api('/slides/ideas', { method: 'POST' }).catch(x => (toast(x.message), { running: false, ideas: [] }))); clearTimeout(timer); poll(); };
+  const poll = async () => {
+    if (!alive) return;
+    const [d, list] = await Promise.all([api('/slides/ideas').catch(() => null), api('/slides').catch(() => [])]);
+    if (!alive) return;
+    if (d) drawIdeas(d);
+    drawList(list);
+    if (d?.running || list.some(s => s.status === 'building' || s.status === 'queued')) timer = setTimeout(poll, 2500);
+  };
+  poll();
+}
+
+async function slideView(id) {
+  app.innerHTML = '';
+  let alive = true, timer = null, S = null, cur = 0;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="slshow"></div>`);
+  app.appendChild(page);
+  const pic = (o, k) => o.options?.[k] ? `/slides/${id}/stills/${o.options[k].file.replace('.jpg', '.thumb.jpg')}` : '';
+  const slideImg = i => `/slides/${id}/out/${String(i + 1).padStart(2, '0')}.jpg`;
+  const kindLabel = (sl, i) => sl.kind === 'cover' ? 'Cover' : sl.kind === 'end' ? 'Last slide' : sl.panels ? (i === 0 ? 'Cover' : `Slide ${i + 1}`) : `Quote ${i}`;
+  const edit = async (b, btn) => {
+    if (btn) btn.disabled = true;
+    page.classList.add('busy');
+    try { S = await api(`/slides/${id}/edit`, { method: 'POST', body: { slide: cur, ...b } }); draw(); }
+    catch (x) { toast(x.message); }
+    finally { page.classList.remove('busy'); if (btn) btn.disabled = false; }
+  };
+  // one text + its stills: a panel of a Talk slide, or a whole Quotes slide
+  const block = (o, panel, title) => {
+    const isPanel = panel != null;
+    const said = o.translated ? `<p class="slsaid"><span class="tag" style="--c:var(--warn)">Translated from English</span> Said: „${esc(o.said)}“</p>` : o.said && o.match != null && o.match < 0.9 ? `<p class="slsaid"><span class="tag" style="--c:var(--warn)">Shortened</span> Said: „${esc(o.said)}“</p>` : o.said ? `<p class="slsaid">Said: „${esc(o.said)}“</p>` : '';
+    const sub = o.kind === 'cover' || o.kind === 'end' ? `<label class="sllab">Line under it</label><input class="field" data-k="sub" value="${esc(o.sub || '')}">` : '';
+    const who = !isPanel && !o.kind ? `<label class="sllab">Name under the quote</label><input class="field" data-k="who" value="${esc(o.who || '')}">` : '';
+    const zoom = o.crop?.zoom || 1;
+    return `<div class="slblock" data-panel="${panel ?? ''}"><div class="row" style="justify-content:space-between"><b>${esc(title)}</b>${isPanel && o.who ? `<span class="pill">${o.who === 'host' ? 'Mark' : 'Guest'}</span>` : ''}</div>
+      <textarea class="field sltext" data-k="text" rows="2">${esc(o.text || '')}</textarea>
+      ${said}${sub}${who}
+      <label class="sllab">Picture <span class="sub" style="margin:0;font-weight:400">· the best stills of when it was said</span></label>
+      <div class="slpicks">${(o.options || []).map((x, k) => `<button class="${k === (o.still ?? 0) ? 'on' : ''}" data-still="${k}" style="background-image:url('${pic(o, k)}')" title="${x.t.toFixed(1)} s"></button>`).join('')}</div>
+      <div class="row" style="gap:6px;margin-top:8px"><span class="sub" style="margin:0;font-size:12px">Framing</span><button class="btn small" data-zoom="${(zoom / 1.15).toFixed(3)}">Wider</button><button class="btn small" data-zoom="${(zoom * 1.15).toFixed(3)}">Closer</button>${zoom !== 1 ? '<button class="btn small ghost" data-zoom="1">Reset</button>' : ''}</div></div>`;
+  };
+  const draw = () => {
+    if (!S) return;
+    crumbs.innerHTML = `<a href="#/slides">Slides</a> / <b>${esc(S.title)}</b>`;
+    if (S.status !== 'ready') {
+      page.innerHTML = `<div class="card panel slbuild">${S.status === 'error'
+        ? `<h2>Something went wrong</h2><p class="sub">${esc(S.error || '')}</p><div class="row" style="gap:8px"><button class="btn accent" id="slRetry">Try again</button><button class="btn ghost" id="slDel">Delete</button></div>`
+        : `<h2>${esc(S.title)}</h2><p class="sub" style="margin:0 0 12px">${FORMAT[S.format]} · ${esc(S.sources.map(x => x.speaker).join(', '))}</p>
+          <div class="pg"><div class="pghead"><b>${Math.round((S.progress || 0) * 100)} %</b><span>${esc(S.step || 'Waiting')}</span></div><div class="bar"><i style="width:${((S.progress || 0) * 100).toFixed(1)}%"></i></div></div>
+          <p class="sub" style="margin:12px 0 0">Takes about 3–5 minutes. You can leave this page.</p>`}</div>`;
+      page.querySelector('#slRetry')?.addEventListener('click', async () => { S = await api(`/slides/${id}/retry`, { method: 'POST' }).catch(x => (toast(x.message), S)); draw(); poll(); });
+      page.querySelector('#slDel')?.addEventListener('click', async () => { await api(`/slides/${id}`, { method: 'DELETE' }); location.hash = '#/slides'; });
+      return;
+    }
+    cur = Math.min(cur, S.slides.length - 1);
+    const sl = S.slides[cur], v = `?v=${encodeURIComponent(S.rendered || '')}`;
+    const blocks = sl.panels ? sl.panels.map((p, j) => block(p, j, j ? 'Bottom line' : 'Top line')).join('') : block(sl, null, kindLabel(sl, cur));
+    const tags = (S.hashtags || []).map(t => '#' + String(t).replace(/^#/, '')).join(' ');
+    page.innerHTML = `<div class="slhead"><div><h1>${esc(S.title)}</h1><p class="sub" style="margin:0">${FORMAT[S.format]} · ${esc(S.sources.map(x => x.speaker).join(', '))} · ${S.slides.length} slides${S.posted ? ' · <b style="color:var(--ok)">Posted</b>' : ''}</p></div>
+      <div class="row" style="gap:8px"><button class="btn" id="slFinder">Show in Finder</button><button class="btn ${S.posted ? '' : 'accent'}" id="slPosted">${S.posted ? 'Not posted' : 'Mark as posted'}</button></div></div>
+      <div class="slwork">
+        <div class="slstage">
+          <div class="slphone"><img src="${slideImg(cur)}${v}" alt="">
+            <button class="slnav prev" ${cur ? '' : 'disabled'} aria-label="Previous">‹</button><button class="slnav next" ${cur < S.slides.length - 1 ? '' : 'disabled'} aria-label="Next">›</button>
+            <div class="sldots">${S.slides.map((_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</div></div>
+          <div class="slstrip">${S.slides.map((x, i) => `<button class="${i === cur ? 'on' : ''}" data-go="${i}" style="background-image:url('${slideImg(i)}${v}')"><span>${i + 1}</span></button>`).join('')}</div>
+        </div>
+        <div class="sledit card">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${esc(kindLabel(sl, cur))}</h2>
+            <div class="row" style="gap:4px"><button class="btn small" data-move="-1" ${cur ? '' : 'disabled'} title="Move left">←</button><button class="btn small" data-move="1" ${cur < S.slides.length - 1 ? '' : 'disabled'} title="Move right">→</button><button class="btn small ghost" id="slDrop">Delete slide</button></div></div>
+          <p class="sub" style="margin:0 0 12px;font-size:13px">Changes show after you click outside the text. *Stars* around words make them green.</p>
+          ${blocks}
+        </div>
+        <div class="slpost card">
+          <h2>Posting</h2>
+          <label class="sllab">Caption</label><textarea class="field" id="slCap" rows="4">${esc(S.caption || '')}</textarea>
+          <label class="sllab">Hashtags</label><input class="field" id="slTags" value="${esc(tags)}">
+          <label class="sllab">Search keywords <span class="sub" style="margin:0;font-weight:400">· TikTok Studio → Manage keywords</span></label><input class="field" id="slKeys" value="${esc((S.keywords || []).join(', '))}">
+          <div class="row" style="gap:8px;margin-top:12px"><button class="btn small primary" id="slCopy">Copy caption + hashtags</button></div>
+          <p class="sub" style="margin:14px 0 0;font-size:13px">In TikTok: upload the slides as photos, pick a calm trending sound in the app, paste the caption. The slides and caption.txt are in Movies → Ben's BTA Editor → Slides.</p>
+          <button class="btn small ghost" id="slDelShow" style="margin-top:10px;color:var(--err)">Delete slideshow</button>
+        </div>
+      </div>`;
+    const $ = s => page.querySelector(s);
+    const go = i => { cur = Math.max(0, Math.min(S.slides.length - 1, i)); draw(); };
+    $('.slnav.prev').onclick = () => go(cur - 1);
+    $('.slnav.next').onclick = () => go(cur + 1);
+    page.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => go(+b.dataset.go); });
+    page.querySelectorAll('.slblock').forEach(bl => {
+      const panel = bl.dataset.panel === '' ? undefined : +bl.dataset.panel;
+      bl.querySelectorAll('[data-k]').forEach(f => { f.onchange = () => edit({ panel, [f.dataset.k]: f.value }); });
+      bl.querySelectorAll('[data-still]').forEach(b => { b.onclick = () => edit({ panel, still: +b.dataset.still }, b); });
+      bl.querySelectorAll('[data-zoom]').forEach(b => { b.onclick = () => edit({ panel, crop: { zoom: +b.dataset.zoom } }, b); });
+    });
+    page.querySelectorAll('[data-move]').forEach(b => { b.onclick = async () => {
+      const to = cur + +b.dataset.move; page.classList.add('busy');
+      try { S = await api(`/slides/${id}/move`, { method: 'POST', body: { from: cur, to } }); cur = to; draw(); } catch (x) { toast(x.message); } finally { page.classList.remove('busy'); }
+    }; });
+    $('#slDrop').onclick = async () => { page.classList.add('busy'); try { S = await api(`/slides/${id}/slide/${cur}`, { method: 'DELETE' }); draw(); } catch (x) { toast(x.message); } finally { page.classList.remove('busy'); } };
+    const savePost = async () => { S = await api(`/slides/${id}`, { method: 'PUT', body: { caption: $('#slCap').value, hashtags: $('#slTags').value.split(/[\s,]+/).map(t => t.replace(/^#/, '')).filter(Boolean), keywords: $('#slKeys').value.split(',').map(t => t.trim()).filter(Boolean) } }).catch(x => (toast(x.message), S)); };
+    ['#slCap', '#slTags', '#slKeys'].forEach(k => { $(k).onchange = savePost; });
+    $('#slCopy').onclick = async e => { await savePost(); const ok = await navigator.clipboard?.writeText(`${$('#slCap').value}\n\n${$('#slTags').value}`).then(() => true, () => false); toast(ok ? 'Caption copied' : 'Copy didn’t work: select the text by hand'); };
+    $('#slFinder').onclick = () => api(`/slides/${id}/reveal`, { method: 'POST' }).catch(x => toast(x.message));
+    $('#slPosted').onclick = async () => { S = await api(`/slides/${id}`, { method: 'PUT', body: { posted: !S.posted } }).catch(x => (toast(x.message), S)); draw(); };
+    $('#slDelShow').onclick = async () => { if (!confirmDelete(S.title)) return; await api(`/slides/${id}`, { method: 'DELETE' }).catch(x => toast(x.message)); location.hash = '#/slides'; };
+  };
+  // the page's own confirm (no browser dialog): a second click within 4 s
+  let armed = 0;
+  const confirmDelete = () => { if (Date.now() - armed < 4000) return true; armed = Date.now(); toast('Click Delete slideshow again to delete it for good'); return false; };
+  const keys = e => { if (!S || S.status !== 'ready' || /input|textarea/i.test(document.activeElement?.tagName)) return; if (e.key === 'ArrowLeft' && cur) { cur--; draw(); } if (e.key === 'ArrowRight' && cur < S.slides.length - 1) { cur++; draw(); } };
+  document.addEventListener('keydown', keys);
+  const stop0 = stopView; stopView = () => { stop0(); document.removeEventListener('keydown', keys); };
+  const poll = async () => {
+    if (!alive) return;
+    const s = await api(`/slides/${id}`).catch(x => (toast(x.message), null));
+    if (!alive) return;
+    if (!s) { location.hash = '#/slides'; return; }
+    const changed = !S || s.status !== S.status || s.step !== S.step || s.progress !== S.progress;
+    S = s; if (changed) draw();
+    if (s.status === 'building' || s.status === 'queued') timer = setTimeout(poll, 2000);
+  };
+  poll();
 }
 
 // ---------------- review: new graphics, one at a time, over the real BTA clip they were built for ----------------

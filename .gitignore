@@ -24,3 +24,5 @@ morning.log
 assets/outro.mov
 
 .earshot/
+# slideshows (lib/slides.mjs): 4K moments, stills and rendered slides
+slides/
