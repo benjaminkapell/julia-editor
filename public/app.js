@@ -541,7 +541,7 @@ async function commentsView() {
   stopView = () => { alive = false; clearTimeout(timer); };
   const page = h(`<div class="cmpage"><div class="libhead"><div><h1>Comments</h1><p class="sub" style="margin:0" id="cmSub">Every comment under BTA's TikTok posts of the last 30 days, each with a reply that answers it and leads to the full episode (FOLGE per DM). Copy it, paste it in TikTok.</p></div>
     <div class="row" style="gap:10px"><label class="row" style="gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" id="cmOpen" ${openOnly ? 'checked' : ''}> Only open</label><button class="btn accent" id="cmRefresh">Fetch new comments</button></div></div>
-    <div id="cmProg"></div><div id="cmList" class="cmlist"></div></div>`);
+    <div id="cmProg"></div><div id="cmKeys"></div><div id="cmList" class="cmlist"></div></div>`);
   app.appendChild(page);
   const $ = s => page.querySelector(s);
   const cache = {};
@@ -558,7 +558,14 @@ async function commentsView() {
     </div>`;
   const draw = async d => {
     const list = $('#cmList');
-    $('#cmSub').innerHTML = d.at ? `Fetched ${esc(whenLabel(d.at))} · ${d.posts.length} posts of the last 30 days · ${d.posts.reduce((n, p) => n + (p.open || 0), 0)} comments open. Replies lead to the full episode via <b>FOLGE per DM</b> (TikTok's keyword reply sends the links).` : 'Nothing fetched yet. Press Fetch new comments (about 1–3 min).';
+    $('#cmSub').innerHTML = d.at ? `Fetched ${esc(whenLabel(d.at))} · ${d.posts.length} posts of the last 30 days · ${d.posts.reduce((n, p) => n + (p.open || 0), 0)} comments open. Replies lead to the full episode via the guest's DM keyword (e.g. <b>BEATE per DM</b>; TikTok's keyword reply sends the link).` : 'Nothing fetched yet. Press Fetch new comments (about 1–3 min).';
+    const keys = (d.keywords || []).filter(k => !k.setup);
+    $('#cmKeys').innerHTML = keys.length ? `<div class="card panel cmkeys"><h2>Set up in TikTok: ${keys.length} keyword${keys.length > 1 ? 's' : ''}</h2>
+      <p class="sub" style="margin:0 0 10px">Every guest has their own DM keyword, so you know which video a DM came from. In the TikTok app: Business suite → Message center → Keyword reply → Create new. Add the word in capitals and in small letters too (TikTok only reacts to an exact match).</p>
+      ${keys.map(k => `<div class="cmkey"><b>${esc(k.keyword)}</b><span class="sub" style="margin:0">${esc(k.guest)}</span><div class="row" style="gap:6px;margin-left:auto"><button class="btn small" data-kcopy="${esc(k.keyword)}">Copy word</button><button class="btn small" data-kreply="${esc(k.keyword)}">Copy reply</button><button class="btn small accent" data-kset="${esc(k.keyword)}">Set up ✓</button></div></div>`).join('')}</div>` : '';
+    $('#cmKeys').querySelectorAll('[data-kcopy]').forEach(b => { b.onclick = async () => toast(await navigator.clipboard?.writeText(b.dataset.kcopy).then(() => true, () => false) ? 'Keyword copied' : 'Copy didn’t work'); });
+    $('#cmKeys').querySelectorAll('[data-kreply]').forEach(b => { b.onclick = async () => { const k = keys.find(x => x.keyword === b.dataset.kreply); toast(await navigator.clipboard?.writeText(k.reply).then(() => true, () => false) ? 'Reply text copied' : 'Copy didn’t work'); }; });
+    $('#cmKeys').querySelectorAll('[data-kset]').forEach(b => { b.onclick = async () => draw(await api(`/comments/keywords/${encodeURIComponent(b.dataset.kset)}`, { method: 'PUT', body: { setup: true } })); });
     const posts = d.posts.filter(p => p.total && (!openOnly || p.open));
     if (!posts.length) { list.innerHTML = `<div class="card panel empty">${d.at ? (openOnly ? 'No open comments. Nice.' : 'No comments yet.') : 'Press Fetch new comments.'}</div>`; return; }
     list.innerHTML = '';
@@ -567,7 +574,7 @@ async function commentsView() {
       if (!full || !alive) continue;
       const cs = full.comments.filter(c => !openOnly || !c.done);
       list.appendChild(h(`<div class="card cmpost"><div class="cmposthead"><div><b>${esc(short(p.desc, 90))}</b>
-          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''}${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
+          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''} · DM keyword <b>${esc(p.keyword || 'FOLGE')}</b>${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
           <button class="btn small" data-open="${esc(p.url)}">Open in TikTok</button></div>
         ${cs.map(c => row(p.id, c)).join('')}</div>`));
     }

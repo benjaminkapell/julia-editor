@@ -472,3 +472,7 @@ body.made-on .madetoggle { color: var(--ink); }
 .nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 @media (max-width: 1100px) { .madetoggle { font-size: 0; gap: 0; } #crumbs { display: none; } }
+
+.cmkeys { margin-bottom: 14px; }
+.cmkey { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.cmkey b { font: 800 18px 'UI'; letter-spacing: .02em; }

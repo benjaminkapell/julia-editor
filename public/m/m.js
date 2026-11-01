@@ -49,14 +49,29 @@ async function comments() {
   document.getElementById('mOpen').textContent = open || '';
   const onlyOpen = pref('bta-m-open', '1') === '1';
   app.innerHTML = `<div class="seg"><button data-open="1" class="${onlyOpen ? 'on' : ''}">Open (${open})</button><button data-open="0" class="${onlyOpen ? '' : 'on'}">All</button></div>
-    <p class="sub" style="margin:0 0 10px">${d.running ? 'Fetching new comments …' : d.at ? `Fetched ${new Date(d.at).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Nothing fetched yet: tap ↻'}. Every reply ends with FOLGE per DM.</p>`;
+    <p class="sub" style="margin:0 0 10px">${d.running ? 'Fetching new comments …' : d.at ? `Fetched ${new Date(d.at).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Nothing fetched yet: tap ↻'}. Every reply ends with the guest's DM keyword.</p>`;
   app.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { setPref('bta-m-open', b.dataset.open); route(); }; });
+  // keywords still to set up in TikTok (each guest has their own, with the link to their episode)
+  const keys = (d.keywords || []).filter(k => !k.setup);
+  if (keys.length) {
+    const kc = h(`<div class="card"><div class="post"><b>Set up in TikTok: ${keys.length} keyword${keys.length > 1 ? 's' : ''}</b><span class="sub">Business suite → Message center → Keyword reply → Create new. Add the word in capitals and small letters.</span></div></div>`);
+    for (const k of keys) {
+      const el = h(`<div class="cm"><div class="cmh"><b style="font-size:18px">${esc(k.keyword)}</b><span class="sub">${esc(k.guest)}</span></div>
+        <div class="row cmb"><button class="btn" data-w style="flex:1">Copy word</button><button class="btn primary" data-r style="flex:1">Copy reply</button></div>
+        <div class="row cmb"><button class="btn accent" data-s style="flex:1">Set up ✓</button></div></div>`);
+      el.querySelector('[data-w]').onclick = async () => toast(await copy(k.keyword) ? 'Keyword copied' : 'Copying didn’t work');
+      el.querySelector('[data-r]').onclick = async () => toast(await copy(k.reply) ? 'Reply copied: paste it as the keyword reply' : 'Copying didn’t work');
+      el.querySelector('[data-s]').onclick = async () => { await api(`/comments/keywords/${encodeURIComponent(k.keyword)}`, { method: 'PUT', body: { setup: true } }).catch(e => toast(e.message)); route(); };
+      kc.appendChild(el);
+    }
+    app.appendChild(kc);
+  }
   const posts = d.posts.filter(p => p.total && (!onlyOpen || p.open));
   if (!posts.length) { app.appendChild(h(`<div class="msg">${onlyOpen ? 'No open comments 🎉' : 'No comments yet.'}</div>`)); return; }
   for (const p of posts) {
     const full = await api(`/comments/${p.id}`);
     const cs = full.comments.filter(c => !onlyOpen || !c.done);
-    const card = h(`<div class="card"><div class="post"><b>${esc(p.desc.slice(0, 90))}${p.desc.length > 90 ? ' …' : ''}</b><span class="sub">${num(p.views)} views · ${p.open} open${p.guest ? ` · ${esc(p.guest)}` : ''}</span></div></div>`);
+    const card = h(`<div class="card"><div class="post"><b>${esc(p.desc.slice(0, 90))}${p.desc.length > 90 ? ' …' : ''}</b><span class="sub">${num(p.views)} views · ${p.open} open${p.guest ? ` · ${esc(p.guest)}` : ''} · keyword <b>${esc(p.keyword || 'FOLGE')}</b></span></div></div>`);
     for (const c of cs) card.appendChild(comment(p, c));
     app.appendChild(card);
   }

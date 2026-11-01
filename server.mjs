@@ -34,7 +34,7 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
-import { commentsStatus, refreshComments, getPost, updateComment } from './lib/comments.mjs';
+import { commentsStatus, refreshComments, getPost, updateComment, setKeyword } from './lib/comments.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
 const PORT = Number(process.env.PORT || 4898);
@@ -243,6 +243,7 @@ async function api(req, res, url) {
   if (parts[1] === 'comments') {
     try {
       if (!parts[2]) { if (method === 'POST') refreshComments(); return send(res, 200, await commentsStatus()); }
+      if (parts[2] === 'keywords' && parts[3] && method === 'PUT') return send(res, 200, await setKeyword(decodeURIComponent(parts[3]).slice(0, 40), !!(await body(req)).setup));
       if (!parts[3] && method === 'GET') { const d = await getPost(parts[2]); return d ? send(res, 200, d) : send(res, 404, { error: 'No such post' }); }
       if (parts[3] && method === 'PUT') return send(res, 200, await updateComment(parts[2], parts[3], await body(req)));
     } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
