@@ -32,6 +32,7 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
+import { commentsStatus, refreshComments, getPost, updateComment } from './lib/comments.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
 const PORT = Number(process.env.PORT || 4898);
@@ -142,6 +143,8 @@ async function morning() {
     const picks = (await postedAwarePicks(await candidates())).filter(m => !m.used);
     await markMorning(picks.map(m => m.key));
     for (const [i, m] of picks.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
+    // the comments under the latest TikTok posts, with drafted replies (Ben, 2026-11-01: fetched automatically)
+    refreshComments();
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
   return mornings;
 }
@@ -220,6 +223,15 @@ async function api(req, res, url) {
     const f = join(tmpdir(), `bta-clipstill-${clip}-${t.toFixed(2)}.jpg`);
     try { await stat(f); } catch { await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(ROOT, 'testclips', clip + '.mp4'), '-frames:v', '1', '-q:v', '2', f]).catch(() => {}); }
     return serveFile(req, res, f);
+  }
+  // comments under BTA's TikTok posts with drafted replies (lib/comments.mjs)
+  if (parts[1] === 'comments') {
+    try {
+      if (!parts[2]) { if (method === 'POST') refreshComments(); return send(res, 200, await commentsStatus()); }
+      if (!parts[3] && method === 'GET') { const d = await getPost(parts[2]); return d ? send(res, 200, d) : send(res, 404, { error: 'No such post' }); }
+      if (parts[3] && method === 'PUT') return send(res, 200, await updateComment(parts[2], parts[3], await body(req)));
+    } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
+    return send(res, 404, { error: 'unknown comments route' });
   }
   // slideshows for TikTok photo mode (lib/slides.mjs, shared/slides.mjs)
   if (parts[1] === 'slides') {

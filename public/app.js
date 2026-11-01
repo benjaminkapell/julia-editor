@@ -57,6 +57,7 @@ async function route() {
   const sm = location.hash.match(/^#\/slides\/([\w-]+)/);
   if (sm) return slideView(sm[1]);
   if (location.hash.startsWith('#/slides')) return slidesView();
+  if (location.hash.startsWith('#/comments')) return commentsView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -522,6 +523,98 @@ async function slideView(id) {
     const changed = !S || s.status !== S.status || s.step !== S.step || s.progress !== S.progress;
     S = s; if (changed) draw();
     if (s.status === 'building' || s.status === 'queued') timer = setTimeout(poll, 2000);
+  };
+  poll();
+}
+
+// ---------------- Comments: replies to the comments under BTA's TikTok posts (lib/comments.mjs) ----------------
+// Ben, 2026-11-01: a smart reply to each comment that still gets the person to the full episode. Links in TikTok
+// comments can't be tapped, so every reply leads to the DM keyword FOLGE. Nothing is posted from here: copy, paste in TikTok.
+const KIND = { question: 'Question', opinion: 'Opinion', praise: 'Praise', joke: 'Joke', critic: 'Criticism', hate: 'Hate', spam: 'Spam', sticker: 'Sticker', other: 'Other' };
+const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
+async function commentsView() {
+  crumbs.innerHTML = '<b>Comments</b>';
+  app.innerHTML = '';
+  let alive = true, timer = null, openOnly = true;
+  try { openOnly = localStorage.getItem('bta-cmopen') !== '0'; } catch {}
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="cmpage"><div class="libhead"><div><h1>Comments</h1><p class="sub" style="margin:0" id="cmSub">Every comment under BTA's TikTok posts of the last 30 days, each with a reply that answers it and leads to the full episode (FOLGE per DM). Copy it, paste it in TikTok.</p></div>
+    <div class="row" style="gap:10px"><label class="row" style="gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" id="cmOpen" ${openOnly ? 'checked' : ''}> Only open</label><button class="btn accent" id="cmRefresh">Fetch new comments</button></div></div>
+    <div id="cmProg"></div><div id="cmList" class="cmlist"></div></div>`);
+  app.appendChild(page);
+  const $ = s => page.querySelector(s);
+  const cache = {};
+  const row = (pid, c) => `<div class="cmrow ${c.done ? 'done' : ''}" data-pid="${pid}" data-cid="${esc(c.cid)}">
+      <div class="cmhead"><b>@${esc(c.user)}</b><span class="sub" style="margin:0;font-size:12px">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'error' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}
+        <label class="cmdone"><input type="checkbox" data-done ${c.done ? 'checked' : ''}> Answered</label></div>
+      <p class="cmtext">${c.text ? esc(c.text) : '<i>Sticker or picture</i>'}</p>
+      ${c.answered ? `<p class="cmsaid"><span class="tag" style="--c:var(--ok)">Already answered in TikTok</span> ${esc(c.answer)}</p>` : `
+      ${c.note ? `<p class="cmnote">${esc(c.note)}</p>` : ''}
+      <textarea class="field cmreply" rows="2" data-reply>${esc(c.reply || '')}</textarea>
+      <div class="row cmbtns"><span class="cmcount ${(c.reply || '').length > 150 ? 'over' : ''}">${(c.reply || '').length}/150</span>
+        <button class="btn small primary" data-copy>Copy reply</button>
+        <input class="field cmhint" data-hint placeholder="What should change? (optional)"><button class="btn small" data-again>Write again</button></div>`}
+    </div>`;
+  const draw = async d => {
+    const list = $('#cmList');
+    $('#cmSub').innerHTML = d.at ? `Fetched ${esc(whenLabel(d.at))} · ${d.posts.length} posts of the last 30 days · ${d.posts.reduce((n, p) => n + (p.open || 0), 0)} comments open. Replies lead to the full episode via <b>FOLGE per DM</b> (TikTok's keyword reply sends the links).` : 'Nothing fetched yet. Press Fetch new comments (about 1–3 min).';
+    const posts = d.posts.filter(p => p.total && (!openOnly || p.open));
+    if (!posts.length) { list.innerHTML = `<div class="card panel empty">${d.at ? (openOnly ? 'No open comments. Nice.' : 'No comments yet.') : 'Press Fetch new comments.'}</div>`; return; }
+    list.innerHTML = '';
+    for (const p of posts) {
+      const full = cache[p.id] || (cache[p.id] = await api(`/comments/${p.id}`).catch(() => null));
+      if (!full || !alive) continue;
+      const cs = full.comments.filter(c => !openOnly || !c.done);
+      list.appendChild(h(`<div class="card cmpost"><div class="cmposthead"><div><b>${esc(short(p.desc, 90))}</b>
+          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''}${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
+          <button class="btn small" data-open="${esc(p.url)}">Open in TikTok</button></div>
+        ${cs.map(c => row(p.id, c)).join('')}</div>`));
+    }
+  };
+  page.addEventListener('click', async e => {
+    const o = e.target.closest('[data-open]'); if (o) return openLink(o.dataset.open);
+    const r = e.target.closest('.cmrow'); if (!r) return;
+    const pid = r.dataset.pid, cid = r.dataset.cid, ta = r.querySelector('[data-reply]');
+    if (e.target.closest('[data-copy]')) {
+      const ok = await navigator.clipboard?.writeText(ta.value).then(() => true, () => false);
+      toast(ok ? 'Reply copied: paste it under the comment in TikTok' : 'Copy didn’t work: select the text by hand');
+    }
+    if (e.target.closest('[data-again]')) {
+      const b = e.target.closest('[data-again]'); b.disabled = true; b.textContent = 'Writing …';
+      try { const c = await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { again: true, note: r.querySelector('[data-hint]').value } });
+        const f = cache[pid]; Object.assign(f.comments.find(x => x.cid === cid), c); r.outerHTML = row(pid, f.comments.find(x => x.cid === cid)); }
+      catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Write again'; }
+    }
+  });
+  page.addEventListener('change', async e => {
+    const r = e.target.closest('.cmrow'); if (!r) return;
+    const pid = r.dataset.pid, cid = r.dataset.cid, f = cache[pid], c = f?.comments.find(x => x.cid === cid);
+    if (e.target.matches('[data-done]')) {
+      Object.assign(c, await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { done: e.target.checked } }).catch(x => (toast(x.message), {})));
+      r.classList.toggle('done', c.done);
+      if (openOnly && c.done) setTimeout(() => r.remove(), 600);
+    }
+    if (e.target.matches('[data-reply]')) Object.assign(c, await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { reply: e.target.value } }).catch(x => (toast(x.message), {})));
+  });
+  page.addEventListener('input', e => {
+    if (!e.target.matches('[data-reply]')) return;
+    const n = e.target.value.length, el = e.target.closest('.cmrow').querySelector('.cmcount');
+    el.textContent = `${n}/150`; el.classList.toggle('over', n > 150);
+  });
+  $('#cmOpen').onchange = async e => { openOnly = e.target.checked; try { localStorage.setItem('bta-cmopen', openOnly ? '1' : '0'); } catch {} draw(await api('/comments')); };
+  $('#cmRefresh').onclick = async () => { await api('/comments', { method: 'POST' }).catch(x => toast(x.message)); clearTimeout(timer); poll(); };
+  let wasRunning = false;
+  const poll = async () => {
+    if (!alive) return;
+    const d = await api('/comments').catch(x => (toast(x.message), null));
+    if (!d || !alive) return;
+    $('#cmRefresh').disabled = d.running;
+    $('#cmProg').innerHTML = d.running ? `<div class="card panel caprog" style="margin-bottom:14px"><b>${d.total ? `${d.done} of ${d.total} posts` : 'Starting'}</b> <span class="sub" style="margin:0">${esc(d.step || '')}</span></div>`
+      : d.error ? `<div class="card panel caerr" style="margin-bottom:14px"><b>Fetching stopped.</b> ${esc(d.error)}</div>` : '';
+    if (!d.running && (wasRunning || !$('#cmList').children.length)) { for (const k in cache) delete cache[k]; await draw(d); }
+    wasRunning = d.running;
+    if (d.running) timer = setTimeout(poll, 2000);
   };
   poll();
 }
