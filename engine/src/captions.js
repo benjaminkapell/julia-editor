@@ -2,7 +2,7 @@
 // the graphics. Sits under the graphics stage, so full-screen graphics cover it and half-screen ones
 // leave its band free. frame(t) returns a signature of what it drew (null while something moves), so the
 // renderer can reuse the previous frame when nothing changed.
-import { captionStyle, captionGroups, bandAt, afterHook } from '/shared/captions.mjs';
+import { captionStyle, captionGroups, bandAt, afterHook, outsideGaps } from '/shared/captions.mjs';
 import { safeWidth, safeCenterX } from '/shared/safe.mjs';
 
 const MAXW = Math.round(safeWidth * 1080); // TikTok's For You buttons: inside the safe zone (shared/safe.mjs)
@@ -26,7 +26,7 @@ export function captionLayer(el, FULL_H) {
   }
   async function set(d, layout) {
     data = d; style = captionStyle(d); words = d?.words || [];
-    groups = d?.on ? afterHook(captionGroups(words, style), d.from || 0) : [];
+    groups = d?.on ? outsideGaps(afterHook(captionGroups(words, style), d.from || 0), d.gaps || []) : [];
     place(layout);
     built = -1;
     await document.fonts.load(`${style.weight} ${style.size}px "${style.font}"`).catch(() => {});

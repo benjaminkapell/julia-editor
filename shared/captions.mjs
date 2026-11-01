@@ -69,6 +69,19 @@ export function hookEnd(plan) {
   const m = (plan?.moments || []).find(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic' && (m.content.pos || 'chest') === 'chest');
   return m ? +m.end || 0 : 0;
 }
+// the other title cards under the face (the calls to action, Ben 2026-11-01: a comment question in the middle, the
+// DM keyword before the outro): the captions pause while one is on screen, as they wait for the hook. [{s, e}]
+export function titleGaps(plan) {
+  const from = hookEnd(plan);
+  return (plan?.moments || []).filter(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic'
+    && (m.content.pos || 'chest') === 'chest' && +m.start >= from).map(m => ({ s: +m.start, e: +m.end }));
+}
+// caption groups outside those gaps: one that runs into a gap ends at it, one that runs out of it starts after it
+export const outsideGaps = (groups, gaps = []) => !gaps.length ? groups : groups.flatMap(G => {
+  let parts = [{ ...G }];
+  for (const g of gaps) parts = parts.flatMap(P => P.e <= g.s || P.s >= g.e ? [P] : [{ ...P, e: g.s }, { ...P, s: g.e }].filter(x => x.e - x.s >= 0.15));
+  return parts;
+});
 // caption groups from `from` on: earlier ones dropped, one running across `from` starts there
 export const afterHook = (groups, from) => !from ? groups : groups.filter(G => G.e - Math.max(G.s, from) >= 0.15).map(G => ({ ...G, s: Math.max(G.s, from) }));
 

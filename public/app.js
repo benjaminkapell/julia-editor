@@ -1871,6 +1871,7 @@ async function todayView() {
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const page = h(`<div class="tdpage">
     <div class="libhead"><div><h1>Today</h1><p class="sub" style="margin:0">${today}. One clip a day: the engine picks the strongest moments from every BTA episode; trending search terms come first.</p></div><div id="tdArch" class="tdarch"></div></div>
+    <section class="card panel tdweek" id="tdWeek"></section>
     <section class="card panel tdnow" id="tdNow"></section>
     <section class="card panel" id="tdEp"></section>
     <section><h2>Today’s clips</h2><div id="tdPicks" class="tdpicks"></div></section>
@@ -1883,6 +1884,22 @@ async function todayView() {
   let alive = true, timer = null, showAll = false;
   const stopSearch = await alertsView($('#tdSearch'));
   stopView = () => { alive = false; clearTimeout(timer); stopSearch(); };
+
+  // guest of the week (Ben, 2026-11-01: "Ich entscheide pro Woche"): for 7 days the morning's first clip is this guest
+  const drawWeek = d => {
+    const el = $('#tdWeek'), c = d.current;
+    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:start"><div><h2 style="margin:0 0 4px">Guest of the week</h2>
+      <p class="sub" style="margin:0">One guest for 7 days: every morning the first clip is that guest’s next strongest moment (Hotel Matze’s pattern; Beate Wagner’s week gave 4 clips of 7–23K views).</p></div>
+      ${c ? '<button class="btn small ghost" id="wkEnd">End the week</button>' : ''}</div>
+      ${c ? `<div class="tdwkcur"><b>${esc(c.guest)}</b><span class="sub" style="margin:0">since ${esc(whenLabel(c.set))}${c.next ? ` · next (part ${c.part}): ${esc(c.next)}` : ' · no strong moment left'}</span></div>` : ''}
+      ${d.suggestions.length ? `<p class="sub" style="margin:12px 0 8px">${c ? 'Next week, the engine suggests:' : 'The engine suggests (most strong moments still open):'}</p>
+      <div class="tdwks">${d.suggestions.map(g => `<div class="tdwk"><b>${esc(g.guest)}</b><span class="sub" style="margin:0">${esc(g.role)}</span>
+        <span class="sub" style="margin:0">${g.open} open moments · ⌀ ${g.strength}/10</span><ul>${g.best.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+        <button class="btn small ${c ? '' : 'accent'}" data-week="${esc(g.guest)}" data-vid="${esc(g.video_id)}">${c ? 'Make this the week' : 'Pick for this week'}</button></div>`).join('')}</div>` : ''}`;
+    el.querySelectorAll('[data-week]').forEach(b => { b.onclick = async () => drawWeek(await api('/engine/week', { method: 'POST', body: { guest: b.dataset.week, video_id: b.dataset.vid } }).catch(e => (toast(e.message), d))); });
+    el.querySelector('#wkEnd')?.addEventListener('click', async () => drawWeek(await api('/engine/week', { method: 'POST', body: { guest: null } }).catch(e => (toast(e.message), d))));
+  };
+  api('/engine/week').then(drawWeek).catch(() => {});
 
   const pickCard = m => `<div class="card panel tdpick">
       <div class="row" style="justify-content:space-between">${sourceChip(m)}<span class="cascore">${m.score}<small>/10</small></span></div>

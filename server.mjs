@@ -15,7 +15,7 @@ import { kickBespoke, bespokeStatus } from './lib/bespoke.mjs';
 import { getSettings, setSettings } from './lib/settings.mjs';
 import { tracker, rates, computeProgress, RECUT_KEYS } from './lib/progress.mjs';
 import { getCaptions, saveCaptions, markKeywords } from './lib/captions.mjs';
-import { hookEnd } from './shared/captions.mjs';
+import { hookEnd, titleGaps } from './shared/captions.mjs';
 import { analyzeLayout } from './shared/layout.mjs';
 import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
@@ -24,8 +24,8 @@ const cueJobs = new Map(); // project id -> the sound cues being worked out
 import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
 import { trendStatus, startTrendRun, listTrendRuns, getTrendRun, trendMoment } from './lib/trends.mjs';
 import { shortsStatus, startShorts, IMPORTS } from './lib/shorts.mjs';
-import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks } from './lib/engine.mjs';
-import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
+import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks, weekState, weekSuggestions, setWeek, weekPick } from './lib/engine.mjs';
+import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, writeQuestion, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
 import { exportFinal } from './lib/exports.mjs';
@@ -142,9 +142,16 @@ async function morning() {
     // a search-term run rebuilds the same index: wait for it (at most 30 min)
     for (let i = 0; i < 360 && clipStatus().running; i++) await new Promise(r => setTimeout(r, 5000));
     await refreshArchive(6);
-    const picks = (await postedAwarePicks(await candidates())).filter(m => !m.used);
+    const all = await candidates();
+    let picks = (await postedAwarePicks(all)).filter(m => !m.used);
+    // the guest of the week comes first (lib/engine.mjs weekPick), the rest stay the engine's picks
+    const wk = await weekPick(all);
+    if (wk) picks = [wk.moment, ...picks.filter(m => m.key !== wk.moment.key && m.video_id !== wk.moment.video_id)].slice(0, PICKS);
     await markMorning(picks.map(m => m.key));
-    for (const [i, m] of picks.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
+    for (const [i, m] of picks.entries()) {
+      const id = await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
+      if (wk && m.key === wk.moment.key) await patch(projDir(id), { week: wk.week });
+    }
     // the comments under the latest TikTok posts, with drafted replies (Ben, 2026-11-01: fetched automatically)
     refreshComments();
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
@@ -283,6 +290,13 @@ async function api(req, res, url) {
   // the engine (lib/engine.mjs): today's picks, the moment backlog, making a clip from a moment
   if (parts[1] === 'engine') {
     try {
+      // guest of the week: the current one and the engine's suggestions; Ben picks (POST {guest, video_id}) or ends it
+      if (parts[2] === 'week') {
+        if (method === 'POST') { const b = await body(req); await setWeek(b.guest ? String(b.guest).slice(0, 80) : null, String(b.video_id || '').slice(0, 20)); }
+        const all = await candidates();
+        const cur = await weekState(), pick = cur ? await weekPick(all) : null;
+        return send(res, 200, { current: cur ? { ...cur, next: pick?.moment?.hook_title || null, part: pick?.week.part || null } : null, suggestions: await weekSuggestions(all) });
+      }
       if (!parts[2] && method === 'GET') {
         const list = await candidates();
         const status = async m => m.used ? { ...m, project: await readJSON(join(projDir(m.used.project), 'project.json'), null).then(p => p && { id: p.id, status: p.status, step: p.step, progress: p.progress, rendered: !!p.rendered }) } : m;
@@ -563,10 +577,10 @@ async function api(req, res, url) {
       const c = await saveCaptions(dir, b).catch(e => e);
       if (c instanceof Error) return send(res, c.code || 500, { error: c.message });
       if (b.mode === 'add' && c.keywords === 'todo') markKeywords(dir).catch(() => {});
-      return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})) });
+      return send(res, 200, { ...c, mode: (await readJSON(join(dir, 'project.json'))).captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})), gaps: titleGaps(await readJSON(join(dir, 'plan.json'), {})) });
     }
     // from: captions wait for a hook title under the face (shared/captions.mjs hookEnd)
-    return send(res, 200, { ...(await getCaptions(dir)), mode: P.captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})) });
+    return send(res, 200, { ...(await getCaptions(dir)), mode: P.captionsMode || 'burned', from: hookEnd(await readJSON(join(dir, 'plan.json'), {})), gaps: titleGaps(await readJSON(join(dir, 'plan.json'), {})) });
   }
   if (sub === 'progress') {
     // the bar: from upload to the last made-for-this graphic (lib/progress.mjs)
@@ -639,6 +653,15 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, cutMode: mode });
   }
   // engine clips: prepare again with the current framing and zooms (the plan goes back to the starter plan)
+  // the calls to action (comment question + DM keyword card) for a clip made before them (2026-11-01)
+  if (sub === 'cta' && method === 'POST') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine get the calls to action' });
+    if (busy.get(id)) return send(res, 409, { error: 'Already working on this project' });
+    await refreshLibrary();
+    await writeQuestion(dir); await keepStarter(dir);
+    kickPreviews(dir, id, PORT);
+    return send(res, 200, await readJSON(join(dir, 'plan.json')));
+  }
   if (sub === 'reprepare' && method === 'POST') {
     if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be prepared again' });
     job(id, 'prepare', (d, update) => prepareClip(d, update));
