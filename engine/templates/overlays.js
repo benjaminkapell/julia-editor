@@ -260,9 +260,13 @@ export function cta(ctx) {
   }
   let foot = null;
   if (C.foot) { foot = el('div', card, { marginTop: '16px', fontWeight: '600', fontSize: '32px', color: '#333333', fontFamily: '"Inter", sans-serif' }); foot.textContent = C.foot; }
-  // under the face, inside TikTok's safe zone
+  // under the face, inside TikTok's safe zone. In the stacked split (guest on top, Mark below) the card sits on the
+  // seam between the two pictures: under the face it covered Mark's face (20-Millionen clip, 2026-11-01)
   const face = faceTools(ctx).avg, ch = card.offsetHeight;
-  const top = clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch);
+  const bands = (ctx.layout?.captionBands || []).filter(b => b.s < ctx.start + ctx.d && b.e > ctx.start);
+  const split = bands.reduce((a, b) => a + (Math.abs(b.y - 0.5) < 0.03 ? Math.min(b.e, ctx.start + ctx.d) - Math.max(b.s, ctx.start) : 0), 0) > ctx.d * 0.5;
+  const top = split ? clamp(H * ((ctx.layout?.seam || 0.5)) - ch / 2, H * 0.3, H * SAFE.bottom - ch)
+    : clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch);
   card.style.top = top + 'px';
   // the arrow towards the comment button (TikTok's right column), for the question only
   const arrow = C.kind === 'dm' ? null : el('div', L.root, { position: 'absolute', left: left + width + 12 + 'px', top: top + ch / 2 - 48 + 'px', fontSize: '84px', fontWeight: '900', color: '#FFFFFF', textShadow: '0 4px 20px rgba(0,0,0,.55)', zIndex: 10, fontFamily: '"Inter Tight", sans-serif' });
