@@ -248,3 +248,29 @@ export function photo(ctx) {
     },
   };
 }
+
+// Real footage from elsewhere (Ben, 2026-11-01: "echtes B-Roll, unten links klein die Quelle"; he takes responsibility
+// for the rights). Short muted cuts, full screen under the captions like a photo; the frames are cut and cropped to
+// 9:16 beforehand (lib/footage.mjs) and preloaded by the scene, so every rendered frame is exact.
+export function footage(ctx) {
+  const { d, content: C, assets } = ctx, W = stage.W, H = stage.H;
+  const frames = assets.frames?.() || [];
+  const fps = Number(C.fps) || 25;
+  const root = el('div', ctx.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', overflow: 'hidden', background: '#000' });
+  const canvas = el('canvas', root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: H + 'px', transformOrigin: '50% 45%' }, { width: W, height: H });
+  const g = canvas.getContext('2d');
+  // the source, small, bottom left inside TikTok's safe zone
+  const credit = C.credit ? el('div', root, { position: 'absolute', left: '75px', top: H * 0.715 + 'px', font: '600 26px "Inter", sans-serif', color: 'rgba(255,255,255,.92)',
+    textShadow: '0 1px 6px rgba(0,0,0,.8)', letterSpacing: '.01em' }) : null;
+  if (credit) credit.textContent = C.credit;
+  let drawn = -1;
+  return {
+    sounds: [],
+    frame(t) {
+      root.style.opacity = frames.length ? clamp(t / 0.12) * (1 - clamp((t - (d - 0.12)) / 0.12)) : 0;
+      const k = clamp(Math.floor(t * fps), 0, frames.length - 1);
+      if (frames.length && k !== drawn) { g.drawImage(frames[k], 0, 0, W, H); drawn = k; }
+      canvas.style.transform = `scale(${1 + 0.04 * clamp(t / d)})`;
+    },
+  };
+}

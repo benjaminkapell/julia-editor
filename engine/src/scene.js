@@ -85,6 +85,10 @@ async function build(moment, styleKey) {
     // the photo itself (not the cut-out) with its face box, for round portraits
     photos.set(k, project && v.file ? { img: await loadImg(`/projects/${project}/images/${v.file}`), face: v.face || null } : null);
   }
+  // real footage (engine/templates/cutaways.js footage): its frames, cut beforehand into the project (lib/footage.mjs)
+  const frames = moment.template === 'footage' && project && moment.content?.folder
+    ? await Promise.all(Array.from({ length: Math.min(400, +moment.content.count || 0) }, (_, i) => loadImg(`/projects/${project}/${moment.content.folder}/f_${String(i + 1).padStart(4, '0')}.jpg`)))
+    : [];
   let fn = T[moment.template];
   if (!fn) {
     // library graphic: /library/<slug>/scene.js, default export (ctx) => ({ frame(t), dispose?() })
@@ -97,7 +101,7 @@ async function build(moment, styleKey) {
   try { current?.tpl.dispose?.(); } catch {}
   stageEl.innerHTML = '';
   // a photo sits under the captions (like footage); every other graphic over them
-  stageEl.style.zIndex = moment.template === 'photo' ? '0' : '2'; capEl.style.zIndex = '1';
+  stageEl.style.zIndex = moment.template === 'photo' || moment.template === 'footage' ? '0' : '2'; capEl.style.zIndex = '1';
   // half-screen moments: the graphic gets its own stage (1080 x region height) placed in that half
   const place = moment.type === 'half' || ['top', 'bottom'].includes(moment.place) ? (moment.place === 'top' ? 'top' : 'bottom') : 'full';
   const reg = place === 'full' ? { top: 0, h: FULL_H } : regionPx(info.layout, place, FULL_H);
@@ -128,6 +132,7 @@ async function build(moment, styleKey) {
       photo: key => photos.get(key) || null, // { img, face: {x, y, w, h} 0..1 } or null
       logo,
       footage: () => (RENDER ? footageImg : footageVid),
+      frames: () => frames,
     },
   };
   current = { tpl: fn(ctx), d, moment };

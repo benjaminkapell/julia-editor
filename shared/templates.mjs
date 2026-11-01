@@ -67,6 +67,11 @@ export const TEMPLATES = {
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
     fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] }, pos: { type: 'select', label: 'Position', options: ['chest', 'top'] } },
   },
+  footage: {
+    type: 'cutaway', label: 'Real footage (video)', min: 1, max: 6, starterOnly: true,
+    use: 'A short muted cut of real footage from elsewhere (a match, training, a press scene), full screen under the captions, with its source small bottom left. Added by hand (lib/footage.mjs), not planned by Claude.',
+    fields: { credit: { type: 'text', label: 'Source shown bottom left' }, folder: { type: 'text', label: 'Frames folder (made by the editor)' }, count: { type: 'text', label: 'Frames' }, fps: { type: 'text', label: 'Frames per second' }, source: { type: 'text', label: 'Where it is from (link + times)' } },
+  },
   cta: {
     type: 'overlay', label: 'Call to action', min: 2, max: 6, starterOnly: true,
     use: 'A white sticker card under the face: a question for the comments with two answers and an arrow to the comment button ("ask"), or the DM keyword for the full episode ("dm"). Added by the engine, not planned by Claude.',
