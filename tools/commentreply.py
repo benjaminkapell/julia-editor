@@ -39,6 +39,9 @@ kind: question | opinion | praise | joke | critic | hate | spam | sticker | othe
 - critic: take it seriously, answer calmly with substance.
 - hate (insults, racism, attacks on a person) or spam/bots: still write a calm, short reply, and in note tell Ben in
   one English sentence why it may be better to ignore or delete it.
+- FOLLOW-UP (marked, with the conversation so far): the person answered OUR reply. Continue the conversation like
+  a person would: react to what they just said, don't repeat what we already wrote. Name the keyword again only if
+  it fits (they ask where to watch, or want more); a follow-up doesn't have to end with it.
 - If a comment has "previous", write something clearly different. If it has "note", follow Ben's note.
 note: empty unless there is something Ben should know (in English).
 All replies to one post together must not sound alike: different openings, different ways to say "KEYWORD per DM"."""
@@ -56,7 +59,11 @@ def main():
     lines = []
     for x in d["comments"]:
         extra = (f"\n  previous reply (write a different one): {x['previous']}" if x.get("previous") else "") + (f"\n  Ben's note: {x['note']}" if x.get("note") else "")
-        lines.append(f"[{x['cid']}] @{x.get('user', '')} ({x.get('likes', 0)} likes): {x.get('text') or '(sticker or picture, no text)'}{extra}")
+        conv = ""
+        if x.get("followup"):
+            conv = "\n  FOLLOW-UP. The conversation so far:\n" + "\n".join(f"    {'WE (BTA)' if h.get('mine') else '@' + h.get('user', '')}: {h.get('text', '')}" for h in x.get("history", []))
+            conv += "\n  Their answer to us:"
+        lines.append(f"[{x['cid']}] @{x.get('user', '')} ({x.get('likes', 0)} likes):{conv} {x.get('text') or '(sticker or picture, no text)'}{extra}")
     user = (f"The clip's caption: {d['post'].get('desc', '')}\n\n"
             f"Guest: {c.get('guest') or 'unknown'} ({c.get('role') or ''}). Episode: {c.get('episode_title') or 'unknown'}\n"
             f"KEYWORD for the DM: {c.get('keyword') or 'FOLGE'}\n"
@@ -69,7 +76,8 @@ def main():
     kw = (c.get("keyword") or "FOLGE")
     for r in reps:
         r["reply"] = r["reply"].strip()
-        if kw not in r["reply"] or "DM" not in r["reply"]:
+        followup = next((x.get("followup") for x in d["comments"] if x["cid"] == r["cid"]), False)
+        if not followup and (kw not in r["reply"] or "DM" not in r["reply"]):
             r["note"] = (r["note"] + " " if r["note"] else "") + f"The reply doesn't send people to the DM keyword {kw}: add it."
         if len(r["reply"]) > MAX:
             r["note"] = (r["note"] + " " if r["note"] else "") + f"Over TikTok's {MAX} characters: shorten it."

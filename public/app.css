@@ -476,3 +476,7 @@ body.made-on .madetoggle { color: var(--ink); }
 .cmkeys { margin-bottom: 14px; }
 .cmkey { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
 .cmkey b { font: 800 18px 'UI'; letter-spacing: .02em; }
+
+.cmhist { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--line); background: var(--soft); border-radius: 0 10px 10px 0; font-size: 13px; color: var(--muted); }
+.cmhist p { margin: 2px 0; }
+.cmhist b { color: var(--ink); font-weight: 650; }

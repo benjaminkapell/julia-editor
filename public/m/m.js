@@ -14,6 +14,7 @@ const toast = msg => { document.querySelector('.toast')?.remove(); const el = h(
 const copy = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
 const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
 const num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
+const histHTML = c => c.followup && c.history?.length ? `<div class="cmhist">${c.history.map(m => `<p><b>${m.mine ? 'We' : '@' + esc(m.user)}</b> ${esc(m.text)}</p>`).join('')}</div>` : '';
 const KIND = { question: 'Question', opinion: 'Opinion', praise: 'Praise', joke: 'Joke', critic: 'Criticism', hate: 'Hate', spam: 'Spam', sticker: 'Sticker', other: 'Other' };
 // TikTok's own link scheme opens the video in the app (a web link stays in a browser sheet inside a home-screen app)
 const tiktokApp = id => `snssdk1233://aweme/detail/${id}`;
@@ -78,7 +79,7 @@ async function comments() {
 }
 function comment(p, c) {
   const el = h(`<div class="cm ${c.done ? 'done' : ''}">
-    <div class="cmh"><b>@${esc(c.user)}</b><span class="sub">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'err' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}</div>
+    ${histHTML(c)}<div class="cmh"><b>@${esc(c.user)}</b><span class="sub">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.followup ? '<span class="pill ok">Answered our reply</span>' : ''}${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'err' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}</div>
     <p class="cmt">${c.text ? esc(c.text) : '<i>Sticker or picture</i>'}</p>
     ${c.answered ? `<p class="sub"><span class="pill ok">Answered in TikTok</span> ${esc(c.answer)}</p>` : `
     ${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}

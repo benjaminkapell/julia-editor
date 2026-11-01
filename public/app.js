@@ -530,6 +530,7 @@ async function slideView(id) {
 // ---------------- Comments: replies to the comments under BTA's TikTok posts (lib/comments.mjs) ----------------
 // Ben, 2026-11-01: a smart reply to each comment that still gets the person to the full episode. Links in TikTok
 // comments can't be tapped, so every reply leads to the DM keyword FOLGE. Nothing is posted from here: copy, paste in TikTok.
+const histHTML = c => c.followup && c.history?.length ? `<div class="cmhist">${c.history.map(m => `<p><b>${m.mine ? 'We' : '@' + esc(m.user)}</b> ${esc(m.text)}</p>`).join('')}</div>` : '';
 const KIND = { question: 'Question', opinion: 'Opinion', praise: 'Praise', joke: 'Joke', critic: 'Criticism', hate: 'Hate', spam: 'Spam', sticker: 'Sticker', other: 'Other' };
 const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
@@ -546,7 +547,7 @@ async function commentsView() {
   const $ = s => page.querySelector(s);
   const cache = {};
   const row = (pid, c) => `<div class="cmrow ${c.done ? 'done' : ''}" data-pid="${pid}" data-cid="${esc(c.cid)}">
-      <div class="cmhead"><b>@${esc(c.user)}</b><span class="sub" style="margin:0;font-size:12px">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'error' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}
+      ${histHTML(c)}<div class="cmhead"><b>@${esc(c.user)}</b><span class="sub" style="margin:0;font-size:12px">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.followup ? '<span class="pill work">Answered our reply</span>' : ''}${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'error' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}
         <label class="cmdone"><input type="checkbox" data-done ${c.done ? 'checked' : ''}> Answered</label></div>
       <p class="cmtext">${c.text ? esc(c.text) : '<i>Sticker or picture</i>'}</p>
       ${c.answered ? `<p class="cmsaid"><span class="tag" style="--c:var(--ok)">Already answered in TikTok</span> ${esc(c.answer)}</p>` : `

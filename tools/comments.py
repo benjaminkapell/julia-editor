@@ -2,8 +2,9 @@
 
 posts <handle> [n]: the account's latest n posts (yt-dlp's profile listing, as the TikTok benchmark does):
     [{id, url, desc, created, views, likes, comments, shares, saves, photo}]
-fetch <post id> <handle>: every top-level comment of one post, and whether the account already answered it:
-    {comments: [{cid, text, user, nickname, likes, created, replies, answered, answer}]}
+fetch <post id> <handle>: every top-level comment of one post with its whole thread, and whether the account
+    already answered it: {comments: [{cid, text, user, nickname, likes, created, replies, mine, answered, answer,
+    thread: [{cid, text, user, likes, created, to (the reply it answers, "0" = the comment), mine}]}]}
     TikTok's web endpoint /api/comment/list/ (and /reply/ for the answers), unofficial: it answers without a login
     through a browser-like client (curl_cffi). Ben, 2026-11-01: comments fetched automatically.
 """
@@ -56,19 +57,32 @@ def fetch(pid, handle):
             u = c.get("user") or {}
             out.append({"cid": c["cid"], "text": c.get("text") or "", "user": u.get("unique_id") or "", "nickname": u.get("nickname") or "",
                         "likes": c.get("digg_count") or 0, "created": c.get("create_time"), "replies": c.get("reply_comment_total") or 0,
-                        "answered": False, "answer": ""})
+                        "mine": (u.get("unique_id") or "") == handle, "answered": False, "answer": "", "thread": []})
         if not d.get("has_more"):
             break
         cursor = d.get("cursor") or cursor + 50
         time.sleep(random.uniform(0.8, 1.6))
-    # did the account answer it already (then it needs no suggestion, or a look at what was said)
+    # every thread with replies, in full: did the account answer the comment, and did someone answer the account
+    # (Ben, 2026-11-01: "wenn die Person mir ein Reply zurückschreibt, wird das nicht aufgefangen")
     for c in out:
-        if c["replies"] and c["user"] != handle:
-            d = get(API + "reply/", {"item_id": pid, "comment_id": c["cid"], "count": 50, "cursor": 0}, ref)
-            mine = [r for r in d.get("comments") or [] if (r.get("user") or {}).get("unique_id") == handle]
-            if mine:
-                c["answered"], c["answer"] = True, mine[0].get("text") or ""
+        if not c["replies"]:
+            continue
+        rc = 0
+        for _ in range(10):
+            d = get(API + "reply/", {"item_id": pid, "comment_id": c["cid"], "count": 50, "cursor": rc}, ref)
+            for r in d.get("comments") or []:
+                u = r.get("user") or {}
+                c["thread"].append({"cid": r["cid"], "text": r.get("text") or "", "user": u.get("unique_id") or "", "likes": r.get("digg_count") or 0,
+                                    "created": r.get("create_time"), "to": str(r.get("reply_to_reply_id") or "0"), "mine": (u.get("unique_id") or "") == handle})
+            if not d.get("has_more"):
+                break
+            rc = d.get("cursor") or rc + 50
             time.sleep(random.uniform(0.5, 1.0))
+        c["thread"].sort(key=lambda r: r["created"] or 0)
+        mine = [r for r in c["thread"] if r["mine"]]
+        if mine and not c["mine"]:
+            c["answered"], c["answer"] = True, mine[0]["text"]
+        time.sleep(random.uniform(0.5, 1.0))
     return {"comments": out}
 
 
