@@ -25,6 +25,7 @@ import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun
 import { trendStatus, startTrendRun, listTrendRuns, getTrendRun, trendMoment } from './lib/trends.mjs';
 import { shortsStatus, startShorts, IMPORTS } from './lib/shorts.mjs';
 import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks, weekState, weekSuggestions, setWeek, weekPick } from './lib/engine.mjs';
+import { findBroll, footageOf, keepFootage } from './lib/broll.mjs';
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, writeQuestion, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
 import { capcutReady, capcutRunning, quitCapcut, exportToCapcut, planHash } from './lib/capcut.mjs';
@@ -94,18 +95,22 @@ async function prepareEngine(d, update, id, plan, bespoke = false) {
   await update({ status: 'planning', step: 'Claude is planning the motion graphics', progress: 0.7 });
   const tr = tracker(update, () => readJSON(join(d, 'project.json')));
   await tr.reset(['plan', 'images']);
+  let planned = true;
   try {
     await planVideo(d, update, ENGINE_NOTE, tr);
     await keepStarter(d);
-    await update({ status: 'ready', step: 'Ready to edit', progress: 1 });
-    kickPreviews(d, id, PORT);
-    // the morning's top clip: new graphics made just for it (Ben, 2026-10-20; 5-8 min each, the others on click)
-    if (bespoke) made(d, id, { manual: true });
   } catch (e) {
     // the clip itself is fine: it keeps the hook title and name tag, and the button can plan again
     console.error('[engine plan]', e.message);
-    await update({ status: 'ready', step: 'Ready to edit (the graphics plan didn’t work: click ✦ Add motion graphics)', progress: 1 });
+    planned = false;
   }
+  // real footage from YouTube in every clip (Ben, 2026-11-01; lib/broll.mjs): nothing certain in 1080p = none
+  await update({ status: 'planning', step: 'Finding real B-roll on YouTube', progress: 0.85 });
+  const yt = await findBroll(d, update).catch(e => (console.error('[broll]', e.message), 0));
+  await update({ status: 'ready', step: planned ? 'Ready to edit' : 'Ready to edit (the graphics plan didn’t work: click ✦ Add motion graphics)', progress: 1, ytBroll: { found: yt, at: new Date().toISOString() } });
+  kickPreviews(d, id, PORT);
+  // the morning's top clip: new graphics made just for it (Ben, 2026-10-20; 5-8 min each, the others on click)
+  if (planned && bespoke) made(d, id, { manual: true });
 }
 // a clip from a moment: its own project, prepared in the background (lib/clipmaker.mjs).
 // plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
@@ -544,7 +549,7 @@ async function api(req, res, url) {
     const b = await body(req);
     // a page that loaded before the alternatives arrived doesn't know them: keep the stored ones
     const stored = new Map(((await readJSON(join(dir, 'plan.json'), { moments: [] })).moments || []).map(m => [m.id, m]));
-    const ms = (b.moments || []).map(m => sanitizeMoment(Array.isArray(m.alternatives) ? m : { ...m, alternatives: stored.get(m.id)?.alternatives }, P.duration)).filter(Boolean).sort((a, x) => a.start - x.start);
+    const ms = (b.moments || []).map(m => sanitizeMoment({ ...m, broll: m.broll ?? stored.get(m.id)?.broll, ...(Array.isArray(m.alternatives) ? {} : { alternatives: stored.get(m.id)?.alternatives }) }, P.duration)).filter(Boolean).sort((a, x) => a.start - x.start);
     await writeJSON(join(dir, 'plan.json'), { moments: ms, edited: new Date().toISOString() });
     if (b.style && STYLES[b.style]) await patch(dir, { style: b.style });
     kickPreviews(dir, id, PORT);
@@ -560,7 +565,7 @@ async function api(req, res, url) {
   if (sub === 'replan' && method === 'POST') {
     await refreshLibrary();
     const b = await body(req);
-    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); await planVideo(d, update, P.engine ? `${ENGINE_NOTE}${b.note ? `\n${b.note}` : ''}` : b.note || '', tr); if (P.engine) await keepStarter(d); await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
+    job(id, 'plan', async (d, update) => { await update({ status: 'planning', step: 'Claude is re-planning the B-roll', progress: 0.7, error: null }); const tr = tracker(update, () => readJSON(join(d, 'project.json'))); await tr.reset(['plan', 'images']); const yt = await footageOf(d); await planVideo(d, update, P.engine ? `${ENGINE_NOTE}${b.note ? `\n${b.note}` : ''}` : b.note || '', tr); if (P.engine) await keepStarter(d); await keepFootage(d, yt); if (P.engine && !yt.length) { await update({ step: 'Finding real B-roll on YouTube', progress: 0.85 }); await findBroll(d, update).catch(e => console.error('[broll]', e.message)); } await update({ status: 'ready', step: 'Plan ready', progress: 1 }); kickPreviews(d, id, PORT); made(d, id, { force: true }); });
     return send(res, 200, { ok: true });
   }
   if (sub === 'captions') {
@@ -661,6 +666,21 @@ async function api(req, res, url) {
     await writeQuestion(dir); await keepStarter(dir);
     kickPreviews(dir, id, PORT);
     return send(res, 200, await readJSON(join(dir, 'plan.json')));
+  }
+  // real footage from YouTube (lib/broll.mjs): up to 2 scenes for a clip, or { redo: moment id } for another scene
+  if (sub === 'broll' && method === 'POST') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine get YouTube B-roll' });
+    const { redo = null } = await body(req);
+    job(id, 'broll', async (d, update) => {
+      const back = { status: P.status === 'done' ? 'ready' : P.status || 'ready', progress: 1 };
+      await update({ status: 'planning', step: redo ? 'Searching YouTube for another scene' : 'Finding real B-roll on YouTube', progress: 0.5, error: null });
+      try {
+        const n = await findBroll(d, update, { redo });
+        await update({ ...back, step: n ? `Real B-roll: ${redo ? 'new scene in' : `${n} scene${n > 1 ? 's' : ''} added`}` : 'No real B-roll in 1080p where the guest is clearly recognisable', ytBroll: { found: n, at: new Date().toISOString() } });
+      } catch (e) { await update({ ...back, step: e.message.slice(0, 200) }); }
+      kickPreviews(d, id, PORT);
+    });
+    return send(res, 200, { ok: true });
   }
   if (sub === 'reprepare' && method === 'POST') {
     if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be prepared again' });

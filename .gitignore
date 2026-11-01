@@ -26,3 +26,6 @@ assets/outro.mov
 .earshot/
 # slideshows (lib/slides.mjs): 4K moments, stills and rendered slides
 slides/
+
+# YouTube B-roll downloads (lib/broll.mjs), cleaned after 10 days
+broll-cache/

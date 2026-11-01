@@ -837,7 +837,7 @@ function review(P) {
       <div class="card panel" id="capcard"></div>
       <div class="card panel"><h2>Transcript</h2><div class="transcript"></div></div>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="mcount"></h2>
-        <div class="row"><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
+        <div class="row"><button class="btn" id="ytbroll" hidden title="Claude searches YouTube for real footage of the guest (his goal, the match he talks about, his injury) in 1080p or more, checks frame by frame that it is really him, and puts 1-2 scenes in (a few minutes)">▶ YouTube B-roll</button><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
       <div class="moments"></div>
     </div>
   </div>`);
@@ -997,6 +997,11 @@ function review(P) {
     await api(`/projects/${id}/replan`, { method: 'POST', body: { note: page.querySelector('#note').value } });
     route();
   };
+  // real footage from YouTube (lib/broll.mjs): new clips get it on their own; this is for older ones or one more try
+  const yb = page.querySelector('#ytbroll');
+  yb.hidden = !P.engine;
+  yb.onclick = async () => { yb.disabled = true; try { await api(`/projects/${id}/broll`, { method: 'POST', body: {} }); route(); } catch (err) { toast(err.message); yb.disabled = false; } };
+  if (P.ytBroll && /^(No real B-roll|Real B-roll|No other scene)/.test(P.step || '')) setTimeout(() => toast(P.step), 300);
 
   // saving (debounced)
   let saveT = null;
@@ -1100,7 +1105,8 @@ function review(P) {
         <div class="alts"></div>
         <div class="body"></div>
         ${m.reason ? `<p class="reason">${esc(m.reason)}</p>` : ''}
-        <div class="redo"><input class="field grow" placeholder="Tell Claude what to change, or describe a custom graphic"><button class="btn small" data-a="redo">Redo with Claude</button><button class="btn small" data-a="custom" title="Claude designs a brand-new motion graphic just for this moment, inspired by the current pick and its suggestions (a few minutes)">✦ New graphic for this moment</button></div>
+        ${m.template === 'footage' ? `<div class="row" style="margin-top:8px">${m.content?.source ? `<button class="btn small ghost" data-a="src">Source on YouTube</button>` : ''}${m.broll ? `<button class="btn small" data-a="other" title="Claude searches YouTube again for a different scene of the same thing (a few minutes)">Other scene</button>` : ''}</div>`
+          : `<div class="redo"><input class="field grow" placeholder="Tell Claude what to change, or describe a custom graphic"><button class="btn small" data-a="redo">Redo with Claude</button><button class="btn small" data-a="custom" title="Claude designs a brand-new motion graphic just for this moment, inspired by the current pick and its suggestions (a few minutes)">✦ New graphic for this moment</button></div>`}
         ${T.status === 'draft' ? `<div class="row" style="margin-top:10px"><span class="pill ready">✦ Made for this clip</span><span class="sub" style="margin:0;font-size:13px">${T.from && TEMPLATES[T.from] ? `Inspired by ${esc(TEMPLATES[T.from].label)}. ` : ''}${T.kept ? `Kept in the library as “${esc(TEMPLATES[T.kept]?.label || T.kept)}”.</span>` : 'Really good? Keep it so Claude can use it in other videos too.</span><button class="btn small" data-a="keep">Keep in library</button>'}</div>` : ''}
         ${made[m.id]?.status === 'building' ? `<div class="row" style="margin-top:10px"><span class="pill work"><span class="spin"></span> ✦ Claude is making a graphic just for this moment</span><span class="sub" style="margin:0;font-size:13px">About 5–8 min. It replaces this one when it’s ready; this one stays as a suggestion.</span></div>` : ''}
         ${made[m.id]?.status === 'failed' && made[m.id].from === m.template ? `<div class="row" style="margin-top:10px"><span class="pill error">The made-for-this graphic didn’t pass its checks</span><span class="sub" style="margin:0;font-size:13px">Try ✦ again, or keep this one.</span></div>` : ''}
@@ -1117,7 +1123,12 @@ function review(P) {
       te.onchange = () => { m.end = Math.min(P.duration, +te.value); loaded = null; save(); };
       card.querySelector('[data-a=play]').onclick = () => { seekTo(Math.max(0, m.start - 0.6)); video.play(); };
       card.querySelector('[data-a=del]').onclick = () => { moments = moments.filter(x => x !== m); drawMoments(); save(); };
-      card.querySelector('[data-a=redo]').onclick = async e => {
+      card.querySelector('[data-a=src]')?.addEventListener('click', () => openLink(m.content.source.split(' ')[0]));
+      card.querySelector('[data-a=other]')?.addEventListener('click', async e => {
+        e.currentTarget.disabled = true;
+        try { await api(`/projects/${id}/broll`, { method: 'POST', body: { redo: m.id } }); route(); } catch (err) { toast(err.message); e.currentTarget.disabled = false; }
+      });
+      if (card.querySelector('[data-a=redo]')) card.querySelector('[data-a=redo]').onclick = async e => {
         const b = e.currentTarget, note = card.querySelector('.redo input').value;
         b.innerHTML = '<span class="spin"></span> Claude is on it'; b.disabled = true;
         try {
@@ -1125,7 +1136,7 @@ function review(P) {
           Object.assign(m, nm); loaded = null; drawMoments(); save(); toast('Updated');
         } catch (err) { toast(err.message); b.textContent = 'Redo with Claude'; b.disabled = false; }
       };
-      card.querySelector('[data-a=custom]').onclick = e => customGraphic(m, card.querySelector('.redo input').value, e.currentTarget);
+      if (card.querySelector('[data-a=custom]')) card.querySelector('[data-a=custom]').onclick = e => customGraphic(m, card.querySelector('.redo input').value, e.currentTarget);
       card.querySelector('[data-a=keep]')?.addEventListener('click', async () => { await api(`/library/${m.template}/keep`, { method: 'POST' }); await refreshLib(); drawMoments(); toast('Saved to the library'); });
       if (made[m.id]?.status === 'building') { const b = card.querySelector('[data-a=custom]'); b.innerHTML = '<span class="spin"></span> Designing…'; b.disabled = true; }
       list.appendChild(card);

@@ -118,6 +118,7 @@ export function sanitizeMoment(m, duration) {
     reason: m.reason ? String(m.reason) : '', approved: m.approved !== false,
     facts, factsOk: facts.length ? m.factsOk === true : true,
     ...(m.bespokeSeen ? { bespokeSeen: String(m.bespokeSeen).slice(0, 80) } : {}),
+    ...(m.template === 'footage' && m.broll ? { broll: m.broll } : {}), // the YouTube search behind it (lib/broll.mjs: "Other scene")
   };
   // suggested alternatives: other graphics for the same moment, each with its own placement, content and facts
   if (Array.isArray(m.alternatives)) {
