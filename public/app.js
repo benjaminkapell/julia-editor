@@ -1000,7 +1000,7 @@ function review(P) {
   // real footage from YouTube (lib/broll.mjs): new clips get it on their own; this is for older ones or one more try
   const yb = page.querySelector('#ytbroll');
   yb.hidden = !P.engine;
-  yb.onclick = async () => { yb.disabled = true; try { await api(`/projects/${id}/broll`, { method: 'POST', body: {} }); route(); } catch (err) { toast(err.message); yb.disabled = false; } };
+  yb.onclick = async () => { yb.disabled = true; try { await api(`/projects/${id}/broll`, { method: 'POST', body: { note: page.querySelector('#note').value } }); route(); } catch (err) { toast(err.message); yb.disabled = false; } };
   if (P.ytBroll && /^(No real B-roll|Real B-roll|No other scene)/.test(P.step || '')) setTimeout(() => toast(P.step), 300);
 
   // saving (debounced)

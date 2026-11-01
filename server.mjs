@@ -116,12 +116,12 @@ async function prepareEngine(d, update, id, plan, bespoke = false) {
 // plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
 // The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
 let prepChain = Promise.resolve();
-async function makeClip(m, { queue = false, plan = false, bespoke = false, raw = null } = {}) {
+async function makeClip(m, { queue = false, plan = false, bespoke = false, raw = null, brollNote = '' } = {}) {
   const { id, P } = newClipProject(m);
   const dir = projDir(id);
   await mkdir(dir, { recursive: true });
   if (raw) await cp(raw, join(dir, 'raw.mp4')); // a clip the team already cut (lib/shorts.mjs): no download
-  await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan });
+  await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan, ...(brollNote ? { brollNote } : {}) });
   await markUsed(m.key, id);
   const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
   // the morning job prepares its clips one after another; a click starts right away
@@ -667,15 +667,23 @@ async function api(req, res, url) {
     kickPreviews(dir, id, PORT);
     return send(res, 200, await readJSON(join(dir, 'plan.json')));
   }
+  // the same moment made again from scratch with today's engine (Ben, 2026-11-01: Beate Wagner): a new project,
+  // the old clip stays. brollNote: Ben's wish for the YouTube B-roll (lib/broll.mjs)
+  if (sub === 'remake' && method === 'POST') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be made again' });
+    const { brollNote = '', bespoke = true } = await body(req);
+    const { used, ...m } = P.engine;
+    return send(res, 200, { id: await makeClip(m, { plan: true, bespoke, brollNote: String(brollNote).slice(0, 500) }) });
+  }
   // real footage from YouTube (lib/broll.mjs): up to 2 scenes for a clip, or { redo: moment id } for another scene
   if (sub === 'broll' && method === 'POST') {
     if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine get YouTube B-roll' });
-    const { redo = null } = await body(req);
+    const { redo = null, note = '' } = await body(req);
     job(id, 'broll', async (d, update) => {
       const back = { status: P.status === 'done' ? 'ready' : P.status || 'ready', progress: 1 };
       await update({ status: 'planning', step: redo ? 'Searching YouTube for another scene' : 'Finding real B-roll on YouTube', progress: 0.5, error: null });
       try {
-        const n = await findBroll(d, update, { redo });
+        const n = await findBroll(d, update, { redo, note: String(note).slice(0, 500) });
         await update({ ...back, step: n ? `Real B-roll: ${redo ? 'new scene in' : `${n} scene${n > 1 ? 's' : ''} added`}` : 'No real B-roll in 1080p where the guest is clearly recognisable', ytBroll: { found: n, at: new Date().toISOString() } });
       } catch (e) { await update({ ...back, step: e.message.slice(0, 200) }); }
       kickPreviews(d, id, PORT);
