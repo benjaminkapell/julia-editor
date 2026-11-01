@@ -223,3 +223,69 @@ function classicTitle(ctx) {
     },
   };
 }
+
+// Calls to action (Ben, 2026-11-01): the title look read as an editing mistake ("Ups, da habe ich einen Editing-Fehler
+// gemacht"), so they are stickers that are obviously meant for the viewer. Ben picked from mockups on a Demme frame:
+// "ask": white card, green label „💬 Kommentiere!“, the question, two answers and an arrow towards TikTok's comment
+// button; "dm": the same card with „✈️ Ganze Folge“, „Schreib uns BEATE per DM“ and a line on what they get.
+// Placed under the face like the hook title (the captions pause meanwhile, shared/captions.mjs titleGaps).
+export function cta(ctx) {
+  const { content: C, d } = ctx, W = stage.W, H = stage.H;
+  const L = layer(ctx);
+  const left = SAFE.left * W, width = safeWidth * W;
+  const card = el('div', L.root, { position: 'absolute', left: left + 'px', width: width + 'px', boxSizing: 'border-box', padding: '30px 36px 34px', background: '#FFFFFF',
+    borderRadius: '34px', boxShadow: '0 18px 50px rgba(0,0,0,.35)', fontFamily: '"Inter Tight", "Inter", sans-serif', color: '#111111', transformOrigin: '50% 100%', zIndex: 10 });
+  const pill = el('div', card, { display: 'inline-flex', alignItems: 'center', gap: '10px', background: '#02E576', color: '#0B2A17', fontWeight: '800', fontSize: '30px', letterSpacing: '.01em', padding: '10px 20px', borderRadius: '99px' });
+  pill.textContent = C.label || (C.kind === 'dm' ? '✈️ Ganze Folge' : '💬 Kommentiere!');
+  const q = el('div', card, { marginTop: '18px', fontWeight: '800', fontSize: '58px', lineHeight: '1.08', letterSpacing: '-.025em', position: 'relative' });
+  // the key word(s) get the green box, like the hook title's
+  const text = String(C.text || ''), key = String(C.key || '').trim();
+  const at = key ? text.indexOf(key) : -1;
+  let keySpan = null;
+  if (at >= 0) {
+    q.append(document.createTextNode(text.slice(0, at)));
+    keySpan = el('span', q, { background: '#02E576', borderRadius: '12px', padding: '0 10px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' });
+    keySpan.textContent = key;
+    q.append(document.createTextNode(text.slice(at + key.length)));
+  } else q.textContent = text;
+  // a long question gets smaller until it fits 3 lines
+  for (let fs = 58; fs > 38 && q.scrollHeight > fs * 1.08 * 3 + 4; fs -= 4) q.style.fontSize = fs + 'px';
+  const chips = [];
+  if (C.kind !== 'dm' && (C.answers || []).length) {
+    const row = el('div', card, { display: 'flex', gap: '16px', marginTop: '24px' });
+    for (const a of C.answers.slice(0, 2)) {
+      const c = el('div', row, { flex: '1', textAlign: 'center', fontWeight: '750', fontSize: '36px', padding: '18px 8px', borderRadius: '20px', background: '#F1F1EE', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+      c.textContent = a; chips.push(c);
+    }
+  }
+  let foot = null;
+  if (C.foot) { foot = el('div', card, { marginTop: '16px', fontWeight: '600', fontSize: '32px', color: '#333333', fontFamily: '"Inter", sans-serif' }); foot.textContent = C.foot; }
+  // under the face, inside TikTok's safe zone
+  const face = faceTools(ctx).avg, ch = card.offsetHeight;
+  const top = clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch);
+  card.style.top = top + 'px';
+  // the arrow towards the comment button (TikTok's right column), for the question only
+  const arrow = C.kind === 'dm' ? null : el('div', L.root, { position: 'absolute', left: left + width + 12 + 'px', top: top + ch / 2 - 48 + 'px', fontSize: '84px', fontWeight: '900', color: '#FFFFFF', textShadow: '0 4px 20px rgba(0,0,0,.55)', zIndex: 10, fontFamily: '"Inter Tight", sans-serif' });
+  if (arrow) arrow.textContent = '➜';
+  return {
+    sounds: [{ t: 0.06, s: 'pop' }],
+    frame(t) {
+      L.root.style.display = t < 0 || t > d ? 'none' : '';
+      const out = ease.inCubic(seg(t, d - 0.2, d));
+      const sp = spring(t - 0.02, 3, 0.5);
+      card.style.opacity = String(clamp(seg(t, 0.02, 0.12)) * (1 - out));
+      card.style.transform = `translateY(${(1 - Math.min(1, sp)) * 60}px) scale(${(0.86 + 0.14 * sp) * (1 - out * 0.1)})`;
+      if (keySpan) keySpan.style.backgroundSize = '100%';
+      chips.forEach((c, i) => {
+        const s = spring(t - 0.35 - i * 0.12, 3.2, 0.55);
+        c.style.opacity = String(clamp(seg(t, 0.35 + i * 0.12, 0.45 + i * 0.12)));
+        c.style.transform = `scale(${0.8 + 0.2 * Math.min(1.05, s)})`;
+      });
+      if (foot) foot.style.opacity = String(clamp(seg(t, 0.4, 0.55)));
+      if (arrow) {
+        arrow.style.opacity = String(clamp(seg(t, 0.6, 0.75)) * (1 - out));
+        arrow.style.transform = `translateX(${Math.sin(Math.max(0, t - 0.6) * 7) * 10}px)`;
+      }
+    },
+  };
+}

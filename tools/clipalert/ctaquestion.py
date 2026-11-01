@@ -1,7 +1,7 @@
 """ctaquestion.py — the question in the middle of a clip that gets people to comment (Ben, 2026-11-01: "einen Call to
 Action, der wirklich Engagement pusht, selbst wenn die Leute nicht das ganze Video schauen").
 
-stdin: {"text", "guest", "role", "hook"} -> stdout: {"question", "key"}
+stdin: {"text", "guest", "role", "hook"} -> stdout: {"question", "key", "answers"}
 Research behind it (2026-11-01): BTA had 0 comments per 1,000 views; the German peers that grow end every clip with
 a question people can take a side on (LuppenTV "Wer gehört in eure Top 5?": 200-290 comments; TOMorrow and MML: agree
 or disagree with a strong opinion; Hotel Matze: people tell their own story).
@@ -19,10 +19,13 @@ podcast Behind The Athletes, to get viewers to answer in the comments.
   "Was hättest du an seiner Stelle getan?". A ranking question if the clip names several people or options.
 - Anyone gets it without the clip's context: no "er/sie/das" that points nowhere, no insider terms.
 - Never a fact, a number or a name that isn't in the clip. No emoji, no hashtags, not "Was denkst du?" alone.
-key: the 1-2 words (copied exactly from the question) that carry it; they get a green box."""
+key: the 1-2 words (copied exactly from the question) that carry it; they get a green box.
+answers: exactly two short opposite answers a viewer could comment, each starting with a fitting emoji, at most 14
+characters each ("👍 Ja, klar", "👎 Niemals", "🔥 Genial", "🙄 Übertrieben", "💪 Hart, aber fair")."""
 
-SCHEMA = {"type": "object", "properties": {"question": {"type": "string"}, "key": {"type": "string"}},
-          "required": ["question", "key"], "additionalProperties": False}
+SCHEMA = {"type": "object", "properties": {"question": {"type": "string"}, "key": {"type": "string"},
+          "answers": {"type": "array", "items": {"type": "string"}}},
+          "required": ["question", "key", "answers"], "additionalProperties": False}
 
 
 def main():
@@ -35,7 +38,8 @@ def main():
     q = out["question"].strip()
     if out["key"] not in q:
         out["key"] = ""
-    print(json.dumps({"question": q, "key": out["key"]}, ensure_ascii=False))
+    answers = [a.strip()[:18] for a in out.get("answers", [])][:2]
+    print(json.dumps({"question": q, "key": out["key"], "answers": answers}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

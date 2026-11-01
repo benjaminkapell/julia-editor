@@ -64,7 +64,7 @@ async function build(moment, styleKey) {
   // ever drawn in a fallback face and then re-laid out
   await Promise.all([style.display, style.body, style.cond].filter(Boolean).map(f => document.fonts.load(`${f.weight} 100px "${f.font}"`)));
   // the hook title's own faces (heavier Inter, Anton for the headline look)
-  await Promise.all(['850 100px "Inter"', '400 100px "Anton"'].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.all(['850 100px "Inter"', '400 100px "Anton"', '800 100px "Inter Tight"', '600 100px "Inter"'].map(f => document.fonts.load(f).catch(() => {}))); // + the call-to-action cards' faces
   // preload stills and the logo so templates can use them synchronously
   const stills = new Map();
   // every `times` field (any list of seconds), not just "stills"; review clips (?clip=<Short id>) use that Short's frames

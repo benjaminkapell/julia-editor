@@ -73,8 +73,8 @@ export function hookEnd(plan) {
 // DM keyword before the outro): the captions pause while one is on screen, as they wait for the hook. [{s, e}]
 export function titleGaps(plan) {
   const from = hookEnd(plan);
-  return (plan?.moments || []).filter(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic'
-    && (m.content.pos || 'chest') === 'chest' && +m.start >= from).map(m => ({ s: +m.start, e: +m.end }));
+  return (plan?.moments || []).filter(m => m.approved && (m.template === 'cta' || (m.template === 'title' && m.content?.look && m.content.look !== 'classic'
+    && (m.content.pos || 'chest') === 'chest' && +m.start >= from))).map(m => ({ s: +m.start, e: +m.end }));
 }
 // caption groups outside those gaps: one that runs into a gap ends at it, one that runs out of it starts after it
 export const outsideGaps = (groups, gaps = []) => !gaps.length ? groups : groups.flatMap(G => {
