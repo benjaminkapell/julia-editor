@@ -1,6 +1,8 @@
 // Ben's BTA Editor: local server. `node server.mjs` -> http://localhost:4898
 // Started as a copy of BTA Studio (benjaminkapell/bta-studio) on 2026-10-20; runs only on Ben's Mac.
 import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+const spawnDetached = (cmd, args) => { try { spawn(cmd, args, { stdio: 'ignore', detached: true }).unref(); } catch (e) { console.log('[spawn]', e.message); } };
 import { createReadStream, createWriteStream } from 'node:fs';
 import { stat, mkdir, readdir, rm, cp } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -42,7 +44,7 @@ const refreshLibrary = async () => registerLibrary(await listLibrary({ includeDr
 await refreshLibrary();
 await mkdir(PROJECTS, { recursive: true });
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.wav': 'audio/wav' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.wav': 'audio/wav' };
 const STATIC = ['/public/', '/engine/', '/shared/', '/assets/', '/node_modules/three/', '/node_modules/gsap/', '/node_modules/d3-geo/', '/node_modules/d3-array/', '/node_modules/internmap/', '/node_modules/topojson-client/', '/projects/', '/library/', '/slides/'];
 
 // made for this video: after planning, every moment gets its own new graphic (lib/bespoke.mjs)
@@ -223,6 +225,19 @@ async function api(req, res, url) {
     const f = join(tmpdir(), `bta-clipstill-${clip}-${t.toFixed(2)}.jpg`);
     try { await stat(f); } catch { await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(ROOT, 'testclips', clip + '.mp4'), '-frames:v', '1', '-q:v', '2', f]).catch(() => {}); }
     return serveFile(req, res, f);
+  }
+  // the phone (public/m/): rendered clips with their posting kit, newest first
+  if (parts[1] === 'mobile' && parts[2] === 'clips' && method === 'GET') {
+    const out = [];
+    for (const id of (await readdir(PROJECTS)).filter(f => !f.startsWith('.'))) {
+      const P = await readJSON(join(PROJECTS, id, 'project.json'));
+      if (!P?.rendered || P.archived || !(await stat(join(projDir(id), 'final.mp4')).catch(() => null))) continue;
+      const post = await readJSON(join(PROJECTS, id, 'post.json'), {});
+      out.push({ id, name: P.name, guest: P.guest || P.engine?.speaker || '', duration: P.duration, rendered: P.rendered, posted: !!P.posted,
+        video: `/projects/${id}/final.mp4?v=${encodeURIComponent(P.rendered)}`, poster: `/api/projects/${id}/still?t=1`,
+        caption: post.caption || '', hashtags: post.hashtags || [], comment: post.comment || '' });
+    }
+    return send(res, 200, out.sort((a, b) => b.rendered.localeCompare(a.rendered)).slice(0, 40));
   }
   // comments under BTA's TikTok posts with drafted replies (lib/comments.mjs)
   if (parts[1] === 'comments') {
@@ -722,6 +737,8 @@ createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname === '/' || url.pathname === '/index.html') return serveFile(req, res, join(ROOT, 'public', 'index.html'));
+    // the editor on Ben's iPhone (public/m/, reached through Tailscale)
+    if (url.pathname === '/m' || url.pathname === '/m/') return serveFile(req, res, join(ROOT, 'public', 'm', 'index.html'));
     if (STATIC.some(p => url.pathname.startsWith(p))) {
       const f = normalize(join(ROOT, decodeURIComponent(url.pathname)));
       if (!f.startsWith(ROOT)) return send(res, 403, { error: 'forbidden' });
@@ -733,6 +750,9 @@ createServer(async (req, res) => {
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
 if (PORT === 4898) await resumeShows();
+// the phone reaches the editor through Tailscale, so the Mac stays awake while it runs, on power only (caffeinate -s;
+// a closed lid still sleeps). Ben, 2026-11-01: "Ja, meistens" an und online.
+if (PORT === 4898) spawnDetached('caffeinate', ['-s', '-w', String(process.pid)]);
 if (PORT === 4898) for (const id of await readdir(PROJECTS)) {
   const p = await readJSON(join(PROJECTS, id, 'project.json'));
   if (p && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(p.status)) await patch(join(PROJECTS, id), { status: 'error', error: 'The app was closed while this was running. Click "Try again".' });

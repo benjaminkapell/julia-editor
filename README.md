@@ -66,6 +66,10 @@ Ben, 2026-10-31: a slideshow builder that doesn't look like AI slop. The look co
 
 Ben, 2026-11-01: a smart reply to each comment that still gets the person to the full episode, not "Danke! Hier der Link". Every post of the last 30 days on @behindtheathletes, every top-level comment, a reply drafted for each (Ben chose all comments). Fetched without login through TikTok's web comment endpoint (`/api/comment/list/`, unofficial, curl_cffi), on "Fetch new comments" and after the 07:00 morning job. Each post is matched to its clip, slideshow or (by the guest's name) episode, so Claude knows what was said and the episode's other moments; replies answer the comment and tease one concrete thing from the episode. Facts only from that material. Links in TikTok comments can't be tapped, so the way to the episode is the DM keyword **FOLGE** (TikTok's keyword reply, set up by Ben in the app, sends the links). Max 150 characters (TikTok's limit). Comments the account already answered in TikTok are found and marked; "Answered" ticks the rest; "Write again" takes an optional note. Nothing is posted from the editor. State in `clip-alerts/comments/`. Later (Ben): video replies from the archive.
 
+## On the iPhone (`public/m/`, Tailscale)
+
+Ben, 2026-11-01: the logins are on his phone, so comments were copied over WhatsApp. `/m` is a phone web app on the home screen (iPhone, Safari): **Comments** (edit the reply, "Copy & open TikTok" jumps into the TikTok app with TikTok's `snssdk1233://aweme/detail/<id>` link, Answered, Rewrite with a note), **Clips** (rendered clips: play, load, then "Save video" through the share sheet; copy caption; posted) and **Slides** (all slides into Photos the same way). iOS only opens the share sheet right after a tap, so files load first and a second tap saves. The phone reaches the Mac through Tailscale (`tailscale serve --bg 4898`: HTTPS inside Ben's tailnet only, never Funnel), so the server keeps listening on 127.0.0.1. While the editor runs, `caffeinate -s` keeps the Mac awake on power (a closed lid still sleeps).
+
 ## Inherited from BTA Studio
 
 ## Built for the BTA format
