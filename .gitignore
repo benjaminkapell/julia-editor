@@ -29,3 +29,4 @@ slides/
 
 # YouTube B-roll downloads (lib/broll.mjs), cleaned after 10 days
 broll-cache/
+experiments/diary/work/
