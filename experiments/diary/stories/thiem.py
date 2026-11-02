@@ -54,17 +54,19 @@ EXTRA = [(6.00, 6.46, "US Open"), (193.00, 193.46, "US Open"), (236.38, 237.10, 
          (185.64, 185.78, "but"), (163.32, 163.70, "before")]
 FIX = {"vienna": "Vienna"}
 
-# the match cut's pages: his story in German, "US Open" in the middle of every page
+# the match cut's pages: his own words (English, as spoken), "US Open" in the middle of every page
 MATCH = dict(
     focal="US Open",
-    around=[("sehr hart nach den", "auf dem Boden der Realität"), ("Und dann kamen die", "– und danach die Leere."),
-            ("der Titel bei den", "war kein Glück für immer."), ("Ich dachte, nach den", "wird alles fantastisch.")],
-    text=["Bevor ich ihn gewonnen habe, dachte ich: Wenn ich nie einen Slam gewinne, bin ich für den Rest meines Lebens "
-          "unerfüllt.", "Und wenn ich einen gewinne, wird der Rest meines Lebens fantastisch.", "Ich war wirklich naiv.",
-          "Meine Oma hatte eine Wohnung in einer richtig guten Gegend in Wien.",
-          "Sie hat sie verkauft, um meine Karriere zu finanzieren.", "Kein Sommerurlaub dieses Jahr.",
-          "Kein Skiurlaub dieses Jahr.", "Die Reise ist so viel mehr wert als ein einzelner Titel.",
-          "Ich liebe die Pokale zu Hause."],
+    around=[("crashed to the floor of reality very hard after the", "and also the time after"),
+            ("for me it was kind of a fulfillment, the", "title, but it could have"),
+            ("I mean like the", "title is unbelievable and I love"),
+            ("very hard after the", ". I see everything as a big journey")],
+    text=["Before I won it, I thought that if I'm never gonna win a slam, I'm gonna be unfulfilled for the rest of my "
+          "life.", "And if I'm gonna win a slam, the rest of my life is gonna be amazing.", "I was really naive.",
+          "My grandmother had an apartment in a really good area in Vienna.",
+          "She sold it to finance my career.", "No summer holidays this year.", "No skiing holidays this year.",
+          "I see this journey worth much more than a single title could ever be.",
+          "I love the trophies at home.", "What is worth so much more in life are all the experiences."],
 )
 
 
