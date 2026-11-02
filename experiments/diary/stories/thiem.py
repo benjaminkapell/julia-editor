@@ -1,6 +1,6 @@
 """Dominic Thiem (episode Rb5NT0huHWI "Seine Oma verkaufte die Wohnung – so wurde Dominic Thiem zum Grand Slam ...") on
 what the US Open title did and didn't give him (Ben, 2026-11-02: "Oma + US Open", English as spoken, captions around the
-guest like DOAC's Dana White clip, no music, green cards kept plus a text match cut).
+guest like DOAC's Dana White clip, no music, green cards kept plus a text match cut; the card in English, his words).
 raw.mp4 = a cold open (episode 4115.40-4122.00 s, "I crashed to the floor of reality ... after the US Open") + the
 episode 2490-2620 s + 4075-4220 s; every time below is raw.mp4 time: the first section's time + 6.60. The source's
 camera cuts (raw.mp4 s): Mark 6.6-15.4, 23.4-37.9, 48.4-51.4, 62.4-63.9, 77.9-81.4, 84.4-91.4, 128.9-131.9, 213.4-233.9;
@@ -80,8 +80,8 @@ def shots(o, spoken):
                                                                            # talks at dinner  (3 s, Ben: shorter)
         (o(114.45), "cam", dict(crop="tm", src=114.45)),                   # where my parents discussed how, how bad
                                                                            # the financial situation looks, that no,
-        (o(123.45), "card", dict(text=[(123.74, "Kein Sommerurlaub dieses Jahr."),
-                                       (125.86, "Kein Skiurlaub dieses Jahr.")])),  # no summer holidays ...
+        (o(123.45), "card", dict(text=[(123.74, "No summer holidays this year."),
+                                       (125.86, "No skiing holidays this year.")])),  # no summer holidays ...
         (o(163.30), "cam", dict(crop="tc", src=163.30)),                   # before i won it ... for the rest of my life.
         (o(171.70), "broll", dict(file="Pu1tk569U8w", at=988.7, crop=(240, 0, 1440, 1080))),  # and if i'm gonna win
                                                                            # a slam, ... gonna be amazing.  (US Open
