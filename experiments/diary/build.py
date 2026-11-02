@@ -181,7 +181,32 @@ def build_shots():
             x, y, w, h = CROPS[d["crop"]][0]
             sp = d.get("speed", 1)
             vf = f"setpts={1 / sp}*PTS,fps={FPS},crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,{CAM_LOOK}"
-            ff("-ss", str(d["src"]), "-i", RAW, "-vf", vf, "-frames:v", str(n), *ENC, f)
+            if sp != 1:  # the silent beat: one slowed piece
+                ff("-ss", str(d["src"]), "-i", RAW, "-vf", vf, "-frames:v", str(n), *ENC, f)
+            else:
+                # a shot over a cut in the speech jumps with the sound (Ben, 2026-11-02: the lips ran up to 2 s behind
+                # in the Thiem clip): one piece per spoken part, each from its own place in raw.mp4
+                bits, t = [], 0.0
+                for sa, sb in SEGS:
+                    lo, hi = max(a, t), min(b, t + sb - sa)
+                    if hi - lo > 1e-6:
+                        bits.append((sa + lo - t, frames(lo, hi) if hi < b else n - sum(k for _, k in bits)))
+                    t += sb - sa
+                if not bits or t < b:  # past the speech (the hold): the picture runs on from the given src
+                    bits = bits or [(d["src"], n)]
+                    if sum(k for _, k in bits) < n:
+                        bits[-1] = (bits[-1][0], n - sum(k for _, k in bits[:-1]))
+                pieces = []
+                for j, (src, k) in enumerate(bits):
+                    pf = f"{f[:-4]}_{j}.mp4"
+                    ff("-ss", f"{src:.3f}", "-i", RAW, "-vf", vf, "-frames:v", str(k), *ENC, pf)
+                    pieces.append(pf)
+                if len(pieces) == 1:
+                    os.replace(pieces[0], f)
+                else:
+                    plst = f"{f[:-4]}.txt"
+                    open(plst, "w").write("".join(f"file '{p}'\n" for p in pieces))
+                    ff("-f", "concat", "-safe", "0", "-i", plst, "-c", "copy", f)
         elif kind == "broll":
             # crop: (x, y, w, h) in the source, e.g. to leave out a broadcaster's corner logo
             pre = "crop={2}:{3}:{0}:{1},".format(*d["crop"]) if d.get("crop") else ""
