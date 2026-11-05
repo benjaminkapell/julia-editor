@@ -65,7 +65,7 @@ export const TEMPLATES = {
   title: {
     type: 'overlay', label: 'Top title', min: 1.2, max: 3.5,
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
-    fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] }, pos: { type: 'select', label: 'Position', options: ['chest', 'top'] } },
+    fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] }, pos: { type: 'select', label: 'Position', options: ['chest', 'top'] }, names: { type: 'lines', label: 'Names kept on one line', max: 4 } },
   },
   footage: {
     type: 'cutaway', label: 'Real footage (video)', min: 1, max: 6, starterOnly: true,

@@ -99,18 +99,48 @@ const HOOK_LOOKS = {
   headline: { family: 'Anton', weight: 400, ls: 0.005, padW: 0.3, caps: true, box: null, ink: '#FFFFFF', keyBox: S => S.accent, keyInk: '#FFFFFF' },
 };
 
+// What must stay on one line (Ben, 2026-11-05: "Deutsche Nr." | "1 im Padel" read wrong; the hook is the most important
+// part of the clip): glue[i] = no line break between word i and i + 1.
+//  - the key phrase (the green box) and the guest's name (content.names);
+//  - "Nr. 1", "Platz 3", "Top 100", "Folge 186": a label and its number;
+//  - a number and its unit or currency: "50.000 €", "100 Mio.", "€ 50", "3 Jahre", "90 %".
+const LABEL = /^(nr\.?|no\.?|nummer|platz|rang|top|folge|teil|tag|runde|#)$/i;
+const UNIT = /^(€|euro|\$|dollar|mio\.?|mrd\.?|millionen?|milliarden?|%|prozent|jahre?n?|monate?n?|wochen?|tage?n?|stunden?|minuten?|sekunden?|k|km|kg|kilo|meter|m|grand|punkte?n?|tore?n?|spiele?n?|siege?n?|titel|euro\.?|chf|pfund|£)[.,:!?]?$/i;
+const NUM = /^[€$£]?[\d][\d.,]*[kKmM]?[.,:!?]?$|^(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|hundert|tausend)$/i;
+const plainW = w => w.replace(/[„“"'.,:!?]/g, '').toLowerCase();
+function hookGlue(words, keyRange, names) {
+  const glue = words.map(() => false);
+  for (let i = 0; i < words.length - 1; i++) {
+    const a = words[i], b = words[i + 1];
+    if (LABEL.test(a.replace(/[:,]$/, '')) && NUM.test(b)) glue[i] = true;
+    if (NUM.test(a) && UNIT.test(b)) glue[i] = true;
+    if (/^[€$£]$/.test(a) && NUM.test(b)) glue[i] = true;
+  }
+  if (keyRange) for (let i = keyRange[0]; i < keyRange[1] - 1; i++) glue[i] = true;
+  for (const n of names || []) {
+    const nw = String(n).trim().split(/\s+/).map(plainW);
+    if (nw.length < 2) continue;
+    for (let i = 0; i + nw.length <= words.length; i++) if (nw.every((x, j) => plainW(words[i + j]) === x)) for (let j = 0; j < nw.length - 1; j++) glue[i + j] = true;
+  }
+  return glue;
+}
+// a line shouldn't end on a little word that belongs to the next one ("im", "der", "so" …): allowed, but it costs
+const WEAK_END = /^(im|in|am|an|auf|aus|bei|beim|mit|nach|von|vom|zu|zum|zur|für|über|unter|vor|der|die|das|den|dem|des|ein|eine|einen|einem|einer|und|oder|aber|so|wie|als|wenn|weil|dass|sein|seine|ihr|ihre|the|a|an|of|to|in|on|for|and|with|how|why|what|so)$/i;
+
 // the words split into 1-3 lines and sized so the widest line fills maxW (capped at maxSize):
-// big type stops the scroll; a third line only when it buys clearly bigger type
-function hookLines(words, L, maxW, maxSize) {
+// big type stops the scroll; a third line only when it buys clearly bigger type. Never across a glued pair.
+function hookLines(words, L, maxW, maxSize, glue = []) {
   const ref = 100, w = t => textWidth(t, ref, L.family, L.weight) + ref * L.ls * t.length + ref * L.padW;
   let best = null;
   for (let n = 1; n <= Math.min(3, words.length); n++) {
-    const tries = n === 1 ? [[]] : n === 2 ? words.slice(1).map((_, i) => [i + 1]) : words.slice(1).flatMap((_, i) => words.slice(i + 2).map((_, j) => [i + 1, i + 2 + j]));
+    const tries = (n === 1 ? [[]] : n === 2 ? words.slice(1).map((_, i) => [i + 1]) : words.slice(1).flatMap((_, i) => words.slice(i + 2).map((_, j) => [i + 1, i + 2 + j])))
+      .filter(cuts => cuts.every(c => !glue[c - 1]));
     for (const cuts of tries) {
       const at = [0, ...cuts, words.length], lines = at.slice(1).map((e, i) => words.slice(at[i], e).join(' '));
       const widths = lines.map(w), max = Math.max(...widths);
       const size = Math.min(maxSize, ref * maxW / max);
-      const score = size * [1, 1, 0.97, 0.72][n] - (max - Math.min(...widths)) * 0.01; // fewer lines, then even lines
+      const weak = cuts.filter(c => WEAK_END.test(plainW(words[c - 1]))).length;
+      const score = size * [1, 1, 0.97, 0.72][n] * (1 - 0.12 * weak) - (max - Math.min(...widths)) * 0.01; // fewer lines, then even lines
       if (!best || score > best.score) best = { lines, size: Math.floor(size), score };
     }
   }
@@ -135,7 +165,7 @@ function hookTitle(ctx, look) {
   for (let i = 0; keyWords.length && i + keyWords.length <= words.length; i++) if (keyWords.every((k, j) => words[i + j].replace(/[„“"'.,:!?]/g, '') === k.replace(/[„“"'.,:!?]/g, ''))) { k0 = i; break; }
   const isKey = i => k0 >= 0 && i >= k0 && i < k0 + keyWords.length;
   const maxW = W * safeWidth; // TikTok's For You buttons (shared/safe.mjs)
-  const fit = hookLines(words, look, maxW, look.caps ? 150 : 124);
+  const fit = hookLines(words, look, maxW, look.caps ? 150 : 124, hookGlue(words, k0 >= 0 ? [k0, k0 + keyWords.length] : null, C.names));
   const size = fit.size, lines = fit.lines;
   const padX = size * 0.34, padY = size * (look.caps ? 0.1 : 0.17), lh = size * (look.caps ? 1.12 : 1.22) + (look.box ? padY * 2 - size * 0.2 : 0);
   const wm = ctx.layout?.wordmark;
