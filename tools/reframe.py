@@ -1155,18 +1155,71 @@ def encoder(dest, fps, raw, afilter):
                              "-movflags", "+faststart", dest], stdin=subprocess.PIPE)
 
 
+# The episode's burned-in logo goes, letter by letter (Ben, 2026-11-05: delogo blanked the whole box and smeared it;
+# in the remote episodes, Victoria Kurz, the box sits right at the guest's head and her headphones smeared with it).
+# The letters are the pixels that are white (or the logo's green) in most of a few frames across the clip; in each
+# frame only those that are still logo-coloured are filled (something in front of them, a head, stays as it is), from
+# the picture around them (normalized blur, growing radius). numpy + PIL only.
+def _logo_coloured(a):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (a.min(-1) > 190) | ((g > 160) & (r < 150) & (g - b > 35))
+
+
+def logo_glyphs(raw, f0, f1, box):
+    import numpy as np
+    x, y, w, h = box
+    n, shots = 9, []
+    for i in range(n):
+        f = f0 + round((f1 - f0 - 1) * (i + 0.5) / n)
+        out = subprocess.run(["ffmpeg", "-v", "error", "-i", raw, "-an", "-vf", f"{trim(f, f + 1)},format=rgb24,crop={w}:{h}:{x}:{y}",
+                              "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        if len(out) == w * h * 3:
+            shots.append(np.frombuffer(out, np.uint8).reshape(h, w, 3).astype(np.int16))
+    if not shots:
+        return None
+    share = np.mean([_logo_coloured(a) for a in shots], 0)
+    return share >= 0.55
+
+
+def unlogo(img, box, glyphs):
+    import numpy as np
+    if glyphs is None or not glyphs.any():
+        return img
+    x, y, w, h = box
+    roi = img.crop((x, y, x + w, y + h))
+    a = np.asarray(roi).astype(np.float32)
+    now = glyphs & _logo_coloured(a.astype(np.int16))
+    if not now.any():
+        return img
+    # the letters' soft edges too, but only next to a letter that is visible now
+    hole = np.asarray(Image.fromarray((now * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    known = (~hole).astype(np.float32)
+    cur = a * known[..., None]
+    for rad in (2, 4, 8, 16, 32):
+        num = np.asarray(Image.fromarray(np.clip(cur, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(rad))).astype(np.float32)
+        den = np.asarray(Image.fromarray((known * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(rad))).astype(np.float32) / 255
+        new = (known == 0) & (den > 0.2)
+        if new.any():
+            cur[new] = (num / np.maximum(den[..., None], 1e-3))[new]
+            known[new] = 1
+    a[hole] = cur[hole]
+    out = img.copy()
+    out.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), (x, y))
+    return out
+
+
 class Frames:
     """Source frames in any order: reads forward on one decoder and starts a new one when the timeline jumps back."""
     def __init__(self, raw, f0, f1, W, H, logo=None):
         self.raw, self.f0, self.f1, self.size, self.dec, self.pos = raw, f0, f1, W * H * 3, None, None
-        lx, ly, lw, lh = logo or [round(v * W / 1920) for v in LOGO]
-        self.logo = f"delogo=x={lx}:y={ly}:w={lw}:h={lh}"
+        self.box = logo or [round(v * W / 1920) for v in LOGO]
         self.W, self.H = W, H
+        self.glyphs = logo_glyphs(raw, f0, f1, self.box)
 
     def get(self, f):
         if self.dec is None or f < self.pos:
             self.close()
-            self.dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", self.raw, "-an", "-vf", f"{trim(self.f0 + f, self.f1)},{self.logo}",
+            self.dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", self.raw, "-an", "-vf", trim(self.f0 + f, self.f1),
                                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             self.pos, self.buf = f, None
         while self.pos <= f:
@@ -1176,7 +1229,8 @@ class Frames:
             elif self.buf is None:  # nothing decoded at all: black rather than a crash
                 self.buf = bytes(self.size)
             self.pos += 1  # past the end of the picture: the last frame holds
-        return Image.frombuffer("RGB", (self.W, self.H), self.buf, "raw", "RGB", 0, 1)
+        img = Image.frombuffer("RGB", (self.W, self.H), self.buf, "raw", "RGB", 0, 1)
+        return unlogo(img, self.box, self.glyphs)
 
     def close(self):
         if self.dec:
