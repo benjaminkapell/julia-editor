@@ -1593,6 +1593,7 @@ function review(P) {
       <div class="cutpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Cut out besides pauses · click to cut again (the graphics move along)</div>
         <div class="row" style="flex-wrap:wrap;gap:6px">${[['filler', '“äh” only'], ['repeats', 'Repeats'], ['all', 'All stumbles']].map(([k, t]) => `<button class="btn small cutopt${(P.cutMode || 'filler') === k ? ' primary' : ''}" data-cut="${k}" title="${esc({ filler: 'Only “äh”, “ähm” and pauses (how every clip was cut until 23 Oct)', repeats: 'Also words said twice by mistake: “ich ich ich wollte” → “ich wollte”', all: 'Also broken-off sentence starts and meaningless “also”, “ne?”, “so”, “ja” (Claude marks them; never numbers, names or statements)' }[k])}">${t}</button>`).join('')}</div>
         ${P.wordcheck?.removed?.length ? `<p class="sub" style="font-size:12px;margin:6px 0 0">Taken out: ${P.wordcheck.removed.map(w => `<s>${esc(w)}</s>`).join(' ')}</p>` : ''}</div>
+      <label class="row voicetoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer" title="For a guest on a headphone or laptop microphone: the guest's voice gets clearer and less robotic (a voice model on this Mac). Mark's microphone stays as it is. Switching cuts the clip again (about two minutes); the graphics stay where they are."><input type="checkbox" id="voiceon" ${P.voiceEnhance ? 'checked' : ''}> 🎙 Voice enhancer <span style="font-size:12px;color:var(--muted)">(guest's voice only · cuts again)</span></label>
       <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
       ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
@@ -1615,6 +1616,12 @@ function review(P) {
       try { await api(`/projects/${id}/cut`, { method: 'PUT', body: { mode: b.dataset.cut } }); toast('Cutting again: the clip reloads when it’s done'); route(); }
       catch (err) { toast(err.message); route(); }
     });
+    // the voice enhancer (Ben 2026-11-05: a guest on AirPods sounded robotic): cutting again with or without it
+    engcard.querySelector('#voiceon').onchange = async e => {
+      e.target.disabled = true;
+      try { await api(`/projects/${id}/voice`, { method: 'PUT', body: { on: e.target.checked } }); toast(e.target.checked ? 'Voice enhancer on: cutting again, the clip reloads when it’s done' : 'Voice enhancer off: cutting again with the original sound'); route(); }
+      catch (err) { toast(err.message); route(); }
+    };
     engcard.querySelector('#sfxon').onchange = e => api(`/projects/${id}/sfx`, { method: 'PUT', body: { on: e.target.checked } })
       .then(() => { toast(e.target.checked ? 'Sound effects on: you hear them in the preview, and they’re mixed in at the next render' : 'Sound effects off'); engcard.querySelector('.sfxlevel').hidden = !e.target.checked; loadSfx(); }).catch(x => toast(x.message));
     // how many sounds (Ben 2026-10-24): few is the default, the graphic's biggest moment only

@@ -651,6 +651,17 @@ async function api(req, res, url) {
     catch (e) { return send(res, 500, { error: e.message }); }
     finally { busy.delete(id); }
   }
+  // the voice enhancer switch (Ben, 2026-11-05): the guest's voice made clearer (lib/clipmaker.mjs enhanceVoice), by
+  // cutting again with or without it; the graphics move along as with the cut switch
+  if (sub === 'voice' && method === 'PUT') {
+    if (!P.engine) return send(res, 400, { error: 'Only clips made by the engine can be cut again' });
+    if (busy.get(id)) return send(res, 409, { error: 'The clip is busy, try again in a moment' });
+    const { on } = await body(req);
+    const track = Object.fromEntries(Object.entries(P.track || {}).filter(([k]) => !RECUT_KEYS.includes(k)));
+    await patch(dir, { voiceEnhance: !!on, status: 'analyzing', step: 'Cutting again', progress: 0.02, recutting: true, track });
+    job(id, 'recut', (d, update) => recutClip(d, update));
+    return send(res, 200, { ok: true, voiceEnhance: !!on });
+  }
   // the cut switch (Ben, 2026-10-23): what goes besides pauses ("äh" only, repetitions, all stumbles); cut again from the
   // download on disk, the graphics move with their sentences (recutClip)
   if (sub === 'cut' && method === 'PUT') {

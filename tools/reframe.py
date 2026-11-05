@@ -1240,13 +1240,15 @@ class Frames:
             self.dec = None
 
 
-def render(raw, edit_path, dest, base=None):
+def render(raw, edit_path, dest, base=None, audio=None):
+    """audio: the sound to use instead of raw.mp4's, on raw.mp4's timeline (tools/enhance.py, the voice enhancer)."""
     p = json.load(open(edit_path))
     use_zoom(p.get("zoom_profile", "normal"))  # the creep of the profile the plan was made with (older plans: normal)
     W, H, fps = p["source"]["w"], p["source"]["h"], p["source"]["fps"]
     pieces, shots, halves, band = p["timeline"], p["src_shots"], p.get("halves", []), p.get("band")
     afilter = audio_filter(pieces, p["f0"], fps)
-    outs = [(encoder(dest, fps, raw, afilter), True)] + ([(encoder(base, fps, raw, afilter), False)] if base else [])
+    snd = audio or raw
+    outs = [(encoder(dest, fps, snd, afilter), True)] + ([(encoder(base, fps, snd, afilter), False)] if base else [])
     src = Frames(raw, p["f0"], p["f1"], W, H, p.get("logo"))
     for pc in pieces:
         s = shots[pc["shot"]]
@@ -1293,4 +1295,5 @@ if __name__ == "__main__":
         ZOOM_PROFILE = use_zoom(opt("--zoom"))
         plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"), "--burned" in a)
     elif sys.argv[1] == "render":
-        render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None)
+        render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None,
+               sys.argv[sys.argv.index("--audio") + 1] if "--audio" in sys.argv else None)
