@@ -10,10 +10,15 @@ Ben, 2026-10-22: hooks often made no sense to him as a non-athlete ("Ferrari ruf
    do I get in 2 seconds what this is about and why I should stay? It names what confused it;
 3. while the best one scores below 4 of 5, the writer gets that critique and writes again (twice at most).
 The three best hooks go to the editor (one click to switch); hooks[0] is used.
+Ben, 2026-11-05 (research: TikTok's ad data, Netflix's German subtitle rules, headline studies, OMR's #OMRCuts): every
+hook has a concrete anchor (a number with its unit, a rank, a famous name, a series), a statement with a gap beats a
+question, an unknown guest is introduced by title or stake, the green box goes on the anchor, the text adds what the
+spoken cold open doesn't say, and every number in it must come up in the clip (checked here, not only asked for).
 Research behind the look and the shapes (2026-10-21): peer outliers (DOAC, Front Office Sports, Tom Junkersdorf,
 Kicken & Kohle): framing text that adds to the audio, real stakes, one key word in the green box.
 """
 import json
+import re
 import sys
 
 from llm import ask_json
@@ -27,15 +32,17 @@ First decide who this moment is for (audience):
 Write for that viewer. For "everyone", assume ZERO sports knowledge: no sports jargon, no match results, no "Remontada", no club or league insider terms, unless the hook itself explains them.
 
 Rules
-- German, sentence case, 4–9 words, at most 48 characters. Readable in 2 seconds.
-- Every hook says WHO (a world-famous name, or the person's role in plain words a stranger gets: "ein deutscher Funk-Unternehmer", "ein Torwart", "eine Fußball-Nationalspielerin") and WHAT concretely happened or is at stake. Never "er", "ihm", "seine …", "uns" without saying who; never an unexplained thing ("seine Geräte": which?).
+- German, sentence case, 4–9 words, at most 48 characters in all (it is read in under 3 seconds: German readers take ~17 characters a second).
+- Every hook has an ANCHOR, something concrete the eye catches: a number with its unit ("50.000 €", "mit 26", "3 Monate"), a rank ("Nr. 1", "Top 100", "Olympiasiegerin"), a world-famous name (Messi, Bayern, Olympia, NFL), or the stake in one hard word ("vertragslos", "aussortiert", "pleite"). The anchor comes from the clip, never made up.
+- Every hook says WHO. A world-famous name, or for anyone else their title or stake in plain words a stranger gets ("Deutsche Nr. 1 im Padel", "Ex-BVB-Profi", "ein Handball-Manager", "eine Olympiasiegerin"): a title sells an unknown guest better than their name (the guest's name is on screen anyway). Never "er", "ihm", "seine …", "uns" without saying who; never an unexplained thing ("seine Geräte": which?).
+- Prefer a STATEMENT that opens a gap the clip closes ("…: so viel verdient sie", "Der Grund, warum …", "Das passiert, wenn …", "…, und dann kam der Anruf"): in tests these beat questions. At most one of the 5 hooks may be a question, and only a "Warum/Wie/Was …?" one, never yes/no.
 - One complete, clear thought a stranger understands without the clip. No telegram fragments, no lists after a colon ("Ferrari ruft an: Schumacher-Zeit, seine Geräte" is bad: whose devices? what happened?).
-- Names: only world-famous ones (Ferrari, Schumacher, Messi, Bayern, Real Madrid, PSG, Olympia, NFL). Anyone else is described by role: "ein Handball-Manager", "ein Nationaltorwart", "eine Olympiasiegerin". The guest's name is on screen anyway.
-- Say the surprising thing plainly, with real stakes from the clip (money, a number, a risk, an emotion); hold back the outcome, not the topic.
-- Pick the shape that fits the content: a plain statement, a "Warum …?" question, or a short quote — a quote only with context ("Der Manager zum Star: „…“") and only words really said in the clip (you may cut words at the start or end, never change any).
+- The clip opens with the speaker's strongest line (cold_open, given below when known). The hook adds what that line doesn't say: who this is, what's at stake, the number. Same topic, never the same words, never contradicting it.
+- Promise only what the clip delivers: the number or the claim in the hook must come up in what is said. Hold back the outcome, not the topic.
+- A quote only with context ("Der Manager zum Star: „…“") and only words really said in the clip (you may cut words at the start or end, never change any).
 - Never invent facts. Everything must be supported by the clip text, the episode title or the guest's well-known role.
-- No yes/no questions, no "Hast du dich je gefragt", no "krass", "unglaublich", "schockierend", no emoji, no hashtags.
-- key_word: the ONE word or short phrase (max 3 words, copied exactly from that hook) that carries the stakes: the sum, the number, the famous name or the emotional word.
+- No "Hast du dich je gefragt", no "krass", "unglaublich", "schockierend", no "POV", no emoji, no hashtags.
+- key_word: the ANCHOR, copied exactly from the hook (max 3 words): the sum, the number, the rank, the famous name or the hard stake word. Never a filler like "so viel" or "der Grund" on its own.
 - Trending today: if the clip info has "trending_today", the clip is posted because of that story in today's news. Then at least 3 of
   the 5 hooks name the story, so a viewer who saw the news gets at once why this clip comes now ("trend_hook" is a draft of such a hook).
   The story must really connect to what is said in the clip; never claim the clip is about the news itself if it isn't.
@@ -46,7 +53,7 @@ For each hook (shown for 2 seconds over a podcast clip) judge honestly as that v
 - clear: do I instantly understand what this is about? (1 = no idea, 5 = instantly)
 - pull: do I want to stay and hear the answer? (1 = no, 5 = I have to know)
 - confusing: the words or references that lose you, and what you'd need instead ("Who is Trapp?", "What is a Remontada?", "seine Geräte: whose?"). Empty if nothing.
-Also flag a hook that is misleading compared to what is really said in the clip (misleading: true/false).
+Also flag a hook that is misleading compared to what is really said in the clip, or that promises something (a number, an answer) the clip never delivers (misleading: true/false).
 score = the lower of clear and pull, 0 if misleading."""
 
 W_SCHEMA = {
@@ -79,10 +86,33 @@ def clean(h: dict) -> dict:
 
 def clip_info(c: dict) -> str:
     info = {"guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
-            "current_title": c.get("old", ""), "clip_text": c["text"][:1800]}
+            "current_title": c.get("old", ""), "cold_open": c.get("cold_open", ""), "clip_text": c["text"][:1800]}
     if c.get("trend"):  # made for a trending story (Trends tab, 2026-10-26)
         info.update(trending_today=c["trend"], trend_hook=c.get("trend_hook", ""))
     return json.dumps(info, ensure_ascii=False, indent=1)
+
+
+NUM = re.compile(r"\d[\d.,]*")
+
+
+def digits(t: str) -> set:
+    return {re.sub(r"[.,]", "", m) for m in NUM.findall(t)}
+
+
+def checked(c: dict, h: dict) -> dict:
+    """The rules a model can slip on, checked in code: length, every number of the hook said in the clip, a question
+    ranks below an equally good statement."""
+    said, problems, s = digits(c["text"]), [], h["score"]
+    # small numbers are often said as words ("Nummer eins", "drei Monate"): only bigger ones are checked
+    missing = [n for n in digits(h["hook"]) if n not in said and int(n or 0) > 12]
+    if missing:
+        s, problems = 0, problems + [f"the number {', '.join(missing)} isn't said in the clip"]
+    if len(h["hook"]) > 50:
+        s, problems = min(s, 2), problems + [f"too long to read in 3 s ({len(h['hook'])} characters, max 48)"]
+    if not h["key_word"]:
+        problems.append("no anchor in the green box")
+    rank = s - (0.5 if h["hook"].rstrip().endswith("?") else 0)
+    return {**h, "score": s, "rank": rank, "confusing": "; ".join(filter(None, [h.get("confusing", "")] + problems))}
 
 
 def critique(c: dict, w: dict, hooks: list) -> list:
@@ -91,7 +121,7 @@ def critique(c: dict, w: dict, hooks: list) -> list:
     data = ask_json(CRITIC, f"You are {who}.{news}\n\nWhat is really said in the clip (to judge 'misleading'):\n{c['text'][:1800]}\n\nHooks:\n"
                     + "\n".join(f"{i}. {h['hook']}" for i, h in enumerate(hooks)), C_SCHEMA, effort="low")
     by = {r["index"]: r for r in data["ratings"]}
-    return [{**h, "score": by.get(i, {}).get("score", 0), "confusing": by.get(i, {}).get("confusing", "")} for i, h in enumerate(hooks)]
+    return [checked(c, {**h, "score": by.get(i, {}).get("score", 0), "confusing": by.get(i, {}).get("confusing", "")}) for i, h in enumerate(hooks)]
 
 
 def hook_for(c: dict) -> dict:
@@ -102,10 +132,10 @@ def hook_for(c: dict) -> dict:
             break
         notes = "\n".join(f"- {h['hook']} (score {h['score']}): {h['confusing'] or 'not gripping enough'}" for h in rated)
         w2 = ask_json(WRITER, "The clip:\n" + clip_info(c) + f"\n\nThese hooks were tested on {w['audience']} viewers and did not work well enough:\n{notes}\n"
-                      "Write 5 new hooks that fix exactly these problems: say who and what, plainly.", W_SCHEMA, effort="medium")
+                      "Write 5 new hooks that fix exactly these problems: say who and what, plainly, with a concrete anchor from the clip.", W_SCHEMA, effort="medium")
         rated += critique(c, w2, [clean(h) for h in w2["hooks"] if h.get("hook")][:6])
     seen, top = set(), []
-    for h in sorted(rated, key=lambda h: -h["score"]):
+    for h in sorted(rated, key=lambda h: -h["rank"]):
         if h["hook"].lower() not in seen:
             seen.add(h["hook"].lower())
             top.append({"text": h["hook"], "key": h["key_word"], "score": h["score"]})
