@@ -115,7 +115,15 @@ async function prepareEngine(d, update, id, plan, bespoke = false) {
 // a clip from a moment: its own project, prepared in the background (lib/clipmaker.mjs).
 // plan: Claude's graphics plan right after preparing (the morning job; ~10 min with facts and images).
 // The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
-let prepChain = Promise.resolve();
+// queue: a batch (morning job, new episode, today) runs up to PARALLEL clips at once (Ben, 2026-11-05: "i want them
+// to be running in parallel"; one after another took an hour for three); a click starts right away.
+const PARALLEL = 3;
+let prepRunning = 0;
+const prepWaiting = [];
+const prepSlot = go => new Promise(done => {
+  const start = () => { prepRunning++; go().finally(() => { prepRunning--; prepWaiting.shift()?.(); done(); }); };
+  if (prepRunning < PARALLEL) start(); else prepWaiting.push(start);
+});
 async function makeClip(m, { queue = false, plan = false, bespoke = false, raw = null, brollNote = '' } = {}) {
   const { id, P } = newClipProject(m);
   const dir = projDir(id);
@@ -124,8 +132,7 @@ async function makeClip(m, { queue = false, plan = false, bespoke = false, raw =
   await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan, ...(brollNote ? { brollNote } : {}) });
   await markUsed(m.key, id);
   const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
-  // the morning job prepares its clips one after another; a click starts right away
-  if (queue) prepChain = prepChain.then(go, go); else go();
+  if (queue) prepSlot(go); else go();
   return id;
 }
 // each mined episode's guest: whoever speaks in most of its moments, Mark aside
@@ -799,6 +806,9 @@ createServer(async (req, res) => {
     send(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); send(res, e.code === 409 ? 409 : 500, { error: e.message }); }
 }).listen(PORT, '127.0.0.1', () => console.log(`Ben's BTA Editor on http://localhost:${PORT}`));
+// Playwright listens for SIGTERM (to close its browsers), which takes away Node's own exit on it: a plain `kill` left
+// the server running (2026-11-05). Exit on it again.
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
 if (PORT === 4898) await resumeShows();
@@ -807,6 +817,12 @@ if (PORT === 4898) await resumeShows();
 if (PORT === 4898) spawnDetached('caffeinate', ['-s', '-w', String(process.pid)]);
 if (PORT === 4898) for (const id of await readdir(PROJECTS)) {
   const p = await readJSON(join(PROJECTS, id, 'project.json'));
+  // a clip still waiting for its turn (the queue lives in memory): it simply starts now
+  if (p?.engine && p.status === 'uploaded' && p.step === 'Waiting') {
+    console.log('[resume]', id, p.name);
+    prepSlot(() => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, !!p.autoPlan, false); } finally { done(); } })));
+    continue;
+  }
   if (p && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(p.status)) await patch(join(PROJECTS, id), { status: 'error', error: 'The app was closed while this was running. Click "Try again".' });
   // made-for-this graphics that were still being built: start them again
   const bs = await readJSON(join(PROJECTS, id, 'bespoke.json'));
