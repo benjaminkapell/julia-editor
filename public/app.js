@@ -575,7 +575,7 @@ async function commentsView() {
       if (!full || !alive) continue;
       const cs = full.comments.filter(c => !openOnly || !c.done);
       list.appendChild(h(`<div class="card cmpost"><div class="cmposthead"><div><b>${esc(short(p.desc, 90))}</b>
-          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''} · DM keyword <b>${esc(p.keyword || 'FOLGE')}</b>${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
+          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''}${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
           <button class="btn small" data-open="${esc(p.url)}">Open in TikTok</button></div>
         ${cs.map(c => row(p.id, c)).join('')}</div>`));
     }
