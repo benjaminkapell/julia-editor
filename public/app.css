@@ -489,3 +489,54 @@ body.made-on .madetoggle { color: var(--ink); }
 .tdwk { display: flex; flex-direction: column; gap: 3px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
 .tdwk ul { margin: 6px 0 8px; padding-left: 18px; font-size: 13px; }
 .tdwk .btn { align-self: flex-start; margin-top: auto; }
+
+/* analytics (lib/analytics.mjs) */
+.anpage .libhead { flex-wrap: nowrap; align-items: start; }
+.anctl { gap: 10px; flex: none; }
+.anctl select { height: 40px; width: auto; min-width: 170px; }
+@media (max-width: 900px) { .anpage .libhead { flex-wrap: wrap; } }
+.anpage .ansec { margin-top: 28px; }
+.antiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.antile { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; }
+.antile small { color: var(--muted); font-size: 13px; }
+.antile b { font: 800 34px/1.1 'UI'; letter-spacing: -0.03em; }
+.antile span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anhead { padding: 20px 22px; }
+.anheadline { font: 750 22px/1.3 'UI'; letter-spacing: -0.015em; margin: 0 0 10px; }
+.anhead ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.anpats { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.anpat { padding: 16px 18px; border-left: 4px solid var(--ok); }
+.anpat.bad { border-left-color: var(--err); }
+.anpat h3 { font: 750 17px/1.3 'UI'; margin: 10px 0 6px; }
+.anpat p { margin: 0 0 10px; font-size: 14px; }
+.anagainst { margin: 4px 0 6px !important; font-size: 12px !important; }
+.anchips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.anchip { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; text-align: left; min-width: 0; }
+.anchip:hover { border-color: #CFCFCA; }
+.anchip span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.anchip b { font-size: 13px; } .anchip small { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* first.jpg = four frames of 270 x 480 with 8 px gaps: a thumbnail shows the second (the hook), a strip all four */
+.anthumb { display: inline-block; flex: none; width: var(--w); height: calc(var(--w) * 16 / 9); border-radius: 6px; background-color: var(--soft); background-repeat: no-repeat; background-size: calc(var(--w) * 1104 / 270) 100%; background-position: calc(var(--w) * -278 / 270) 0; }
+.anthumb.strip { width: calc(var(--w) * 1104 / 270); background-position: 0 0; }
+.ancols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; }
+.anlist { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
+.anlist li span { display: block; color: var(--muted); font-size: 13px; }
+.angroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.angroup { padding: 14px 16px; display: grid; gap: 8px; font-size: 14px; }
+.anbarrow { display: grid; grid-template-columns: 1fr 90px 52px; align-items: center; gap: 10px; }
+.anbarrow small { color: var(--muted); }
+.anbarrow i, .anbar { display: block; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.anbarrow em, .anbar em { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+.anbarrow > b { text-align: right; font-variant-numeric: tabular-nums; }
+.antable { overflow-x: auto; }
+.antable table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.antable th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 12px 12px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.antable td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.antable .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.antable .anbar { width: 90px; margin: 6px 0 0 auto; }
+.antable tr.young { opacity: .55; }
+.anpost { min-width: 280px; }
+.anpost b, .anpost small { display: block; }
+.anpost small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.anpost .anfirst { font-style: italic; margin-top: 4px; }
+.anpost .btn { margin: 4px 0 0 -10px; }

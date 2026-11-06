@@ -58,6 +58,7 @@ async function route() {
   if (sm) return slideView(sm[1]);
   if (location.hash.startsWith('#/slides')) return slidesView();
   if (location.hash.startsWith('#/comments')) return commentsView();
+  if (location.hash.startsWith('#/analytics')) return analyticsView();
   if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
@@ -623,6 +624,83 @@ async function commentsView() {
     if (!d.running && (wasRunning || !$('#cmList').children.length)) { for (const k in cache) delete cache[k]; await draw(d); }
     wasRunning = d.running;
     if (d.running) timer = setTimeout(poll, 2000);
+  };
+  poll();
+}
+
+// ---------------- Analytics: why some TikToks work and others don't (lib/analytics.mjs) ----------------
+// Ben, 2026-11-06: once a week (Monday's morning job, or the button) a report on every post made with the editor:
+// the numbers, what each post looks like in its first seconds, and the patterns Claude found, each with its posts.
+const STRENGTH = { klar: 'ready', Hinweis: '', prüfen: 'error' };
+const thumb = (r, w = 54) => r.sheet ? `<span class="anthumb" style="--w:${w}px;background-image:url('/api/analytics/media/${r.id}.jpg')"></span>` : `<span class="anthumb none" style="--w:${w}px"></span>`;
+async function analyticsView() {
+  crumbs.innerHTML = '<b>Analytics</b>';
+  app.innerHTML = '';
+  let alive = true, timer = null, shown = null;
+  stopView = () => { alive = false; clearTimeout(timer); };
+  const page = h(`<div class="anpage"><div class="libhead"><div><h1>Analytics</h1><p class="sub" style="margin:0" id="anSub">Why some of our TikToks work and others don’t: every post made with the editor, its public numbers and its first seconds. Runs by itself every Monday morning.</p></div>
+    <div class="row anctl"><select class="field" id="anPick"></select><button class="btn accent" id="anRun">Run analysis now</button></div></div>
+    <div id="anProg"></div><div id="anBody"></div></div>`);
+  app.appendChild(page);
+  const $ = s => page.querySelector(s);
+  const byId = {};
+  const chip = id => { const r = byId[id]; return r ? `<button class="anchip" data-url="${esc(r.url)}" title="${esc(r.hook || r.desc)}">${thumb(r, 30)}<span><b>${num(r.views)}</b><small>${esc(short(r.hook || r.name || r.desc, 34))}</small></span></button>` : ''; };
+  const draw = R => {
+    const body = $('#anBody');
+    if (!R) { body.innerHTML = `<div class="card panel empty">No report yet. Press Run analysis now (about 10–20 min: every post’s first seconds, then Claude reads them all).</div>`; return; }
+    for (const r of R.posts) byId[r.id] = r;
+    const ok = R.posts.filter(r => !r.young), best = [...ok].sort((a, b) => b.views - a.views)[0], ai = R.ai || {};
+    const maxV = Math.max(...R.posts.map(r => r.views), 1), maxG = Math.max(...R.groups.flatMap(g => g.groups.map(x => x.medianViews || 0)), 1);
+    const delta = r => { const hs = r.history || [], last = hs.at(-1), wk = [...hs].reverse().find(x => Date.parse(last?.[0]) - Date.parse(x[0]) >= 6 * 864e5); return wk ? last[1] - wk[1] : null; };
+    $('#anSub').innerHTML = `Report of ${esc(new Date(R.at).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · ${R.posts.length} posts since the editor (${ok.length} counted, posts younger than ${R.youngHours} h are shown but not counted) · public numbers only. Runs by itself every Monday morning.`;
+    const sec = (title, inner) => inner ? `<section class="ansec"><h2>${title}</h2>${inner}</section>` : '';
+    body.innerHTML = `
+      ${R.error ? `<div class="card panel caerr" style="margin-bottom:14px">${esc(R.error)}</div>` : ''}
+      <div class="antiles">
+        <div class="card antile"><small>Median views since the editor</small><b>${num(R.editor.median ?? 0)}</b><span>before: ${num(R.baseline.median ?? 0)} (${R.baseline.n} posts since January)</span></div>
+        <div class="card antile"><small>Posts over 10,000 views</small><b>${R.editor.share10k} %</b><span>before: ${R.baseline.share10k} %</span></div>
+        <div class="card antile"><small>Posts counted</small><b>${R.editor.n}</b><span>${R.posts.length - ok.length} still too young</span></div>
+        ${best ? `<div class="card antile"><small>Best post</small><b>${num(best.views)}</b><span>${esc(short(best.hook || best.desc, 48))}</span></div>` : ''}
+      </div>
+      ${ai.headline ? `<div class="card panel anhead"><p class="anheadline">${esc(ai.headline)}</p>${(ai.summary || []).length ? `<ul>${ai.summary.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${ai.caution ? `<p class="sub" style="margin:10px 0 0">${esc(ai.caution)}</p>` : ''}</div>` : ''}
+      ${sec('Patterns', (ai.patterns || []).length ? `<div class="anpats">${ai.patterns.map(p => `<div class="card anpat ${p.effect === 'bad' ? 'bad' : 'good'}">
+          <div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag" style="--c:${p.effect === 'bad' ? 'var(--err)' : 'var(--ok)'}">${p.effect === 'bad' ? 'Hurts' : 'Helps'}</span><span class="pill ${STRENGTH[p.strength] ?? ''}">${esc(p.strength)}</span></div>
+          <h3>${esc(p.title)}</h3><p>${esc(p.explain)}</p>
+          <div class="anchips">${p.evidence.map(chip).join('')}</div>
+          ${p.against?.length ? `<p class="sub anagainst">Against it:</p><div class="anchips">${p.against.map(chip).join('')}</div>` : ''}</div>`).join('')}</div>` : '')}
+      <div class="ancols">
+        ${sec('What to do', (ai.recommendations || []).length ? `<ol class="anlist">${ai.recommendations.map(x => `<li><b>${esc(x.text)}</b><span>${esc(x.why)}</span></li>`).join('')}</ol>` : '')}
+        ${sec('What explains nothing', (ai.noEffect || []).length ? `<ul class="anlist">${ai.noEffect.map(x => `<li><b>${esc(x.title)}</b><span>${esc(x.explain)}</span></li>`).join('')}</ul>` : '')}
+        ${sec('Since last week', (ai.changes || []).length ? `<ul class="anlist">${ai.changes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')}
+        ${sec('Watch next week', (ai.next || []).length ? `<ul class="anlist">${ai.next.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')}
+      </div>
+      ${sec('The numbers by feature', `<p class="sub" style="margin:-6px 0 12px">Median views per group, computed from the posts (not by Claude). Small groups say little.</p><div class="angroups">${R.groups.map(g => `<div class="card angroup"><b>${esc(g.name)}</b>${g.groups.map(x => `<div class="anbarrow"><span>${esc(x.label)} <small>(${x.n})</small></span><i><em style="width:${(100 * (x.medianViews || 0) / maxG).toFixed(1)}%"></em></i><b>${num(Math.round(x.medianViews || 0))}</b></div>`).join('')}</div>`).join('')}</div>`)}
+      ${sec('Every post', `<div class="card antable"><table><thead><tr><th>First seconds</th><th>Post</th><th class="r">Views</th><th class="r">Last 7 days</th><th class="r">Likes</th><th class="r">Shares</th><th class="r">Saves</th><th class="r">Comments</th></tr></thead><tbody>
+        ${[...R.posts].sort((a, b) => b.views - a.views).map(r => { const d = delta(r); return `<tr class="${r.young ? 'young' : ''}">
+          <td>${thumb(r, 34).replace('anthumb', 'anthumb strip')}</td>
+          <td class="anpost"><b>${esc(short(r.hook || r.name || r.desc, 70))}</b><small>${esc(r.guest || '')}${r.guest ? ' · ' : ''}${esc({ clip: 'Clip', slides: 'Slideshow', diary: 'Diary', episode: 'Other clip', other: 'Other' }[r.kind] || r.kind)} · ${esc(r.posted)}${r.young ? ' · <b>too young to count</b>' : ''}${r.media?.w && r.media.h < 1920 ? ` · <b style="color:var(--warn)">${r.media.w > r.media.h ? '4:3, ' : ''}${r.media.w}×${r.media.h}</b>` : ''}</small>${r.media?.first8 ? `<small class="anfirst">„${esc(short(r.media.first8, 140))}“</small>` : ''}<button class="btn small ghost" data-url="${esc(r.url)}">Open in TikTok</button></td>
+          <td class="r"><b>${num(r.views)}</b><i class="anbar"><em style="width:${(100 * r.views / maxV).toFixed(1)}%"></em></i></td>
+          <td class="r">${d == null ? '<span class="sub" style="margin:0">–</span>' : `+${num(d)}`}</td>
+          <td class="r">${r.likeRate} %</td><td class="r">${num(r.shares)}</td><td class="r">${num(r.saves)}</td><td class="r">${num(r.comments)}</td></tr>`; }).join('')}
+        </tbody></table></div>`)}`;
+  };
+  const load = async date => { shown = await api(`/analytics/report${date ? '/' + date : ''}`).catch(() => null); if (alive) draw(shown); };
+  page.addEventListener('click', e => { const u = e.target.closest('[data-url]'); if (u) openLink(u.dataset.url); });
+  $('#anPick').onchange = e => load(e.target.value);
+  $('#anRun').onclick = async () => { await api('/analytics', { method: 'POST' }).catch(x => toast(x.message)); clearTimeout(timer); poll(); };
+  let wasRunning = false, first = true;
+  const poll = async () => {
+    if (!alive) return;
+    const d = await api('/analytics').catch(x => (toast(x.message), null));
+    if (!d || !alive) return;
+    $('#anRun').disabled = d.running;
+    $('#anPick').innerHTML = d.reports.length ? d.reports.map(r => `<option value="${r}">${esc(new Date(r).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }))}</option>`).join('') : '<option>No report yet</option>';
+    $('#anPick').disabled = !d.reports.length;
+    $('#anProg').innerHTML = d.running ? `<div class="card panel caprog" style="margin-bottom:14px"><b>${d.total ? `${d.done} of ${d.total} posts` : 'Starting'}</b> <span class="sub" style="margin:0">${esc(d.step || '')}</span></div>`
+      : d.error ? `<div class="card panel caerr" style="margin-bottom:14px"><b>The analysis stopped.</b> ${esc(d.error)}</div>` : '';
+    if (first || (wasRunning && !d.running)) { first = false; await load(); }
+    wasRunning = d.running;
+    if (d.running) timer = setTimeout(poll, 3000);
   };
   poll();
 }

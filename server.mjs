@@ -36,6 +36,7 @@ import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
 import { commentsStatus, refreshComments, getPost, updateComment, setKeyword } from './lib/comments.mjs';
+import { analyticsStatus, runAnalytics, getReport, mediaFile, dailySnapshot, weeklyDue } from './lib/analytics.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
 const PORT = Number(process.env.PORT || 4898);
@@ -165,7 +166,8 @@ async function morning() {
       if (wk && m.key === wk.moment.key) await patch(projDir(id), { week: wk.week });
     }
     // the comments under the latest TikTok posts, with drafted replies (Ben, 2026-11-01: fetched automatically)
-    refreshComments();
+    // then the posts' numbers for their curves, and on Mondays the weekly analysis (lib/analytics.mjs)
+    refreshComments().then(dailySnapshot).then(async () => { if (await weeklyDue()) runAnalytics(); });
   })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
   return mornings;
 }
@@ -267,6 +269,16 @@ async function api(req, res, url) {
       if (parts[3] && method === 'PUT') return send(res, 200, await updateComment(parts[2], parts[3], await body(req)));
     } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
     return send(res, 404, { error: 'unknown comments route' });
+  }
+  // the weekly analysis of the posted TikToks (lib/analytics.mjs)
+  if (parts[1] === 'analytics') {
+    if (!parts[2]) { if (method === 'POST') runAnalytics(); return send(res, 200, await analyticsStatus()); }
+    if (parts[2] === 'report' && method === 'GET') { const r = await getReport(parts[3]); return r ? send(res, 200, r) : send(res, 404, { error: 'No report yet' }); }
+    if (parts[2] === 'media' && parts[3] && method === 'GET') {
+      const f = mediaFile(parts[3].replace(/\.jpg$/, ''));
+      return (await stat(f).catch(() => null)) ? serveFile(req, res, f) : send(res, 404, { error: 'No picture' });
+    }
+    return send(res, 404, { error: 'unknown analytics route' });
   }
   // slideshows for TikTok photo mode (lib/slides.mjs, shared/slides.mjs)
   if (parts[1] === 'slides') {
