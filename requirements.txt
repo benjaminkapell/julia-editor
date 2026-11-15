@@ -1,7 +1,7 @@
 mlx-whisper==0.4.3
 pyobjc-framework-Vision==12.2.2
 pyobjc-framework-Quartz==12.2.2
-yt-dlp==2026.8.19
+yt-dlp==2026.10.26
 youtube-transcript-api==1.2.4
 pillow==11.3.0
 earshot @ git+https://github.com/Leonxlnx/earshot@591fa3e028032e6dce56620a20e932e35667e8d8
