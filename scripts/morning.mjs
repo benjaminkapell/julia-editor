@@ -6,6 +6,7 @@
 import { spawn } from 'node:child_process';
 import { lookup } from 'node:dns/promises';
 import { openSync } from 'node:fs';
+import { readFile, readdir, rm } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,3 +42,30 @@ if (!(await up())) {
 if (process.env.MORNING_DRY) { log('dry run: not starting the morning job'); process.exit(0); }
 const r = await fetch(URL + '/api/engine/morning', { method: 'POST' }).catch(e => ({ ok: false, statusText: e.message }));
 log(r.ok ? 'morning job started' : `couldn't start: ${r.statusText}`);
+
+// paused clips (clip-alerts/resume.json; Ben, 2026-11-16: "pausieren und für den morgigen Run weitermachen", the Mac
+// was overloaded): once the morning's clips are done, each is prepared again ("Try again"), so no more run at once than usual
+const RESUME = join(ROOT, 'clip-alerts', 'resume.json');
+const resume = JSON.parse(await readFile(RESUME, 'utf8').catch(() => 'null'));
+if (resume?.projects?.length) {
+  const json = f => readFile(f, 'utf8').then(JSON.parse, () => null);
+  const today = new Date().toLocaleDateString('sv-SE');
+  const busy = async () => {
+    for (const id of await readdir(join(ROOT, 'projects')).catch(() => [])) {
+      const P = await json(join(ROOT, 'projects', id, 'project.json'));
+      if (P && !P.archived && ['analyzing', 'planning', 'rendering', 'uploaded'].includes(P.status)) return true;
+    }
+    return false;
+  };
+  // the morning job first refreshes the archive, then marks today's picks and starts them: wait for that, then for idle
+  for (let i = 0; i < 240; i++) { // at most 4 hours
+    const started = (await json(join(ROOT, 'clip-alerts', 'engine.json')))?.morning?.date === today;
+    if ((started || i >= 60) && !(await busy())) break;
+    await new Promise(r => setTimeout(r, 60 * 1000));
+  }
+  for (const id of resume.projects) {
+    const r = await fetch(`${URL}/api/projects/${id}/analyze`, { method: 'POST' }).catch(e => ({ ok: false, statusText: e.message }));
+    log(r.ok ? `resumed ${id}` : `couldn't resume ${id}: ${r.statusText}`);
+  }
+  await rm(RESUME, { force: true });
+}
