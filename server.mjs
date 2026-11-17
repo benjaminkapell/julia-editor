@@ -35,6 +35,7 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
+import { BRANDS } from './lib/brands.mjs';
 import { commentsStatus, refreshComments, getPost, updateComment, setKeyword } from './lib/comments.mjs';
 import { analyticsStatus, runAnalytics, getReport, mediaFile, dailySnapshot, weeklyDue } from './lib/analytics.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
@@ -82,6 +83,7 @@ const posting = new Set();
 async function autoPost(dir, id) {
   const old = await readJSON(join(dir, 'post.json'), null);
   if (old?.edited || posting.has(id)) return;
+  if ((await readJSON(join(dir, 'project.json'), {})).brand) return; // the posting kit speaks as BTA: not for another brand yet
   posting.add(id);
   try { await makeCover(dir, PORT, await writePost(dir, { terms: old?.terms || '' })); }
   catch (e) { console.log('[post]', e.message.slice(0, 300)); }
@@ -131,7 +133,7 @@ async function makeClip(m, { queue = false, plan = false, bespoke = false, raw =
   await mkdir(dir, { recursive: true });
   if (raw) await cp(raw, join(dir, 'raw.mp4')); // a clip the team already cut (lib/shorts.mjs): no download
   await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan, ...(brollNote ? { brollNote } : {}) });
-  await markUsed(m.key, id);
+  if (!m.brand) await markUsed(m.key, id); // another brand's clip isn't a BTA moment
   const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
   if (queue) prepSlot(go); else go();
   return id;
@@ -396,6 +398,24 @@ async function api(req, res, url) {
       if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
     } catch (e) { return send(res, e.code || 500, { error: e.message }); }
     return send(res, 404, { error: 'not found' });
+  }
+  // a finished video of another brand (lib/brands.mjs; Ben, 2026-11-17: Julia Derndinger's Mallorca videos): the whole
+  // file is the clip (no download, no cold open); pause cut, camera, captions, hook title, name tag like an engine clip
+  if (parts[1] === 'local' && method === 'POST') {
+    const brand = url.searchParams.get('brand') || '', b = BRANDS[brand];
+    if (!b) return send(res, 400, { error: `Unknown brand "${brand}"` });
+    await mkdir(IMPORTS, { recursive: true });
+    const name = (url.searchParams.get('name') || 'video.mov').replace(/[^\w. ()-]/g, '_');
+    const up = join(IMPORTS, `local-${Date.now()}${extname(name).toLowerCase() || '.mov'}`), raw = up + '.mp4';
+    await pipeline(req, createWriteStream(up));
+    try {
+      // phone footage (HEVC .mov) -> the same x264 the YouTube sections get, so every tool reads it the same way
+      await run('ffmpeg', ['-y', '-v', 'error', '-i', up, '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', raw]);
+      const dur = +(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', raw])).trim();
+      const m = { key: `local:${brand}:${name}`, local: true, brand, source: 'local', name: name.replace(/\.\w+$/, ''),
+        episode_title: name.replace(/\.\w+$/, ''), start_seconds: 0, end_seconds: dur, speaker: b.speaker, speaker_role: b.role, hook_title: '', hook_line: '' };
+      return send(res, 200, { id: await makeClip(m, { raw }) });
+    } finally { await rm(up, { force: true }); setTimeout(() => rm(raw, { force: true }).catch(() => {}), 60000); }
   }
   // a long video of clips the team already cut, black pauses between them (lib/shorts.mjs): one project per clip;
   // the same clips again (without burned-in captions) only swap the video in those projects

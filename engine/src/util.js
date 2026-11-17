@@ -41,7 +41,7 @@ export const rand = s => {
 };
 
 export function el(tag, parent, style = {}, attrs = {}) {
-  const ns = ['svg', 'path', 'g', 'circle', 'rect', 'defs', 'linearGradient', 'stop', 'clipPath', 'mask', 'ellipse', 'line', 'polyline'].includes(tag);
+  const ns = ['svg', 'path', 'g', 'circle', 'rect', 'defs', 'linearGradient', 'stop', 'clipPath', 'mask', 'ellipse', 'line', 'polyline', 'polygon'].includes(tag);
   const e = ns ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   Object.assign(e.style, style);

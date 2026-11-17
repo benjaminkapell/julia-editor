@@ -77,6 +77,11 @@ export const TEMPLATES = {
     use: 'A white sticker card under the face: a question for the comments with two answers and an arrow to the comment button ("ask"), or the DM keyword for the full episode ("dm"). Added by the engine, not planned by Claude.',
     fields: { kind: { type: 'select', label: 'Kind', options: ['ask', 'dm'] }, label: { type: 'text', label: 'Label (green pill)' }, text: { type: 'text', label: 'Text' }, key: { type: 'text', label: 'Key word (gets the box)' }, answers: { type: 'lines', label: 'Two answers', max: 2 }, foot: { type: 'text', label: 'Small line under it' } },
   },
+  xmark: {
+    type: 'overlay', label: 'Red X', min: 0.8, max: 2.5, starterOnly: true,
+    use: 'Ben\'s red X slams onto the picture under the face: a "no", a myth, a wrong number. Optional word in a box under it.',
+    fields: { label: { type: 'text', label: 'Word under the X (optional)' } },
+  },
   pip: {
     type: 'split', label: 'Split screen', min: 1.6, max: 4,
     use: 'The speaker shrinks into a card and 1-3 phrases appear beside it. For explanations, steps, summaries.',

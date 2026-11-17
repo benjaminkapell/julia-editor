@@ -10,6 +10,12 @@ export const CAPTION_PRESETS = {
     font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#02E576', key: '#51A051', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
     mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
   },
+  julia: {
+    // Julia Derndinger's clips (lib/brands.mjs): the BTA style, with her look's red instead of BTA green
+    name: 'Julia style', blurb: 'White, bold, black contour, the spoken word lights up red, a few words at a time',
+    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
+    mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
+  },
   karaoke: {
     name: 'Karaoke line', blurb: 'A whole line stays, each word fills green as it is spoken',
     font: 'Inter', weight: 800, size: 54, color: '#FFFFFF', hi: '#51A051', key: '#51A051', keyLook: 'bigger', effect: 'shadow', upper: false, anim: 'fade',

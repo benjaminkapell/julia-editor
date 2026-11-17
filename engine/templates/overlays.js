@@ -260,12 +260,12 @@ function classicTitle(ctx) {
 // button; "dm": the same card with „✈️ Ganze Folge“, „Schreib uns BEATE per DM“ and a line on what they get.
 // Placed under the face like the hook title (the captions pause meanwhile, shared/captions.mjs titleGaps).
 export function cta(ctx) {
-  const { content: C, d } = ctx, W = stage.W, H = stage.H;
+  const { style: S, content: C, d } = ctx, W = stage.W, H = stage.H;
   const L = layer(ctx);
   const left = SAFE.left * W, width = safeWidth * W;
   const card = el('div', L.root, { position: 'absolute', left: left + 'px', width: width + 'px', boxSizing: 'border-box', padding: '30px 36px 34px', background: '#FFFFFF',
     borderRadius: '34px', boxShadow: '0 18px 50px rgba(0,0,0,.35)', fontFamily: '"Inter Tight", "Inter", sans-serif', color: '#111111', transformOrigin: '50% 100%', zIndex: 10 });
-  const pill = el('div', card, { display: 'inline-flex', alignItems: 'center', gap: '10px', background: '#02E576', color: '#0B2A17', fontWeight: '800', fontSize: '30px', letterSpacing: '.01em', padding: '10px 20px', borderRadius: '99px' });
+  const pill = el('div', card, { display: 'inline-flex', alignItems: 'center', gap: '10px', background: S.hot || '#02E576', color: S.hotInk || '#0B2A17', fontWeight: '800', fontSize: '30px', letterSpacing: '.01em', padding: '10px 20px', borderRadius: '99px' });
   pill.textContent = C.label || (C.kind === 'dm' ? '✈️ Ganze Folge' : '💬 Kommentiere!');
   const q = el('div', card, { marginTop: '18px', fontWeight: '800', fontSize: '58px', lineHeight: '1.08', letterSpacing: '-.025em', position: 'relative' });
   // the key word(s) get the green box, like the hook title's
@@ -274,7 +274,7 @@ export function cta(ctx) {
   let keySpan = null;
   if (at >= 0) {
     q.append(document.createTextNode(text.slice(0, at)));
-    keySpan = el('span', q, { background: '#02E576', borderRadius: '12px', padding: '0 10px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' });
+    keySpan = el('span', q, { background: S.hot || '#02E576', ...(S.hot ? { color: S.hotInk } : {}), borderRadius: '12px', padding: '0 10px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' });
     keySpan.textContent = key;
     q.append(document.createTextNode(text.slice(at + key.length)));
   } else q.textContent = text;
@@ -319,6 +319,41 @@ export function cta(ctx) {
       if (arrow) {
         arrow.style.opacity = String(clamp(seg(t, 0.6, 0.75)) * (1 - out));
         arrow.style.transform = `translateX(${Math.sin(Math.max(0, t - 0.6) * 7) * 10}px)`;
+      }
+    },
+  };
+}
+
+// "xmark": Ben's red X (Downloads/x-30465_1280.png, the same 12-point shape, #EB0000) slams onto the picture under the
+// face for a "no", a myth, a number that's wrong (Ben, 2026-11-17, Julia Derndinger's clips). Overshoot in, small
+// settle wobble, hold, quick shrink out. content.label: an optional word in a box under it.
+export function xmark(ctx) {
+  const { style: S, content: C, d } = ctx, W = stage.W, D = disp(S);
+  const L = layer(ctx);
+  const size = 460, cx = W / 2, cy = stage.H * 0.4; // over the middle, like the TikTok "wrong" X: one beat, then gone
+  const P = '0,243 243,0 640,396 1036,0 1280,243 883,640 1280,1036 1036,1280 640,883 243,1280 0,1036 396,640';
+  const g = el('g', L.paint);
+  el('polygon', g, {}, { points: P, fill: 'rgba(0,0,0,0.35)', transform: 'translate(22 26)' });
+  el('polygon', g, {}, { points: P, fill: S.accent === '#51A051' ? '#EB0000' : S.accent });
+  // the word under it: one box with its text, moving with the X (a band drawn on its own showed empty, like a censor bar)
+  const label = (C.label || '').trim();
+  const box = label ? el('div', L.root, { position: 'absolute', left: cx + 'px', top: (cy + size * 0.5 + 40) + 'px', transform: 'translate(-50%, 0)',
+    background: S.band, color: S.onBand, fontFamily: `"${D.family}", sans-serif`, fontWeight: String(D.weight), letterSpacing: D.ls + 'em',
+    fontSize: Math.round(84 * D.k) + 'px', lineHeight: '1.1', padding: '10px 26px 14px', borderRadius: '14px', whiteSpace: 'nowrap', zIndex: 10, transformOrigin: '50% 0' }) : null;
+  if (box) box.textContent = label;
+  return {
+    sounds: [{ t: 0.04, s: 'buzzer' }], // lib/sfx.mjs: the "wrong" buzzer as it lands
+    frame(t) {
+      L.root.style.display = t < 0 || t > d ? 'none' : '';
+      const sIn = spring(t, 2.6, 0.42), out = ease.inCubic(seg(t, d - 0.16, d));
+      const s = Math.max(0, (0.2 + 0.8 * sIn) * (1 - out)) * size / 1280;
+      const rot = -12 * (1 - clamp(t / 0.3)) + Math.sin(Math.max(0, t - 0.3) * 18) * 2.5 * Math.exp(-Math.max(0, t - 0.3) * 6);
+      g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${rot}) scale(${s}) translate(-640 -640)`);
+      g.setAttribute('opacity', String(clamp(t / 0.06) * (1 - out)));
+      if (box) {
+        const b = spring(Math.max(0, t - 0.1), 3, 0.55);
+        box.style.opacity = String(clamp((t - 0.1) / 0.08) * (1 - out));
+        box.style.transform = `translate(-50%, 0) scale(${Math.max(0, (0.6 + 0.4 * b) * (1 - out * 0.3))})`;
       }
     },
   };

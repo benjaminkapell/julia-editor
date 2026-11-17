@@ -32,5 +32,13 @@ export const STYLES = {
     display: { font: 'Inter', weight: 800, ls: -0.045 }, body: { font: 'Inter', weight: 600, ls: -0.01 }, cond: { font: 'Bebas Neue', weight: 400, ls: 0.01 },
     overlayInk: '#FFFFFF', logo: '/assets/brand/bta-wordmark-dark.png',
   },
+  // Julia Derndinger's clips (lib/brands.mjs; Ben, 2026-11-17): no brand colours yet, so a neutral look with one red
+  // accent (the red of Ben's X, #EB0000) and no BTA logo
+  julia: {
+    name: 'Julia', blurb: 'Neutral: white, black type, one red accent. No BTA logo.',
+    bg: '#FFFFFF', ink: '#0B0B0B', muted: '#6B6B6B', accent: '#EB0000', accent2: '#0B0B0B', paint: '#EB0000', band: '#0B0B0B', onBand: '#FFFFFF', hot: '#EB0000', hotInk: '#FFFFFF', // hot: the CTA card's pill and key word
+    display: { font: 'Inter', weight: 800, ls: -0.045 }, body: { font: 'Inter', weight: 600, ls: -0.01 }, cond: { font: 'Bebas Neue', weight: 400, ls: 0.01 },
+    overlayInk: '#FFFFFF', logo: null,
+  },
 };
 export const DEFAULT_STYLE = 'black';

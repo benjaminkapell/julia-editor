@@ -668,7 +668,7 @@ def scale_at(p, pieces_fps, k, events):
     return p["level"] * (1 + CREEP * frac) * zoom_at(events, k / fps)
 
 
-def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None, keep_path=None, burned=False):
+def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=None, drop_path=None, keep_path=None, burned=False, no_logo=False):
     info = probe(raw)
     fps, W, H = info["fps"], info["w"], info["h"]
     # the clip ends in the pause after its last word, not on Whisper's rough word end (land)
@@ -707,7 +707,8 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
                 texts.extend(caption_boxes(str(p)))
 
     # the episode's logo, in source pixels (the samples are 960 wide)
-    logo = find_logo(first, W, H)
+    # no_logo: footage that never had the BTA logo (another brand, lib/brands.mjs): [] = nothing to take out
+    logo = [] if no_logo else find_logo(first, W, H)
     band = caption_band(texts) if burned else None
     if burned:
         print(f"reframe: burned-in captions at {band}", file=sys.stderr)
@@ -1212,9 +1213,9 @@ class Frames:
     """Source frames in any order: reads forward on one decoder and starts a new one when the timeline jumps back."""
     def __init__(self, raw, f0, f1, W, H, logo=None):
         self.raw, self.f0, self.f1, self.size, self.dec, self.pos = raw, f0, f1, W * H * 3, None, None
-        self.box = logo or [round(v * W / 1920) for v in LOGO]
+        self.box = None if logo == [] else (logo or [round(v * W / 1920) for v in LOGO])
         self.W, self.H = W, H
-        self.glyphs = logo_glyphs(raw, f0, f1, self.box)
+        self.glyphs = logo_glyphs(raw, f0, f1, self.box) if self.box else None
 
     def get(self, f):
         if self.dec is None or f < self.pos:
@@ -1230,7 +1231,7 @@ class Frames:
                 self.buf = bytes(self.size)
             self.pos += 1  # past the end of the picture: the last frame holds
         img = Image.frombuffer("RGB", (self.W, self.H), self.buf, "raw", "RGB", 0, 1)
-        return unlogo(img, self.box, self.glyphs)
+        return unlogo(img, self.box, self.glyphs) if self.box else img
 
     def close(self):
         if self.dec:
@@ -1293,7 +1294,7 @@ if __name__ == "__main__":
         a = sys.argv
         opt = lambda k: a[a.index(k) + 1] if k in a else None
         ZOOM_PROFILE = use_zoom(opt("--zoom"))
-        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"), "--burned" in a)
+        plan(a[2], a[3], float(a[4]), float(a[5]), a[6], opt("--emphasis"), opt("--transcript-out"), opt("--drop"), opt("--keep"), "--burned" in a, "--no-logo" in a)
     elif sys.argv[1] == "render":
         render(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None,
                sys.argv[sys.argv.index("--audio") + 1] if "--audio" in sys.argv else None)

@@ -35,6 +35,9 @@ def check_login() -> None:
 def ask_json(system: str, user: str, schema: dict, effort: str = "medium") -> dict:
     """One structured-output call. Raises ValueError on an unparseable result."""
     CWD.mkdir(parents=True, exist_ok=True)  # empty dir, so no project CLAUDE.md leaks in
+    # a clip of another brand (lib/brands.mjs, e.g. Julia Derndinger): its context comes first and overrides the BTA one
+    if os.environ.get("EDITOR_SHOW"):
+        system = f"IMPORTANT CONTEXT, overrides everything below: {os.environ['EDITOR_SHOW']}\n\n{system}"
     cmd = ["claude", "-p", "--model", MODEL, "--system-prompt", system, "--tools", "",
            "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
            "--effort", effort, "--output-format", "json", "--json-schema", json.dumps(schema)]
