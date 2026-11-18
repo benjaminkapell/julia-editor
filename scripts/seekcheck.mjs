@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = process.env.BROLL_PORT || 4898;
+const PORT = process.env.BROLL_PORT || 4988;
 const only = process.argv.slice(2);
 const slugs = readdirSync(join(ROOT, 'library')).filter(s => existsSync(join(ROOT, 'library', s, 'scene.js')) && (!only.length || only.includes(s)));
 const tmp = mkdtempSync(join(tmpdir(), 'seekcheck-'));

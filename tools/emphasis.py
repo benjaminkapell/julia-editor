@@ -19,9 +19,11 @@ You get the clip's words, each with its index and time.
    - Each pick is ONE word: the word the zoom lands on (usually the last word of the key phrase).
    - Picks at least 4 seconds apart; none in the first 2 seconds.
    - strength 2 only for the single biggest moment (it gets a fast snap zoom), otherwise 1 (a slow push).
-2. cold_open: the clip will OPEN with its most gripping line before the story starts (a teaser). Pick a self-contained phrase of 1.5 to 3.5 seconds,
+2. cold_open: the clip will OPEN with its most gripping line before the story starts (a teaser). Pick a self-contained phrase of 1.5 to 4.5 seconds (Julia speaks calmly: a whole short sentence is fine),
    from after the first 5 seconds, that makes people want to know the rest: the punchline, a number, a name with a twist. start_index and end_index
-   are the first and last word of that phrase (inclusive)."""
+   are the first and last word of that phrase (inclusive).
+   It must make sense to someone who hears nothing else: it starts where a sentence or clause starts (never mid-phrase like "ersten Baumarkt
+   gegründet"), never with a pronoun that points back ("er hat …", "das war …", "sie …"), and ends where the thought ends."""
 SCHEMA = {"type": "object", "properties": {"picks": {"type": "array", "items": {"type": "object", "properties": {
     "index": {"type": "integer"}, "strength": {"type": "integer"}, "why": {"type": "string"}},
     "required": ["index", "strength", "why"], "additionalProperties": False}},
@@ -47,12 +49,25 @@ def main(transcript, start, end, dest):
         # too short to land ("eine große Diskrepanz", 1.1 s): grow it back to the start of its clause ("Es gibt eine
         # große Diskrepanz"), then, if still short, on to the end of the clause; never past 4.5 s
         clause_end = lambda i: re.search(r"[,.!?…]$", words[i]["w"])
+        # how long a stretch lasts once the pause cut has run (pauses over 0.28 s go): Julia pauses inside sentences, so
+        # her whole-sentence teasers measured 5.8 s raw and were dropped, though they play in about 4.5 (2026-11-18)
+        def L(i, j):
+            return sum(words[k]["e"] - words[k]["s"] for k in range(i, j + 1)) + sum(min(0.28, max(0.0, words[k + 1]["s"] - words[k]["e"])) for k in range(i, j))
         if 0 <= a <= b < len(words):
-            while words[b]["e"] - words[a]["s"] < 1.5 and a > 0 and not clause_end(a - 1) and words[b]["e"] - words[a - 1]["s"] <= 4.5:
+            # it starts where its sentence or clause starts (Julia Editor, 2026-11-18: "ersten Baumarkt gegründet, …" began
+            # mid-phrase), within 5.5 s; a leading "Und" / "Aber" / "Also" goes
+            s0 = a
+            while s0 > 0 and not clause_end(s0 - 1) and L(s0 - 1, b) <= 5.5:
+                s0 -= 1
+            if s0 == 0 or clause_end(s0 - 1):
+                a = s0
+            while a < b and re.sub(r"[^\wäöüß]", "", words[a]["w"].lower()) in {"und", "aber", "also", "ja", "na"}:
+                a += 1
+            while L(a, b) < 1.5 and a > 0 and not clause_end(a - 1) and L(a - 1, b) <= 5.5:
                 a -= 1
-            while words[b]["e"] - words[a]["s"] < 1.1 and b + 1 < len(words) and not clause_end(b) and words[b + 1]["e"] - words[a]["s"] <= 4.5:
+            while L(a, b) < 1.1 and b + 1 < len(words) and not clause_end(b) and L(a, b + 1) <= 5.5:
                 b += 1
-        if 0 <= a <= b < len(words) and 1.1 <= words[b]["e"] - words[a]["s"] <= 4.5 and words[a]["s"] - start >= 4:
+        if 0 <= a <= b < len(words) and 1.1 <= L(a, b) <= 5.5 and words[a]["s"] - start >= 4:
             # a little air after the last word, but never into the next one ("…zwischen dem, was")
             end = words[b]["e"] + 0.12 if b + 1 >= len(words) else min(words[b]["e"] + 0.12, words[b + 1]["s"] - 0.03)
             cold = {"s": round(words[a]["s"] - start - 0.05, 3), "e": round(end - start, 3),

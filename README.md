@@ -1,14 +1,28 @@
-# Ben's BTA Editor
+# Julia Editor
 
-Ben's own TikTok engine for **Behind The Athletes** (@behindtheathletes), local on his Mac only. It decides which moment of which episode to post today, cuts it into a 9:16 clip with captions, zooms, hook title and name tag, adds motion graphics on request, and opens the result as an editable **CapCut** project.
+Ben's local editor for **Julia Derndinger's** videos (serial founder, sparring partner for founders): her phone videos in, finished 9:16 clips for **TikTok and Instagram Reels** out. Runs only on Ben's Mac, on port **4988** (library builds 4989).
 
-Started on 2026-10-20 as a copy of the team's BTA Studio (`benjaminkapell/bta-studio`, port 4858) after the TikTok kickoff with Lucas: Ben owns TikTok, one clip a day from Thursday 2026-10-22. The team app stays as it is; everything automated lives here. Port **4898** (library builds 4979).
+Copied on 2026-11-18 from Ben's BTA Editor (`benjaminkapell/bens-bta-editor`, with its history) and kept completely separate from it (Ben: "keep Julia and Ben's BTA editor completely separate"): own code, own projects, own graphics drafts, own outputs (`~/Movies/Julia Editor`). The BTA-only parts are out: YouTube archive, 07:00 morning job, Clip Alert, Trends, Comments, Analytics, guest of the week, the phone app, the shorts import, the BTA logo, outro and DM card.
 
-## The day
+## Use it
 
-1. **07:00, the morning job** (`scripts/morning.mjs`, launchd `com.bens-bta-editor.morning`) first waits until YouTube answers (launchd runs it the moment the Mac wakes, before Wi-Fi is back; up to 15 min, `MORNING_DRY=1` for a test run), then checks the channel for new episodes, transcribes and mines them, and prepares **today's 3 clips** one after another: download, pauses cut, cold open, 9:16 camera with zooms, captions, hook title, name tag, and Claude's motion-graphics plan at TikTok density (~10 min per clip). The top clip also gets graphics made just for it; for the other two they're a click.
-2. **Today tab:** today's clips (trending search terms first, then the archive), recently made clips, the search terms (Clip Alert), and every other mined moment with **Make clip** / **Skip**.
-3. **On a clip:** check it, tick the facts Claude added, fix captions, **✦ Make graphics for this clip** if you want new ones made just for it, **Render**, **Open in CapCut**, copy the TikTok caption. Clips made by hand (**Make clip**) start with the hook title and name tag; **✦ Add motion graphics** plans the rest.
+`node server.mjs` → http://localhost:4988 (a Mac app follows). On **Import**, drop one or many videos straight from the phone:
+
+- **Decide by length** (default): up to 90 s the whole video is one clip, in Julia's own order; longer videos are searched for moments.
+- **One clip each**: every video is one clip.
+- **Find all moments**: Whisper transcribes the whole video, Claude (`tools/minelocal.py`) finds every strong 25–45 s moment, and each one is cut into a clip automatically, with a cold open.
+
+Videos are imported one after another (`lib/imports.mjs`, state in `sources/<id>/source.json`). On the way in, the sound is brought to TikTok loudness (-16 LUFS: her lapel mic records at about -37). The converted video is deleted once its clips have their sections; the originals stay where they are.
+
+Every clip then goes the BTA engine way (below): pauses and fillers cut (never a spoken word: `tools/wordcheck.py` also checks Whisper's full transcript and puts back what the cut took), camera with zooms, captions in Julia's look, hook title, a **name tag with Julia cut out of a still of the same clip** (there is no photo of her online and her outfit changes per day), a comment question, the red X graphic (`xmark`). Julia's profile lives in `lib/brands.mjs` (Whisper hint, Claude context, look `julia`, captions `julia`).
+
+Next steps (one at a time, Ben reviews each): motion graphics + B-roll prompts for founder topics, posting kit for TikTok + Reels, slides, Mac app, Julia's real brand (fonts, colours, logo) once Ben has her assets.
+
+⚠️ Disk: one clip project is about 0.5 GB.
+
+---
+
+What follows is inherited from Ben's BTA Editor and still describes the engine underneath; BTA-specific parts no longer apply.
 
 ## The engine
 

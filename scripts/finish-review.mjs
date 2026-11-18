@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { run, ROOT, readJSON, writeJSON } from '../lib/util.mjs';
 import { renderReviewClips } from '../lib/reviewclips.mjs';
 
-const PORT = Number(process.env.BROLL_PORT || 4979);
+const PORT = Number(process.env.BROLL_PORT || 4989);
 process.env.BROLL_PORT = String(PORT);
 const slugs = process.argv.slice(2);
 await Promise.all(slugs.map(async slug => {

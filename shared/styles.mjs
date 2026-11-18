@@ -41,4 +41,4 @@ export const STYLES = {
     overlayInk: '#FFFFFF', logo: null,
   },
 };
-export const DEFAULT_STYLE = 'black';
+export const DEFAULT_STYLE = 'julia';

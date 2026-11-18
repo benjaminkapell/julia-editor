@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { run, ROOT, readJSON } from '../lib/util.mjs';
 
 const LIB = join(ROOT, 'library');
-const PORT = process.env.BROLL_PORT || '4979';
+const PORT = process.env.BROLL_PORT || '4989';
 process.env.BROLL_PORT = PORT; // libshot (also when Claude runs it) renders against the build server
 const log = async s => { const line = `[${new Date().toLocaleTimeString('de-DE')}] ${s}`; console.log(line); await appendFile(join(LIB, 'adapt.log'), line + '\n'); };
 const shot = slug => run('node', [join(ROOT, 'scripts', 'libshot.mjs'), slug]).catch(e => 'ERRORS: ' + e.message);

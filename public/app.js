@@ -49,17 +49,10 @@ function progressHTML(g, compact = false, hideDone = false) {
 // ---------------- routing ----------------
 async function route() {
   stopView(); stopView = () => {};
-  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', location.hash.startsWith(a.getAttribute('href'))));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' ? ['', '#', '#/'].includes(location.hash) : location.hash.startsWith(a.getAttribute('href'))));
   if (location.hash.startsWith('#/library')) return libraryView();
   if (location.hash.startsWith('#/review')) return reviewView();
   if (location.hash.startsWith('#/clips') || location.hash.startsWith('#/rendered')) return clipsView();
-  if (location.hash.startsWith('#/trends')) return trendsView();
-  const sm = location.hash.match(/^#\/slides\/([\w-]+)/);
-  if (sm) return slideView(sm[1]);
-  if (location.hash.startsWith('#/slides')) return slidesView();
-  if (location.hash.startsWith('#/comments')) return commentsView();
-  if (location.hash.startsWith('#/analytics')) return analyticsView();
-  if (location.hash.startsWith('#/today') || location.hash.startsWith('#/alerts')) return todayView();
   const m = location.hash.match(/^#\/p\/([\w-]+)/);
   if (m) return projectView(m[1]);
   return homeView();
@@ -80,91 +73,83 @@ function templateOptions(selected, suggested = []) {
 addEventListener('hashchange', route);
 
 // ---------------- home ----------------
-let chosenStyle = STYLES[localStorage.getItem('bta-style')] ? localStorage.getItem('bta-style') : DEFAULT_STYLE;
+let chosenStyle = STYLES[localStorage.getItem('julia-style')] ? localStorage.getItem('julia-style') : DEFAULT_STYLE;
 async function homeView() {
   crumbs.innerHTML = '';
   app.innerHTML = '';
+  // Julia Editor (Ben, 2026-11-18): drop Julia's videos, short or long; each is edited like a BTA engine clip (lib/imports.mjs)
   const page = h(`<div>
-    <h1>Motion graphics for Behind The Athletes clips.</h1>
-    <p class="sub">Drop a podcast clip (finished with captions, or raw). It's transcribed and studied on this Mac, Claude plans sports and business graphics (and checks the facts), you review, then it renders.</p>
+    <h1>Julia's videos, cut for TikTok and Reels.</h1>
+    <p class="sub">Drop one or many videos. A short one (up to 90 s) becomes one clip; in a long one every strong moment is found and cut. Pauses out, camera and zooms, captions, hook title and name tag. Everything runs on this Mac.</p>
     <div class="home">
       <label class="drop" id="drop">
-        <input type="file" accept="video/*" hidden>
+        <input type="file" accept="video/*" multiple hidden>
         <div>
           <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="44" height="36" rx="10"/><path d="M28 36V20M21 27l7-7 7 7"/></svg>
-          <div class="big">Drop a BTA clip here</div>
-          <div class="sub" style="margin:0 0 18px">The 9:16 clip, MP4 or MOV</div>
-          <span class="btn primary">Choose a file</span>
+          <div class="big">Drop Julia's videos here</div>
+          <div class="sub" style="margin:0 0 18px">One or many, MOV or MP4, straight from the phone</div>
+          <span class="btn primary">Choose videos</span>
         </div>
       </label>
-      <div><h2>What's in the video</h2><div class="capmode" id="vidkind" style="margin:0 0 22px">
-        <button data-k="one"><b>One clip</b><span>One clip from a BTA episode. You get one project.</span></button>
-        <button data-k="many"><b>Several clips, black between them</b><span>Clips the team already cut, one after another, a black pause between them. Each clip gets its own project with zooms, hook, name tag and motion graphics (and captions, unless they are burned in already); the episode and the guest are found by themselves. The same clips again (e.g. without burned-in captions) only swap the video and keep everything else.</span></button></div>
-      <div id="onlyone"><h2>Who and what</h2><div class="fields2" style="margin:0 0 22px"><label>Guest<input class="field" id="guest" placeholder="e.g. Sebastian Vollmer"></label><label>Topic (optional)<input class="field" id="topic" placeholder="e.g. Pünktlichkeit in der NFL"></label></div></div>
-      <div><h2>Captions</h2><div class="capmode" id="capmode" style="margin:0 0 22px">
-        <button data-m="burned"><b>Clip already has captions</b><span>Burned in, like the finished BTA clips. BTA Studio finds them and keeps graphics clear of them.</span></button>
-        <button data-m="add"><b>Raw clip: add captions</b><span>BTA Studio makes the captions from the transcript. You can change the look, the keywords and the text.</span></button></div>
-        <div id="looks"><h2>Pick a look</h2><div class="styles" id="styles"></div></div></div>
+      <div><h2>What to make of them</h2><div class="capmode" id="vidkind" style="margin:0 0 22px">
+        <button data-k="auto"><b>Decide by length</b><span>Up to 90 s: the whole video is one clip. Longer: every strong moment becomes its own clip.</span></button>
+        <button data-k="one"><b>One clip each</b><span>The whole video is one clip, in Julia's own order.</span></button>
+        <button data-k="many"><b>Find all moments</b><span>Claude reads the whole video and every strong 25–45 s moment is cut into a clip.</span></button></div></div>
     </div>
-    <div class="recent"><h2>Recent</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
+    <div class="recent"><h2>Imports</h2><div id="imports"><div class="empty">Nothing yet.</div></div></div>
+    <div class="recent"><h2>Recent clips</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
   </div>`);
   app.appendChild(page);
   setupBanner(page);
-  const sl = page.querySelector('#styles');
-  for (const [k, s] of Object.entries(STYLES)) {
-    const b = h(`<button class="style ${k === chosenStyle ? 'sel' : ''}"><div class="sw" style="background:${s.bg};color:${s.ink}">Aa<i style="background:${s.accent}"></i></div><div><b>${esc(s.name)}</b><span>${esc(s.blurb)}</span></div></button>`);
-    b.onclick = () => { chosenStyle = k; localStorage.setItem('bta-style', k); sl.querySelectorAll('.style').forEach(x => x.classList.toggle('sel', x === b)); };
-    sl.appendChild(b);
-  }
-  let capMode = localStorage.getItem('bta-capmode') === 'add' ? 'add' : 'burned';
-  const cm = page.querySelector('#capmode');
-  const drawCm = () => cm.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.m === capMode));
-  cm.querySelectorAll('button').forEach(b => b.onclick = () => { capMode = b.dataset.m; localStorage.setItem('bta-capmode', capMode); drawCm(); });
-  drawCm();
-  // one clip, or a long video of clips with black pauses between them (lib/shorts.mjs, Ben 2026-10-27)
-  let kind = localStorage.getItem('bta-vidkind') === 'many' ? 'many' : 'one';
+  let kind = ['auto', 'one', 'many'].includes(localStorage.getItem('julia-kind')) ? localStorage.getItem('julia-kind') : 'auto';
   const vk = page.querySelector('#vidkind');
-  const drawVk = () => { vk.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.k === kind)); page.querySelector('#onlyone').hidden = page.querySelector('#looks').hidden = kind === 'many'; };
-  vk.querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; localStorage.setItem('bta-vidkind', kind); drawVk(); });
+  const drawVk = () => vk.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.k === kind));
+  vk.querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; localStorage.setItem('julia-kind', kind); drawVk(); });
   drawVk();
-  const drop = page.querySelector('#drop'), input = drop.querySelector('input');
-  const shorts = async file => {
-    const show = (big, sub, spin = true) => drop.innerHTML = `<div>${spin ? '<div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div>' : ''}<div class="big">${esc(big)}</div><div class="sub">${esc(sub)}</div></div>`;
-    show('Uploading…', file.name);
-    try {
-      await api(`/shorts?name=${encodeURIComponent(file.name)}&captions=${capMode}`, { method: 'POST', body: file, headers: {} });
-      for (;;) {
-        const st = await api('/shorts');
-        if (st.error) return show('That didn’t work', st.error, false);
-        if (!st.running) {
-          show(st.mode === 'swap' ? 'New video is in' : `${st.projects.length} clips started`, st.mode === 'swap' ? 'Each clip is cut again with the new video; hook, captions and graphics stay.' : 'They are prepared one after another (about 10 min each). Opening Clips…', false);
-          return setTimeout(() => { location.hash = '#/clips'; }, 2500);
-        }
-        show(st.mode === 'swap' ? 'Swapping the video…' : 'Splitting the video…', st.step);
-        await new Promise(r => setTimeout(r, 2000));
-      }
-    } catch (e) { show('That didn’t work', e.message, false); }
+  const drop = page.querySelector('#drop'), input = drop.querySelector('input'), idle = drop.innerHTML;
+  const go = async files => {
+    files = [...(files || [])].filter(f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name));
+    if (!files.length) return;
+    for (const [i, f] of files.entries()) {
+      drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading ${i + 1} of ${files.length}…</div><div class="sub">${esc(f.name)}</div></div>`;
+      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}`, { method: 'POST', body: f, headers: {} }); }
+      catch (e) { toast(`${f.name}: ${e.message}`); }
+      drawImports();
+    }
+    drop.innerHTML = idle;
+    page.querySelector('#drop input').onchange = e => go(e.target.files);
   };
-  const go = async file => {
-    if (!file) return;
-    if (kind === 'many') return shorts(file);
-    drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading…</div><div class="sub">${esc(file.name)}</div></div>`;
-    const guest = page.querySelector('#guest').value.trim(), topic = page.querySelector('#topic').value.trim();
-    const { id } = await api(`/upload?name=${encodeURIComponent(file.name)}&style=${chosenStyle}&guest=${encodeURIComponent(guest)}&topic=${encodeURIComponent(topic)}&captions=${capMode}`, { method: 'POST', body: file, headers: {} });
-    location.hash = `#/p/${id}`;
-  };
-  input.onchange = () => go(input.files[0]);
+  input.onchange = () => go(input.files);
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = () => drop.classList.remove('over');
-  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); go(e.dataTransfer.files[0]); };
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); go(e.dataTransfer.files); };
+
+  const box = page.querySelector('#imports');
+  const kindLabel = { one: 'one clip', many: 'all moments', auto: 'by length' };
+  const drawImports = async () => {
+    const list = await api('/imports').catch(() => []);
+    if (!list.length) return;
+    box.innerHTML = '';
+    for (const S of list.slice(0, 30)) {
+      const st = S.status === 'error' ? 'error' : S.status === 'done' ? 'ready' : 'work';
+      const links = (S.projects || []).map((id, i) => `<a href="#/p/${id}">${esc(S.moments?.[i]?.title || (S.projects.length > 1 ? `Clip ${i + 1}` : 'Open clip'))}</a>`).join(' · ');
+      box.appendChild(h(`<div class="imp" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)">
+        <span class="pill ${st}"><i class="dot"></i>${S.status === 'done' ? 'Done' : S.status === 'error' ? 'Problem' : 'Working'}</span>
+        <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}</span>
+        <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
+    }
+  };
+  await drawImports();
+  const timer = setInterval(() => { if (document.body.contains(box)) drawImports(); else clearInterval(timer); }, 3000);
+  stopView = () => clearInterval(timer);
 
   const list = await api('/projects');
   const rec = page.querySelector('#recent');
   if (list.length) rec.innerHTML = '';
-  for (const p of list) {
+  for (const p of list.slice(0, 24)) {
     const st = p.status === 'error' ? 'error' : WORKING.includes(p.status) || p.status === 'rendering' ? 'work' : 'ready';
     const label = { ready: 'Ready to review', done: 'Rendered', error: 'Needs attention', rendering: 'Rendering' }[p.status] || 'Working';
-    rec.appendChild(h(`<a class="proj" href="#/p/${p.id}"><div class="th" style="background-image:url('${p.duration ? `/api/projects/${p.id}/still?t=${Math.min(3, p.duration / 2)}` : ''}')"></div><b>${esc(p.guest || p.name)}</b><span class="pill ${st}"><i class="dot"></i>${label}</span></a>`));
+    rec.appendChild(h(`<a class="proj" href="#/p/${p.id}"><div class="th" style="background-image:url('${p.duration ? `/api/projects/${p.id}/still?t=${Math.min(3, p.duration / 2)}` : ''}')"></div><b>${esc(p.name || p.guest)}</b><span class="pill ${st}"><i class="dot"></i>${label}</span></a>`));
   }
 }
 

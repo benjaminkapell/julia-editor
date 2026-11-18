@@ -21,7 +21,7 @@ for (const slug of slugs) {
   const onErr = e => errors.push(e.message || e.text?.() || String(e));
   p.on('pageerror', onErr);
   try {
-    await p.goto(`http://127.0.0.1:${process.env.BROLL_PORT || 4898}/engine/scene.html?render&aspect=${1920 / 1080}&v=${Date.now()}`);
+    await p.goto(`http://127.0.0.1:${process.env.BROLL_PORT || 4988}/engine/scene.html?render&aspect=${1920 / 1080}&v=${Date.now()}`);
     await p.waitForFunction(() => window.READY === true, null, { timeout: 30000 });
     await p.evaluate(([slug, c, d]) => window.loadMoment({ id: 'check-' + slug, start: 0, end: d, template: slug, content: c, type: '', place: 'full' }, 'black'), [slug, meta.sample || {}, d]);
     for (const t of [0.5, d / 2, d - 0.1]) await p.evaluate(t => window.renderAt(t), t);

@@ -27,7 +27,7 @@ p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 let n = 0;
 try {
   for (const [look, place] of rows) {
-    await p.goto(`http://127.0.0.1:${process.env.BROLL_PORT || 4898}/engine/scene.html?render&aspect=${aspect}&v=${Date.now()}`);
+    await p.goto(`http://127.0.0.1:${process.env.BROLL_PORT || 4988}/engine/scene.html?render&aspect=${aspect}&v=${Date.now()}`);
     await p.waitForFunction(() => window.READY === true, null, { timeout: 30000 });
     await p.evaluate(([slug, c, s, d, place]) => window.loadMoment({ id: 'check-' + slug, start: 0, end: d, template: slug, content: c, type: place === 'full' ? '' : 'half', place }, s), [slug, meta.sample || {}, look, d, place]);
     // the page background shows through overlays: a mid-grey "footage" stand-in makes them readable in the sheet

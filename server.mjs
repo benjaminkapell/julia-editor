@@ -1,5 +1,5 @@
-// Ben's BTA Editor: local server. `node server.mjs` -> http://localhost:4898
-// Started as a copy of BTA Studio (benjaminkapell/bta-studio) on 2026-10-20; runs only on Ben's Mac.
+// Julia Editor: local server. `node server.mjs` -> http://localhost:4988
+// Copied from Ben's BTA Editor (benjaminkapell/bens-bta-editor) on 2026-11-18 for Julia Derndinger's videos; runs only on Ben's Mac.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 const spawnDetached = (cmd, args) => { try { spawn(cmd, args, { stdio: 'ignore', detached: true }).unref(); } catch (e) { console.log('[spawn]', e.message); } };
@@ -21,10 +21,6 @@ import { doctor } from './lib/system.mjs';
 import { renderProject } from './lib/render.mjs';
 import { clipCues, SFX, LEVELS } from './lib/sfx.mjs';
 const cueJobs = new Map(); // project id -> the sound cues being worked out
-import { clipStatus, startClipRun, getTerms, setTerms, listRuns, getRun, saveRun, COST_PER_TERM } from './lib/clipalert.mjs';
-import { trendStatus, startTrendRun, listTrendRuns, getTrendRun, trendMoment } from './lib/trends.mjs';
-import { shortsStatus, startShorts, IMPORTS } from './lib/shorts.mjs';
-import { PICKS, candidates, markUsed, markSkipped, markMorning, addToToday, addEpisode, episodeStatus, archiveStatus, refreshArchive, refreshStatus, keyOf, suggestNow, currentSuggestion, suggestBusy, clearSuggestion, postedAwarePicks, weekState, weekSuggestions, setWeek, weekPick } from './lib/engine.mjs';
 import { findBroll, footageOf, keepFootage } from './lib/broll.mjs';
 import { newClipProject, prepareClip, recutClip, CUT_MODES, keepStarter, writeQuestion, frameForPlan, framed, queueFraming, framingInfo, ENGINE_NOTE } from './lib/clipmaker.mjs';
 import { writePost, makeCover, insightFiles } from './lib/posting.mjs';
@@ -35,12 +31,11 @@ import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
 import { tmpdir } from 'node:os';
-import { BRANDS } from './lib/brands.mjs';
-import { commentsStatus, refreshComments, getPost, updateComment, setKeyword } from './lib/comments.mjs';
-import { analyticsStatus, runAnalytics, getReport, mediaFile, dailySnapshot, weeklyDue } from './lib/analytics.mjs';
+import { startImport, listImports, SOURCES } from './lib/imports.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
-const PORT = Number(process.env.PORT || 4898);
+const APP_PORT = 4988; // Julia Editor (Ben's BTA Editor is 4898)
+const PORT = Number(process.env.PORT || APP_PORT);
 setPort(PORT);
 // library graphics are templates too (drafts included, so a moment can use one before it's kept)
 const refreshLibrary = async () => registerLibrary(await listLibrary({ includeDrafts: true }));
@@ -133,45 +128,9 @@ async function makeClip(m, { queue = false, plan = false, bespoke = false, raw =
   await mkdir(dir, { recursive: true });
   if (raw) await cp(raw, join(dir, 'raw.mp4')); // a clip the team already cut (lib/shorts.mjs): no download
   await writeJSON(join(dir, 'project.json'), { ...P, autoPlan: plan, ...(brollNote ? { brollNote } : {}) });
-  if (!m.brand) await markUsed(m.key, id); // another brand's clip isn't a BTA moment
   const go = () => new Promise(done => job(id, 'prepare', async (d, update) => { try { await prepareEngine(d, update, id, plan, bespoke); } finally { done(); } }));
   if (queue) prepSlot(go); else go();
   return id;
-}
-// each mined episode's guest: whoever speaks in most of its moments, Mark aside
-async function episodeGuests() {
-  const dir = join(ROOT, 'clip-alerts', 'mined'), out = {};
-  for (const f of (await readdir(dir).catch(() => [])).filter(f => f.endsWith('.json'))) {
-    const n = {};
-    for (const m of (await readJSON(join(dir, f), null))?.moments || []) if (m.speaker && !/hartmann/i.test(m.speaker)) n[m.speaker] = (n[m.speaker] || 0) + 1;
-    const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
-    if (top) out[f.replace('.json', '')] = top[0];
-  }
-  return out;
-}
-// every morning (scripts/morning.mjs): new episodes in, then today's picks prepared and their graphics planned
-let mornings = null;
-async function morning() {
-  if (mornings) return mornings;
-  mornings = (async () => {
-    // a search-term run rebuilds the same index: wait for it (at most 30 min)
-    for (let i = 0; i < 360 && clipStatus().running; i++) await new Promise(r => setTimeout(r, 5000));
-    await refreshArchive(6);
-    const all = await candidates();
-    let picks = (await postedAwarePicks(all)).filter(m => !m.used);
-    // the guest of the week comes first (lib/engine.mjs weekPick), the rest stay the engine's picks
-    const wk = await weekPick(all);
-    if (wk) picks = [wk.moment, ...picks.filter(m => m.key !== wk.moment.key && m.video_id !== wk.moment.video_id)].slice(0, PICKS);
-    await markMorning(picks.map(m => m.key));
-    for (const [i, m] of picks.entries()) {
-      const id = await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
-      if (wk && m.key === wk.moment.key) await patch(projDir(id), { week: wk.week });
-    }
-    // the comments under the latest TikTok posts, with drafted replies (Ben, 2026-11-01: fetched automatically)
-    // then the posts' numbers for their curves, and on Mondays the weekly analysis (lib/analytics.mjs)
-    refreshComments().then(dailySnapshot).then(async () => { if (await weeklyDue()) runAnalytics(); });
-  })().catch(e => console.error('[morning]', e)).finally(() => { mornings = null; });
-  return mornings;
 }
 
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
@@ -249,39 +208,6 @@ async function api(req, res, url) {
     try { await stat(f); } catch { await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', join(ROOT, 'testclips', clip + '.mp4'), '-frames:v', '1', '-q:v', '2', f]).catch(() => {}); }
     return serveFile(req, res, f);
   }
-  // the phone (public/m/): rendered clips with their posting kit, newest first
-  if (parts[1] === 'mobile' && parts[2] === 'clips' && method === 'GET') {
-    const out = [];
-    for (const id of (await readdir(PROJECTS)).filter(f => !f.startsWith('.'))) {
-      const P = await readJSON(join(PROJECTS, id, 'project.json'));
-      if (!P?.rendered || P.archived || !(await stat(join(projDir(id), 'final.mp4')).catch(() => null))) continue;
-      const post = await readJSON(join(PROJECTS, id, 'post.json'), {});
-      out.push({ id, name: P.name, guest: P.guest || P.engine?.speaker || '', duration: P.duration, rendered: P.rendered, posted: !!P.posted,
-        video: `/projects/${id}/final.mp4?v=${encodeURIComponent(P.rendered)}`, poster: `/api/projects/${id}/still?t=1`,
-        caption: post.caption || '', hashtags: post.hashtags || [], comment: post.comment || '' });
-    }
-    return send(res, 200, out.sort((a, b) => b.rendered.localeCompare(a.rendered)).slice(0, 40));
-  }
-  // comments under BTA's TikTok posts with drafted replies (lib/comments.mjs)
-  if (parts[1] === 'comments') {
-    try {
-      if (!parts[2]) { if (method === 'POST') refreshComments(); return send(res, 200, await commentsStatus()); }
-      if (parts[2] === 'keywords' && parts[3] && method === 'PUT') return send(res, 200, await setKeyword(decodeURIComponent(parts[3]).slice(0, 40), !!(await body(req)).setup));
-      if (!parts[3] && method === 'GET') { const d = await getPost(parts[2]); return d ? send(res, 200, d) : send(res, 404, { error: 'No such post' }); }
-      if (parts[3] && method === 'PUT') return send(res, 200, await updateComment(parts[2], parts[3], await body(req)));
-    } catch (e) { return send(res, e.code || 500, { error: e.message.slice(0, 500) }); }
-    return send(res, 404, { error: 'unknown comments route' });
-  }
-  // the weekly analysis of the posted TikToks (lib/analytics.mjs)
-  if (parts[1] === 'analytics') {
-    if (!parts[2]) { if (method === 'POST') runAnalytics(); return send(res, 200, await analyticsStatus()); }
-    if (parts[2] === 'report' && method === 'GET') { const r = await getReport(parts[3]); return r ? send(res, 200, r) : send(res, 404, { error: 'No report yet' }); }
-    if (parts[2] === 'media' && parts[3] && method === 'GET') {
-      const f = mediaFile(parts[3].replace(/\.jpg$/, ''));
-      return (await stat(f).catch(() => null)) ? serveFile(req, res, f) : send(res, 404, { error: 'No picture' });
-    }
-    return send(res, 404, { error: 'unknown analytics route' });
-  }
   // slideshows for TikTok photo mode (lib/slides.mjs, shared/slides.mjs)
   if (parts[1] === 'slides') {
     try {
@@ -313,168 +239,15 @@ async function api(req, res, url) {
     if (!/^https?:\/\//.test(u)) return send(res, 400, { error: 'not a web link' });
     await run('open', [u]); return send(res, 200, { ok: true });
   }
-  // the engine (lib/engine.mjs): today's picks, the moment backlog, making a clip from a moment
-  if (parts[1] === 'engine') {
-    try {
-      // guest of the week: the current one and the engine's suggestions; Ben picks (POST {guest, video_id}) or ends it
-      if (parts[2] === 'week') {
-        if (method === 'POST') { const b = await body(req); await setWeek(b.guest ? String(b.guest).slice(0, 80) : null, String(b.video_id || '').slice(0, 20)); }
-        const all = await candidates();
-        const cur = await weekState(), pick = cur ? await weekPick(all) : null;
-        return send(res, 200, { current: cur ? { ...cur, next: pick?.moment?.hook_title || null, part: pick?.week.part || null } : null, suggestions: await weekSuggestions(all) });
-      }
-      if (!parts[2] && method === 'GET') {
-        const list = await candidates();
-        const status = async m => m.used ? { ...m, project: await readJSON(join(projDir(m.used.project), 'project.json'), null).then(p => p && { id: p.id, status: p.status, step: p.step, progress: p.progress, rendered: !!p.rendered }) } : m;
-        return send(res, 200, {
-          picks: await Promise.all((await postedAwarePicks(list)).map(status)),
-          made: await Promise.all(list.filter(m => m.used).sort((a, b) => b.used.at.localeCompare(a.used.at)).slice(0, 12).map(status)),
-          moments: list.filter(m => !m.used && !m.skipped).slice(0, 80),
-          skipped: list.filter(m => m.skipped).length,
-          archive: await archiveStatus(), refresh: refreshStatus(),
-          suggestion: await currentSuggestion(), suggesting: suggestBusy(),
-        });
-      }
-      // a new episode by link (Today tab "+ New episode"): into the archive, then its 3 best moments become today's clips
-      if (parts[2] === 'episode') {
-        if (method === 'POST') {
-          const { link } = await body(req);
-          if (!String(link || '').match(/youtu\.?be|^[\w-]{11}$/)) return send(res, 400, { error: 'Paste a YouTube link to the episode' });
-          addEpisode(String(link).trim(), async ms => {
-            const top = ms.slice(0, PICKS);
-            await addToToday(top.map(m => m.key));
-            for (const [i, m] of top.entries()) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 });
-            return top.map(m => m.hook_title);
-          });
-        }
-        return send(res, 200, episodeStatus());
-      }
-      // clips of chosen moments added to today and prepared like the morning's (cut, hook, graphics plan)
-      if (parts[2] === 'today' && method === 'POST') {
-        const { keys = [] } = await body(req);
-        const all = await candidates(), ms = keys.map(k => all.find(c => c.key === k)).filter(Boolean);
-        if (!ms.length) return send(res, 404, { error: 'None of these moments is in the list' });
-        await addToToday(ms.map(m => m.key));
-        (async () => { for (const [i, m] of ms.entries()) if (!m.used) await makeClip(m, { queue: true, plan: true, bespoke: i === 0 }); })().catch(e => console.error('[today]', e));
-        return send(res, 200, { added: ms.map(m => m.key) });
-      }
-      if (parts[2] === 'make' && method === 'POST') {
-        const { key, run } = await body(req);
-        // a moment from a trend measurement (Trends tab): with its trend, also when the archive has it too (the hook names the trend)
-        let m = String(run || '').startsWith('trends:') ? await trendMoment(run.slice(7), key) : null;
-        if (m) { const done = (await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {})).used?.[key]; if (done) m.used = done; }
-        m = m || (await candidates()).find(c => c.key === key);
-        // a moment from an older search run (the run picker): take it from that run
-        if (!m && run && !String(run).startsWith('trends:')) {
-          for (const t of (await getRun(run))?.terms || []) {
-            const x = (t.moments || []).find(x => keyOf(x) === key);
-            if (x) { m = { ...x, source: 'search', term: t.term, key }; break; }
-          }
-        }
-        if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
-        if (m.used) return send(res, 200, { id: m.used.project });
-        return send(res, 200, { id: await makeClip(m) });
-      }
-      // "New clip now": a suggestion, then Approve (build it, graphics plan from the library) or Reject (never again, next one)
-      if (parts[2] === 'suggest' && method === 'POST') return send(res, 200, { suggestion: await suggestNow() });
-      if (parts[2] === 'approve' && method === 'POST') {
-        const { key } = await body(req);
-        const m = (await candidates()).find(c => c.key === key);
-        if (!m) return send(res, 404, { error: 'That moment isn’t in the list any more' });
-        await clearSuggestion();
-        return send(res, 200, { id: m.used ? m.used.project : await makeClip(m, { plan: true }) });
-      }
-      if (parts[2] === 'reject' && method === 'POST') {
-        await markSkipped(String((await body(req)).key || ''));
-        await clearSuggestion();
-        return send(res, 200, { suggestion: await suggestNow().catch(e => (console.log('[suggest]', e.message), null)) });
-      }
-      if (parts[2] === 'skip' && method === 'POST') { const b = await body(req); await markSkipped(String(b.key || ''), b.undo !== true); return send(res, 200, { ok: true }); }
-      if (parts[2] === 'refresh' && method === 'POST') {
-        // the search run and the archive refresh rebuild the same index (clips.db, episodes.json): one at a time
-        if (clipStatus().running) return send(res, 409, { error: 'A search-term run is going on. Update the archive when it’s done.' });
-        refreshArchive(Number((await body(req)).mine) || 6); return send(res, 200, refreshStatus());
-      }
-      if (parts[2] === 'morning' && method === 'POST') { morning(); return send(res, 200, { ok: true }); }
-    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
-    return send(res, 404, { error: 'not found' });
-  }
-  // a finished video of another brand (lib/brands.mjs; Ben, 2026-11-17: Julia Derndinger's Mallorca videos): the whole
-  // file is the clip (no download, no cold open); pause cut, camera, captions, hook title, name tag like an engine clip
-  if (parts[1] === 'local' && method === 'POST') {
-    const brand = url.searchParams.get('brand') || '', b = BRANDS[brand];
-    if (!b) return send(res, 400, { error: `Unknown brand "${brand}"` });
-    await mkdir(IMPORTS, { recursive: true });
+  // Julia's videos (lib/imports.mjs): POST /api/import?name=&kind=auto|one|many with the file; GET /api/imports
+  if (parts[1] === 'imports' && method === 'GET') return send(res, 200, await listImports());
+  if (parts[1] === 'import' && method === 'POST') {
     const name = (url.searchParams.get('name') || 'video.mov').replace(/[^\w. ()-]/g, '_');
-    const up = join(IMPORTS, `local-${Date.now()}${extname(name).toLowerCase() || '.mov'}`), raw = up + '.mp4';
+    const kind = ['one', 'many'].includes(url.searchParams.get('kind')) ? url.searchParams.get('kind') : 'auto';
+    await mkdir(SOURCES, { recursive: true });
+    const up = join(SOURCES, `upload-${Date.now()}-${Math.random().toString(36).slice(2, 6)}${extname(name).toLowerCase() || '.mov'}`);
     await pipeline(req, createWriteStream(up));
-    try {
-      // phone footage (HEVC .mov) -> the same x264 the YouTube sections get, so every tool reads it the same way
-      await run('ffmpeg', ['-y', '-v', 'error', '-i', up, '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', raw]);
-      const dur = +(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', raw])).trim();
-      const m = { key: `local:${brand}:${name}`, local: true, brand, source: 'local', name: name.replace(/\.\w+$/, ''),
-        episode_title: name.replace(/\.\w+$/, ''), start_seconds: 0, end_seconds: dur, speaker: b.speaker, speaker_role: b.role, hook_title: '', hook_line: '' };
-      return send(res, 200, { id: await makeClip(m, { raw }) });
-    } finally { await rm(up, { force: true }); setTimeout(() => rm(raw, { force: true }).catch(() => {}), 60000); }
-  }
-  // a long video of clips the team already cut, black pauses between them (lib/shorts.mjs): one project per clip;
-  // the same clips again (without burned-in captions) only swap the video in those projects
-  if (parts[1] === 'shorts') {
-    if (method === 'GET') return send(res, 200, shortsStatus());
-    if (method === 'POST') {
-      await mkdir(IMPORTS, { recursive: true });
-      const file = join(IMPORTS, `upload-${Date.now()}.mp4`);
-      await pipeline(req, createWriteStream(file));
-      const name = (url.searchParams.get('name') || 'video.mp4').replace(/[^\w. ()-]/g, '_');
-      try {
-        return send(res, 200, startShorts(file, name, { burned: url.searchParams.get('captions') === 'burned',
-          make: (m, raw) => makeClip(m, { queue: true, plan: true, raw }),
-          // after the clip's current job (it may still be planning): the new video, then cut again with the plan kept
-          // a clean export of clips that had their captions burned in: the project adds its own captions from now on
-          swap: async (id, raw, burned) => {
-            while (busy.get(id)) await new Promise(r => setTimeout(r, 5000));
-            const d = projDir(id), mode = burned ? 'burned' : 'add';
-            await cp(raw, join(d, 'raw.mp4'));
-            // captions made for the other kind (off, no keywords) go: the analysis makes them new for this one
-            if ((await readJSON(join(d, 'project.json'))).captionsMode !== mode) await rm(join(d, 'captions.json'), { force: true });
-            await patch(d, { swapped: new Date().toISOString(), captionsMode: mode });
-            job(id, 'recut', (d, update) => recutClip(d, update));
-          },
-        }));
-      } catch (e) { await rm(file, { force: true }); throw e; }
-    }
-  }
-  // Trends tab (lib/trends.mjs): what is trending in sport, and the BTA moments that ride it
-  if (parts[1] === 'trends') {
-    try {
-      // the moments already made into a clip open that clip instead
-      const used = async r => {
-        const st = await readJSON(join(ROOT, 'clip-alerts', 'engine.json'), {});
-        for (const t of [...(r?.trends || []), ...(r?.peers?.patterns || [])]) for (const m of t.moments || []) m.used = st.used?.[`${m.video_id}@${Math.round(m.start_seconds)}`]?.project || null;
-        return r;
-      };
-      if (!parts[2] && method === 'GET') {
-        const runs = await listTrendRuns();
-        return send(res, 200, { ...trendStatus(), runs, latest: runs[0] ? await used(await getTrendRun(runs[0].id)) : null });
-      }
-      if (parts[2] === 'run' && method === 'POST') return send(res, 200, startTrendRun());
-      if (parts[2] === 'runs' && parts[3] && method === 'GET') { const r = await getTrendRun(parts[3]); return r ? send(res, 200, await used(r)) : send(res, 404, { error: 'Measurement not found' }); }
-    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
-    return send(res, 404, { error: 'not found' });
-  }
-  // Clip Alert tab (lib/clipalert.mjs): search terms -> BTA moments -> message to Lucas
-  if (parts[1] === 'clipalert') {
-    try {
-      if (!parts[2] && method === 'GET') return send(res, 200, { ...clipStatus(), terms: await getTerms(), runs: await listRuns(), costPerTerm: COST_PER_TERM });
-      if (parts[2] === 'terms' && method === 'PUT') return send(res, 200, { terms: await setTerms((await body(req)).terms) });
-      if (parts[2] === 'run' && method === 'POST') {
-        if (refreshStatus().running) return send(res, 409, { error: 'The archive is being updated (new episodes). Run the search terms in a few minutes.' });
-        return send(res, 200, await startClipRun());
-      }
-      if (parts[2] === 'runs' && parts[3] && !parts[4] && method === 'GET') { const r = await getRun(parts[3]); return r ? send(res, 200, r) : send(res, 404, { error: 'Run not found' }); }
-      if (parts[2] === 'runs' && parts[4] === 'save' && method === 'POST') return send(res, 200, await saveRun(parts[3]));
-    } catch (e) { return send(res, e.code || 500, { error: e.message }); }
-    return send(res, 404, { error: 'not found' });
+    return send(res, 200, await startImport(up, name, kind, (m, o) => makeClip(m, o)));
   }
   // copy text through the Mac (the app's web view doesn't always let the page use the clipboard)
   if (parts[1] === 'clipboard' && method === 'POST') {
@@ -485,10 +258,7 @@ async function api(req, res, url) {
   if (parts[1] === 'projects' && parts.length === 2 && method === 'GET') {
     const ids = (await readdir(PROJECTS)).filter(f => !f.startsWith('.'));
     const list = (await Promise.all(ids.map(id => readJSON(join(PROJECTS, id, 'project.json'))))).filter(Boolean).sort((a, b) => b.created.localeCompare(a.created));
-    // the person a clip belongs to (the Clips board's filter, Ben 2026-10-25): its guest, or for a moment Mark speaks
-    // in, the episode's guest
-    const guests = await episodeGuests();
-    for (const P of list) P.person = P.guest || guests[P.engine?.video_id] || '';
+    for (const P of list) P.person = P.engine?.episode_title || P.guest || ''; // the Clips board's filter: the video a clip comes from
     // for the Clips board: is there a final video, is it from the current plan, is something running right now
     await Promise.all(list.map(async P => {
       const d = projDir(P.id);
@@ -848,17 +618,18 @@ createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); send(res, e.code === 409 ? 409 : 500, { error: e.message }); }
-}).listen(PORT, '127.0.0.1', () => console.log(`Ben's BTA Editor on http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Julia Editor on http://localhost:${PORT}`));
 // Playwright listens for SIGTERM (to close its browsers), which takes away Node's own exit on it: a plain `kill` left
 // the server running (2026-11-05). Exit on it again.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
-if (PORT === 4898) await resumeShows();
-// the phone reaches the editor through Tailscale, so the Mac stays awake while it runs, on power only (caffeinate -s;
-// a closed lid still sleeps). Ben, 2026-11-01: "Ja, meistens" an und online.
-if (PORT === 4898) spawnDetached('caffeinate', ['-s', '-w', String(process.pid)]);
-if (PORT === 4898) for (const id of await readdir(PROJECTS)) {
+if (PORT === APP_PORT) await resumeShows();
+// imports that were mid-way when the app closed (the queue lives in memory): drop the video again
+if (PORT === APP_PORT) for (const S of await listImports()) {
+  if (['waiting', 'working'].includes(S.status)) await writeJSON(join(SOURCES, S.id, 'source.json'), { ...S, status: 'error', error: 'The app was closed while this video was being imported. Drop it again.' });
+}
+if (PORT === APP_PORT) for (const id of await readdir(PROJECTS)) {
   const p = await readJSON(join(PROJECTS, id, 'project.json'));
   // a clip still waiting for its turn (the queue lives in memory): it simply starts now
   if (p?.engine && p.status === 'uploaded' && p.step === 'Waiting') {

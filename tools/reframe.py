@@ -360,9 +360,19 @@ def fallback_emphasis(words):
 
 
 def silences(path, a, b):
-    """Silent stretches (clip seconds) in the source between a and b: -32 dB for at least 0.18 s."""
+    """Silent stretches (clip seconds) in the source between a and b: -32 dB for at least 0.18 s, or lower when the
+    speech itself is quiet (Julia Editor, 2026-11-18: her lapel mic at -36.7 LUFS put quiet syllables under -32 dB and
+    the pause cut took "Eltern" out of a sentence): 26 dB under the loud part of the speech, never above -32 dB."""
+    import numpy as np
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", path, "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], capture_output=True).stdout
+    x = np.frombuffer(pcm, np.float32)
+    noise = -32.0
+    if len(x) > 16000:
+        db = np.array([20 * np.log10(np.sqrt(np.mean(x[i:i + 160] ** 2)) + 1e-9) for i in range(0, len(x) - 160, 160)])
+        noise = min(-32.0, float(np.percentile(db, 90)) - 26)
     out = subprocess.run(["ffmpeg", "-v", "info", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", path, "-vn", "-af",
-                          "silencedetect=noise=-32dB:d=0.18", "-f", "null", "-"], capture_output=True, text=True).stderr
+                          f"silencedetect=noise={noise:.1f}dB:d=0.18", "-f", "null", "-"], capture_output=True, text=True).stderr
     st = [float(x) for x in re.findall(r"silence_start: (-?[0-9.]+)", out)]
     en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", out)]
     return [(max(0.0, s0), e0) for s0, e0 in zip(st, en + [b - a] * (len(st) - len(en)))]
@@ -545,7 +555,7 @@ def keep_spans(words, dur, quiet=(), said=None, keep=()):
     # every gap the cut would take out is listened to on its own, each audible bit in it separately; a bit stays only
     # if Whisper hears a real word in it. Fillers Whisper didn't write down ("ähm", "mhm") and breaths stay cut
     # (Ben, 2026-10-22: keeping whole stretches of sound let the "ähm"s back in).
-    if quiet:
+    if quiet or keep:  # keep counts even where no silence was found (Julia Editor 2026-11-18: the "Ja," the word check put back stayed cut)
         spans.sort()
         extra = []
         for (_, a), (b, _) in zip(spans, spans[1:]):
@@ -931,8 +941,13 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
         if long or paused:
             # each one is cut only if no real word is heard in exactly that piece (Whisper's word times up close are
             # rough too: a hole once took the "Pro" of "Produkt" with it): rather an "äh" left in than half a word cut
-            holes += [(s0 - start, e0 - start) for s0, e0 in fillers_inside(raw, start + w["s"] - 0.05, start + w["e"] + 0.05)
-                      if not said(raw, s0, e0, pad=0.06)]
+            # an "äh" that would take most of the word is the word itself, misheard with the filler prompt (Julia Editor,
+            # 2026-11-18: a drawn-out "Eltern" and "Männer" were cut out whole as "äh"): the word stays
+            # (also several "äh"s in a row: "Eltern" was heard as three)
+            span = w["e"] - w["s"]
+            found = fillers_inside(raw, start + w["s"] - 0.05, start + w["e"] + 0.05)
+            if sum(max(0.0, min(e0, start + w["e"]) - max(s0, start + w["s"])) for s0, e0 in found) < 0.5 * span:
+                holes += [(s0 - start, e0 - start) for s0, e0 in found if not said(raw, s0, e0, pad=0.06)]
     # a dropped stumble between two kept words with a short pause either side would stay inside one span: cut it out
     # exactly, up to the words around it
     kept_w = [w for w in words if not w.get("drop") and re.sub(r"[^\wäöüß]", "", w["w"].lower()) not in FILLERS]
@@ -953,11 +968,18 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     cold = em.get("cold_open")
     if cold:  # the teaser too ends after its last word has died away, not on Whisper's word end
         inside = [w for w in all_words if start + cold["s"] < w["e"] <= start + cold["e"] + 0.02]
-        landed = inside and land(raw, inside[-1]["e"], [w for w in all_words if w["s"] >= inside[-1]["e"] - 0.05])
+        nxt = [w for w in all_words if w["s"] >= inside[-1]["e"] - 0.05] if inside else []
+        landed = inside and land(raw, inside[-1]["e"], nxt)
+        # but never with the next word: the story repeats it right after ("eingeführt. Und | Und was ich", Julia Editor 2026-11-18)
+        if landed and nxt and landed > nxt[0]["s"] + 0.03:
+            landed = max(inside[-1]["e"] + 0.02, nxt[0]["s"] - 0.01)
         if landed and landed - start > cold["e"]:
             cold = {**cold, "e": round(min(landed - start, n / fps), 3)}
     keep = [(x - start, y - start) for x, y in json.load(open(keep_path)).get("keep", [])] if keep_path and Path(keep_path).exists() else []
     spans = keep_spans(words, n / fps, quiet, heard, keep) or [[0.0, n / fps]]  # no words found (silence, wrong section): keep it all
+    if os.environ.get("REFRAME_DEBUG"):
+        print("reframe debug: words", [(w["w"], w["s"], w["e"]) for w in words[:6]], "\nquiet", quiet[:4], "\nspans", spans[:4], "\nholes", holes, "\nkeep", keep, file=sys.stderr)
+    holes = [(x, y) for x, y in holes if not any(p < y and q > x for p, q in keep)]  # the word check heard a word there
     for x, y in holes:  # the fillers heard inside words come out, also from the middle of a span
         spans = [piece for a, b in spans for piece in ([[a, b]] if y <= a or x >= b else [[a, x], [y, b]]) if piece[1] - piece[0] >= 0.04]
     if end_at is not None and not any(w["e"] > end_at / fps + 0.05 for w in words):

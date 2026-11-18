@@ -18,9 +18,25 @@ from pathlib import Path
 FILLERS = {"äh", "ähm", "öh", "öhm", "ehm", "hm", "hmm", "mhm", "ähh", "ähmm", "mm", "mmh", "ah", "oh", "um", "uh"}
 
 
+NOISE = {}
+
+
+def noise_floor(path):
+    """The silence level for this file: -32 dB, or 26 dB under the loud part of quiet speech (same as tools/reframe.py)."""
+    if path not in NOISE:
+        import numpy as np
+        pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout
+        x = np.frombuffer(pcm, np.float32)
+        NOISE[path] = -32.0
+        if len(x) > 16000:
+            db = np.array([20 * np.log10(np.sqrt(np.mean(x[i:i + 160] ** 2)) + 1e-9) for i in range(0, len(x) - 160, 160)])
+            NOISE[path] = min(-32.0, float(np.percentile(db, 90)) - 26)
+    return NOISE[path]
+
+
 def silences(path, a, b):
     out = subprocess.run(["ffmpeg", "-v", "info", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", path, "-vn", "-af",
-                          "silencedetect=noise=-32dB:d=0.18", "-f", "null", "-"], capture_output=True, text=True).stderr
+                          f"silencedetect=noise={noise_floor(path):.1f}dB:d=0.18", "-f", "null", "-"], capture_output=True, text=True).stderr
     st = [float(x) for x in re.findall(r"silence_start: (-?[0-9.]+)", out)]
     en = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", out)]
     return [(a + max(0.0, s0), a + e0) for s0, e0 in zip(st, en + [b - a] * (len(st) - len(en)))]
@@ -46,6 +62,25 @@ def main(raw, edit_path, transcript, drop_path=None):
     dropped = {re.sub(r"[^\wäöüß]", "", d["w"].lower()) for d in drops}
     body = sorted((p for p in edit["timeline"] if not p["cold"]), key=lambda p: p["a"])
     lost, cuts = [], 0
+    # Whisper's own transcript of the whole section, in context, is the surest sign a word was said: a real word that
+    # lost more than half of itself to cuts, while there was sound, is lost (Julia Editor, 2026-11-18: "Eltern" and
+    # "Männer" were cut as "äh"s; listening to the gap alone with the filler prompt heard "äh" and let it pass)
+    kept = [(t0 + p["a"] / fps, t0 + p["b"] / fps) for p in body]
+    in_body = lambda t: kept and kept[0][0] - 0.05 <= t <= kept[-1][1] + 0.05
+    all_words = json.load(open(transcript)).get("words", [])
+    for w in all_words:
+        k = re.sub(r"[^\wäöüß]", "", w["w"].lower())
+        if not k or k in FILLERS or any(abs(w["s"] - d["s"]) < 0.05 for d in drops) or not in_body((w["s"] + w["e"]) / 2):
+            continue
+        span = max(0.01, w["e"] - w["s"])
+        inside = sum(max(0.0, min(w["e"], y) - max(w["s"], x)) for x, y in kept)
+        if inside >= 0.5 * span:
+            continue
+        cut = [(max(w["s"], x), min(w["e"], y)) for x, y in zip([w["s"]] + [y for _, y in kept], [x for x, _ in kept] + [w["e"]]) if min(w["e"], y) > max(w["s"], x)]
+        loud = sum(e - s for s, e in cut) - sum(max(0.0, min(e, y) - max(s, x)) for s, e in cut for x, y in silences(raw, w["s"], w["e"]))
+        if loud >= 0.12:
+            prev = max([p for p in body if t0 + p["b"] / fps <= w["e"] + 0.05], key=lambda p: p["b"], default=body[0])
+            lost.append({"at": round((prev["o"] + prev["b"] - prev["a"]) / fps, 2), "text": w["w"], "a": round(w["s"] - 0.05, 3), "b": round(w["e"] + 0.05, 3), "why": "transcript"})
     for p, q in zip(body, body[1:]):
         if q["a"] <= p["b"]:
             continue
