@@ -32,12 +32,12 @@
  },
  "sample": {
   "steps": [
-   "Kreisliga",
-   "Verletzung",
-   "Comeback"
+   "Gründung",
+   "Krise",
+   "Wachstum"
   ],
   "setback": "Rückschlag",
-  "summit": "Bundesliga"
+  "summit": "Exit"
  },
  "credit": {
   "inspiration": [

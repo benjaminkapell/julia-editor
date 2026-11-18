@@ -37,17 +37,17 @@
  },
  "sample": {
   "steps": [
-   "1.000",
-   "100.000",
-   "1.000.000+"
+   "10",
+   "100",
+   "1.000+"
   ],
   "words": [
-   "Tausende",
-   "Hunderttausende",
-   "Millionen"
+   "Zehn",
+   "Hunderte",
+   "Tausende"
   ],
-  "unit": "Menschen",
-  "label": "auf seine Reise mitgenommen"
+  "unit": "Gründer",
+  "label": "auf ihrem Weg begleitet"
  },
  "credit": {
   "inspiration": [

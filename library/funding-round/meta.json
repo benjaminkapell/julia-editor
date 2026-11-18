@@ -36,11 +36,11 @@
  },
  "sample": {
   "round": "SEED",
-  "amount": "2,5 Mio. €",
-  "valuation": "Bewertung 12 Mio. €",
+  "amount": "1,5 Mio. €",
+  "valuation": "Bewertung 8 Mio. €",
   "investors": [
    "Business Angels",
-   "Ex-Profis"
+   "Gründerfonds"
   ]
  },
  "credit": {

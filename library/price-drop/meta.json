@@ -36,7 +36,7 @@
  "sample": {
   "old": "40 Mio. €",
   "new": "12 Mio. €",
-  "label": "Marktwert",
+  "label": "Bewertung",
   "badge": "-70%"
  },
  "credit": {

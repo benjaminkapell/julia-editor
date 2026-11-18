@@ -3,37 +3,30 @@
 // projects/<id>/captions.json: { on, preset, style: {overrides}, words: [{ w, s, e, k?: 1 keyword, br?: 1 new caption starts here }] }
 
 export const CAPTION_PRESETS = {
-  bta: {
-    // readable on any footage (Ben, 2026-10-21, after a yellow hoodie swallowed the green word): a black contour, and the
-    // spoken word in the bright green of BTA's YouTube banner; keywords keep the brand-green box
-    name: 'BTA style', blurb: 'White, bold, black contour, the spoken word lights up green, a few words at a time',
-    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#02E576', key: '#51A051', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
-    mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
-  },
   julia: {
     // Julia Derndinger's clips (lib/brands.mjs): the BTA style, with her look's red instead of BTA green
     name: 'Julia style', blurb: 'White, bold, black contour, the spoken word lights up red, a few words at a time',
-    font: 'Inter', weight: 800, size: 64, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
+    font: 'Figtree', weight: 800, size: 64, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
     mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
   },
   karaoke: {
-    name: 'Karaoke line', blurb: 'A whole line stays, each word fills green as it is spoken',
-    font: 'Inter', weight: 800, size: 54, color: '#FFFFFF', hi: '#51A051', key: '#51A051', keyLook: 'bigger', effect: 'shadow', upper: false, anim: 'fade',
+    name: 'Karaoke line', blurb: 'A whole line stays, each word fills red as it is spoken',
+    font: 'Figtree', weight: 800, size: 54, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'bigger', effect: 'shadow', upper: false, anim: 'fade',
     mode: 'fill', maxWords: 7, maxChars: 30, lines: 1,
   },
   subtle: {
     name: 'Subtle subtitles', blurb: 'Calm, one or two lines on a soft box',
-    font: 'Inter', weight: 600, size: 42, color: '#FFFFFF', hi: '#FFFFFF', key: '#7CC47C', keyLook: 'color', effect: 'box', upper: false, anim: 'fade',
+    font: 'Figtree', weight: 600, size: 42, color: '#FFFFFF', hi: '#FFFFFF', key: '#FF6B6B', keyLook: 'color', effect: 'box', upper: false, anim: 'fade',
     mode: 'none', maxWords: 14, maxChars: 64, lines: 2,
   },
 };
-export const CAPTION_FONTS = ['Inter', 'Inter Tight', 'Bebas Neue', 'Anton', 'Oswald', 'Archivo Black'];
-export const VARIABLE_FONTS = new Set(['Inter', 'Inter Tight', 'Oswald']);
+export const CAPTION_FONTS = ['Figtree', 'Inter', 'Inter Tight', 'Bebas Neue', 'Anton', 'Oswald', 'Archivo Black'];
+export const VARIABLE_FONTS = new Set(['Figtree', 'Inter', 'Inter Tight', 'Oswald']);
 export const CAPTION_ANIMS = { pop: 'Pop', slide: 'Slide up', fade: 'Fade', typewriter: 'Word by word', none: 'None (cut)' };
 export const CAPTION_EFFECTS = { shadow: 'Shadow', outline: 'Outline', box: 'Box', none: 'None' };
 export const KEY_LOOKS = { box: 'Box', color: 'Colour', bigger: 'Colour + bigger', italic: 'Colour + italic' };
 
-export const captionStyle = c => ({ ...CAPTION_PRESETS[c?.preset] || CAPTION_PRESETS.bta, ...(c?.style || {}) });
+export const captionStyle = c => ({ ...CAPTION_PRESETS[c?.preset] || CAPTION_PRESETS.julia, ...(c?.style || {}) });
 
 // what the user may override (and how to clean it)
 export function cleanStyle(s = {}) {
@@ -79,7 +72,7 @@ export function hookEnd(plan) {
 // DM keyword before the outro): the captions pause while one is on screen, as they wait for the hook. [{s, e}]
 export function titleGaps(plan) {
   const from = hookEnd(plan);
-  return (plan?.moments || []).filter(m => m.approved && (m.template === 'cta' || (m.template === 'title' && m.content?.look && m.content.look !== 'classic'
+  return (plan?.moments || []).filter(m => m.approved && (m.template === 'cta' || m.template === 'nametag' || (m.template === 'title' && m.content?.look && m.content.look !== 'classic'
     && (m.content.pos || 'chest') === 'chest' && +m.start >= from))).map(m => ({ s: +m.start, e: +m.end }));
 }
 // caption groups outside those gaps: one that runs into a gap ends at it, one that runs out of it starts after it

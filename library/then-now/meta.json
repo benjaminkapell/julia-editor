@@ -48,17 +48,17 @@
   }
  },
  "sample": {
-  "thenYear": "2016",
-  "thenText": "Rio: „Verschwendung von Steuergeld“",
-  "nowYear": "2024",
-  "nowText": "Paris: Olympiagold",
-  "gap": "8 Jahre später",
+  "thenYear": "2005",
+  "thenText": "Allein im Raum mit 20 Gründern",
+  "nowYear": "2025",
+  "nowText": "Sparringspartnerin für Gründer",
+  "gap": "20 Jahre später",
   "thenImg": {
-   "q": "Olympische Spiele Rio 2016 Segeln",
+   "q": "Startup Büro",
    "kind": "photo"
   },
   "nowImg": {
-   "q": "Olympische Spiele Paris 2024 Segeln Marseille",
+   "q": "Coaching Meeting",
    "kind": "photo"
   }
  },

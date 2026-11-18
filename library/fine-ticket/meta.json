@@ -31,9 +31,9 @@
   }
  },
  "sample": {
-  "amount": "36.000 $",
-  "reason": "Zu spät zum Meeting",
-  "label": "STRAFE"
+  "amount": "30.000 €",
+  "reason": "Kein Vertrag mit dem Co-Founder",
+  "label": "LEHRGELD"
  },
  "credit": {
   "inspiration": [

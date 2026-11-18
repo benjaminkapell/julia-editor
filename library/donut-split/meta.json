@@ -27,11 +27,11 @@
  },
  "sample": {
   "items": [
-   "Gehalt: 55%",
-   "Sponsoren: 30%",
-   "Investments: 15%"
+   "Gründer: 60%",
+   "Investoren: 30%",
+   "Mitarbeiter: 10%"
   ],
-  "center": "Einkommen"
+  "center": "Anteile"
  },
  "credit": {
   "inspiration": [

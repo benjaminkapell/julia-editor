@@ -34,19 +34,12 @@
   }
  },
  "sample": {
-  "quote": "Ich hinterfrage mich jeden Tag, aber ich stelle mich nicht in Frage.",
-  "name": "Bob Hanning",
-  "role": "Füchse Berlin",
+  "quote": "Erfolg fällt nicht vom Himmel, er ist harte Arbeit.",
+  "name": "Julia Derndinger",
+  "role": "Sparringspartnerin für Gründer",
   "image": {
-   "q": "Bob Hanning",
-   "kind": "person",
-   "file": "17848b11f7c3.jpg",
-   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/20200106_OEHB_Friendly_Austria_-_Germany_Bob_Hanning_850_2921.jpg/1920px-20200106_OEHB_Friendly_Austria_-_Germany_Bob_Hanning_850_2921.jpg?utm_source=de.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-   "page": "https://de.wikipedia.org/wiki/Bob_Hanning",
-   "credit": "Wikipedia: Bob Hanning",
-   "title": "Bob Hanning",
-   "cut": "17848b11f7c3-cut.png",
-   "pick": 0
+   "q": "Julia Derndinger",
+   "kind": "person"
   }
  },
  "credit": {

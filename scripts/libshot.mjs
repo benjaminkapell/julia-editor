@@ -1,6 +1,6 @@
 // node scripts/libshot.mjs <slug> [aspect]
 // Renders a library graphic with its sample content: 8 moments x (3 BTA looks + the bottom half of a
-// stacked clip for full-screen graphics) -> library/<slug>/check.png, plus thumb.jpg (BTA Black, 60 %).
+// stacked clip for full-screen graphics) -> library/<slug>/check.png, plus thumb.jpg (Julia look, 60 %).
 // Prints page errors so the generator can fix them.
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -16,8 +16,8 @@ const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8'));
 const d = Math.min(meta.max || 3, Math.max(meta.min || 1.5, ((meta.min || 1.5) + (meta.max || 3)) / 2));
 const tmp = join('/tmp', 'libshot-' + slug); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp);
 const times = [0.08, 0.2, 0.33, 0.45, 0.6, 0.75, 0.88, 0.97].map(f => +(f * d).toFixed(3));
-const looks = ['black', 'court', 'white'];
-const rows = meta.type === 'overlay' ? looks.map(l => [l, 'full']) : [...looks.map(l => [l, 'full']), ['black', 'bottom']];
+const looks = ['julia']; // Julia Editor: her look only
+const rows = meta.type === 'overlay' ? looks.map(l => [l, 'full']) : [...looks.map(l => [l, 'full']), ['julia', 'bottom']];
 const errors = [];
 const b = await chromium.launch();
 const H = Math.round(1080 * Number(aspect));
@@ -43,7 +43,7 @@ try {
       await p.evaluate(t => window.renderAt(t), t);
       await p.screenshot({ path: join(tmp, `s_${String(n++).padStart(3, '0')}.png`) });
     }
-    if (look === 'black' && place === 'full') {
+    if (look === 'julia' && place === 'full') {
       await p.evaluate(() => document.getElementById('safe')?.remove());
       await p.evaluate(t => window.renderAt(t), d * 0.6);
       await p.screenshot({ path: join(dir, 'thumb.png') });

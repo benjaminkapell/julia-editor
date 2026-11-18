@@ -32,9 +32,9 @@
   }
  },
  "sample": {
-  "value": "95%",
-  "percent": "95",
-  "label": "siehst du nie"
+  "value": "80%",
+  "percent": "80",
+  "label": "scheitern am Team"
  },
  "credit": {
   "inspiration": [

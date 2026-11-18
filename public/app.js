@@ -158,8 +158,8 @@ async function homeView() {
 const CLIP_COLS = [
   { k: 'work', t: 'In progress', sub: 'Being cut, planned or rendered' },
   { k: 'todo', t: 'Ready to render', sub: 'Made, not rendered yet (or changed since)' },
-  { k: 'done', t: 'Rendered, not posted', sub: 'Waiting to go on TikTok' },
-  { k: 'posted', t: 'Posted', sub: 'On TikTok' },
+  { k: 'done', t: 'Rendered, not posted', sub: 'Waiting to go on TikTok or Reels' },
+  { k: 'posted', t: 'Posted', sub: 'On TikTok or Reels' },
 ];
 const clipCol = p => p.posted ? 'posted'
   : p.busy || p.status === 'error' || WORKING.includes(p.status) || p.status === 'rendering' || p.status === 'queued' ? 'work'
@@ -188,7 +188,7 @@ async function clipsView() {
     if (person && !n[person === '?' ? '' : person]) person = '';
     const names = Object.keys(n).filter(Boolean).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'de'));
     people.innerHTML = '';
-    for (const [k, label, c] of [['', 'All people', list.length], ...names.map(x => [x, x, n[x]]), ...(n[''] ? [['?', 'No person', n['']]] : [])]) {
+    for (const [k, label, c] of [['', 'All videos', list.length], ...names.map(x => [x, x, n[x]]), ...(n[''] ? [['?', 'No video', n['']]] : [])]) {
       const b = h(`<button class="btn small ${k === person ? 'primary' : ''}">${esc(label)} <span style="opacity:.6">${c}</span></button>`);
       b.onclick = () => { person = k; try { localStorage.setItem('bta-clperson', k); } catch {} load(); };
       people.appendChild(b);
@@ -225,7 +225,7 @@ async function clipsView() {
       if (a === 'post' || a === 'link') {
         // the TikTok link is optional: a click on Save without one still marks it posted
         const box = b.closest('.clbtns');
-        box.innerHTML = `<input class="field" placeholder="TikTok link (optional)" style="height:34px;font-size:13px"><button class="btn small accent">Save</button>`;
+        box.innerHTML = `<input class="field" placeholder="TikTok or Instagram link (optional)" style="height:34px;font-size:13px"><button class="btn small accent">Save</button>`;
         const inp = box.querySelector('input'); inp.focus();
         inp.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); };
         const save = ev => { ev?.preventDefault(); ev?.stopPropagation(); act(p.id, 'posted', { posted: true, url: inp.value }); };
@@ -259,86 +259,12 @@ async function clipsView() {
   load();
 }
 
-// ---------------- Trends: what is trending in sport, and the BTA moments that ride it (lib/trends.mjs) ----------------
 // Step 1 (Ben, 2026-10-26): Google's search trends for Germany + the sports news of the last 48 h, named by Claude.
 const heatBar = n => `<span class="heat" title="Heat ${n} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const sinceLabel = (first, started) => {
   const days = Math.round((new Date(started.slice(0, 10)) - new Date(first)) / 864e5);
   return days <= 0 ? '<span class="pill work">New</span>' : `<span class="pill">Trending for ${days + 1} days</span>`;
 };
-async function trendsView() {
-  crumbs.innerHTML = '<b>Trends</b>';
-  app.innerHTML = '';
-  let alive = true, timer = null, shown = null;
-  stopView = () => { alive = false; clearTimeout(timer); };
-  const page = h(`<div class="trpage"><div class="libhead"><div><h1>Trends</h1><p class="sub" style="margin:0" id="trSub">What Germany searches and the sports news report right now, and the BTA moments that ride it.</p></div>
-    <div class="row" style="gap:8px;flex-wrap:nowrap"><select class="field" id="trRuns" style="height:40px;font-size:13px;width:auto;max-width:260px"></select><button class="btn accent" id="trRun">Measure now</button></div></div>
-    <div id="trProg"></div><div id="trOut" class="trlist"></div></div>`);
-  app.appendChild(page);
-  const $ = sel => page.querySelector(sel);
-  page.addEventListener('click', e => {
-    const a = e.target.closest('[data-open]');
-    if (a) { e.preventDefault(); openLink(a.dataset.open); }
-    const mk = e.target.closest('[data-make]');
-    if (mk) makeClipFrom(mk.dataset.make, mk, 'trends:' + shown.id);
-  });
-  const pick = (m, why = 'Why today') => `<li class="capick">
-      <div class="row" style="justify-content:space-between;align-items:start"><b>${esc((m.trend_hook || m.hook_title || short(m.hook_line)).replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''))}</b><span class="cascore">${m.score}<small>/10</small></span></div>
-      <span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(short(m.episode_title, 70))}</span>
-      <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a>${m.via === 'episode' ? '<span class="sub" style="margin:0"> · from the guest’s own episode</span>' : ''}</div>
-      <blockquote>„${esc(m.hook_line)}“</blockquote>
-      ${m.fit_why ? `<p class="trfit"><span class="tag" style="--c:var(--accent)">${why}</span> ${esc(m.fit_why)}</p>` : ''}
-      ${m.used ? `<a class="btn small" href="#/p/${esc(m.used)}">Open clip</a>` : `<button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button>`}</li>`;
-  const src = s => s.url ? `<a href="#" data-open="${esc(s.url)}">${esc(s.source)}${s.traffic ? ` · ${esc(s.traffic)} searches` : ''}</a>` : esc(s.source);
-  const draw = r => {
-    shown = r;
-    const out = $('#trOut');
-    if (!r) { out.innerHTML = `<div class="card panel empty">No measurement yet. Press Measure now (about 1–4 min).</div>`; return; }
-    $('#trSub').innerHTML = `Measured ${esc(whenLabel(r.started))} from ${r.signals.google} Google search trends (Germany), ${r.signals.news} sports headlines of the last 48 h (kicker, Sportschau, SZ, Spiegel)${r.peers ? ` and ${r.peers.breakouts.length} TikTok breakouts of comparable accounts` : ''}. Searched in ${r.episodes} BTA episodes.`;
-    const linked = r.trends.filter(t => t.moments?.length), rest = r.trends.filter(t => !t.moments?.length);
-    out.innerHTML = '';
-    for (const t of linked) out.appendChild(h(`<div class="card panel trcard">
-      <div class="row trhead">${heatBar(t.heat)}<h2>${esc(t.name)}</h2><span class="pill">${esc(t.sport)}</span>${sinceLabel(t.first_seen, r.started)}</div>
-      <p class="trwhy">${esc(t.why_now)}</p>
-      ${t.moments.some(m => t.video_ids?.includes(m.video_id)) ? `<p class="trlink"><span class="tag" style="--c:var(--accent)">BTA angle</span> ${esc(t.bta_link)}</p>` : ''}
-      <ol class="capicks">${t.moments.map(m => pick(m)).join('')}</ol>
-      <p class="trsrc">Sources: ${t.sources.map(src).join(' · ')}</p></div>`));
-    // step 2: what goes viral for comparable accounts, and BTA clips of exactly that kind
-    const P = r.peers;
-    if (P) {
-      const bv = Object.fromEntries(P.breakouts.map(v => [v.id, v]));
-      const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
-      const ex = v => `<a href="#" class="trex" data-open="${esc(v.url)}">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : ''}<span><b>${fmt(v.views)} views · ${v.ratio}×</b> @${esc(v.handle)}<br>${esc(short(v.caption || v.opening || '', 80))}</span></a>`;
-      out.appendChild(h(`<div class="trsec"><h2>Going viral for comparable accounts</h2><p class="sub" style="margin:0">${P.breakouts.length} videos of the last 14 days with at least twice their account's usual views, from ${P.accounts.length} accounts. What they have in common, and BTA clips of exactly that kind.</p></div>`));
-      const KIND = { topic: 'Topic', hook: 'Hook', format: 'Format' };
-      for (const p of P.patterns) out.appendChild(h(`<div class="card panel trcard">
-        <div class="row trhead"><span class="pill">${KIND[p.kind] || esc(p.kind)}</span><h2>${esc(p.name)}</h2></div>
-        <p class="trwhy">${esc(p.what)}</p>
-        <p class="trlink"><span class="tag" style="--c:var(--accent)">For BTA</span> ${esc(p.bta_idea)}</p>
-        <div class="trexs">${p.evidence.map(i => bv[i]).filter(Boolean).slice(0, 4).map(ex).join('')}</div>
-        ${p.moments?.length ? `<ol class="capicks">${p.moments.map(m => pick(m, 'Why it fits')).join('')}</ol>` : `<p class="sub" style="margin:0">${p.search_term ? 'No BTA moment fits this well enough yet.' : 'A hook style: it works with any strong moment.'}</p>`}</div>`));
-      const all = P.breakouts.slice().sort((a, b) => b.ratio - a.ratio);
-      out.appendChild(h(`<details class="card panel trall"><summary>All ${all.length} breakouts</summary><div class="trexs">${all.map(ex).join('')}</div></details>`));
-    }
-    if (rest.length) out.appendChild(h(`<div class="card panel trrest"><h2>Trending, but no BTA moment</h2><p class="sub" style="margin:0 0 10px">No clip from the archive fits these well enough: a loose link would look random on TikTok.</p>
-      <ul>${rest.map(t => `<li>${heatBar(t.heat)}<div><b>${esc(t.name)}</b> <span class="sub" style="margin:0">${esc(t.sport)}</span>${t.first_seen ? ' ' + sinceLabel(t.first_seen, r.started) : ''}<p>${esc(t.why_now)}</p><p class="trsrc">${t.sources.map(src).join(' · ')}</p></div></li>`).join('')}</ul></div>`));
-  };
-  const poll = async (first = false) => {
-    if (!alive) return;
-    const s = await api('/trends').catch(e => (toast(e.message), null));
-    if (!s || !alive) return;
-    $('#trRuns').innerHTML = s.runs.length ? s.runs.map(r => `<option value="${r.id}">${esc(whenLabel(r.started))} · ${r.withClip} of ${r.trends} with a clip</option>`).join('') : '<option value="">No measurements yet</option>';
-    $('#trRun').disabled = s.running;
-    $('#trProg').innerHTML = s.running && s.progress ? `<div class="card panel caprog" style="margin-bottom:14px">${progressHTML(s.progress)}${s.log?.length ? `<p class="calog">${esc(s.log[s.log.length - 1])}</p>` : ''}</div>`
-      : s.error ? `<div class="card panel caprog caerr" style="margin-bottom:14px"><b>The measurement stopped.</b> ${esc(s.error)}</div>` : '';
-    if (first || (!s.running && s.latest && s.latest.id !== shown?.id && s.run === s.latest.id)) draw(s.latest);
-    if (shown) $('#trRuns').value = shown.id;
-    if (s.running) timer = setTimeout(poll, 1500);
-  };
-  $('#trRuns').onchange = async e => draw(await api(`/trends/runs/${e.target.value}`).catch(x => (toast(x.message), null)));
-  $('#trRun').onclick = async () => { try { await api('/trends/run', { method: 'POST' }); } catch (e) { return toast(e.message); } clearTimeout(timer); poll(); };
-  poll(true);
-}
 
 // ---------------- Slides: TikTok photo-mode slideshows from the episodes (lib/slides.mjs, shared/slides.mjs) ----------------
 // Ben, 2026-10-31: a slideshow builder that doesn't look like AI slop. Stills from the episode + what was said, in the
@@ -520,175 +446,12 @@ const histHTML = c => c.followup && c.history?.length ? `<div class="cmhist">${c
 const KIND = { question: 'Question', opinion: 'Opinion', praise: 'Praise', joke: 'Joke', critic: 'Criticism', hate: 'Hate', spam: 'Spam', sticker: 'Sticker', other: 'Other' };
 const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
-async function commentsView() {
-  crumbs.innerHTML = '<b>Comments</b>';
-  app.innerHTML = '';
-  let alive = true, timer = null, openOnly = true;
-  try { openOnly = localStorage.getItem('bta-cmopen') !== '0'; } catch {}
-  stopView = () => { alive = false; clearTimeout(timer); };
-  const page = h(`<div class="cmpage"><div class="libhead"><div><h1>Comments</h1><p class="sub" style="margin:0" id="cmSub">Every comment under BTA's TikTok posts of the last 30 days, each with a reply that answers it and leads to the full episode (FOLGE per DM). Copy it, paste it in TikTok.</p></div>
-    <div class="row" style="gap:10px"><label class="row" style="gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" id="cmOpen" ${openOnly ? 'checked' : ''}> Only open</label><button class="btn accent" id="cmRefresh">Fetch new comments</button></div></div>
-    <div id="cmProg"></div><div id="cmKeys"></div><div id="cmList" class="cmlist"></div></div>`);
-  app.appendChild(page);
-  const $ = s => page.querySelector(s);
-  const cache = {};
-  const row = (pid, c) => `<div class="cmrow ${c.done ? 'done' : ''}" data-pid="${pid}" data-cid="${esc(c.cid)}">
-      ${histHTML(c)}<div class="cmhead"><b>@${esc(c.user)}</b><span class="sub" style="margin:0;font-size:12px">${c.likes ? `♥ ${c.likes} · ` : ''}${c.created ? ago(c.created) : ''}</span>${c.followup ? '<span class="pill work">Answered our reply</span>' : ''}${c.kind ? `<span class="pill ${c.kind === 'hate' || c.kind === 'spam' ? 'error' : ''}">${KIND[c.kind] || esc(c.kind)}</span>` : ''}
-        <label class="cmdone"><input type="checkbox" data-done ${c.done ? 'checked' : ''}> Answered</label></div>
-      <p class="cmtext">${c.text ? esc(c.text) : '<i>Sticker or picture</i>'}</p>
-      ${c.answered ? `<p class="cmsaid"><span class="tag" style="--c:var(--ok)">Already answered in TikTok</span> ${esc(c.answer)}</p>` : `
-      ${c.note ? `<p class="cmnote">${esc(c.note)}</p>` : ''}
-      <textarea class="field cmreply" rows="2" data-reply>${esc(c.reply || '')}</textarea>
-      <div class="row cmbtns"><span class="cmcount ${(c.reply || '').length > 150 ? 'over' : ''}">${(c.reply || '').length}/150</span>
-        <button class="btn small primary" data-copy>Copy reply</button>
-        <input class="field cmhint" data-hint placeholder="What should change? (optional)"><button class="btn small" data-again>Write again</button></div>`}
-    </div>`;
-  const draw = async d => {
-    const list = $('#cmList');
-    $('#cmSub').innerHTML = d.at ? `Fetched ${esc(whenLabel(d.at))} · ${d.posts.length} posts of the last 30 days · ${d.posts.reduce((n, p) => n + (p.open || 0), 0)} comments open. Replies lead to the full episode via the guest's DM keyword (e.g. <b>BEATE per DM</b>; TikTok's keyword reply sends the link).` : 'Nothing fetched yet. Press Fetch new comments (about 1–3 min).';
-    const keys = (d.keywords || []).filter(k => !k.setup);
-    $('#cmKeys').innerHTML = keys.length ? `<div class="card panel cmkeys"><h2>Set up in TikTok: ${keys.length} keyword${keys.length > 1 ? 's' : ''}</h2>
-      <p class="sub" style="margin:0 0 10px">Every guest has their own DM keyword, so you know which video a DM came from. In the TikTok app: Business suite → Message center → Keyword reply → Create new. Add the word in capitals and in small letters too (TikTok only reacts to an exact match).</p>
-      ${keys.map(k => `<div class="cmkey"><b>${esc(k.keyword)}</b><span class="sub" style="margin:0">${esc(k.guest)}</span><div class="row" style="gap:6px;margin-left:auto"><button class="btn small" data-kcopy="${esc(k.keyword)}">Copy word</button><button class="btn small" data-kreply="${esc(k.keyword)}">Copy reply</button><button class="btn small accent" data-kset="${esc(k.keyword)}">Set up ✓</button></div></div>`).join('')}</div>` : '';
-    $('#cmKeys').querySelectorAll('[data-kcopy]').forEach(b => { b.onclick = async () => toast(await navigator.clipboard?.writeText(b.dataset.kcopy).then(() => true, () => false) ? 'Keyword copied' : 'Copy didn’t work'); });
-    $('#cmKeys').querySelectorAll('[data-kreply]').forEach(b => { b.onclick = async () => { const k = keys.find(x => x.keyword === b.dataset.kreply); toast(await navigator.clipboard?.writeText(k.reply).then(() => true, () => false) ? 'Reply text copied' : 'Copy didn’t work'); }; });
-    $('#cmKeys').querySelectorAll('[data-kset]').forEach(b => { b.onclick = async () => draw(await api(`/comments/keywords/${encodeURIComponent(b.dataset.kset)}`, { method: 'PUT', body: { setup: true } })); });
-    const posts = d.posts.filter(p => p.total && (!openOnly || p.open));
-    if (!posts.length) { list.innerHTML = `<div class="card panel empty">${d.at ? (openOnly ? 'No open comments. Nice.' : 'No comments yet.') : 'Press Fetch new comments.'}</div>`; return; }
-    list.innerHTML = '';
-    for (const p of posts) {
-      const full = cache[p.id] || (cache[p.id] = await api(`/comments/${p.id}`).catch(() => null));
-      if (!full || !alive) continue;
-      const cs = full.comments.filter(c => !openOnly || !c.done);
-      list.appendChild(h(`<div class="card cmpost"><div class="cmposthead"><div><b>${esc(short(p.desc, 90))}</b>
-          <span class="sub" style="margin:0;font-size:13px">${num(p.views)} views · ${p.total} comments${p.open ? ` · <b>${p.open} open</b>` : ''}${p.guest ? ` · ${esc(p.guest)}` : ''}${p.match === 'none' ? ' · <span style="color:var(--warn)">no episode found: replies stay general</span>' : ''}</span></div>
-          <button class="btn small" data-open="${esc(p.url)}">Open in TikTok</button></div>
-        ${cs.map(c => row(p.id, c)).join('')}</div>`));
-    }
-  };
-  page.addEventListener('click', async e => {
-    const o = e.target.closest('[data-open]'); if (o) return openLink(o.dataset.open);
-    const r = e.target.closest('.cmrow'); if (!r) return;
-    const pid = r.dataset.pid, cid = r.dataset.cid, ta = r.querySelector('[data-reply]');
-    if (e.target.closest('[data-copy]')) {
-      const ok = await navigator.clipboard?.writeText(ta.value).then(() => true, () => false);
-      toast(ok ? 'Reply copied: paste it under the comment in TikTok' : 'Copy didn’t work: select the text by hand');
-    }
-    if (e.target.closest('[data-again]')) {
-      const b = e.target.closest('[data-again]'); b.disabled = true; b.textContent = 'Writing …';
-      try { const c = await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { again: true, note: r.querySelector('[data-hint]').value } });
-        const f = cache[pid]; Object.assign(f.comments.find(x => x.cid === cid), c); r.outerHTML = row(pid, f.comments.find(x => x.cid === cid)); }
-      catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Write again'; }
-    }
-  });
-  page.addEventListener('change', async e => {
-    const r = e.target.closest('.cmrow'); if (!r) return;
-    const pid = r.dataset.pid, cid = r.dataset.cid, f = cache[pid], c = f?.comments.find(x => x.cid === cid);
-    if (e.target.matches('[data-done]')) {
-      Object.assign(c, await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { done: e.target.checked } }).catch(x => (toast(x.message), {})));
-      r.classList.toggle('done', c.done);
-      if (openOnly && c.done) setTimeout(() => r.remove(), 600);
-    }
-    if (e.target.matches('[data-reply]')) Object.assign(c, await api(`/comments/${pid}/${cid}`, { method: 'PUT', body: { reply: e.target.value } }).catch(x => (toast(x.message), {})));
-  });
-  page.addEventListener('input', e => {
-    if (!e.target.matches('[data-reply]')) return;
-    const n = e.target.value.length, el = e.target.closest('.cmrow').querySelector('.cmcount');
-    el.textContent = `${n}/150`; el.classList.toggle('over', n > 150);
-  });
-  $('#cmOpen').onchange = async e => { openOnly = e.target.checked; try { localStorage.setItem('bta-cmopen', openOnly ? '1' : '0'); } catch {} draw(await api('/comments')); };
-  $('#cmRefresh').onclick = async () => { await api('/comments', { method: 'POST' }).catch(x => toast(x.message)); clearTimeout(timer); poll(); };
-  let wasRunning = false;
-  const poll = async () => {
-    if (!alive) return;
-    const d = await api('/comments').catch(x => (toast(x.message), null));
-    if (!d || !alive) return;
-    $('#cmRefresh').disabled = d.running;
-    $('#cmProg').innerHTML = d.running ? `<div class="card panel caprog" style="margin-bottom:14px"><b>${d.total ? `${d.done} of ${d.total} posts` : 'Starting'}</b> <span class="sub" style="margin:0">${esc(d.step || '')}</span></div>`
-      : d.error ? `<div class="card panel caerr" style="margin-bottom:14px"><b>Fetching stopped.</b> ${esc(d.error)}</div>` : '';
-    if (!d.running && (wasRunning || !$('#cmList').children.length)) { for (const k in cache) delete cache[k]; await draw(d); }
-    wasRunning = d.running;
-    if (d.running) timer = setTimeout(poll, 2000);
-  };
-  poll();
-}
 
 // ---------------- Analytics: why some TikToks work and others don't (lib/analytics.mjs) ----------------
 // Ben, 2026-11-06: once a week (Monday's morning job, or the button) a report on every post made with the editor:
 // the numbers, what each post looks like in its first seconds, and the patterns Claude found, each with its posts.
 const STRENGTH = { klar: 'ready', Hinweis: '', prüfen: 'error' };
 const thumb = (r, w = 54) => r.sheet ? `<span class="anthumb" style="--w:${w}px;background-image:url('/api/analytics/media/${r.id}.jpg')"></span>` : `<span class="anthumb none" style="--w:${w}px"></span>`;
-async function analyticsView() {
-  crumbs.innerHTML = '<b>Analytics</b>';
-  app.innerHTML = '';
-  let alive = true, timer = null, shown = null;
-  stopView = () => { alive = false; clearTimeout(timer); };
-  const page = h(`<div class="anpage"><div class="libhead"><div><h1>Analytics</h1><p class="sub" style="margin:0" id="anSub">Why some of our TikToks work and others don’t: every post made with the editor, its public numbers and its first seconds. Runs by itself every Monday morning.</p></div>
-    <div class="row anctl"><select class="field" id="anPick"></select><button class="btn accent" id="anRun">Run analysis now</button></div></div>
-    <div id="anProg"></div><div id="anBody"></div></div>`);
-  app.appendChild(page);
-  const $ = s => page.querySelector(s);
-  const byId = {};
-  const chip = id => { const r = byId[id]; return r ? `<button class="anchip" data-url="${esc(r.url)}" title="${esc(r.hook || r.desc)}">${thumb(r, 30)}<span><b>${num(r.views)}</b><small>${esc(short(r.hook || r.name || r.desc, 34))}</small></span></button>` : ''; };
-  const draw = R => {
-    const body = $('#anBody');
-    if (!R) { body.innerHTML = `<div class="card panel empty">No report yet. Press Run analysis now (about 10–20 min: every post’s first seconds, then Claude reads them all).</div>`; return; }
-    for (const r of R.posts) byId[r.id] = r;
-    const ok = R.posts.filter(r => !r.young), best = [...ok].sort((a, b) => b.views - a.views)[0], ai = R.ai || {};
-    const maxV = Math.max(...R.posts.map(r => r.views), 1), maxG = Math.max(...R.groups.flatMap(g => g.groups.map(x => x.medianViews || 0)), 1);
-    const delta = r => { const hs = r.history || [], last = hs.at(-1), wk = [...hs].reverse().find(x => Date.parse(last?.[0]) - Date.parse(x[0]) >= 6 * 864e5); return wk ? last[1] - wk[1] : null; };
-    $('#anSub').innerHTML = `Report of ${esc(new Date(R.at).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))} · ${R.posts.length} posts since the editor (${ok.length} counted, posts younger than ${R.youngHours} h are shown but not counted) · public numbers only. Runs by itself every Monday morning.`;
-    const sec = (title, inner) => inner ? `<section class="ansec"><h2>${title}</h2>${inner}</section>` : '';
-    body.innerHTML = `
-      ${R.error ? `<div class="card panel caerr" style="margin-bottom:14px">${esc(R.error)}</div>` : ''}
-      <div class="antiles">
-        <div class="card antile"><small>Median views since the editor</small><b>${num(R.editor.median ?? 0)}</b><span>before: ${num(R.baseline.median ?? 0)} (${R.baseline.n} posts since January)</span></div>
-        <div class="card antile"><small>Posts over 10,000 views</small><b>${R.editor.share10k} %</b><span>before: ${R.baseline.share10k} %</span></div>
-        <div class="card antile"><small>Posts counted</small><b>${R.editor.n}</b><span>${R.posts.length - ok.length} still too young</span></div>
-        ${best ? `<div class="card antile"><small>Best post</small><b>${num(best.views)}</b><span>${esc(short(best.hook || best.desc, 48))}</span></div>` : ''}
-      </div>
-      ${ai.headline ? `<div class="card panel anhead"><p class="anheadline">${esc(ai.headline)}</p>${(ai.summary || []).length ? `<ul>${ai.summary.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${ai.caution ? `<p class="sub" style="margin:10px 0 0">${esc(ai.caution)}</p>` : ''}</div>` : ''}
-      ${sec('Patterns', (ai.patterns || []).length ? `<div class="anpats">${ai.patterns.map(p => `<div class="card anpat ${p.effect === 'bad' ? 'bad' : 'good'}">
-          <div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag" style="--c:${p.effect === 'bad' ? 'var(--err)' : 'var(--ok)'}">${p.effect === 'bad' ? 'Hurts' : 'Helps'}</span><span class="pill ${STRENGTH[p.strength] ?? ''}">${esc(p.strength)}</span></div>
-          <h3>${esc(p.title)}</h3><p>${esc(p.explain)}</p>
-          <div class="anchips">${p.evidence.map(chip).join('')}</div>
-          ${p.against?.length ? `<p class="sub anagainst">Against it:</p><div class="anchips">${p.against.map(chip).join('')}</div>` : ''}</div>`).join('')}</div>` : '')}
-      <div class="ancols">
-        ${sec('What to do', (ai.recommendations || []).length ? `<ol class="anlist">${ai.recommendations.map(x => `<li><b>${esc(x.text)}</b><span>${esc(x.why)}</span></li>`).join('')}</ol>` : '')}
-        ${sec('What explains nothing', (ai.noEffect || []).length ? `<ul class="anlist">${ai.noEffect.map(x => `<li><b>${esc(x.title)}</b><span>${esc(x.explain)}</span></li>`).join('')}</ul>` : '')}
-        ${sec('Since last week', (ai.changes || []).length ? `<ul class="anlist">${ai.changes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')}
-        ${sec('Watch next week', (ai.next || []).length ? `<ul class="anlist">${ai.next.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')}
-      </div>
-      ${sec('The numbers by feature', `<p class="sub" style="margin:-6px 0 12px">Median views per group, computed from the posts (not by Claude). Small groups say little.</p><div class="angroups">${R.groups.map(g => `<div class="card angroup"><b>${esc(g.name)}</b>${g.groups.map(x => `<div class="anbarrow"><span>${esc(x.label)} <small>(${x.n})</small></span><i><em style="width:${(100 * (x.medianViews || 0) / maxG).toFixed(1)}%"></em></i><b>${num(Math.round(x.medianViews || 0))}</b></div>`).join('')}</div>`).join('')}</div>`)}
-      ${sec('Every post', `<div class="card antable"><table><thead><tr><th>First seconds</th><th>Post</th><th class="r">Views</th><th class="r">Last 7 days</th><th class="r">Likes</th><th class="r">Shares</th><th class="r">Saves</th><th class="r">Comments</th></tr></thead><tbody>
-        ${[...R.posts].sort((a, b) => b.views - a.views).map(r => { const d = delta(r); return `<tr class="${r.young ? 'young' : ''}">
-          <td>${thumb(r, 34).replace('anthumb', 'anthumb strip')}</td>
-          <td class="anpost"><b>${esc(short(r.hook || r.name || r.desc, 70))}</b><small>${esc(r.guest || '')}${r.guest ? ' · ' : ''}${esc({ clip: 'Clip', slides: 'Slideshow', diary: 'Diary', episode: 'Other clip', other: 'Other' }[r.kind] || r.kind)} · ${esc(r.posted)}${r.young ? ' · <b>too young to count</b>' : ''}${r.media?.w && r.media.h < 1920 ? ` · <b style="color:var(--warn)">${r.media.w > r.media.h ? '4:3, ' : ''}${r.media.w}×${r.media.h}</b>` : ''}</small>${r.media?.first8 ? `<small class="anfirst">„${esc(short(r.media.first8, 140))}“</small>` : ''}<button class="btn small ghost" data-url="${esc(r.url)}">Open in TikTok</button></td>
-          <td class="r"><b>${num(r.views)}</b><i class="anbar"><em style="width:${(100 * r.views / maxV).toFixed(1)}%"></em></i></td>
-          <td class="r">${d == null ? '<span class="sub" style="margin:0">–</span>' : `+${num(d)}`}</td>
-          <td class="r">${r.likeRate} %</td><td class="r">${num(r.shares)}</td><td class="r">${num(r.saves)}</td><td class="r">${num(r.comments)}</td></tr>`; }).join('')}
-        </tbody></table></div>`)}`;
-  };
-  const load = async date => { shown = await api(`/analytics/report${date ? '/' + date : ''}`).catch(() => null); if (alive) draw(shown); };
-  page.addEventListener('click', e => { const u = e.target.closest('[data-url]'); if (u) openLink(u.dataset.url); });
-  $('#anPick').onchange = e => load(e.target.value);
-  $('#anRun').onclick = async () => { await api('/analytics', { method: 'POST' }).catch(x => toast(x.message)); clearTimeout(timer); poll(); };
-  let wasRunning = false, first = true;
-  const poll = async () => {
-    if (!alive) return;
-    const d = await api('/analytics').catch(x => (toast(x.message), null));
-    if (!d || !alive) return;
-    $('#anRun').disabled = d.running;
-    $('#anPick').innerHTML = d.reports.length ? d.reports.map(r => `<option value="${r}">${esc(new Date(r).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }))}</option>`).join('') : '<option>No report yet</option>';
-    $('#anPick').disabled = !d.reports.length;
-    $('#anProg').innerHTML = d.running ? `<div class="card panel caprog" style="margin-bottom:14px"><b>${d.total ? `${d.done} of ${d.total} posts` : 'Starting'}</b> <span class="sub" style="margin:0">${esc(d.step || '')}</span></div>`
-      : d.error ? `<div class="card panel caerr" style="margin-bottom:14px"><b>The analysis stopped.</b> ${esc(d.error)}</div>` : '';
-    if (first || (wasRunning && !d.running)) { first = false; await load(); }
-    wasRunning = d.running;
-    if (d.running) timer = setTimeout(poll, 3000);
-  };
-  poll();
-}
 
 // ---------------- review: new graphics, one at a time, over the real BTA clip they were built for ----------------
 const reviewCount = async () => {
@@ -702,7 +465,7 @@ let revIdx = 0;
 async function reviewView() {
   crumbs.innerHTML = '<b>Review new graphics</b>';
   app.innerHTML = '';
-  const page = h(`<div class="revpage"><div class="libhead"><div><h1>New graphics</h1><p class="sub" style="margin:0">Each one plays over the real BTA clip it was made for: in the listener's half, and full screen. Keep it, ask for a redo, or drop it. Only kept graphics go into the library Claude picks from.</p></div><div id="revstat" class="sub" style="margin:0"></div></div><div id="rev"></div></div>`);
+  const page = h(`<div class="revpage"><div class="libhead"><div><h1>New graphics</h1><p class="sub" style="margin:0">Each one plays over the clip it was made for: in the listener's half, and full screen. Keep it, ask for a redo, or drop it. Only kept graphics go into the library Claude picks from.</p></div><div id="revstat" class="sub" style="margin:0"></div></div><div id="rev"></div></div>`);
   app.appendChild(page);
   let alive = true, list = [], decided = 0;
   stopView = () => { alive = false; removeEventListener('keydown', keys); };
@@ -767,7 +530,7 @@ async function libraryView() {
   crumbs.innerHTML = '<b>Motion-graphics library</b>';
   app.innerHTML = '';
   const page = h(`<div>
-    <div class="libhead"><div><h1>Library</h1><p class="sub" style="margin:0">Sports and business motion graphics Claude picks from for every clip. Hover a card to play it.</p></div>
+    <div class="libhead"><div><h1>Library</h1><p class="sub" style="margin:0">The motion graphics Claude picks from for Julia's clips. Hover a card to play it.</p></div>
       <div class="row" id="looks"></div></div>
     <div class="card panel" style="margin-bottom:22px"><h2>Make a new graphic</h2>
       <div class="gen"><input class="field" id="gname" placeholder="Name, e.g. Penalty shootout"><input class="field" id="gdesc" placeholder="Describe it: what it shows, how it moves, when to use it">
@@ -894,13 +657,13 @@ function review(P) {
       <div id="results"></div>
       <div class="card panel">
         <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Look</h2><div class="row" id="stylepick"></div></div>
-        <div class="fields2" style="margin:0 0 12px"><label>Guest<input class="field" id="pguest" value="${esc(P.guest || '')}"></label><label>Topic<input class="field" id="ptopic" value="${esc(P.topic || '')}"></label></div>
-        <div class="row"><input class="field grow" id="note" placeholder="Note for Claude, e.g. “more stats, show his clubs”"><button class="btn" id="replan">Re-plan everything</button></div>
+        <div class="fields2" style="margin:0 0 12px"><label>Speaker<input class="field" id="pguest" value="${esc(P.guest || '')}"></label><label>Topic<input class="field" id="ptopic" value="${esc(P.topic || '')}"></label></div>
+        <div class="row"><input class="field grow" id="note" placeholder="Note for Claude, e.g. “calmer, more numbers, show the company”"><button class="btn" id="replan">Re-plan everything</button></div>
       </div>
       <div class="card panel" id="capcard"></div>
       <div class="card panel"><h2>Transcript</h2><div class="transcript"></div></div>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="mcount"></h2>
-        <div class="row"><button class="btn" id="ytbroll" hidden title="Claude searches YouTube for real footage of the guest (his goal, the match he talks about, his injury) in 1080p or more, checks frame by frame that it is really him, and puts 1-2 scenes in (a few minutes)">▶ YouTube B-roll</button><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
+        <div class="row"><button class="btn" id="ytbroll" hidden title="Claude searches YouTube for real footage of what Julia talks about (a company, a place, an event) in 1080p or more and puts 1-2 scenes in (a few minutes)">▶ YouTube B-roll</button><button class="btn" id="makeall" hidden title="Claude makes a new graphic for every moment of this clip, inspired by the current picks (about 5–8 min each, 3 at a time)">✦ Make graphics for this clip</button><select class="field" id="addtpl" style="width:auto"></select><button class="btn" id="add">Add at playhead</button></div></div>
       <div class="moments"></div>
     </div>
   </div>`);
@@ -1648,17 +1411,18 @@ function review(P) {
     const m = P.engine;
     const starterOnly = moments.every(x => x.starter || x.id === 'hooktitle' || x.id === 'nametag');
     engcard.hidden = false; capBtn.hidden = false;
-    engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">From the engine</h2>${m.term ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>'}</div>
-      <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)} · <a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${hms(m.start_seconds)} on YouTube</a></p>
+    // Julia Editor: every clip comes from one of her videos (lib/imports.mjs)
+    engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">From her video</h2><span class="pill">${m.local ? 'Whole video' : 'One moment'}</span></div>
+      <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)}${m.local ? '' : ` · ${hms(m.start_seconds)}–${hms(m.end_seconds)}`}</p>
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”${P.wordcheck.removed?.length ? ' or a stumble taken out on purpose' : ''}: no spoken word was lost.</div>`) : ''}
       <div class="cutpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Cut out besides pauses · click to cut again (the graphics move along)</div>
         <div class="row" style="flex-wrap:wrap;gap:6px">${[['filler', '“äh” only'], ['repeats', 'Repeats'], ['all', 'All stumbles']].map(([k, t]) => `<button class="btn small cutopt${(P.cutMode || 'filler') === k ? ' primary' : ''}" data-cut="${k}" title="${esc({ filler: 'Only “äh”, “ähm” and pauses (how every clip was cut until 23 Oct)', repeats: 'Also words said twice by mistake: “ich ich ich wollte” → “ich wollte”', all: 'Also broken-off sentence starts and meaningless “also”, “ne?”, “so”, “ja” (Claude marks them; never numbers, names or statements)' }[k])}">${t}</button>`).join('')}</div>
         ${P.wordcheck?.removed?.length ? `<p class="sub" style="font-size:12px;margin:6px 0 0">Taken out: ${P.wordcheck.removed.map(w => `<s>${esc(w)}</s>`).join(' ')}</p>` : ''}</div>
-      <label class="row voicetoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer" title="For a guest on a headphone or laptop microphone: the guest's voice gets clearer and less robotic (a voice model on this Mac). Mark's microphone stays as it is. Switching cuts the clip again (about two minutes); the graphics stay where they are."><input type="checkbox" id="voiceon" ${P.voiceEnhance ? 'checked' : ''}> 🎙 Voice enhancer <span style="font-size:12px;color:var(--muted)">(guest's voice only · cuts again)</span></label>
+      <label class="row voicetoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer" title="When the microphone sounds thin or robotic: Julia's voice gets clearer (a voice model on this Mac). Switching cuts the clip again (about two minutes); the graphics stay where they are."><input type="checkbox" id="voiceon" ${P.voiceEnhance ? 'checked' : ''}> 🎙 Voice enhancer <span style="font-size:12px;color:var(--muted)">(guest's voice only · cuts again)</span></label>
       <div id="facecheck">${faceCheckHTML(P.facecheck)}</div>
-      ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers without sports knowledge'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
+      ${hookOpts().length > 1 ? `<div class="hookpick" style="margin:0 0 12px"><div class="sub" style="font-size:12px;margin:0 0 6px">Hook (tested on ${P.hook?.audience?.startsWith('fans') ? esc(P.hook.audience.replace('fans:', 'fans of')) : 'viewers'}) · click to use</div><div class="row" style="flex-wrap:wrap;gap:6px">${hookOpts().map((o, i) => `<button class="btn small hookopt" data-h="${i}">${esc(o.text)}</button>`).join('')}</div></div>` : ''}
       <label class="row sfxtoggle" style="gap:8px;align-items:center;margin:0 0 12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sfxon" ${P.sfx?.on ? 'checked' : ''}> 🔊 Sound effects on the graphics <span style="font-size:12px;color:var(--muted)">(preview and rendered video)</span></label>
       <div class="row sfxlevel" style="flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px 26px"${P.sfx?.on ? '' : ' hidden'}><span class="sub" style="font-size:12px;margin:0 4px 0 0">How many</span>${[['few', 'Few'], ['normal', 'Normal'], ['many', 'Many']].map(([k, t]) => `<button class="btn small sfxlvl${(P.sfx?.level || 'few') === k ? ' primary' : ''}" data-lvl="${k}" title="${esc({ few: 'Every graphic comes in with a sound, plus at most one more on its biggest moment', normal: 'Up to two sounds inside each graphic', many: 'Every sound the graphics ask for' }[k])}">${t}</button>`).join('')}<span class="sub" id="sfxmood" style="font-size:12px;margin:0 0 0 8px"></span></div>
       ${starterOnly ? `<div class="row"><button class="btn small accent" data-e="graphics" title="Claude plans motion graphics for this clip (uses more Claude). The hook title and name tag stay.">✦ Add motion graphics</button></div>` : ''}`;
@@ -1839,7 +1603,7 @@ function review(P) {
   stopView = () => { prevStop(); cancelAnimationFrame(raf); removeEventListener('keydown', onKey); removeEventListener('keydown', onEsc); clearTimeout(pvTimer); bar.remove(); video.pause(); };
 }
 
-// ---------------- Clip Alert: TikTok search terms -> the best BTA moments to cut as clips ----------------
+// ---------------- small helpers ----------------
 const clock = t => { t = Math.floor(t); const hh = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = String(t % 60).padStart(2, '0'); return hh ? `${hh}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`; };
 // a hook sentence as a title: cut at a word, with …
 const short = (t, n = 60) => { t = String(t || ''); if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, c.lastIndexOf(' ') > 30 ? c.lastIndexOf(' ') : n).replace(/[,;:–-]$/, '') + ' …'; };
@@ -1847,253 +1611,11 @@ const hms = t => clock(t); // for views that have their own `clock` (the project
 const ytLink = m => `https://www.youtube.com/watch?v=${m.video_id}&t=${Math.floor(m.start_seconds)}s`;
 const runLabel = r => { const d = new Date(r.started); return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${r.alerts} of ${r.terms} with a clip`; };
 
-async function alertsView(host) {
-  const page = h(`<div class="capage">
-    <div class="cagrid">
-      <div class="card panel caterms">
-        <h2>Search terms</h2>
-        <textarea class="field" id="caTerms" rows="7" spellcheck="false" placeholder="One search term per line"></textarea>
-        <p class="cahint">One per line, up to 20. For now these are placeholders; later they come from TikTok Creator Search Insights.</p>
-        <div class="row"><button class="btn accent" id="caRun">Run</button><span class="cacost" id="caCost"></span></div>
-        <div id="caProg"></div>
-      </div>
-      <div class="caresults">
-        <div class="row cabar"><select class="field" id="caRuns"></select><button class="btn small" id="caSave" title="All moments of this run as one file in Downloads">Save to Downloads</button></div>
-        <div id="caOut"></div>
-      </div>
-    </div></div>`);
-  host.appendChild(page);
-  const $ = sel => page.querySelector(sel);
-  const ta = $('#caTerms'), runBtn = $('#caRun'), runsSel = $('#caRuns'), out = $('#caOut'), prog = $('#caProg');
-  let alive = true, timer = null, armed = false, costPerTerm = 0.1, shownRun = null;
-  const stop = () => { alive = false; clearTimeout(timer); };
-  const terms = () => ta.value.split('\n').map(t => t.trim()).filter(Boolean);
-  const cost = () => terms().length * costPerTerm;
-  const showCost = () => { armed = false; runBtn.textContent = 'Run'; $('#caCost').textContent = terms().length ? `${terms().length} term${terms().length > 1 ? 's' : ''} · about ${Math.ceil(terms().length / 4) * 75 + 20} s · ≈ $${cost().toFixed(2)} at API prices, runs on your Claude plan` : ''; };
-  const saveTerms = () => api('/clipalert/terms', { method: 'PUT', body: { terms: terms() } }).catch(e => toast(e.message));
-  ta.oninput = showCost; ta.onblur = saveTerms;
 
-  // links open in the browser (the app window can't open new ones)
-  page.addEventListener('click', async e => {
-    const a = e.target.closest('[data-open]');
-    if (a) { e.preventDefault(); openLink(a.dataset.open); }
-    const mk = e.target.closest('[data-make]');
-    if (mk) makeClipFrom(mk.dataset.make, mk, shownRun);
-  });
-
-  const draw = r => {
-    shownRun = r?.id || null;
-    if (!r) { out.innerHTML = `<div class="card panel empty">No runs yet. Add search terms and press Run.</div>`; return; }
-    out.innerHTML = '';
-    for (const t of r.terms) {
-      if (!t.moments?.length) {
-        out.appendChild(h(`<div class="card panel caterm canone"><div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ${t.error ? 'error' : ''}">${t.error ? 'Didn’t work' : 'No clip'}</span></div>
-          <p class="sub" style="margin:0">${t.error ? esc(t.error) : `No moment that clearly answers this search (score 7 or higher) in ${r.episodes} episodes. ${t.chunks_found || 0} passages matched the keywords.`}</p></div>`));
-        continue;
-      }
-      const picks = t.moments.map((m, i) => `<li class="capick">
-          <div class="row" style="justify-content:space-between"><span class="tag" style="--c:${i ? 'var(--muted)' : 'var(--accent)'}">${i ? 'Alternative' : 'Best pick'}</span><span class="cascore">${m.score}<small>/10</small></span></div>
-          <b>${esc(m.episode_title)}</b>
-          <div><a href="#" class="catc" data-open="${esc(ytLink(m))}">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
-          <blockquote>„${esc(m.hook_line)}“</blockquote>
-          <p class="sub" style="margin:0">${esc(m.why)}</p>
-          <div class="cacap"><span class="tag" style="--c:var(--muted)">Caption draft</span><p>${esc(m.caption)}</p><p class="cahash">${m.hashtags.map(esc).join(' ')}</p></div>
-          <button class="btn small accent" data-make="${esc(m.video_id + '@' + Math.round(m.start_seconds))}">Make clip</button></li>`).join('');
-      out.appendChild(h(`<div class="card panel caterm">
-        <div class="row"><h2>„${esc(t.term)}“</h2><span class="pill ready">${t.moments.length} moment${t.moments.length > 1 ? 's' : ''}</span></div>
-        <ol class="capicks">${picks}</ol>
-        <details><summary>Keywords Claude searched for</summary><p class="sub" style="margin:8px 0 0">${t.keywords.map(esc).join(' · ')}</p></details></div>`));
-    }
-  };
-  const loadRun = async id => draw(id ? await api(`/clipalert/runs/${id}`).catch(e => (toast(e.message), null)) : null);
-
-  const poll = async (first = false) => {
-    if (!alive) return;
-    const s = await api('/clipalert').catch(() => null);
-    if (!s || !alive) return;
-    if (first) { ta.value = s.terms.join('\n'); costPerTerm = s.costPerTerm; showCost(); }
-    runsSel.innerHTML = s.runs.length ? s.runs.map(r => `<option value="${r.id}">${esc(runLabel(r))}</option>`).join('') : '<option value="">No runs yet</option>';
-    $('#caSave').disabled = !s.runs.length;
-    runBtn.disabled = s.running; ta.disabled = s.running;
-    prog.innerHTML = s.running && s.progress ? `<div class="caprog">${progressHTML(s.progress)}${s.log?.length ? `<p class="calog">${esc(s.log[s.log.length - 1])}</p>` : ''}</div>`
-      : s.error ? `<div class="caprog caerr"><b>The run stopped.</b> ${esc(s.error)}</div>` : '';
-    const latest = s.runs[0]?.id || null;
-    if (first || (!s.running && latest && latest !== shownRun && s.run === latest)) { runsSel.value = latest || ''; await loadRun(latest); }
-    else if (shownRun) runsSel.value = shownRun;
-    if (s.running) timer = setTimeout(poll, 1500);
-  };
-  runsSel.onchange = () => loadRun(runsSel.value);
-  $('#caSave').onclick = async () => { if (!shownRun) return; const r = await api(`/clipalert/runs/${shownRun}/save`, { method: 'POST' }).catch(e => (toast(e.message), null)); if (r) toast('Saved to Downloads'); };
-  runBtn.onclick = async () => {
-    if (!terms().length) return toast('Add at least one search term');
-    // no confirm() in the Mac app's window: a second click confirms a big run
-    if (cost() > 2 && !armed) { armed = true; runBtn.textContent = `Run anyway (≈ $${cost().toFixed(2)})`; return; }
-    await saveTerms();
-    try { await api('/clipalert/run', { method: 'POST' }); } catch (e) { return toast(e.message); }
-    showCost(); clearTimeout(timer); poll();
-  };
-  poll(true);
-  return stop;
-}
-
-// ---------------- Today: the engine says which clip to make (lib/engine.mjs) ----------------
-async function makeClipFrom(key, btn, run = null) {
-  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting…'; }
-  try { const r = await api('/engine/make', { method: 'POST', body: { key, run } }); location.hash = `#/p/${r.id}`; }
-  catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Make clip'; } }
-}
 const PHASE_LABEL = { episodes: 'Checking for new episodes', whisper: 'Transcribing episodes without captions', index: 'Building the search index', mine: 'Claude reads new episodes for clip moments', shorts: 'Checking BTA’s published Shorts' };
 const sourceChip = m => m.source === 'search' ? `<span class="pill work">Trending: „${esc(m.term)}“</span>` : '<span class="pill">From the archive</span>';
 const projChip = p => !p ? '' : p.status === 'done' ? '<span class="pill ready">Rendered</span>' : p.status === 'ready' ? '<span class="pill ready">Ready to edit</span>' : p.status === 'error' ? '<span class="pill error">Didn’t work</span>' : `<span class="pill work"><i class="dot"></i>${esc(p.step || 'Preparing')}</span>`;
 
-async function todayView() {
-  crumbs.innerHTML = '<b>Today</b>';
-  app.innerHTML = '';
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const page = h(`<div class="tdpage">
-    <div class="libhead"><div><h1>Today</h1><p class="sub" style="margin:0">${today}. One clip a day: the engine picks the strongest moments from every BTA episode; trending search terms come first.</p></div><div id="tdArch" class="tdarch"></div></div>
-    <section class="card panel tdweek" id="tdWeek"></section>
-    <section class="card panel tdnow" id="tdNow"></section>
-    <section class="card panel" id="tdEp"></section>
-    <section><h2>Today’s clips</h2><div id="tdPicks" class="tdpicks"></div></section>
-    <section id="tdMadeBox" hidden><h2>Made recently</h2><div id="tdMade" class="tdmade"></div></section>
-    <section><h2>Search terms</h2><p class="sub" style="margin:-6px 0 14px">What people search on TikTok right now. Moments found here rank first in today’s clips.</p><div id="tdSearch"></div></section>
-    <section><div class="row" style="justify-content:space-between"><h2 style="margin:0">More moments</h2><span class="sub" style="margin:0" id="tdMoreN"></span></div><div id="tdMore" class="tdmore"></div></section>
-  </div>`);
-  app.appendChild(page);
-  const $ = s => page.querySelector(s);
-  let alive = true, timer = null, showAll = false;
-  const stopSearch = await alertsView($('#tdSearch'));
-  stopView = () => { alive = false; clearTimeout(timer); stopSearch(); };
-
-  // guest of the week (Ben, 2026-11-01: "Ich entscheide pro Woche"): for 7 days the morning's first clip is this guest
-  const drawWeek = d => {
-    const el = $('#tdWeek'), c = d.current;
-    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:start"><div><h2 style="margin:0 0 4px">Guest of the week</h2>
-      <p class="sub" style="margin:0">One guest for 7 days: every morning the first clip is that guest’s next strongest moment (Hotel Matze’s pattern; Beate Wagner’s week gave 4 clips of 7–23K views).</p></div>
-      ${c ? '<button class="btn small ghost" id="wkEnd">End the week</button>' : ''}</div>
-      ${c ? `<div class="tdwkcur"><b>${esc(c.guest)}</b><span class="sub" style="margin:0">since ${esc(whenLabel(c.set))}${c.next ? ` · next (part ${c.part}): ${esc(c.next)}` : ' · no strong moment left'}</span></div>` : ''}
-      ${d.suggestions.length ? `<p class="sub" style="margin:12px 0 8px">${c ? 'Next week, the engine suggests:' : 'The engine suggests (most strong moments still open):'}</p>
-      <div class="tdwks">${d.suggestions.map(g => `<div class="tdwk"><b>${esc(g.guest)}</b><span class="sub" style="margin:0">${esc(g.role)}</span>
-        <span class="sub" style="margin:0">${g.open} open moments · ⌀ ${g.strength}/10</span><ul>${g.best.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-        <button class="btn small ${c ? '' : 'accent'}" data-week="${esc(g.guest)}" data-vid="${esc(g.video_id)}">${c ? 'Make this the week' : 'Pick for this week'}</button></div>`).join('')}</div>` : ''}`;
-    el.querySelectorAll('[data-week]').forEach(b => { b.onclick = async () => drawWeek(await api('/engine/week', { method: 'POST', body: { guest: b.dataset.week, video_id: b.dataset.vid } }).catch(e => (toast(e.message), d))); });
-    el.querySelector('#wkEnd')?.addEventListener('click', async () => drawWeek(await api('/engine/week', { method: 'POST', body: { guest: null } }).catch(e => (toast(e.message), d))));
-  };
-  api('/engine/week').then(drawWeek).catch(() => {});
-
-  const pickCard = m => `<div class="card panel tdpick">
-      <div class="row" style="justify-content:space-between">${sourceChip(m)}<span class="cascore">${m.score}<small>/10</small></span></div>
-      <h3>${esc(m.hook_title || short(m.hook_line, 60))}</h3>
-      <p class="tdep">${esc(m.episode_title)}</p>
-      <div><a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${clock(m.start_seconds)}–${clock(m.end_seconds)}</a><span class="sub" style="margin:0"> · ${Math.round(m.end_seconds - m.start_seconds)} s</span></div>
-      <blockquote>„${esc(m.hook_line)}“</blockquote>
-      <p class="sub" style="margin:0">${esc(m.why)}</p>
-      <div class="row tdbtns">${m.used ? `${projChip(m.project)}<a class="btn small primary" href="#/p/${esc(m.used.project)}">Open</a>`
-        : `<button class="btn small accent" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}">Skip</button>`}</div></div>`;
-
-  // "+ New episode": a YouTube link into the archive right away (tools/clipalert/addepisode.py), then its 3 best moments
-  // become today's clips, prepared like the morning's
-  const EP_PHASES = { details: 'Checking the video', captions: 'Getting the captions', whisper: 'No captions on YouTube: Whisper transcribes the episode on this Mac (a few minutes)',
-    index: 'Adding it to the search', mine: 'Claude is finding the best moments', names: 'Checking the names', clips: 'Preparing the clips' };
-  const epCard = st => {
-    if (st?.running) return `<div class="row"><span class="spin"></span><b>${esc(EP_PHASES[st.phase] || 'Working…')}</b></div>${st.log?.length ? `<p class="sub" style="margin:6px 0 0">${st.log.map(esc).join(' · ')}</p>` : ''}`;
-    const last = st?.error ? `<div class="tdcheck warn">⚠️ ${esc(st.error)}</div>`
-      : st?.done ? `<div class="tdcheck ok">✓ „${esc(st.done.title)}“ is in the archive: ${st.done.moments} moments${st.clips?.length ? `; today’s new clips: ${st.clips.map(c => `„${esc(c)}“`).join(', ')}` : ''}.</div>` : '';
-    return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px"><div><h2 style="margin:0">New episode</h2><p class="sub" style="margin:4px 0 0">A brand-new BTA episode, right now instead of tomorrow morning: paste its YouTube link. The engine reads it and three clips from it join today’s clips.</p></div></div>
-      <div class="row" style="margin-top:12px;gap:8px"><input class="field" id="epLink" placeholder="https://youtu.be/…" style="flex:1"><button class="btn accent" id="epAdd">+ Add episode</button></div>${last}`;
-  };
-  let epWasRunning = false;
-  const epPoll = async () => {
-    if (!alive) return;
-    const st = await api('/engine/episode').catch(() => null);
-    $('#tdEp').innerHTML = epCard(st);
-    if (st?.running) { epWasRunning = true; return setTimeout(epPoll, 3000); }
-    if (epWasRunning) { epWasRunning = false; load(); }
-  };
-  $('#tdEp').addEventListener('click', async e => {
-    if (e.target.id !== 'epAdd') return;
-    const link = $('#epLink').value.trim();
-    if (!link) return toast('Paste the YouTube link of the episode');
-    const r = await api('/engine/episode', { method: 'POST', body: { link } }).catch(x => (toast(x.message), null));
-    if (r) epPoll();
-  });
-  epPoll();
-
-  // "New clip now": one suggestion; Approve builds it (graphics plan from the library), Reject never shows it again
-  let nowBusy = false;
-  const nowCard = (sg, busy) => {
-    if (busy) return `<div class="row"><span class="spin"></span><b>Claude is choosing the moment most likely to go viral…</b></div><p class="sub" style="margin:6px 0 0">Moments Lucas already posted as a YouTube Short are left out. About half a minute.</p>`;
-    if (!sg) return `<div class="row" style="justify-content:space-between"><div><h2 style="margin:0">New clip now</h2><p class="sub" style="margin:4px 0 0">Want to post within the next hours? Claude picks the one moment most likely to go viral, and the app checks BTA’s YouTube Shorts.</p></div><button class="btn accent" data-now="suggest">✦ Find a clip now</button></div>`;
-    const sh = sg.shorts || { hits: [], checked: 0, total: 0 };
-    const check = sh.hits?.length
-      ? `<div class="tdcheck warn">⚠️ ${sh.hits.some(x => x.verdict === 'used') ? 'Lucas already posted this as a Short' : 'Partly overlaps a Short Lucas posted (another cut of the same story?)'}: ${sh.hits.map(x => `<a href="#" data-open="${esc(x.url)}">${esc(x.title)}</a> (${Math.round(x.share * 100)} % of its words)`).join(', ')}</div>`
-      : `<div class="tdcheck ok">✓ Not among BTA’s YouTube Shorts <span>(${sh.checked} of ${sh.total} checked so far)</span></div>`;
-    return `<div class="row" style="justify-content:space-between"><span class="tag" style="--c:var(--accent)">New clip now</span><span class="cascore">${sg.score}<small>/10</small></span></div>
-      <h3>${esc(sg.hook_title || short(sg.hook_line, 60))}</h3>
-      <p class="tdep">${esc(sg.speaker || '')} · ${esc(sg.episode_title)}</p>
-      <div><a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(sg.video_id)}&t=${Math.floor(sg.start_seconds)}s">▶ ${clock(sg.start_seconds)}–${clock(sg.end_seconds)} on YouTube</a></div>
-      <blockquote>„${esc(sg.hook_line)}“</blockquote>
-      <p style="margin:0"><b>Why it can go viral:</b> ${esc(sg.why_viral || sg.why)}</p>
-      ${check}
-      <p class="sub" style="margin:0">Check Instagram and TikTok yourself before you approve.</p>
-      <div class="row tdbtns"><button class="btn accent" data-now="approve" data-key="${esc(sg.key)}">Approve: build this clip</button><button class="btn" data-now="reject" data-key="${esc(sg.key)}">Reject, show another</button></div>`;
-  };
-  const drawNow = (sg, busy) => { $('#tdNow').innerHTML = nowCard(sg, busy); };
-
-  const draw = d => {
-    if (!nowBusy) drawNow(d.suggestion, d.suggesting);
-    const a = d.archive, r = d.refresh;
-    $('#tdArch').innerHTML = `<span>${a.episodes} episodes · ${a.transcribed} transcribed · ${a.mined} read for moments</span>
-      ${r.running ? `<span class="pill work"><i class="dot"></i>${esc(PHASE_LABEL[r.phase] || 'Updating')}${r.phase === 'mine' && r.mine.total ? ` ${r.mine.done}/${r.mine.total}` : ''}${r.phase === 'whisper' && r.whisper.total ? ` ${r.whisper.done}/${r.whisper.total}` : ''}</span>`
-        : `<button class="btn small" id="tdRefresh" title="New episodes, missing transcripts, and up to 6 episodes Claude hasn’t read yet">Update archive</button>`}
-      ${r.error ? `<span class="pill error" title="${esc(r.error)}">Last update didn’t finish</span>` : ''}`;
-    const rb = $('#tdRefresh');
-    if (rb) rb.onclick = async () => { await api('/engine/refresh', { method: 'POST', body: {} }).catch(e => toast(e.message)); load(); };
-    $('#tdPicks').innerHTML = d.picks.length ? d.picks.map(pickCard).join('') : `<div class="card panel empty">No open moments. Click “Update archive” or add search terms.</div>`;
-    $('#tdMadeBox').hidden = !d.made.length;
-    $('#tdMade').innerHTML = d.made.map(m => `<a class="card tdrow" href="#/p/${esc(m.used.project)}"><b>${esc(m.hook_title || short(m.hook_line, 50))}</b><span class="sub" style="margin:0">${esc(m.episode_title.slice(0, 60))}</span>${projChip(m.project)}</a>`).join('');
-    const pickKeys = new Set(d.picks.map(m => m.key));
-    const more = d.moments.filter(m => !pickKeys.has(m.key));
-    $('#tdMoreN').textContent = `${more.length} open${d.skipped ? ` · ${d.skipped} skipped` : ''}`;
-    $('#tdMore').innerHTML = more.slice(0, showAll ? 80 : 12).map(m => `<div class="card tdrow">
-        <span class="cascore">${m.score}</span>
-        <div class="tdrowtxt"><b>${esc(m.hook_title || short(m.hook_line, 50))}</b><span class="sub" style="margin:0">${esc(m.speaker || '')} · ${esc(m.episode_title.slice(0, 70))}</span></div>
-        <a href="#" class="catc" data-open="https://www.youtube.com/watch?v=${esc(m.video_id)}&t=${Math.floor(m.start_seconds)}s">▶ ${clock(m.start_seconds)}</a>
-        ${m.source === 'search' ? `<span class="pill work">„${esc(m.term)}“</span>` : ''}
-        <button class="btn small" data-make="${esc(m.key)}">Make clip</button><button class="btn small ghost" data-skip="${esc(m.key)}" title="Don’t suggest this again">Skip</button></div>`).join('')
-      + (!showAll && more.length > 12 ? `<button class="btn small ghost" id="tdAll">Show ${Math.min(80, more.length) - 12} more</button>` : '');
-    const all = $('#tdAll'); if (all) all.onclick = () => { showAll = true; draw(d); };
-    return r.running || d.picks.some(m => m.project && !['ready', 'done', 'error'].includes(m.project.status)) || d.made.some(m => m.project && !['ready', 'done', 'error'].includes(m.project.status));
-  };
-  const load = async () => {
-    clearTimeout(timer);
-    const d = await api('/engine').catch(e => (toast(e.message), null));
-    if (!alive || !d) return;
-    if (draw(d)) timer = setTimeout(load, 2500);
-  };
-  page.addEventListener('click', async e => {
-    if (e.target.closest('#tdSearch')) return; // the search section handles its own clicks
-    const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return openLink(o.dataset.open); }
-    const mk = e.target.closest('[data-make]'); if (mk) return makeClipFrom(mk.dataset.make, mk);
-    const nw = e.target.closest('[data-now]');
-    if (nw && !nowBusy) {
-      const act = nw.dataset.now, key = nw.dataset.key;
-      if (act === 'approve') {
-        nw.disabled = true; nw.innerHTML = '<span class="spin"></span> Starting…';
-        try { const r = await api('/engine/approve', { method: 'POST', body: { key } }); location.hash = `#/p/${r.id}`; }
-        catch (err) { toast(err.message); load(); }
-        return;
-      }
-      nowBusy = true; drawNow(null, true);
-      try { const r = await api(`/engine/${act === 'reject' ? 'reject' : 'suggest'}`, { method: 'POST', body: { key } }); nowBusy = false; drawNow(r.suggestion, false); if (act === 'reject' && !r.suggestion) toast('No more open moments right now'); }
-      catch (err) { nowBusy = false; toast(err.message); load(); }
-      return;
-    }
-    const sk = e.target.closest('[data-skip]'); if (sk) { await api('/engine/skip', { method: 'POST', body: { key: sk.dataset.skip } }).catch(err => toast(err.message)); toast('Skipped. It won’t come back'); load(); }
-  });
-  load();
-}
 
 await refreshLib();
 route();

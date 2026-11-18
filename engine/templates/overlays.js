@@ -149,7 +149,9 @@ function hookLines(words, L, maxW, maxSize, glue = []) {
 
 export function title(ctx) {
   const { style: S, content: C, d } = ctx;
-  const look = HOOK_LOOKS[C.look];
+  const L0 = HOOK_LOOKS[C.look];
+  // the boxes take the look's own display face (Julia Editor: not BTA's Inter); Anton stays for the headline look
+  const look = L0 && L0.family === 'Inter' && S.display.font !== 'Inter' ? { ...L0, family: S.display.font, weight: Math.min(900, S.display.weight + 50) } : L0;
   return look ? hookTitle(ctx, look) : classicTitle(ctx);
 }
 
@@ -264,7 +266,7 @@ export function cta(ctx) {
   const L = layer(ctx);
   const left = SAFE.left * W, width = safeWidth * W;
   const card = el('div', L.root, { position: 'absolute', left: left + 'px', width: width + 'px', boxSizing: 'border-box', padding: '30px 36px 34px', background: '#FFFFFF',
-    borderRadius: '34px', boxShadow: '0 18px 50px rgba(0,0,0,.35)', fontFamily: '"Inter Tight", "Inter", sans-serif', color: '#111111', transformOrigin: '50% 100%', zIndex: 10 });
+    borderRadius: '34px', boxShadow: '0 18px 50px rgba(0,0,0,.35)', fontFamily: `"${S.display.font}", "Inter", sans-serif`, color: '#111111', transformOrigin: '50% 100%', zIndex: 10 });
   const pill = el('div', card, { display: 'inline-flex', alignItems: 'center', gap: '10px', background: S.hot || '#02E576', color: S.hotInk || '#0B2A17', fontWeight: '800', fontSize: '30px', letterSpacing: '.01em', padding: '10px 20px', borderRadius: '99px' });
   pill.textContent = C.label || (C.kind === 'dm' ? '✈️ Ganze Folge' : '💬 Kommentiere!');
   const q = el('div', card, { marginTop: '18px', fontWeight: '800', fontSize: '58px', lineHeight: '1.08', letterSpacing: '-.025em', position: 'relative' });
@@ -289,7 +291,7 @@ export function cta(ctx) {
     }
   }
   let foot = null;
-  if (C.foot) { foot = el('div', card, { marginTop: '16px', fontWeight: '600', fontSize: '32px', color: '#333333', fontFamily: '"Inter", sans-serif' }); foot.textContent = C.foot; }
+  if (C.foot) { foot = el('div', card, { marginTop: '16px', fontWeight: '600', fontSize: '32px', color: '#333333', fontFamily: `"${S.body.font}", sans-serif` }); foot.textContent = C.foot; }
   // under the face, inside TikTok's safe zone. In the stacked split (guest on top, Mark below) the card sits on the
   // seam between the two pictures: under the face it covered Mark's face (20-Millionen clip, 2026-11-01)
   const face = faceTools(ctx).avg, ch = card.offsetHeight;
@@ -355,6 +357,53 @@ export function xmark(ctx) {
         box.style.opacity = String(clamp((t - 0.1) / 0.08) * (1 - out));
         box.style.transform = `translate(-50%, 0) scale(${Math.max(0, (0.6 + 0.4 * b) * (1 - out * 0.3))})`;
       }
+    },
+  };
+}
+
+// "nametag": who is speaking, the calm way (Julia Editor, Ben 2026-11-18: the BTA "Athlete intro" looked like a sports
+// card). A white card under the face, inside the For You safe zone: a round portrait from the clip itself (framed on the
+// face, ring in the look's accent), the name in the display font, the role under it. The captions wait while it shows
+// (shared/captions.mjs titleGaps).
+export function nametag(ctx) {
+  const { style: S, content: C, d } = ctx, W = stage.W, H = stage.H;
+  const L = layer(ctx);
+  const left = SAFE.left * W, width = safeWidth * W, disc = 180;
+  const accent = S.accent === '#51A051' ? '#EB0000' : S.accent;
+  const card = el('div', L.root, { position: 'absolute', left: left + 'px', width: width + 'px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '30px',
+    padding: '30px 36px 30px 30px', background: '#FFFFFF', borderRadius: '36px', boxShadow: '0 18px 50px rgba(0,0,0,.28)', zIndex: 10, transformOrigin: '50% 100%' });
+  const ph = ctx.assets.photo?.('image'), img = ph?.img || ctx.assets.image('image');
+  let pic = null;
+  if (img) {
+    pic = el('canvas', card, { width: disc + 'px', height: disc + 'px', flex: `0 0 ${disc}px`, borderRadius: '50%', boxShadow: `0 0 0 6px #FFFFFF, 0 0 0 11px ${accent}` });
+    pic.width = pic.height = disc * 2;
+    const g = pic.getContext('2d'), iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1, f = ph?.face;
+    // the face fills about half the disc; without a face box, the top middle of the picture
+    const side = f ? Math.min(iw, ih, Math.max(f.w * iw, f.h * ih) * 2.1) : Math.min(iw, ih) * 0.6;
+    const cx = f ? (f.x + f.w / 2) * iw : iw / 2, cy = f ? (f.y + f.h * 0.55) * ih : ih * 0.3;
+    g.drawImage(img, clamp(cx - side / 2, 0, iw - side), clamp(cy - side / 2, 0, ih - side), side, side, 0, 0, disc * 2, disc * 2);
+  }
+  const text = el('div', card, { minWidth: '0', flex: '1' });
+  const name = el('div', text, { fontFamily: `"${S.display.font}", sans-serif`, fontWeight: String(S.display.weight), letterSpacing: S.display.ls + 'em', fontSize: '72px', lineHeight: '1.02', color: '#0B0B0B' });
+  name.textContent = C.name || 'Name';
+  const bar = el('div', text, { width: '64px', height: '7px', borderRadius: '4px', background: accent, margin: '14px 0 12px', transformOrigin: '0 50%' });
+  const role = el('div', text, { fontFamily: `"${S.body.font}", sans-serif`, fontWeight: '600', fontSize: '44px', lineHeight: '1.15', color: '#4A4A4F' });
+  role.textContent = C.label || '';
+  for (let fs = 72; fs > 44 && name.scrollWidth > name.clientWidth + 2; fs -= 2) name.style.fontSize = fs + 'px';
+  // under the face (like the comment card), inside TikTok's safe zone
+  const face = faceTools(ctx).avg, ch = card.offsetHeight || 210;
+  card.style.top = clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch) + 'px';
+  return {
+    sounds: [{ t: 0.06, s: 'pop' }],
+    frame(t) {
+      L.root.style.display = t < 0 || t > d ? 'none' : '';
+      const out = ease.inCubic(seg(t, d - 0.22, d)), sp = spring(t, 2.2, 0.62);
+      card.style.opacity = String(clamp(t / 0.12) * (1 - out));
+      card.style.transform = `translateY(${(1 - Math.min(1, sp)) * 70 + out * 30}px) scale(${0.92 + 0.08 * Math.min(1.02, sp)})`;
+      if (pic) pic.style.transform = `scale(${Math.max(0, spring(t - 0.08, 2.6, 0.5))})`;
+      bar.style.transform = `scaleX(${ease.outQuart(seg(t, 0.25, 0.6))})`;
+      name.style.opacity = String(clamp((t - 0.1) / 0.15));
+      role.style.opacity = String(clamp((t - 0.3) / 0.2));
     },
   };
 }

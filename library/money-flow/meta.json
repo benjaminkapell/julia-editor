@@ -35,13 +35,13 @@
  },
  "sample": {
   "nodes": [
-   "Saudi-Arabien",
-   "DAZN",
-   "FIFA Klub-WM"
+   "Kunden",
+   "Firma",
+   "Gründer"
   ],
   "amounts": [
-   "1 Mrd. $ Investment",
-   "1 Mrd. $ TV-Vertrag"
+   "500.000 € Umsatz",
+   "6.000 € Gehalt"
   ],
   "title": "Woher das Geld kommt"
  },

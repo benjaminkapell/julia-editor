@@ -77,6 +77,11 @@ export const TEMPLATES = {
     use: 'A white sticker card under the face: a question for the comments with two answers and an arrow to the comment button ("ask"), or the DM keyword for the full episode ("dm"). Added by the engine, not planned by Claude.',
     fields: { kind: { type: 'select', label: 'Kind', options: ['ask', 'dm'] }, label: { type: 'text', label: 'Label (green pill)' }, text: { type: 'text', label: 'Text' }, key: { type: 'text', label: 'Key word (gets the box)' }, answers: { type: 'lines', label: 'Two answers', max: 2 }, foot: { type: 'text', label: 'Small line under it' } },
   },
+  nametag: {
+    type: 'overlay', label: 'Name tag', min: 1.8, max: 4, starterOnly: true,
+    use: 'Who is speaking: a white card under the face with a round portrait from the clip, the name and the role. Added by the editor, not planned by Claude.',
+    fields: { image: { type: 'image', label: 'Portrait (from the clip)', kind: 'person' }, name: { type: 'text', label: 'Name' }, label: { type: 'text', label: 'Role (≤ 40)' } },
+  },
   xmark: {
     type: 'overlay', label: 'Red X', min: 0.8, max: 2.5, starterOnly: true,
     use: 'Ben\'s red X slams onto the picture under the face: a "no", a myth, a wrong number. Optional word in a box under it.',
@@ -160,7 +165,7 @@ export const imageFile = v => v && (v.cut && !v.noCut ? v.cut : v.file) || null;
 
 // Library graphics (library/<slug>/meta.json) join the built-ins under their slug.
 export const BUILTIN = new Set(Object.keys(TEMPLATES));
-export const KINDS = { sport: 'Sports data', field: 'Sports visuals', business: 'Business & money', mindset: 'Mindset & BTA', text: 'Kinetic type', '3d': '3D & objects', explainer: 'Charts & explainers', transition: 'Transitions', custom: 'Custom' };
+export const KINDS = { sport: 'Sports data', field: 'Sports visuals', business: 'Business & money', mindset: 'Mindset', text: 'Kinetic type', '3d': '3D & objects', explainer: 'Charts & explainers', transition: 'Transitions', custom: 'Custom' };
 export function registerLibrary(list) {
   for (const k of Object.keys(TEMPLATES)) if (!BUILTIN.has(k)) delete TEMPLATES[k];
   for (const m of list) {

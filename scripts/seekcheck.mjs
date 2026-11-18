@@ -28,13 +28,13 @@ for (const slug of slugs) {
       const t = +(f * d).toFixed(3);
       await p.goto(`http://127.0.0.1:${PORT}/engine/scene.html?render&aspect=${16 / 9}&v=${Date.now()}`);
       await p.waitForFunction(() => window.READY === true, null, { timeout: 30000 });
-      await p.evaluate(([m]) => window.loadMoment(m, 'black'), [mom]);
+      await p.evaluate(([m]) => window.loadMoment(m, 'julia'), [mom]);
       await p.evaluate(t => window.renderAt(t), t);
       const A = join(tmp, `${slug}-${place}-${f}-a.png`); await p.screenshot({ path: A });
       // same graphic, played forward from 0, jumped past t, then back to t
       await p.goto(`http://127.0.0.1:${PORT}/engine/scene.html?render&aspect=${16 / 9}&v=${Date.now()}`);
       await p.waitForFunction(() => window.READY === true, null, { timeout: 30000 });
-      await p.evaluate(([m]) => window.loadMoment(m, 'black'), [mom]);
+      await p.evaluate(([m]) => window.loadMoment(m, 'julia'), [mom]);
       for (let x = 0; x < t; x += 1 / 30) await p.evaluate(x => window.renderAt(x), x);
       await p.evaluate(x => window.renderAt(x), d * 0.92);
       await p.evaluate(x => window.renderAt(x), d * 0.1);

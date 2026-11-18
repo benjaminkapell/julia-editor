@@ -32,13 +32,13 @@
  },
  "sample": {
   "blocks": [
-   "07–16 Bank",
-   "16–17 Heim",
-   "17–18 Zug",
-   "18–20 Training"
+   "08–10 Team",
+   "10–13 Kunden",
+   "13–16 Strategie",
+   "16–19 Vertrieb"
   ],
-  "accent": "Training",
-  "total": "13 h unterwegs"
+  "accent": "Strategie",
+  "total": "11 h im Unternehmen"
  },
  "credit": {
   "inspiration": [

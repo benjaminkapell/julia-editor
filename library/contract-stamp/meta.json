@@ -41,8 +41,8 @@
   }
  },
  "sample": {
-  "title": "Sponsorvertrag",
-  "amount": "> 100.000 €",
+  "title": "Gesellschaftervertrag",
+  "amount": "50 / 50",
   "outcome": "declined",
   "stamp": "ABGELEHNT"
  },
