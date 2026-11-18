@@ -1,7 +1,7 @@
 [package]
-name = "bens-bta-editor"
+name = "julia-editor"
 version = "1.0.0"
-description = "Motion-graphics B-roll for Behind The Athletes clips, made on your Mac"
+description = "Julia Derndinger's videos cut for TikTok and Reels, on Ben's Mac"
 edition = "2021"
 
 [build-dependencies]

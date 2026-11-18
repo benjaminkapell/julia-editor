@@ -6,7 +6,7 @@ Copied on 2026-11-18 from Ben's BTA Editor (`benjaminkapell/bens-bta-editor`, wi
 
 ## Use it
 
-`node server.mjs` → http://localhost:4988 (a Mac app follows). On **Import**, drop one or many videos straight from the phone:
+Open **Julia Editor** from Applications (it starts the server on port 4988 and stops it on quit), or `node server.mjs` → http://localhost:4988. Rebuild the app: `cd mac && npx tauri build --bundles app`, then copy `src-tauri/target/release/bundle/macos/Julia Editor.app` to /Applications. On **Import**, drop one or many videos straight from the phone:
 
 - **Decide by length** (default): up to 90 s the whole video is one clip, in Julia's own order; longer videos are searched for moments.
 - **One clip each**: every video is one clip.
