@@ -96,7 +96,7 @@ async function homeView() {
         <button data-k="one"><b>One clip each</b><span>The whole video is one clip, in Julia's own order.</span></button>
         <button data-k="many"><b>Find all moments</b><span>Claude reads the whole video and every strong 25–45 s moment is cut into a clip.</span></button></div>
       <div style="margin:0 0 22px;padding:12px 14px;border:1px solid var(--line,#e8e1d8);border-radius:12px;background:#fff">
-      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer" title="For testimonials filmed on the camera's microphone: background noise and room echo out (an AI voice cleaner on this Mac), and the person's own name card."><input type="checkbox" id="cleanon" style="margin:3px 0 0;width:16px;height:16px;accent-color:var(--brand);flex:none"><span style="font-size:14px"><b>Testimonial</b><span style="display:block;margin:2px 0 0;font-size:12.5px;color:var(--muted)">Someone else speaks: noise and room echo out (AI voice cleaner, on this Mac) and their name card. Leave it off for Julia's own videos.</span></span></label>
+      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer" title="For testimonials filmed on the camera's microphone: background noise and room echo out (an AI voice cleaner on this Mac), and the person's own name card."><input type="checkbox" id="cleanon" style="margin:3px 0 0;width:16px;height:16px;accent-color:var(--brand);flex:none"><span style="font-size:14px"><b>Testimonial</b><span style="display:block;margin:2px 0 0;font-size:12.5px;color:var(--muted)">Someone else speaks to the camera, Julia asks from behind it: one best-of of 30–60 s, noise and room echo out (AI voice cleaner, on this Mac), their name card and the DFC card at the end. Leave it off for Julia's own videos.</span></span></label>
       <div id="whobox" style="display:none;margin:12px 0 0 28px;gap:8px;flex-direction:column">
         <input id="whoname" placeholder="Name, e.g. Michael Sack" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
         <input id="whofirm" placeholder="Company" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
@@ -119,7 +119,8 @@ async function homeView() {
   const whoBox = page.querySelector('#whobox'), who = { name: page.querySelector('#whoname'), firm: page.querySelector('#whofirm'), line: page.querySelector('#wholine') };
   try { who.line.value = localStorage.getItem('julia-wholine') ?? 'Teilnehmer 10. DFC'; } catch { who.line.value = 'Teilnehmer 10. DFC'; }
   who.line.oninput = () => { try { localStorage.setItem('julia-wholine', who.line.value); } catch {} };
-  const drawWho = () => { whoBox.style.display = cleanBox.checked ? 'flex' : 'none'; };
+  // a testimonial is its own format (one best-of per person): the length choice doesn't apply to it
+  const drawWho = () => { whoBox.style.display = cleanBox.checked ? 'flex' : 'none'; vk.style.opacity = cleanBox.checked ? '.4' : ''; vk.style.pointerEvents = cleanBox.checked ? 'none' : ''; };
   cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} drawWho(); };
   drawWho();
   const whoQuery = () => {
@@ -133,7 +134,7 @@ async function homeView() {
     if (!files.length) return;
     for (const [i, f] of files.entries()) {
       drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading ${i + 1} of ${files.length}…</div><div class="sub">${esc(f.name)}</div></div>`;
-      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}${whoQuery()}`, { method: 'POST', body: f, headers: {} }); }
+      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${cleanBox.checked ? 'testimonial' : kind}${whoQuery()}`, { method: 'POST', body: f, headers: {} }); }
       catch (e) { toast(`${f.name}: ${e.message}`); }
       drawImports();
     }
@@ -146,7 +147,7 @@ async function homeView() {
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); go(e.dataTransfer.files); };
 
   const box = page.querySelector('#imports');
-  const kindLabel = { one: 'one clip', many: 'all moments', auto: 'by length' };
+  const kindLabel = { one: 'one clip', many: 'all moments', auto: 'by length', testimonial: 'testimonial best-of' };
   const drawImports = async () => {
     const list = await api('/imports').catch(() => []);
     if (!list.length) return;

@@ -115,7 +115,8 @@ async function prepareEngine(d, update, id, plan, bespoke = false) {
 // The made-for-this-clip graphics stay on click ("✦ Make graphics for this clip").
 // queue: a batch (morning job, new episode, today) runs up to PARALLEL clips at once (Ben, 2026-11-05: "i want them
 // to be running in parallel"; one after another took an hour for three); a click starts right away.
-const PARALLEL = 3;
+// Julia Editor (2026-11-21): one at a time, the Mac froze that day with heavy work running side by side
+const PARALLEL = 1;
 let prepRunning = 0;
 const prepWaiting = [];
 const prepSlot = go => new Promise(done => {
@@ -243,7 +244,7 @@ async function api(req, res, url) {
   if (parts[1] === 'imports' && method === 'GET') return send(res, 200, await listImports());
   if (parts[1] === 'import' && method === 'POST') {
     const name = (url.searchParams.get('name') || 'video.mov').replace(/[^\w. ()-]/g, '_');
-    const kind = ['one', 'many'].includes(url.searchParams.get('kind')) ? url.searchParams.get('kind') : 'auto';
+    const kind = ['one', 'many', 'testimonial'].includes(url.searchParams.get('kind')) ? url.searchParams.get('kind') : 'auto';
     await mkdir(SOURCES, { recursive: true });
     const up = join(SOURCES, `upload-${Date.now()}-${Math.random().toString(36).slice(2, 6)}${extname(name).toLowerCase() || '.mov'}`);
     await pipeline(req, createWriteStream(up));
