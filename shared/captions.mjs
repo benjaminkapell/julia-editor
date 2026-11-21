@@ -9,6 +9,13 @@ export const CAPTION_PRESETS = {
     font: 'Figtree', weight: 800, size: 64, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
     mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
   },
+  dfc: {
+    // testimonials in the Digital Founders Camp's colours (shared/styles.mjs dfc): the spoken word lights up sun yellow,
+    // key words on a forest-green box
+    name: 'DFC style', blurb: 'White, bold, black contour, the spoken word lights up yellow, key words on green',
+    font: 'Figtree', weight: 800, size: 64, color: '#FFFFFF', hi: '#E6D04D', key: '#305B2F', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
+    mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
+  },
   karaoke: {
     name: 'Karaoke line', blurb: 'A whole line stays, each word fills red as it is spoken',
     font: 'Figtree', weight: 800, size: 54, color: '#FFFFFF', hi: '#FF3B3B', key: '#EB0000', keyLook: 'bigger', effect: 'shadow', upper: false, anim: 'fade',

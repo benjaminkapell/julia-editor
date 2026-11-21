@@ -27,5 +27,14 @@ export const STYLES = {
     display: { font: 'Figtree', weight: 800, ls: -0.03 }, body: { font: 'Figtree', weight: 600, ls: -0.005 }, cond: { font: 'Oswald', weight: 600, ls: 0.005 },
     overlayInk: '#FFFFFF', logo: null,
   },
+  // Testimonials (Ben, 2026-11-21: "nichts pinkes von teamjulia"): the Digital Founders Camp's colours and vibe
+  // (start.digitalfounders.camp: forest green, sun yellow, warm off-white), with today's type and motion, not the
+  // site's Roboto Slab ("ziemlich old school ... einfach nur von den Farben her und vom Vibe")
+  dfc: {
+    name: 'Digital Founders Camp', blurb: 'Forest green, sun yellow, warm off-white. Figtree.',
+    bg: '#F4F3EE', ink: '#1C1C1C', muted: '#707070', accent: '#305B2F', accent2: '#1E3B1E', paint: '#E6D04D', band: '#1E3B1E', onBand: '#FFFFFF', hot: '#E6D04D', hotInk: '#1C1C1C',
+    display: { font: 'Figtree', weight: 800, ls: -0.03 }, body: { font: 'Figtree', weight: 600, ls: -0.005 }, cond: { font: 'Oswald', weight: 600, ls: 0.005 },
+    overlayInk: '#FFFFFF', logo: null,
+  },
 };
 export const DEFAULT_STYLE = 'julia';
