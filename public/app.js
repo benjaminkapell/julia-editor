@@ -95,7 +95,14 @@ async function homeView() {
         <button data-k="auto"><b>Decide by length</b><span>Up to 90 s: the whole video is one clip. Longer: every strong moment becomes its own clip.</span></button>
         <button data-k="one"><b>One clip each</b><span>The whole video is one clip, in Julia's own order.</span></button>
         <button data-k="many"><b>Find all moments</b><span>Claude reads the whole video and every strong 25–45 s moment is cut into a clip.</span></button></div>
-      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0 0 22px;padding:12px 14px;border:1px solid var(--line,#e8e1d8);border-radius:12px;background:#fff" title="For testimonials filmed on the camera's microphone: background noise and room echo out (an AI voice cleaner on this Mac)."><input type="checkbox" id="cleanon" style="margin:3px 0 0;width:16px;height:16px;accent-color:var(--brand);flex:none"><span style="font-size:14px"><b>Clean sound (testimonials)</b><span style="display:block;margin:2px 0 0;font-size:12.5px;color:var(--muted)">Noise and room echo out with an AI voice cleaner, on this Mac. Leave it off for Julia's own videos with the clip-on mic.</span></span></label></div>
+      <div style="margin:0 0 22px;padding:12px 14px;border:1px solid var(--line,#e8e1d8);border-radius:12px;background:#fff">
+      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer" title="For testimonials filmed on the camera's microphone: background noise and room echo out (an AI voice cleaner on this Mac), and the person's own name card."><input type="checkbox" id="cleanon" style="margin:3px 0 0;width:16px;height:16px;accent-color:var(--brand);flex:none"><span style="font-size:14px"><b>Testimonial</b><span style="display:block;margin:2px 0 0;font-size:12.5px;color:var(--muted)">Someone else speaks: noise and room echo out (AI voice cleaner, on this Mac) and their name card. Leave it off for Julia's own videos.</span></span></label>
+      <div id="whobox" style="display:none;margin:12px 0 0 28px;gap:8px;flex-direction:column">
+        <input id="whoname" placeholder="Name, e.g. Michael Sack" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
+        <input id="whofirm" placeholder="Company" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
+        <input id="wholine" placeholder="Line under it, e.g. Teilnehmer 10. DFC" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
+        <span style="font-size:12px;color:var(--muted)">Shown on the name card. Applies to the videos you drop next.</span>
+      </div></div></div>
     </div>
     <div class="recent"><h2>Imports</h2><div id="imports"><div class="empty">Nothing yet.</div></div></div>
     <div class="recent"><h2>Recent clips</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
@@ -109,14 +116,24 @@ async function homeView() {
   drawVk();
   const cleanBox = page.querySelector('#cleanon');
   try { cleanBox.checked = localStorage.getItem('julia-clean') === '1'; } catch {}
-  cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} };
+  const whoBox = page.querySelector('#whobox'), who = { name: page.querySelector('#whoname'), firm: page.querySelector('#whofirm'), line: page.querySelector('#wholine') };
+  try { who.line.value = localStorage.getItem('julia-wholine') ?? 'Teilnehmer 10. DFC'; } catch { who.line.value = 'Teilnehmer 10. DFC'; }
+  who.line.oninput = () => { try { localStorage.setItem('julia-wholine', who.line.value); } catch {} };
+  const drawWho = () => { whoBox.style.display = cleanBox.checked ? 'flex' : 'none'; };
+  cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} drawWho(); };
+  drawWho();
+  const whoQuery = () => {
+    if (!cleanBox.checked) return '';
+    const n = who.name.value.trim(), role = [who.firm.value.trim(), who.line.value.trim()].filter(Boolean).join('\n');
+    return `&clean=1${n ? `&speaker=${encodeURIComponent(n)}&role=${encodeURIComponent(role)}` : ''}`;
+  };
   const drop = page.querySelector('#drop'), input = drop.querySelector('input'), idle = drop.innerHTML;
   const go = async files => {
     files = [...(files || [])].filter(f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name));
     if (!files.length) return;
     for (const [i, f] of files.entries()) {
       drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading ${i + 1} of ${files.length}…</div><div class="sub">${esc(f.name)}</div></div>`;
-      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}${cleanBox.checked ? '&clean=1' : ''}`, { method: 'POST', body: f, headers: {} }); }
+      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}${whoQuery()}`, { method: 'POST', body: f, headers: {} }); }
       catch (e) { toast(`${f.name}: ${e.message}`); }
       drawImports();
     }
@@ -139,7 +156,7 @@ async function homeView() {
       const links = (S.projects || []).map((id, i) => `<a href="#/p/${id}">${esc(S.moments?.[i]?.title || (S.projects.length > 1 ? `Clip ${i + 1}` : 'Open clip'))}</a>`).join(' · ');
       box.appendChild(h(`<div class="imp" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)">
         <span class="pill ${st}"><i class="dot"></i>${S.status === 'done' ? 'Done' : S.status === 'error' ? 'Problem' : 'Working'}</span>
-        <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}${S.cleaned ? ' · sound cleaned' : ''}</span>
+        <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}${S.who ? ` · ${esc(S.who.speaker)}` : ''}${S.cleaned ? ' · sound cleaned' : ''}</span>
         <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${S.cleanError ? `<div class="sub" style="margin:4px 0 0;color:var(--brand)">${esc(S.cleanError)}</div>` : ''}${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
     }
   };

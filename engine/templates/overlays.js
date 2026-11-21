@@ -387,8 +387,8 @@ export function nametag(ctx) {
   const name = el('div', text, { fontFamily: `"${S.display.font}", sans-serif`, fontWeight: String(S.display.weight), letterSpacing: S.display.ls + 'em', fontSize: '72px', lineHeight: '1.02', color: '#0B0B0B' });
   name.textContent = C.name || 'Name';
   const bar = el('div', text, { width: '64px', height: '7px', borderRadius: '4px', background: accent, margin: '14px 0 12px', transformOrigin: '0 50%' });
-  const role = el('div', text, { fontFamily: `"${S.body.font}", sans-serif`, fontWeight: '600', fontSize: '44px', lineHeight: '1.15', color: '#4A4A4F' });
-  role.textContent = C.label || '';
+  const role = el('div', text, { fontFamily: `"${S.body.font}", sans-serif`, fontWeight: '600', fontSize: '44px', lineHeight: '1.15', color: '#4A4A4F', whiteSpace: 'pre-line' });
+  role.textContent = C.label || ''; // a testimonial's role has two lines: company, then e.g. "Teilnehmer 10. DFC"
   for (let fs = 72; fs > 44 && name.scrollWidth > name.clientWidth + 2; fs -= 2) name.style.fontSize = fs + 'px';
   // under the face (like the comment card), inside TikTok's safe zone
   const face = faceTools(ctx).avg, ch = card.offsetHeight || 210;
