@@ -239,7 +239,7 @@ async function api(req, res, url) {
     if (!/^https?:\/\//.test(u)) return send(res, 400, { error: 'not a web link' });
     await run('open', [u]); return send(res, 200, { ok: true });
   }
-  // Julia's videos (lib/imports.mjs): POST /api/import?name=&kind=auto|one|many with the file; GET /api/imports
+  // Julia's videos (lib/imports.mjs): POST /api/import?name=&kind=auto|one|many[&clean=1] with the file; GET /api/imports
   if (parts[1] === 'imports' && method === 'GET') return send(res, 200, await listImports());
   if (parts[1] === 'import' && method === 'POST') {
     const name = (url.searchParams.get('name') || 'video.mov').replace(/[^\w. ()-]/g, '_');
@@ -247,7 +247,7 @@ async function api(req, res, url) {
     await mkdir(SOURCES, { recursive: true });
     const up = join(SOURCES, `upload-${Date.now()}-${Math.random().toString(36).slice(2, 6)}${extname(name).toLowerCase() || '.mov'}`);
     await pipeline(req, createWriteStream(up));
-    return send(res, 200, await startImport(up, name, kind, (m, o) => makeClip(m, o)));
+    return send(res, 200, await startImport(up, name, kind, (m, o) => makeClip(m, o), url.searchParams.get('clean') === '1'));
   }
   // copy text through the Mac (the app's web view doesn't always let the page use the clipboard)
   if (parts[1] === 'clipboard' && method === 'POST') {
@@ -622,6 +622,8 @@ createServer(async (req, res) => {
 // Playwright listens for SIGTERM (to close its browsers), which takes away Node's own exit on it: a plain `kill` left
 // the server running (2026-11-05). Exit on it again.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
+// restart in place (the Mac app's supervisor starts the server again on exit 75): kill -USR2 $(lsof -ti tcp:4988 -sTCP:LISTEN)
+process.on('SIGUSR2', () => process.exit(75));
 
 // projects that were mid-job when the server stopped can't resume (only the app's own server checks)
 if (PORT === APP_PORT) await resumeShows();

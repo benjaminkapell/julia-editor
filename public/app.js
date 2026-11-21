@@ -94,7 +94,8 @@ async function homeView() {
       <div><h2>What to make of them</h2><div class="capmode" id="vidkind" style="margin:0 0 22px">
         <button data-k="auto"><b>Decide by length</b><span>Up to 90 s: the whole video is one clip. Longer: every strong moment becomes its own clip.</span></button>
         <button data-k="one"><b>One clip each</b><span>The whole video is one clip, in Julia's own order.</span></button>
-        <button data-k="many"><b>Find all moments</b><span>Claude reads the whole video and every strong 25–45 s moment is cut into a clip.</span></button></div></div>
+        <button data-k="many"><b>Find all moments</b><span>Claude reads the whole video and every strong 25–45 s moment is cut into a clip.</span></button></div>
+      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0 0 22px;padding:12px 14px;border:1px solid var(--line,#e8e1d8);border-radius:12px;background:#fff" title="For testimonials filmed on the camera's microphone: background noise and room echo out (an AI voice cleaner on this Mac)."><input type="checkbox" id="cleanon" style="margin:3px 0 0;width:16px;height:16px;accent-color:var(--brand);flex:none"><span style="font-size:14px"><b>Clean sound (testimonials)</b><span style="display:block;margin:2px 0 0;font-size:12.5px;color:var(--muted)">Noise and room echo out with an AI voice cleaner, on this Mac. Leave it off for Julia's own videos with the clip-on mic.</span></span></label></div>
     </div>
     <div class="recent"><h2>Imports</h2><div id="imports"><div class="empty">Nothing yet.</div></div></div>
     <div class="recent"><h2>Recent clips</h2><div class="grid" id="recent"><div class="empty">Nothing yet.</div></div></div>
@@ -106,13 +107,16 @@ async function homeView() {
   const drawVk = () => vk.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.k === kind));
   vk.querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; localStorage.setItem('julia-kind', kind); drawVk(); });
   drawVk();
+  const cleanBox = page.querySelector('#cleanon');
+  try { cleanBox.checked = localStorage.getItem('julia-clean') === '1'; } catch {}
+  cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} };
   const drop = page.querySelector('#drop'), input = drop.querySelector('input'), idle = drop.innerHTML;
   const go = async files => {
     files = [...(files || [])].filter(f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name));
     if (!files.length) return;
     for (const [i, f] of files.entries()) {
       drop.innerHTML = `<div><div class="spin" style="margin:0 auto 14px;width:28px;height:28px"></div><div class="big">Uploading ${i + 1} of ${files.length}…</div><div class="sub">${esc(f.name)}</div></div>`;
-      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}`, { method: 'POST', body: f, headers: {} }); }
+      try { await api(`/import?name=${encodeURIComponent(f.name)}&kind=${kind}${cleanBox.checked ? '&clean=1' : ''}`, { method: 'POST', body: f, headers: {} }); }
       catch (e) { toast(`${f.name}: ${e.message}`); }
       drawImports();
     }
@@ -135,8 +139,8 @@ async function homeView() {
       const links = (S.projects || []).map((id, i) => `<a href="#/p/${id}">${esc(S.moments?.[i]?.title || (S.projects.length > 1 ? `Clip ${i + 1}` : 'Open clip'))}</a>`).join(' · ');
       box.appendChild(h(`<div class="imp" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)">
         <span class="pill ${st}"><i class="dot"></i>${S.status === 'done' ? 'Done' : S.status === 'error' ? 'Problem' : 'Working'}</span>
-        <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}</span>
-        <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
+        <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}${S.cleaned ? ' · sound cleaned' : ''}</span>
+        <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${S.cleanError ? `<div class="sub" style="margin:4px 0 0;color:var(--brand)">${esc(S.cleanError)}</div>` : ''}${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
     }
   };
   await drawImports();
