@@ -58,6 +58,9 @@ ZOOM_PROFILES = {
     "normal": {"zoom": ZOOM, "jump": JUMP_LEVEL, "creep": CREEP, "cold": COLD_LEVEL},
     "strong": {"zoom": {1: {"push": 0.7, "hold": 1.0, "out": 0.6, "scale": 1.25}, 2: {"push": 0.22, "hold": 1.2, "out": 0.45, "scale": 1.4}},
                "jump": 1.18, "creep": 0.07, "cold": 1.2},
+    # none (Ben, 2026-11-30, style samples for Julia): a still camera, no punch-ins, no creep; jump cuts stay visible
+    "none": {"zoom": {1: {"push": 0.9, "hold": 1.0, "out": 0.8, "scale": 1.0}, 2: {"push": 0.28, "hold": 1.2, "out": 0.55, "scale": 1.0}},
+             "jump": 1.0, "creep": 0.0, "cold": 1.0},
 }
 
 
@@ -647,6 +650,8 @@ def zoom_events(emphasis, pieces, shots, fps):
             j += 1
         run_s, run_e = pieces[i]["o"] / fps, (pieces[j]["o"] + pieces[j]["b"] - pieces[j]["a"]) / fps
         z = ZOOM[2 if e.get("strength", 1) >= 2 else 1]
+        if z["scale"] <= 1.0:
+            continue  # zoom profile "none": no punch-ins at all (and no zoom sound cues)
         t0 = max(run_s + 0.05, land - z["push"])
         if land - t0 < 0.2 or (events and t0 < events[-1]["t3"]):
             continue
