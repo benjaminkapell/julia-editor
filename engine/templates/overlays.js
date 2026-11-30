@@ -391,6 +391,11 @@ export function nametag(ctx) {
   const role = el('div', text, { fontFamily: `"${S.body.font}", sans-serif`, fontWeight: '600', fontSize: '44px', lineHeight: '1.15', color: '#4A4A4F', whiteSpace: 'pre-line' });
   role.textContent = C.label || ''; // a testimonial's role has two lines: company, then e.g. "Teilnehmer 10. DFC"
   for (let fs = 72; fs > 44 && name.scrollWidth > name.clientWidth + 2; fs -= 2) name.style.fontSize = fs + 'px';
+  // a testimonial's role may have three lines (Julia 2026-11-30: role + firm, what the firm does, the DFC line): each line
+  // stays one line, the role text gets smaller instead of wrapping
+  role.style.whiteSpace = 'pre';
+  for (let fs = 44; fs > 30 && role.scrollWidth > role.clientWidth + 2; fs -= 2) role.style.fontSize = fs + 'px';
+  if (role.scrollWidth > role.clientWidth + 2) role.style.whiteSpace = 'pre-line';
   // under the face (like the comment card), inside TikTok's safe zone
   const face = faceTools(ctx).avg, ch = card.offsetHeight || 210;
   card.style.top = clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch) + 'px';
