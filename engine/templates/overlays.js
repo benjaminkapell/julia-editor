@@ -378,9 +378,10 @@ export function nametag(ctx) {
     pic = el('canvas', card, { width: disc + 'px', height: disc + 'px', flex: `0 0 ${disc}px`, borderRadius: '50%', boxShadow: `0 0 0 6px #FFFFFF, 0 0 0 11px ${accent}` });
     pic.width = pic.height = disc * 2;
     const g = pic.getContext('2d'), iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1, f = ph?.face;
-    // the face fills about half the disc; without a face box, the top middle of the picture
-    const side = f ? Math.min(iw, ih, Math.max(f.w * iw, f.h * ih) * 2.1) : Math.min(iw, ih) * 0.6;
-    const cx = f ? (f.x + f.w / 2) * iw : iw / 2, cy = f ? (f.y + f.h * 0.55) * ih : ih * 0.3;
+    // the face fills well over half the disc (Ben 2026-11-30: at half, Michael's face was small and the shelf behind him
+    // took the eye); without a face box, the top middle of the picture
+    const side = f ? Math.min(iw, ih, Math.max(f.w * iw, f.h * ih) * 1.55) : Math.min(iw, ih) * 0.6;
+    const cx = f ? (f.x + f.w / 2) * iw : iw / 2, cy = f ? (f.y + f.h * 0.58) * ih : ih * 0.3;
     g.drawImage(img, clamp(cx - side / 2, 0, iw - side), clamp(cy - side / 2, 0, ih - side), side, side, 0, 0, disc * 2, disc * 2);
   }
   const text = el('div', card, { minWidth: '0', flex: '1' });
