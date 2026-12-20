@@ -121,6 +121,8 @@ function hookGlue(words, keyRange, names) {
     if (/^[€$£]$/.test(a) && NUM.test(b)) glue[i] = true;
   }
   if (keyRange) for (let i = keyRange[0]; i < keyRange[1] - 1; i++) glue[i] = true;
+  // the programme's name stays whole (Ben 2026-12-21: "Im Founders | Camp merkst du" read wrong on two testimonials)
+  for (let i = 0; i < words.length - 1; i++) if (/^founders?$/i.test(plainW(words[i])) && /^camps?$/i.test(plainW(words[i + 1]))) { glue[i] = true; if (i && /^digital$/i.test(plainW(words[i - 1]))) glue[i - 1] = true; }
   for (const n of names || []) {
     const nw = String(n).trim().split(/\s+/).map(plainW);
     if (nw.length < 2) continue;
