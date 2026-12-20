@@ -548,3 +548,10 @@ body.made-on .madetoggle { color: var(--ink); }
 /* hidden top-bar items (index.html): really gone, and the nav keeps its place on the right */
 .madetoggle[hidden], .nav a[hidden] { display: none; }
 .madetoggle[hidden] + .nav { margin-left: auto; }
+
+/* a testimonial's clip page: no graphics controls (Julia, 2026-11-30). Hidden, not removed: Julia's own clips keep them. */
+.review.testimonial .legend,
+.review.testimonial .sfxtoggle, .review.testimonial .sfxlevel, .review.testimonial [data-e="graphics"],
+.review.testimonial #ytbroll, .review.testimonial #makeall, .review.testimonial #addtpl, .review.testimonial #add,
+.review.testimonial #note, .review.testimonial #replan,
+.review.testimonial .moment .alts, .review.testimonial .moment .redo, .review.testimonial .moment .head select { display: none !important; }

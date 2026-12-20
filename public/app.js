@@ -666,7 +666,10 @@ function review(P) {
   let style = P.style;
   const words = P.transcript?.words || [];
   app.innerHTML = '';
-  const page = h(`<div class="review">
+  // testimonials (Julia, 2026-11-30: graphics were too much): the graphics controls are hidden on their clip page
+  // (app.css .review.testimonial); the hook title, name card and DFC card stay editable
+  const isTestimonial = !!P.engine?.testimonial;
+  const page = h(`<div class="review${P.engine?.testimonial ? ' testimonial' : ''}">
     <div class="player">
       <div class="screen"><video playsinline preload="auto" src="/projects/${id}/${P.review ? 'review' : 'source'}.mp4"></video><iframe src="/engine/scene.html?project=${id}"></iframe></div>
       <div class="controls"><button class="play" title="Play / pause (space)"></button><span class="time"></span><div class="scrub"><div class="track"></div></div></div>
@@ -872,6 +875,8 @@ function review(P) {
     if (f.type === 'lines') input = h(`<textarea class="field" rows="${Math.max(2, (v || []).length)}">${esc((v || []).join('\n'))}</textarea>`);
     else if (f.type === 'times') input = h(`<input class="field" value="${esc((v || []).join(', '))}">`);
     else if (f.type === 'select') input = h(`<select class="field">${f.options.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select>`);
+    // a text with line breaks (a testimonial's three role lines) keeps them: one line each, not run together in one input
+    else if (typeof v === 'string' && v.includes('\n')) input = h(`<textarea class="field" rows="${v.split('\n').length}">${esc(v)}</textarea>`);
     else input = h(`<input class="field" value="${esc(v)}">`);
     input.oninput = input.onchange = () => {
       const raw = input.value;
@@ -935,7 +940,7 @@ function review(P) {
 
   function drawMoments() {
     list.innerHTML = '';
-    page.querySelector('#mcount').textContent = `${moments.length} B-roll moment${moments.length === 1 ? '' : 's'}`;
+    page.querySelector('#mcount').textContent = isTestimonial ? 'Cards on this clip' : `${moments.length} B-roll moment${moments.length === 1 ? '' : 's'}`;
     if (!moments.length) list.appendChild(h(`<div class="card empty">No moments. Add one at the playhead or re-plan.</div>`));
     moments.forEach(m => {
       const T = TEMPLATES[m.template];
@@ -1434,7 +1439,7 @@ function review(P) {
     const starterOnly = moments.every(x => x.starter || x.id === 'hooktitle' || x.id === 'nametag');
     engcard.hidden = false; capBtn.hidden = false;
     // Julia Editor: every clip comes from one of her videos (lib/imports.mjs)
-    engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">From her video</h2><span class="pill">${m.local ? 'Whole video' : 'One moment'}</span></div>
+    engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${m.testimonial ? 'Testimonial' : 'From her video'}</h2><span class="pill">${m.local ? 'Whole video' : 'One moment'}</span></div>
       <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)}${m.local ? '' : ` · ${hms(m.start_seconds)}–${hms(m.end_seconds)}`}</p>
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
