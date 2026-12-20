@@ -65,7 +65,7 @@ export const TEMPLATES = {
   title: {
     type: 'overlay', label: 'Top title', min: 1.2, max: 3.5,
     use: 'A headline at the top of the frame with a painted swoosh. For the hook in the first seconds or a chapter heading.',
-    fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] }, pos: { type: 'select', label: 'Position', options: ['chest', 'top'] }, names: { type: 'lines', label: 'Names kept on one line', max: 4 } },
+    fields: { text: { type: 'text', label: 'Title (3–8 words)' }, key: { type: 'text', label: 'Key word (gets the box)' }, look: { type: 'select', label: 'Look', options: ['classic', 'boxes', 'green', 'headline'] }, pos: { type: 'select', label: 'Position', options: ['chest', 'low', 'lowest', 'top'] }, names: { type: 'lines', label: 'Names kept on one line', max: 4 } },
   },
   footage: {
     type: 'cutaway', label: 'Real footage (video)', min: 1, max: 6, starterOnly: true,
@@ -75,12 +75,12 @@ export const TEMPLATES = {
   cta: {
     type: 'overlay', label: 'Call to action', min: 2, max: 6, starterOnly: true,
     use: 'A white sticker card under the face: a question for the comments with two answers and an arrow to the comment button ("ask"), or the DM keyword for the full episode ("dm"). Added by the engine, not planned by Claude.',
-    fields: { kind: { type: 'select', label: 'Kind', options: ['ask', 'dm'] }, label: { type: 'text', label: 'Label (green pill)' }, text: { type: 'text', label: 'Text' }, key: { type: 'text', label: 'Key word (gets the box)' }, answers: { type: 'lines', label: 'Two answers', max: 2 }, foot: { type: 'text', label: 'Small line under it' } },
+    fields: { kind: { type: 'select', label: 'Kind', options: ['ask', 'dm'] }, label: { type: 'text', label: 'Label (green pill)' }, text: { type: 'text', label: 'Text' }, key: { type: 'text', label: 'Key word (gets the box)' }, answers: { type: 'lines', label: 'Two answers', max: 2 }, foot: { type: 'text', label: 'Small line under it' }, pos: { type: 'select', label: 'Position', options: ['chest', 'low', 'lowest'] } },
   },
   nametag: {
     type: 'overlay', label: 'Name tag', min: 1.8, max: 4, starterOnly: true,
     use: 'Who is speaking: a white card under the face with a round portrait from the clip, the name and the role. Added by the editor, not planned by Claude.',
-    fields: { image: { type: 'image', label: 'Portrait (from the clip)', kind: 'person' }, name: { type: 'text', label: 'Name' }, label: { type: 'text', label: 'Role (≤ 40)' } },
+    fields: { image: { type: 'image', label: 'Portrait (from the clip)', kind: 'person' }, name: { type: 'text', label: 'Name' }, label: { type: 'text', label: 'Role (≤ 40)' }, pos: { type: 'select', label: 'Position', options: ['chest', 'low', 'lowest'] } },
   },
   xmark: {
     type: 'overlay', label: 'Red X', min: 0.8, max: 2.5, starterOnly: true,

@@ -681,7 +681,7 @@ function review(P) {
   const isTestimonial = !!P.engine?.testimonial;
   const page = h(`<div class="review${P.engine?.testimonial ? ' testimonial' : ''}">
     <div class="player">
-      <div class="screen"><video playsinline preload="auto" src="/projects/${id}/${P.review ? 'review' : 'source'}.mp4"></video><iframe src="/engine/scene.html?project=${id}"></iframe></div>
+      <div class="screen"><video playsinline preload="auto" src="/projects/${id}/${P.review ? 'review' : 'source'}.mp4"></video><iframe src="/engine/scene.html?project=${id}"></iframe>${P.engine?.testimonial ? '<img class="watermark" src="/assets/brand/dfc-watermark.png" alt="">' : ''}</div>
       <div class="controls"><button class="play" title="Play / pause (space)"></button><span class="time"></span><div class="scrub"><div class="track"></div></div></div>
       <div class="legend"><span class="half">Half screen</span><span class="cutaway">Full screen</span><span class="overlay">Overlay</span><span class="split">Split</span></div>
     </div>

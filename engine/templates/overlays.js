@@ -14,6 +14,10 @@ function layer(ctx) {
 // last 0.2 s: everything wipes away
 const outP = (t, d) => ease.inCubic(seg(t, d - 0.2, d));
 
+// Where a card under the face sits (Julia, 2026-12-20: "weiter unten"): "chest" just under the face as before, "lowest"
+// with its bottom edge on the line where TikTok's own caption block starts (the lowest safe place), "low" halfway.
+const lowered = (top, maxTop, pos) => pos === 'lowest' ? Math.max(top, maxTop) : pos === 'low' ? top + Math.max(0, maxTop - top) / 2 : top;
+
 export function keyword(ctx) {
   const { style: S, content: C, d } = ctx, W = stage.W, D = disp(S);
   const L = layer(ctx), F = faceTools(ctx), z = F.zone();
@@ -174,13 +178,15 @@ function hookTitle(ctx, look) {
   // chest (default, Ben 2026-10-21): just under the face, where the captions go (they wait for the hook);
   // top: under the BTA logo (no wordmark box measured on older clips: the logo layer still sits top right)
   const blockH = lines.length * lh;
-  const face = (C.pos || 'chest') === 'chest' ? faceTools(ctx).avg : null;
-  const top = (C.pos || 'chest') === 'chest'
-    ? clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, H * Math.min(SAFE.bottom, ctx.layout?.burnedBand ? ctx.layout.burnedBand.y0 - 0.012 : 1) - blockH)
+  const under = (C.pos || 'chest') !== 'top'; // chest, low or lowest: under the face (the captions wait)
+  const face = under ? faceTools(ctx).avg : null;
+  const maxTop = H * Math.min(SAFE.bottom, ctx.layout?.burnedBand ? ctx.layout.burnedBand.y0 - 0.012 : 1) - blockH;
+  const top = under
+    ? lowered(clamp(face ? face.bottom + H * 0.035 : H * 0.56, H * 0.42, maxTop), maxTop, C.pos)
     : (wm ? wm.y + wm.h : 0.161) * H + H * 0.03; // burnedBand: captions burned into the clip, the hook never covers them
   // headline: a dark fade behind the top of the frame keeps white caps readable on any footage
   let scrim = null;
-  if (!look.box) scrim = (C.pos || 'chest') === 'chest'
+  if (!look.box) scrim = under
     ? el('div', L.root, { position: 'absolute', left: '0', top: top - H * 0.07 + 'px', width: W + 'px', height: blockH + H * 0.14 + 'px', background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55) 30%, rgba(0,0,0,.55) 70%, rgba(0,0,0,0))' })
     : el('div', L.root, { position: 'absolute', left: '0', top: '0', width: W + 'px', height: top + blockH + H * 0.08 + 'px', background: 'linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.45) 70%, rgba(0,0,0,0))' });
   // all lines in one group, so a title that came out too wide can shrink as a whole (around its top centre)
@@ -298,7 +304,7 @@ export function cta(ctx) {
   const bands = (ctx.layout?.captionBands || []).filter(b => b.s < ctx.start + ctx.d && b.e > ctx.start);
   const split = bands.reduce((a, b) => a + (Math.abs(b.y - 0.5) < 0.03 ? Math.min(b.e, ctx.start + ctx.d) - Math.max(b.s, ctx.start) : 0), 0) > ctx.d * 0.5;
   const top = split ? clamp(H * ((ctx.layout?.seam || 0.5)) - ch / 2, H * 0.3, H * SAFE.bottom - ch)
-    : clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch);
+    : lowered(clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch), H * SAFE.bottom - ch, C.pos);
   card.style.top = top + 'px';
   // the arrow towards the comment button (TikTok's right column), for the question only
   const arrow = C.kind === 'dm' ? null : el('div', L.root, { position: 'absolute', left: left + width + 12 + 'px', top: top + ch / 2 - 48 + 'px', fontSize: '84px', fontWeight: '900', color: '#FFFFFF', textShadow: '0 4px 20px rgba(0,0,0,.55)', zIndex: 10, fontFamily: '"Inter Tight", sans-serif' });
@@ -398,7 +404,7 @@ export function nametag(ctx) {
   if (role.scrollWidth > role.clientWidth + 2) role.style.whiteSpace = 'pre-line';
   // under the face (like the comment card), inside TikTok's safe zone
   const face = faceTools(ctx).avg, ch = card.offsetHeight || 210;
-  card.style.top = clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch) + 'px';
+  card.style.top = lowered(clamp(face ? face.bottom + H * 0.02 : H * 0.52, H * 0.4, H * SAFE.bottom - ch), H * SAFE.bottom - ch, C.pos) + 'px';
   return {
     sounds: [{ t: 0.06, s: 'pop' }],
     frame(t) {

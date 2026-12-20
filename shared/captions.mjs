@@ -72,7 +72,7 @@ export function joinPieces(words = []) {
 // a hook title under the face (Ben, 2026-10-21) stands where the captions go: they start when it ends,
 // like on the big clip pages. Returns that time (0 = captions from the start).
 export function hookEnd(plan) {
-  const m = (plan?.moments || []).find(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic' && (m.content.pos || 'chest') === 'chest');
+  const m = (plan?.moments || []).find(m => m.approved && m.template === 'title' && m.content?.look && m.content.look !== 'classic' && (m.content.pos || 'chest') !== 'top');
   return m ? +m.end || 0 : 0;
 }
 // the other title cards under the face (the calls to action, Ben 2026-11-01: a comment question in the middle, the
@@ -80,7 +80,7 @@ export function hookEnd(plan) {
 export function titleGaps(plan) {
   const from = hookEnd(plan);
   return (plan?.moments || []).filter(m => m.approved && (m.template === 'cta' || m.template === 'nametag' || (m.template === 'title' && m.content?.look && m.content.look !== 'classic'
-    && (m.content.pos || 'chest') === 'chest' && +m.start >= from))).map(m => ({ s: +m.start, e: +m.end }));
+    && (m.content.pos || 'chest') !== 'top' && +m.start >= from))).map(m => ({ s: +m.start, e: +m.end }));
 }
 // caption groups outside those gaps: one that runs into a gap ends at it, one that runs out of it starts after it
 export const outsideGaps = (groups, gaps = []) => !gaps.length ? groups : groups.flatMap(G => {
