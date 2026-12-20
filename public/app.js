@@ -416,7 +416,7 @@ async function slideView(id) {
           <label class="sllab">Hashtags</label><input class="field" id="slTags" value="${esc(tags)}">
           <label class="sllab">Search keywords <span class="sub" style="margin:0;font-weight:400">· TikTok Studio → Manage keywords</span></label><input class="field" id="slKeys" value="${esc((S.keywords || []).join(', '))}">
           <div class="row" style="gap:8px;margin-top:12px"><button class="btn small primary" id="slCopy">Copy caption + hashtags</button></div>
-          <p class="sub" style="margin:14px 0 0;font-size:13px">In TikTok: upload the slides as photos, pick a calm trending sound in the app, paste the caption. The slides and caption.txt are in Movies → Ben's BTA Editor → Slides.</p>
+          <p class="sub" style="margin:14px 0 0;font-size:13px">In TikTok: upload the slides as photos, pick a calm trending sound in the app, paste the caption. The slides and caption.txt are in Movies → Julia Editor → Slides.</p>
           <button class="btn small ghost" id="slDelShow" style="margin-top:10px;color:var(--err)">Delete slideshow</button>
         </div>
       </div>`;

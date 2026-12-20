@@ -544,3 +544,7 @@ body.made-on .madetoggle { color: var(--ink); }
 .anpost small { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .anpost .anfirst { font-style: italic; margin-top: 4px; }
 .anpost .btn { margin: 4px 0 0 -10px; }
+
+/* hidden top-bar items (index.html): really gone, and the nav keeps its place on the right */
+.madetoggle[hidden], .nav a[hidden] { display: none; }
+.madetoggle[hidden] + .nav { margin-left: auto; }

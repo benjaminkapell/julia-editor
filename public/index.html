@@ -11,8 +11,10 @@
 <header class="top">
   <a class="brand" href="#/"><span class="mark"></span>Julia Editor</a>
   <div id="crumbs"></div>
-  <label class="madetoggle" title="On: after planning, Claude makes a brand-new graphic for every moment of each clip, inspired by the library (about 5–8 min per graphic, uses a lot of Claude). Off: Claude picks the best graphic from the library, like before."><input type="checkbox" id="madeToggle"><span class="sw"></span>✦ New graphics for every clip</label>
-  <nav class="nav"><a href="#/" id="navhome">Import</a><a href="#/clips">Clips</a><a href="#/review">Review <span id="revcount" class="count"></span></a><a href="#/library">Library</a></nav>
+  <!-- Julia, 2026-11-30: graphics were too much. The switch and the Review / Library pages are hidden (not removed) since 2026-12-20:
+       take the three `hidden` away to bring them back; the pages still open at #/review and #/library. -->
+  <label hidden class="madetoggle" title="On: after planning, Claude makes a brand-new graphic for every moment of each clip, inspired by the library (about 5–8 min per graphic, uses a lot of Claude). Off: Claude picks the best graphic from the library, like before."><input type="checkbox" id="madeToggle"><span class="sw"></span>✦ New graphics for every clip</label>
+  <nav class="nav"><a href="#/" id="navhome">Import</a><a href="#/clips">Clips</a><a hidden href="#/review">Review <span id="revcount" class="count"></span></a><a hidden href="#/library">Library</a></nav>
 </header>
 <main id="app"></main>
 <script type="module" src="/public/app.js"></script>
