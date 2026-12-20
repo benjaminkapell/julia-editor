@@ -592,6 +592,58 @@ def keep_spans(words, dur, quiet=(), said=None, keep=()):
     return kept
 
 
+def settle(spans, words, path, a, b):
+    """No cut goes through sound (Julia Editor, 2026-12-20: in Fabian Baumann's testimonial "Peers", "eine", "auch" and
+    "das" came out chopped, Ben: "wenn es schon zusammengeschnitten ist, dann muss es auch wirklich perfekt sein").
+    Whisper's word times are rough, so a cut edge can sit in the middle of a word. Each edge of each cut is moved INTO
+    the cut (never taking out more) until the sound there is quiet (12 dB under the loud part of the speech, 20 ms);
+    a cut with no quiet in it, or under 0.1 s of it, is not made. Only a cut around an "äh" Whisper wrote down may stay
+    as it is when the "äh" runs straight into the words. The clip's first and last word get their whole sound too."""
+    import numpy as np
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", path, "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], capture_output=True).stdout
+    x = np.frombuffer(pcm, np.float32)
+    if len(x) < 16000 or not spans:
+        return spans
+    db = np.array([20 * np.log10(np.sqrt(np.mean(x[i:i + 160] ** 2)) + 1e-9) for i in range(0, len(x) - 160, 160)])
+    thr = float(np.percentile(db, 90)) - 12
+    q = lambda i: 0 <= i < len(db) - 1 and db[i] < thr and db[i + 1] < thr
+    fill = [w for w in words if re.sub(r"[^\wäöüß]", "", w["w"].lower()) in FILLERS or w.get("drop")]
+    spans = sorted([list(sp) for sp in spans])
+    out = [spans[0]]
+    for a2, b2 in spans[1:]:
+        b1 = out[-1][1]
+        i0, j0 = round(b1 * 100), round(a2 * 100)
+        i, j = i0, j0
+        while i < j and not q(i):
+            i += 1
+        while j > i and not q(j - 2):
+            j -= 1
+        if j - i < 10:
+            if any(f["s"] < a2 and f["e"] > b1 for f in fill):
+                out.append([a2, b2])  # an "äh" glued to the words: the cut stays where it was
+                continue
+            print(f"reframe: no cut through sound ({b1:.2f}-{a2:.2f} s stays in)", file=sys.stderr)
+            out[-1][1] = b2
+            continue
+        if i != i0 or j != j0:
+            print(f"reframe: cut moved into the silence ({b1:.2f}-{a2:.2f} -> {i / 100:.2f}-{j / 100:.2f} s)", file=sys.stderr)
+        out[-1][1] = b1 if i == i0 else i / 100 + 0.02
+        out.append([a2 if j == j0 else j / 100 - 0.02, b2])
+    # the first word's start and the last word's end: out to the silence around them (at most 0.25 s / 0.4 s)
+    i = i0 = round(out[0][0] * 100)
+    while i > 0 and i0 - i < 25 and not q(i - 2):
+        i -= 1
+    if i != i0 and (q(i - 2) or i == 0):
+        out[0][0] = max(0.0, i / 100 - 0.02)
+    j = j0 = round(out[-1][1] * 100)
+    while j < len(db) - 2 and j - j0 < 40 and not q(j):
+        j += 1
+    if j != j0 and q(j):
+        out[-1][1] = j / 100 + 0.02
+    return out
+
+
 def build_timeline(spans, cold, shots, fps, n):
     """Output pieces in order: each is a run of source frames inside one shot.
     [{a, b (source frames, clip-relative), shot, cold, o (first output frame)}]"""
@@ -987,6 +1039,7 @@ def plan(raw, transcript, start, end, dest, emphasis_path=None, transcript_out=N
     holes = [(x, y) for x, y in holes if not any(p < y and q > x for p, q in keep)]  # the word check heard a word there
     for x, y in holes:  # the fillers heard inside words come out, also from the middle of a span
         spans = [piece for a, b in spans for piece in ([[a, b]] if y <= a or x >= b else [[a, x], [y, b]]) if piece[1] - piece[0] >= 0.04]
+    spans = settle(spans, words, raw, start, end)
     if end_at is not None and not any(w["e"] > end_at / fps + 0.05 for w in words):
         cut_t = end_at / fps
         spans = [[a, min(b, cut_t)] for a, b in spans if a < cut_t - 0.05]
