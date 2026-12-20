@@ -12,8 +12,10 @@ export const CAPTION_PRESETS = {
   dfc: {
     // testimonials in the Digital Founders Camp's colours (shared/styles.mjs dfc): the spoken word lights up sun yellow,
     // key words on a forest-green box
-    name: 'DFC style', blurb: 'White, bold, black contour, the spoken word lights up yellow, key words on green',
-    font: 'Figtree', weight: 800, size: 64, color: '#FFFFFF', hi: '#E6D04D', key: '#305B2F', keyLook: 'box', effect: 'outline', upper: false, anim: 'pop',
+    // Julia's own pick (2026-12-20, set by Ben in the app on Michael Sack's clip): ALL CAPS, a soft shadow instead of the
+    // black contour, the spoken word in bright green (was sun yellow #E6D04D, outline, mixed case)
+    name: 'DFC style', blurb: 'White, bold, ALL CAPS, soft shadow, the spoken word lights up green, key words on green',
+    font: 'Figtree', weight: 800, size: 64, color: '#FFFFFF', hi: '#00F900', key: '#305B2F', keyLook: 'box', effect: 'shadow', upper: true, anim: 'pop',
     mode: 'word', maxWords: 3, maxChars: 20, lines: 1,
   },
   karaoke: {
