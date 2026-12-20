@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 const spawnDetached = (cmd, args) => { try { spawn(cmd, args, { stdio: 'ignore', detached: true }).unref(); } catch (e) { console.log('[spawn]', e.message); } };
 import { createReadStream, createWriteStream } from 'node:fs';
-import { stat, mkdir, readdir, rm, cp } from 'node:fs/promises';
+import { stat, mkdir, readdir, rm, cp, statfs } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { ROOT, PROJECTS, run, readJSON, writeJSON, projDir } from './lib/util.mjs';
@@ -30,7 +30,7 @@ import { sanitizeMoment, registerLibrary, TEMPLATES } from './shared/templates.m
 import { listLibrary, enqueue, jobs, LIB } from './lib/generate.mjs';
 import { STYLES, DEFAULT_STYLE } from './shared/styles.mjs';
 import { searchImages, fetchImage, imageFromLink, imageFromUpload } from './lib/images.mjs';
-import { tmpdir } from 'node:os';
+import { tmpdir, homedir } from 'node:os';
 import { startImport, listImports, SOURCES } from './lib/imports.mjs';
 import { listShows, getShow, ideasStatus, suggestIdeas, createShow, pageHTML, editSlide, moveSlide, deleteSlide, updateShow, retryShow, deleteShow, resumeShows, setPort, showDir, restill } from './lib/slides.mjs';
 
@@ -156,6 +156,8 @@ async function api(req, res, url) {
   const method = req.method;
   if (parts[1] === 'styles') return send(res, 200, STYLES);
   if (parts[1] === 'settings') return send(res, 200, method === 'PUT' ? await setSettings(await body(req)) : await getSettings());
+  // free disk space, for the Import page's warning: the voice cleaner's guard (tools/guard.py) refuses under 20 GB
+  if (parts[1] === 'disk') { const f = await statfs(homedir()); return send(res, 200, { freeGB: +(f.bavail * f.bsize / 1e9).toFixed(1), needGB: 20 }); }
   // setup check and updates (lib/system.mjs): teammates never need the Terminal
   if (parts[1] === 'doctor') return send(res, 200, await doctor(url.searchParams.has('fresh')));
   if (parts[1] === 'templates') { await refreshLibrary(); return send(res, 200, TEMPLATES); }

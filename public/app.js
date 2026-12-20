@@ -102,6 +102,7 @@ async function homeView() {
         <input id="whofirm" placeholder="Company" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
         <input id="wholine" placeholder="Line under it, e.g. Teilnehmer 10. DFC" autocomplete="off" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line,#e8e1d8);border-radius:8px;background:var(--bg)">
         <span style="font-size:12px;color:var(--muted)">Shown on the name card. Applies to the videos you drop next.</span>
+        <div id="diskwarn" class="quality warn" style="margin:4px 0 0" hidden></div>
       </div></div></div>
     </div>
     <div class="recent"><h2>Imports</h2><div id="imports"><div class="empty">Nothing yet.</div></div></div>
@@ -121,7 +122,16 @@ async function homeView() {
   who.line.oninput = () => { try { localStorage.setItem('julia-wholine', who.line.value); } catch {} };
   // a testimonial is its own format (one best-of per person): the length choice doesn't apply to it
   const drawWho = () => { whoBox.style.display = cleanBox.checked ? 'flex' : 'none'; vk.style.opacity = cleanBox.checked ? '.4' : ''; vk.style.pointerEvents = cleanBox.checked ? 'none' : ''; };
-  cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} drawWho(); };
+  // the voice cleaner refuses under 20 GB free disk, and an import itself takes a few GB: say so BEFORE a video is dropped
+  const diskWarn = async () => {
+    const w = page.querySelector('#diskwarn'); if (!w) return;
+    const d = cleanBox.checked ? await api('/disk').catch(() => null) : null;
+    const low = d && d.freeGB < d.needGB + 3;
+    w.hidden = !low;
+    if (low) w.innerHTML = `<b>⚠️ Not enough free disk space</b> ${d.freeGB} GB free. The voice cleaner needs ${d.needGB} GB free plus about 3 GB for the import, otherwise the clip keeps the original camera sound. Free some space first.`;
+  };
+  cleanBox.onchange = () => { try { localStorage.setItem('julia-clean', cleanBox.checked ? '1' : '0'); } catch {} drawWho(); diskWarn(); };
+  diskWarn();
   drawWho();
   const whoQuery = () => {
     if (!cleanBox.checked) return '';
@@ -158,7 +168,7 @@ async function homeView() {
       box.appendChild(h(`<div class="imp" style="display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)">
         <span class="pill ${st}"><i class="dot"></i>${S.status === 'done' ? 'Done' : S.status === 'error' ? 'Problem' : 'Working'}</span>
         <div style="flex:1;min-width:0"><b>${esc(S.name)}</b> <span class="sub">${S.duration ? `${Math.round(S.duration)} s · ` : ''}${kindLabel[S.kind] || ''}${S.who ? ` · ${esc(S.who.speaker)}` : ''}${S.cleaned ? ' · sound cleaned' : ''}</span>
-        <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${S.cleanError ? `<div class="sub" style="margin:4px 0 0;color:var(--brand)">${esc(S.cleanError)}</div>` : ''}${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
+        <div class="sub" style="margin:4px 0 0">${esc(S.error || S.step || '')}</div>${S.cleanError ? `<div class="quality warn" style="margin:8px 0 0"><b>⚠️ Original camera sound</b> ${esc(S.cleanError)}</div>` : ''}${links ? `<div style="margin:6px 0 0">${links}</div>` : ''}</div></div>`));
     }
   };
   await drawImports();
@@ -1441,6 +1451,7 @@ function review(P) {
     // Julia Editor: every clip comes from one of her videos (lib/imports.mjs)
     engcard.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${m.testimonial ? 'Testimonial' : 'From her video'}</h2><span class="pill">${m.local ? 'Whole video' : 'One moment'}</span></div>
       <p class="sub" style="margin:8px 0 10px">${esc(m.episode_title)}${m.local ? '' : ` · ${hms(m.start_seconds)}–${hms(m.end_seconds)}`}</p>
+      ${m.soundNotCleaned ? `<div class="quality warn"><b>⚠️ Original camera sound</b> The voice cleaner did not run on this video (not enough free disk space, or the Mac was busy), so noise and room echo are still in it. Import the video again once that is fixed.</div>` : ''}
       ${P.wordcheck?.lost ? (P.wordcheck.lost.length
         ? `<div class="quality warn"><b>⚠️ Word check</b> The pause cut may have taken out: ${P.wordcheck.lost.map(x => `„${esc(x.text)}“ at ${x.at.toFixed(1)} s`).join(', ')}. Listen there, and tell Claude if a word is missing.</div>`
         : `<div class="quality ok"><b>✓ Word check</b> All ${P.wordcheck.cuts} pause cuts are silence or “äh”${P.wordcheck.removed?.length ? ' or a stumble taken out on purpose' : ''}: no spoken word was lost.</div>`) : ''}
