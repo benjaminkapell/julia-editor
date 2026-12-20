@@ -84,12 +84,27 @@ def clean(h: dict) -> dict:
     return {"hook": hook, "key_word": key if key and key in hook else ""}
 
 
+# Ben, 2026-12-20, on the seven Digital Founders Camp testimonials ("Alles super durchgeplant: was ist das denn für eine
+# Hook?"): these clips go on Instagram and TikTok so that a founder who scrolls past thinks "this Founders Camp could
+# be worth a closer look". A hook that only repeats a nice sentence about the organisation does not do that.
+TESTIMONIAL = """This clip is a TESTIMONIAL: a founder who took part in the programme (e.g. the Digital Founders Camp) talks about it.
+The viewer is another founder or business owner scrolling Instagram/TikTok who has never heard of the programme. The hook has ONE job:
+make that founder think "this camp could be something for me, I want to know more". So for this clip:
+- Name the programme in plain words in most hooks ("Founders Camp", "ein Camp nur für Gründer"), so the viewer knows at once what is being talked about.
+- Lead with what a founder GETS there or what is different, taken from what the speaker really says: a concrete result ("eine Idee, die wir am Montag umsetzen"),
+  knowledge you find nowhere else, honest exchange among founders with the same problems, who it is for and who it is not for, a clear recommendation.
+- The anchor may be that benefit or contrast in a few hard words; a number only if it is said in the clip.
+- Never a hook about the organisation, the food, the house or the schedule ("Alles super durchgeplant" is bad: no founder stops for that), never a bare
+  compliment ("War richtig gut"), never a metaphor a stranger can't place without the clip.
+- The speaker is unknown to the viewer: "ein Gründer", "eine Gründerin" or their role, not their name."""
+
+
 def clip_info(c: dict) -> str:
     info = {"guest": c.get("guest", ""), "role": c.get("role", ""), "episode_title": c.get("episode_title", ""),
             "current_title": c.get("old", ""), "cold_open": c.get("cold_open", ""), "clip_text": c["text"][:1800]}
     if c.get("trend"):  # made for a trending story (Trends tab, 2026-10-26)
         info.update(trending_today=c["trend"], trend_hook=c.get("trend_hook", ""))
-    return json.dumps(info, ensure_ascii=False, indent=1)
+    return json.dumps(info, ensure_ascii=False, indent=1) + ("\n\n" + TESTIMONIAL if c.get("testimonial") else "")
 
 
 NUM = re.compile(r"\d[\d.,]*")
@@ -117,6 +132,9 @@ def checked(c: dict, h: dict) -> dict:
 
 def critique(c: dict, w: dict, hooks: list) -> list:
     who = "someone with NO sports knowledge at all" if w["audience"] == "everyone" else f"a fan of {w['fans_of'] or 'this sport'}"
+    if c.get("testimonial"):  # the viewer the testimonial is for; pull = would I look up this programme?
+        who = ("a founder or business owner who has never heard of this programme. For 'pull' ask yourself: does this make me curious about the "
+               "programme itself, would I look it up? A hook about the organisation or a bare compliment gets pull 1")
     news = f"\n\nIn the news today (you may have seen it): {c['trend']}" if c.get("trend") else ""
     data = ask_json(CRITIC, f"You are {who}.{news}\n\nWhat is really said in the clip (to judge 'misleading'):\n{c['text'][:1800]}\n\nHooks:\n"
                     + "\n".join(f"{i}. {h['hook']}" for i, h in enumerate(hooks)), C_SCHEMA, effort="low")

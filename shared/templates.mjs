@@ -79,8 +79,8 @@ export const TEMPLATES = {
   },
   nametag: {
     type: 'overlay', label: 'Name tag', min: 1.8, max: 4, starterOnly: true,
-    use: 'Who is speaking: a white card under the face with a round portrait from the clip, the name and the role. Added by the editor, not planned by Claude.',
-    fields: { image: { type: 'image', label: 'Portrait (from the clip)', kind: 'person' }, name: { type: 'text', label: 'Name' }, label: { type: 'text', label: 'Role (≤ 40)' }, pos: { type: 'select', label: 'Position', options: ['chest', 'low', 'lowest'] } },
+    use: 'Who is speaking: a white card under the face with the name and the role (no portrait, Ben 2026-12-20). Added by the editor, not planned by Claude.',
+    fields: { name: { type: 'text', label: 'Name' }, label: { type: 'text', label: 'Role (≤ 40)' }, pos: { type: 'select', label: 'Position', options: ['chest', 'low', 'lowest'] } },
   },
   xmark: {
     type: 'overlay', label: 'Red X', min: 0.8, max: 2.5, starterOnly: true,

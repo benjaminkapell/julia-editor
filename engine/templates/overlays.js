@@ -368,28 +368,17 @@ export function xmark(ctx) {
 }
 
 // "nametag": who is speaking, the calm way (Julia Editor, Ben 2026-11-18: the BTA "Athlete intro" looked like a sports
-// card). A white card under the face, inside the For You safe zone: a round portrait from the clip itself (framed on the
-// face, ring in the look's accent), the name in the display font, the role under it. The captions wait while it shows
+// card). A white card under the face, inside the For You safe zone: the name in the display font, the role under it. The captions wait while it shows
 // (shared/captions.mjs titleGaps).
 export function nametag(ctx) {
   const { style: S, content: C, d } = ctx, W = stage.W, H = stage.H;
   const L = layer(ctx);
-  const left = SAFE.left * W, width = safeWidth * W, disc = 180;
+  const left = SAFE.left * W, width = safeWidth * W;
   const accent = S.accent === '#51A051' ? '#EB0000' : S.accent;
   const card = el('div', L.root, { position: 'absolute', left: left + 'px', width: width + 'px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '30px',
-    padding: '30px 36px 30px 30px', background: '#FFFFFF', borderRadius: '36px', boxShadow: '0 18px 50px rgba(0,0,0,.28)', zIndex: 10, transformOrigin: '50% 100%' });
-  const ph = ctx.assets.photo?.('image'), img = ph?.img || ctx.assets.image('image');
-  let pic = null;
-  if (img) {
-    pic = el('canvas', card, { width: disc + 'px', height: disc + 'px', flex: `0 0 ${disc}px`, borderRadius: '50%', boxShadow: `0 0 0 6px #FFFFFF, 0 0 0 11px ${accent}` });
-    pic.width = pic.height = disc * 2;
-    const g = pic.getContext('2d'), iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1, f = ph?.face;
-    // the face fills well over half the disc (Ben 2026-11-30: at half, Michael's face was small and the shelf behind him
-    // took the eye); without a face box, the top middle of the picture
-    const side = f ? Math.min(iw, ih, Math.max(f.w * iw, f.h * ih) * 1.55) : Math.min(iw, ih) * 0.6;
-    const cx = f ? (f.x + f.w / 2) * iw : iw / 2, cy = f ? (f.y + f.h * 0.58) * ih : ih * 0.3;
-    g.drawImage(img, clamp(cx - side / 2, 0, iw - side), clamp(cy - side / 2, 0, ih - side), side, side, 0, 0, disc * 2, disc * 2);
-  }
+    padding: '32px 40px', background: '#FFFFFF', borderRadius: '36px', boxShadow: '0 18px 50px rgba(0,0,0,.28)', zIndex: 10, transformOrigin: '50% 100%' });
+  // no portrait (Ben 2026-12-20, after the seven DFC testimonials: the small round picture looked bad on every clip and
+  // repeats the face that is already on screen): the card is the name and the role only
   const text = el('div', card, { minWidth: '0', flex: '1' });
   const name = el('div', text, { fontFamily: `"${S.display.font}", sans-serif`, fontWeight: String(S.display.weight), letterSpacing: S.display.ls + 'em', fontSize: '72px', lineHeight: '1.02', color: '#0B0B0B' });
   name.textContent = C.name || 'Name';
@@ -412,7 +401,6 @@ export function nametag(ctx) {
       const out = ease.inCubic(seg(t, d - 0.22, d)), sp = spring(t, 2.2, 0.62);
       card.style.opacity = String(clamp(t / 0.12) * (1 - out));
       card.style.transform = `translateY(${(1 - Math.min(1, sp)) * 70 + out * 30}px) scale(${0.92 + 0.08 * Math.min(1.02, sp)})`;
-      if (pic) pic.style.transform = `scale(${Math.max(0, spring(t - 0.08, 2.6, 0.5))})`;
       bar.style.transform = `scaleX(${ease.outQuart(seg(t, 0.25, 0.6))})`;
       name.style.opacity = String(clamp((t - 0.1) / 0.15));
       role.style.opacity = String(clamp((t - 0.3) / 0.2));
